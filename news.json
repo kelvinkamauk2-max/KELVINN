@@ -1,53 +1,366 @@
 {
-  "updated": "2026-11-29T05:50:30.532Z",
+  "updated": "2026-11-30T05:37:25.516Z",
   "report": {
-    "feeds_ok": 26,
+    "feeds_ok": 25,
     "feeds_failed": [
       "Football / ESPN",
+      "Technology / Engadget",
       "Technology / Techpoint Africa",
       "Arts / Hyperallergic"
     ]
   },
   "items": [
     {
-      "headline": "How 'clever' Damsgaard picked apart Man Utd",
-      "link": "https://www.bbc.co.uk/sport/football/videos/crlyeqw8ve0lo",
+      "headline": "India’s Astrobase raises $75M to build SpaceX-style reusable rockets",
+      "link": "https://techcrunch.com/2026/11/29/indias-astrobase-raises-75m-to-build-spacex-style-reusable-rockets/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-11-30",
+      "summary": "The Bengaluru-based startup is targeting its first orbital launch in 2029 with a rocket powered by an engine using the same combustion cycle as SpaceX's Raptor."
+    },
+    {
+      "headline": "The Best Cyber Monday MacBook Deals Take Up to $300 Off",
+      "link": "https://www.wired.com/story/best-cyber-monday-macbook-deals-11-29-2026/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2026-11-30",
+      "summary": "Many of the best laptops in Apple’s MacBook lineup are on sale for Cyber Monday, including great discounts on the MacBook Air and MacBook Neo."
+    },
+    {
+      "headline": "Apple Cyber Monday Deals (2026): AirPods, iPads, MacBooks, and More",
+      "link": "https://www.wired.com/story/cyber-monday-apple-deals-11-29-2026/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2026-11-30",
+      "summary": "Save on AirPods, iPads, MacBooks, and tons of accessories for Cyber Monday."
+    },
+    {
+      "headline": "194 Best Last Minute Black Friday Deals (2026) to Shop Before They Disappear",
+      "link": "https://www.wired.com/story/best-black-friday-deals-11-29-2026/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2026-11-30",
+      "summary": "It's not too late to shop the best Black Friday deals for 2026 on WIRED-tested favorites—vetted for price hikes and fake deals."
+    },
+    {
+      "headline": "Today’s Wordle answer and hints for #1990 on November 30",
+      "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "There's no need to lose your streak - here's the 'Wordle' answer for today The post Today’s Wordle answer and hints for #1990 on November 30 appeared first on NME ."
+    },
+    {
+      "headline": "‘Connections’ answers and hints for today, November 30",
+      "link": "https://www.nme.com/guides/gaming-guides/connections-answers-hints-groups-today-3557066",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "Here are hints, groups and answers for 'Connections' #1268 The post ‘Connections’ answers and hints for today, November 30 appeared first on NME ."
+    },
+    {
+      "headline": "Globle answer today – here’s the answer and hints for November 30",
+      "link": "https://www.nme.com/guides/gaming-guides/globle-hint-answer-today-3213991",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "Where in the world? The post Globle answer today – here’s the answer and hints for November 30 appeared first on NME ."
+    },
+    {
+      "headline": "Framed answer today – here’s the solution for November 30",
+      "link": "https://www.nme.com/guides/gaming-guides/framed-answer-today-3192186",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "You’ve been framed The post Framed answer today – here’s the solution for November 30 appeared first on NME ."
+    },
+    {
+      "headline": "GTA VI Becomes First Video Game Soundtrack to Hit No. 1 on Billboard Chart",
+      "link": "https://pitchfork.com/story/gta-vi-becomes-first-video-game-soundtrack-to-hit-no-1-on-billboard-chart/",
+      "outlet": "Pitchfork",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "Grand Theft Auto VI: The Album earned the biggest week for a multi-artist soundtrack since A Star Is Born"
+    },
+    {
+      "headline": "The Veronicas, Amy Shark and Violent Soho Lead BASSINTHEGRASS 2027 Lineup",
+      "link": "https://www.billboard.com/music/concerts/bassinthegrass-2027-lineup-veronicas-amy-shark-violent-soho-1236390715/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "Australia’s northernmost major festival returns to Darwin’s Mindil Beach for a 24th year, with U.K. house producer Patrick Topping among the international bookings."
+    },
+    {
+      "headline": "Jessie Ware Brings James Norton Onstage at Her Biggest-Ever Show to Recreate the ‘Ride’ Video",
+      "link": "https://www.billboard.com/music/pop/jessie-ware-james-norton-o2-arena-ride-superbloom-1236390710/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "The actor reprised his cowboy role from the single’s video at London’s O2 Arena, the largest headline date of Ware’s career."
+    },
+    {
+      "headline": "Donald Trump Reacts to ‘Good Friend’ Mike Love’s Death",
+      "link": "https://www.billboard.com/music/music-news/donald-trump-mike-love-death-beach-boys-1236390696/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-11-30",
+      "summary": "The U.S. president paid tribute to the late Beach Boys member in a statement posted on his Truth Social platform."
+    },
+    {
+      "headline": "From Richard E Grant Traitors goblets to Tracey Emin cat bowls: it’s the world’s artsiest Christmas gift guide!",
+      "link": "https://www.theguardian.com/culture/2026/nov/30/richard-e-grant-traitors-tracey-emin-christmas-gift-guide",
+      "outlet": "The Guardian",
+      "category": "Arts",
+      "date": "2026-11-30",
+      "summary": "Put some fun in your festive with our bumper present suggestion special, featuring Thor’s hammer tool kits, Bayeux tapestry tea towels, Ai Weiwei skateboards and Zaha Hadid salt’n’pepper shakers!…"
+    },
+    {
+      "headline": "Blatant handball? Foul? Hair pull? - Man City fury in Arsenal draw",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9m2j7nxg8kmo",
       "outlet": "BBC Sport",
       "category": "Football",
       "date": "2026-11-29",
-      "summary": "Danny Murphy and Kasper Schmeichel break down the starring role Mikkel Damsgaard played for Brentford in their 4-0 win at Manchester United in the Premier League."
+      "summary": "Manchester City will make an official complaint about a number of key decisions in the loss to Arsenal. Were they right?"
     },
     {
-      "headline": "What Farke is doing right at Leeds United",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cq7420v0ene3o",
+      "headline": "Arsenal not at their best - but do they have realistic title rivals?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmq8l3xvp0vdo",
       "outlet": "BBC Sport",
       "category": "Football",
       "date": "2026-11-29",
-      "summary": "Kasper Schmeichel and Danny Murphy talk about how Daniel Farke has got Leeds United playing so well as they get another good win in the Premier League."
+      "summary": "BBC Sport looks at if there is still a title race following Arsenal's draw with Manchester City."
     },
     {
-      "headline": "Almost every great Black Friday deal is still available",
-      "link": "https://www.theverge.com/gadgets/1045110/best-black-friday-still-happening-2026-deals-tech-gadgets-gift-ideas",
+      "headline": "Arsenal and Man City play out controversy-filled draw",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cwlym43dxnj7o",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Jurrien Timber grabs a late equaliser for Arsenal as they share the spoils with Man City in match featuring VAR involvement in several key decisions."
+    },
+    {
+      "headline": "Has Scotland got another three-team title race on its hands?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6y490y2j0vjo",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Heart of Midlothian's 3-1 win over reigning champions Celtic leaves Rangers top of the Scottish Premiership, so do we have a three-team title race for a second year running?"
+    },
+    {
+      "headline": "Richarlison on Man Utd's radar for January - Monday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ck5y1vne89pro",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Manchester United target Richarlison in January, Chelsea do not want Alejandro Garnacho to return from Aston Villa and three Serie A clubs are eyeing Joshua Zirkzee."
+    },
+    {
+      "headline": "Elliot Anderson says Arsenal ‘protected’ by officials after City denied late penalty",
+      "link": "https://www.theguardian.com/football/2026/nov/29/elliot-anderson-says-arsenal-protected-by-officials-after-manchester-city-denied-late-penalty",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Midfielder fumes after ‘blatant’ handball Manchester City demand ‘full explanation’ Manchester City have demanded a “full explanation” from Pro Ref for several “key decisions” after they were denied…"
+    },
+    {
+      "headline": "Iraola frustrated by Liverpool’s lack of ‘sharpness’ in derby draw with Everton",
+      "link": "https://www.theguardian.com/football/2026/nov/29/liverpool-everton-andoni-iraola-david-moyes-merseyside-derby-premier-league",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Liverpool head coach says draw ‘not a good point for us’ David Moyes pleased with ‘a committed performance’ Andoni Iraola lamented a lack of “cleanness and sharpness” from Liverpool as their…"
+    },
+    {
+      "headline": "Maddison scores direct from a corner as Tottenham win at 10-man Sunderland",
+      "link": "https://www.theguardian.com/football/2026/nov/29/sunderland-tottenham-premier-league-match-report",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Once again, this fixture proved synonymous with suffering and sadness. The only difference was that, this time, Tottenham were the team inflicting the wounds. Almost eight months on from Roberto De…"
+    },
+    {
+      "headline": "Newcastle hold on after Barnes’s early penalty and bring Brighton back down to earth",
+      "link": "https://www.theguardian.com/football/2026/nov/29/brighton-newcastle-premier-league-match-report",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Another defeat for Brighton. Their dream sequence is grinding to a halt. A resetting of targets is in order, fantasies of a title challenge slipping from reality. Champions League football next…"
+    },
+    {
+      "headline": "McBurnie on target again for Hull to give Crystal Palace and Frank sinking feeling",
+      "link": "https://www.theguardian.com/football/2026/nov/29/crystal-palace-hull-premier-league-match-report",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "A match that began in autumn sunshine ended in wintry darkness and you don’t need the mind of a poet to see a message for Crystal Palace there. After conceding three goals to a promoted side for the…"
+    },
+    {
+      "headline": "Italy thwart Alcaraz and Spain to win Davis Cup",
+      "link": "https://www.skysports.com/tennis/news/12040/13618156/davis-cup-tennis-carlos-alcaraz-and-spain-defeated-by-lorenzo-musetti-and-italy-in-front-of-joyous-bologna-supporters",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Italy won the Davis Cup for the fourth year in a row as they battled to victory over Carlos Alcaraz and Spain in front of a jubilant crowd in Bologna."
+    },
+    {
+      "headline": "'Why risk it?' - Hamilton defends Ferrari call to hold position",
+      "link": "https://www.skysports.com/f1/news/12040/13617919/lewis-hamilton-says-ferrari-made-right-call-on-holding-position-with-charles-leclerc-late-on-in-qatar-grand-prix",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Lewis Hamilton says Ferrari made \"the smartest decision\" to freeze the position of their cars for the final laps of the Qatar Grand Prix given recent incidents after Charles Leclerc finished on his…"
+    },
+    {
+      "headline": "Celtic 'not good enough' as O'Neill left fuming by penalty call in Hearts defeat",
+      "link": "https://www.skysports.com/football/news/12040/13618137/martin-oneill-fuming-by-penalty-decision-in-celtics-3-1-loss-vs-hearts-but-neil-lennon-insists-hoops-not-good-enough",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "\"Bottom line is they weren't good enough.\""
+    },
+    {
+      "headline": "Russell: I didn't want to be 'gifted' Qatar GP win from Antonelli",
+      "link": "https://www.skysports.com/f1/news/12040/13617922/george-russell-says-he-did-not-want-to-be-gifted-qatar-grand-prix-victory-from-kimi-antonelli-after-sustaining-massive-damage",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "George Russell says he didn't want victory at the Qatar Grand Prix to be \"gifted\" to him despite Kimi Antonelli offering to give up the win."
+    },
+    {
+      "headline": "Manchester City find their fight in controversial 2-2 draw with Arsenal",
+      "link": "https://www.cbssports.com/soccer/news/manchester-city-draw-2-2-arsenal-premier-league-var-controversy/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Embattled Man City roared back to life in a 2-2 draw with the league leaders as controversial refereeing decisions in Arsenal's favor left many bewildered"
+    },
+    {
+      "headline": "Real Madrid stumble in La Liga title chase with 2-1 loss to Alaves as Jude Bellingham sees red",
+      "link": "https://www.cbssports.com/soccer/news/real-madrid-stumble-in-la-liga-title-chase-loss-alaves/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "Barcelona can stretch their lead atop La Liga to six points as Jose Mourinho struggles to balance an attack featuring Kylian Mbappé and Vinícius Júnior"
+    },
+    {
+      "headline": "Philadelphia Union's teenagers grow up fast in must-win MLS playoff victory over New England Revolution",
+      "link": "https://www.cbssports.com/soccer/news/philadelphia-union-new-england-revolution-mls-playoffs-game-2/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "A gritty 1-0 victory over New England forced a decisive Game 3 behind Milan Iloski's penalty and fearless minutes from a youth-filled lineup under interim manager Ryan Richter"
+    },
+    {
+      "headline": "Sigh of relief as Shabana down Ulinzi Stars to end losing streak",
+      "link": "https://capitalfm.africa/sigh-of-relief-as-shabana-down-ulinzi-stars-to-end-losing-streak/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "NAIROBI, Kenya, November 29, 2026 – Shabana beat Ulinzi Stars 2-1 in their FKF Premier League tie at the Afraha Stadium in Nakuru on Sunday afternoon to ease the pressure…"
+    },
+    {
+      "headline": "Gudush reign supreme as ‘Queens of Kanairo’ clinch Safaricom Chapa Dimba Nairobi title",
+      "link": "https://capitalfm.africa/gudush-reign-supreme-as-queens-of-kanairo-clinch-safaricom-chapa-dimba-nairobi-title/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Football",
+      "date": "2026-11-29",
+      "summary": "NAIROBI, Kenya, November 29 – Gudush Soccer Academy were crowned Safaricom Chapa Dimba Nairobi Region Girls’ champions after edging Beijing Raiders 1-0 in a closely contested final at Dandora Stadium…"
+    },
+    {
+      "headline": "The best Cyber Monday deals you can already shop",
+      "link": "https://www.theverge.com/gadgets/1045423/best-early-cyber-monday-2026-deals-tech-gadgets-gift-ideas",
       "outlet": "The Verge",
       "category": "Technology",
       "date": "2026-11-29",
-      "summary": "Black Friday has passed, but that doesn’t mean you missed out. Far from it. Almost all of the same deals from yesterday are still available, but some retailers plan to end theirs once the clock turns…"
+      "summary": "Cyber Monday is just around the corner, giving you one last chance to save big on our favorite goods and gear before the holidays. We’ve been monitoring the deal landscape since Black Friday kicked…"
     },
     {
-      "headline": "The Best Herman Miller Black Friday Deals on Office Chairs, Desks, and More",
-      "link": "https://www.wired.com/story/herman-miller-black-friday-sale-11-28-2026/",
+      "headline": "Jensen Huang scheduled to testify before Congress this week",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1046023/jensen-huang-scheduled-to-testify-before-congress-this-week",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "Nvidia's on-again, off-again CEO is scheduled to testify before both houses of Congress this week. Nvidia General Counsel Tim Teter will also face questioning from members of select House committees…"
+    },
+    {
+      "headline": "Lip Critic’s Theft World is a thrilling blast of electro-punk",
+      "link": "https://www.theverge.com/entertainment/1045986/lip-critic-theft-world-review",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "I won't lie, I do feel like this weekend's pick is cheating. I did recommend it when it dropped in May in a Bandcamp Friday thread. But for those who missed it - go listen to Theft World by Lip…"
+    },
+    {
+      "headline": "My Frame TV died on Black Friday, so I bought a Hisense instead",
+      "link": "https://www.theverge.com/gadgets/1045877/why-i-bought-a-hisense-canvastv-over-a-samsung-frame-art-tv-black-friday-cyber-monday",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "It was 4PM on Black Friday. I’d just prepped two towering plates of Thanksgiving leftovers for me and my husband, Brian, and was about to sit down on the couch to watch Florida and Florida State…"
+    },
+    {
+      "headline": "RuneScape breached, dev says change your password ASAP",
+      "link": "https://www.theverge.com/tech/1045947/runescape-breach",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "RuneScape and Old School RuneScape went offline Saturday after developer Jagex detected unauthorized access to its systems. It later confirmed a breach that exposed millions of player email addresses…"
+    },
+    {
+      "headline": "From smart contact lenses to smart bandages, tech is getting closer to the human body",
+      "link": "https://techcrunch.com/2026/11/29/from-smart-contact-lenses-to-smart-bandages-tech-is-getting-closer-to-the-human-body/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "Two startups are exploring the next frontier of wearable technology, bringing electronics directly onto the human eye and skin."
+    },
+    {
+      "headline": "Whatever you do with AI, don’t use it to secretly record your dates",
+      "link": "https://techcrunch.com/2026/11/29/whatever-you-do-with-ai-dont-use-it-to-secretly-record-your-dates/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "A hedge fund manager was so obsessed with optimizing his pursuit of romance that he secretly recorded his dates."
+    },
+    {
+      "headline": "Is the newsletter business slowing down?",
+      "link": "https://techcrunch.com/2026/11/29/is-the-newsletter-business-slowing-down/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "Platforms like Substack and Beehiiv are navigating crowded inboxes, a maturing business, and AI."
+    },
+    {
+      "headline": "SpaceX denies that Starlink was used by Iranian military against U.S.",
+      "link": "https://techcrunch.com/2026/11/29/iran-reportedly-used-starlink-in-military-operations-against-u-s/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "Sounds like SpaceX CEO Elon Musk was not happy when he found out."
+    },
+    {
+      "headline": "Review: VisionQuest is a satisfying end to WandaVision trilogy",
+      "link": "https://arstechnica.com/culture/2026/11/review-visionquest-is-a-satisfying-end-to-wandavision-trilogy/",
+      "outlet": "Ars Technica",
+      "category": "Technology",
+      "date": "2026-11-29",
+      "summary": "Clever production design, wry humor, and stellar performances make this a worthy MCU addition."
+    },
+    {
+      "headline": "Last Call for Black Friday iPad Deals (2026): Save Up to $100",
+      "link": "https://www.wired.com/story/best-black-friday-ipad-deals-11-29-2026/",
       "outlet": "WIRED",
       "category": "Technology",
       "date": "2026-11-29",
-      "summary": "From the breathable Aeron to the Embody we’ve used for more than five years, save 30 percent on these WIRED-tested home office upgrades."
+      "summary": "Many of Apple's best iPads are discounted for Black Friday, including $100 off on the latest iPad Mini."
     },
     {
-      "headline": "Best Keychron Black Friday Deals I’ve Found on Our Favorite Keyboards (2026)",
-      "link": "https://www.wired.com/story/best-keychron-black-friday-deals-11-2026/",
+      "headline": "The 8 Best Black Friday Deals on Expert-Tested Laptops (2026): Up to $470 Off",
+      "link": "https://www.wired.com/story/black-friday-laptop-deals-11-29-2026/",
       "outlet": "WIRED",
       "category": "Technology",
       "date": "2026-11-29",
-      "summary": "Keychron makes some of the best keyboards you can buy, and many of our favorite models are on sale for Black Friday right now."
+      "summary": "These deals on WIRED’s recommended laptops of the year have dropped to new low prices for Black Friday."
     },
     {
       "headline": "5 charging mistakes that could ruin your phone's battery life",
@@ -90,36 +403,60 @@
       "summary": "An old iPad can do a lot more than collect dust and play a game every once in a while. It can even stand in for other costly gadgets."
     },
     {
-      "headline": "Today’s Wordle answer and hints for #1989 on November 29",
-      "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
-      "outlet": "NME",
-      "category": "Music",
+      "headline": "Tears and defiance: mathematicians grapple to find meaning after flurry of AI solutions",
+      "link": "https://www.theguardian.com/science/2026/nov/29/mathematicians-finding-meaning-amid-ai-solutions",
+      "outlet": "The Guardian",
+      "category": "Technology",
       "date": "2026-11-29",
-      "summary": "There's no need to lose your streak - here's the 'Wordle' answer for today The post Today’s Wordle answer and hints for #1989 on November 29 appeared first on NME ."
+      "summary": "After feeling overwhelmed by AI’s power, leading professors say value in maths is more than simply finding solutions to problems The mood at the Royal Society meeting was anxious, to say the least…"
     },
     {
-      "headline": "‘Connections’ answers and hints for today, November 29",
-      "link": "https://www.nme.com/guides/gaming-guides/connections-answers-hints-groups-today-3557066",
-      "outlet": "NME",
-      "category": "Music",
+      "headline": "Senior minister warns of risk of more cyber-attacks amid DWP hack fallout",
+      "link": "https://www.theguardian.com/technology/2026/nov/29/uk-cyber-attack-risk-other-departments-dwp-hack",
+      "outlet": "The Guardian",
+      "category": "Technology",
       "date": "2026-11-29",
-      "summary": "Here are hints, groups and answers for 'Connections' #1267 The post ‘Connections’ answers and hints for today, November 29 appeared first on NME ."
+      "summary": "Lucy Powell refuses to speculate on whether Russia may be behind attack as millions remain unable to access services Department for Work and Pensions confirms cyber-attack on its systems…"
     },
     {
-      "headline": "Globle answer today – here’s the answer and hints for November 29",
-      "link": "https://www.nme.com/guides/gaming-guides/globle-hint-answer-today-3213991",
-      "outlet": "NME",
-      "category": "Music",
+      "headline": "I’ve joined the Muse mafia: but Meta’s new AI assistant is basically a protection racket | Emily Bell",
+      "link": "https://www.theguardian.com/commentisfree/2026/nov/29/muse-mafia-meta-new-ai-assistant-protection-racket",
+      "outlet": "The Guardian",
+      "category": "Technology",
       "date": "2026-11-29",
-      "summary": "Where in the world? The post Globle answer today – here’s the answer and hints for November 29 appeared first on NME ."
+      "summary": "The application clearly has good uses, but in truth it is being sold to protect us from the world AI itself created I am not using AI to write this article. But without AI this article would not have…"
     },
     {
-      "headline": "Framed answer today – here’s the solution for November 29",
-      "link": "https://www.nme.com/guides/gaming-guides/framed-answer-today-3192186",
+      "headline": "Mike Love was hard to love – but his influence on the Beach Boys, from R&B to business sense, was undeniable",
+      "link": "https://www.theguardian.com/music/2026/nov/29/mike-love-hard-to-love-influence-beach-boys-r-and-b-undeniable",
+      "outlet": "The Guardian",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "Love was infamous for suing his bandmates and supporting Trump. But he also co-wrote the band’s sun-kissed classics and never stopped touring them: God only knows what they would have done without…"
+    },
+    {
+      "headline": "Musketeers, Mariah Carey and the Messiah: the hottest tickets to theatre, comedy, music and more around the UK this Christmas",
+      "link": "https://www.theguardian.com/culture/2026/nov/29/christmas-culture-guide-mariah-three-musketeers-rsc-nutcracker-jungle-book-pride-messiah",
+      "outlet": "The Guardian",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "Why stay at home watching repeats or underwhelming festive specials when you could be out on the town clutching hot tickets to go with your hot mulled wine? Here’s the best culture to see you into…"
+    },
+    {
+      "headline": "Damon Albarn and Ian McKellen among stars for free audio tours of must-see objects at London Museum",
+      "link": "https://www.nme.com/news/music/damon-albarn-ian-mckellen-free-audio-tours-london-museum-3977218",
       "outlet": "NME",
       "category": "Music",
       "date": "2026-11-29",
-      "summary": "You’ve been framed The post Framed answer today – here’s the solution for November 29 appeared first on NME ."
+      "summary": "Six public figures have each selected 10 objects to celebrate the opening of the museum’s new home in Smithfield The post Damon Albarn and Ian McKellen among stars for free audio tours of must-see…"
+    },
+    {
+      "headline": "Watch the University of Illinois Marching Band Cover Sufjan Stevens’ “Chicago”",
+      "link": "https://pitchfork.com/story/watch-the-university-of-illinois-marching-band-cover-sufjan-stevens-chicago/",
+      "outlet": "Pitchfork",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "A rescheduled Macy’s Thanksgiving Day Parade couldn’t stop the Marching Illini from feeling the Illinoise"
     },
     {
       "headline": "The Beach Boys’ Mike Love Dies at 85",
@@ -127,47 +464,71 @@
       "outlet": "Pitchfork",
       "category": "Music",
       "date": "2026-11-29",
-      "summary": "A co-founder of the legendary group, Love’s relationship with his bandmates remained contentious for decades"
+      "summary": "A co-founder of the legendary group, Love had a contentious relationship with his bandmates for decades"
     },
     {
-      "headline": "John Stamos Mourns Bandmate Mike Love: ‘Tonight, I’ll Cry Myself to Sleep’",
-      "link": "https://www.rollingstone.com/music/music-news/john-stamos-mike-love-tribute-1235665663/",
+      "headline": "‘GTA VI’ Is Officially the Biggest Video Game Soundtrack Ever",
+      "link": "https://www.rollingstone.com/music/music-news/gta-vi-soundtrack-number-one-billboard-200-chart-1235663951/",
       "outlet": "Rolling Stone",
       "category": "Music",
       "date": "2026-11-29",
-      "summary": "\"It’s been a privilege to have loved someone enough to hurt this much,\" Longtime Beach Boys special guest writes"
+      "summary": "The massive star-studded project debuted at Number One on the Billboard 200 chart"
     },
     {
-      "headline": "Mike Love, Beach Boys Co-Founder Who Kept Band Alive for 65 Years, Dead at 85",
-      "link": "https://www.rollingstone.com/music/music-news/mike-love-beach-boys-dead-obituary-203476/",
+      "headline": "Woman Hospitalized After Falling From Balcony at Harry Styles’ Melbourne Concert",
+      "link": "https://www.rollingstone.com/music/music-news/woman-hospitalized-fall-from-balcony-harry-styles-concert-1235665796/",
       "outlet": "Rolling Stone",
       "category": "Music",
       "date": "2026-11-29",
-      "summary": "Musician helped define the group’s sublime vocal mix and co-wrote many of its most enduring songs"
+      "summary": "Victim listed in stable condition following the incident Saturday at Marvel Stadium"
     },
     {
-      "headline": "John Stamos Mourns Beach Boys’ Mike Love: ‘The Deeper the Joy, the Deeper the Sorrow’",
-      "link": "https://www.billboard.com/music/music-news/mike-love-tributes-john-stamos-beach-boys-1236390600/",
+      "headline": "What Happens to the ‘Beach Boys’ Name With Mike Love Gone?",
+      "link": "https://www.rollingstone.com/music/music-features/beach-boys-future-without-mike-love-1235665791/",
+      "outlet": "Rolling Stone",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "We imagine five scenarios, including Al Jardine taking the reins, John Stamos fronting his favorite band, and the name being retired for good"
+    },
+    {
+      "headline": "Mike Love Was Crucial to the Beach Boys’ Story, Even When He Brought the Bad Vibrations",
+      "link": "https://www.rollingstone.com/music/music-features/mike-love-beach-boys-tribute-1235665723/",
+      "outlet": "Rolling Stone",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "Love sang some of the most beloved songs of the past century; he was also a polarizing figure. No one seemed more aware of his contradictions than the man himself"
+    },
+    {
+      "headline": "Mastodon Drummer Brann Dailor Recovering After Open Heart Surgery",
+      "link": "https://www.rollingstone.com/music/music-news/mastodon-drummer-brann-dailor-recovery-open-heart-surgery-1235665762/",
+      "outlet": "Rolling Stone",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "\"I got really lucky that they found it as I had no symptoms and was just going in for a standard heart workup at my cardiologist,\" Dailor says of procedure to repair aneurysm"
+    },
+    {
+      "headline": "‘Grand Theft Auto VI: The Album’ Becomes First Game Soundtrack to Hit No. 1 on Billboard 200",
+      "link": "https://www.billboard.com/music/chart-beat/gta-6-album-first-game-soundtrack-number-one-billboard-200-1236390682/",
       "outlet": "Billboard",
       "category": "Music",
       "date": "2026-11-29",
-      "summary": "John Stamos, Howie Mandel, Jeffrey Ross and more are remembering the Beach Boys co-founder, who died Saturday (Nov. 28) at 85."
+      "summary": "Plus, TOMORROW X TOGETHER debuts at No. 3 while Christmas returns to the top 10."
     },
     {
-      "headline": "Mike Love, Beach Boys Singer & ‘Good Vibrations’ Co-Writer, Dies at 85",
-      "link": "https://www.billboard.com/music/pop/mike-love-beach-boys-dead-1236358912/",
+      "headline": "Mastodon’s Brann Dailor Shares Health Update After Heart Surgery: ‘Get Your Ticker Checked’",
+      "link": "https://www.billboard.com/music/rock/mastodon-brann-dailor-heart-surgery-recovery-1236390645/",
       "outlet": "Billboard",
       "category": "Music",
       "date": "2026-11-29",
-      "summary": "The sole surviving member of the band's founding Wilson family had been touring with the group just last month before his death."
+      "summary": "The 51-year-old drummer said doctors recently found an aneurysm near his heart."
     },
     {
-      "headline": "KATSEYE Postpones Mexico City Concert Due to Illness",
-      "link": "https://www.billboard.com/music/music-news/katseye-mexico-city-concert-canceled-1236390584/",
-      "outlet": "Billboard",
+      "headline": "KATSEYE Cancel Another Show At The Last Minute",
+      "link": "https://stereogum.com/2522559/katseye-cancel-another-show-at-the-last-minute-2/news/",
+      "outlet": "Stereogum",
       "category": "Music",
       "date": "2026-11-29",
-      "summary": "The news comes just weeks after the group called off three other shows on the North American leg of their tour, after Megan suffered a concussion."
+      "summary": "The post KATSEYE Cancel Another Show At The Last Minute appeared first on Stereogum ."
     },
     {
       "headline": "The Beach Boys’ Mike Love Dead At 85",
@@ -178,108 +539,68 @@
       "summary": "The post The Beach Boys’ Mike Love Dead At 85 appeared first on Stereogum ."
     },
     {
-      "headline": "A defence fit for relegation - no Man Utd honeymoon for Pochettino",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cq62pz0ew2kno",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Mauricio Pochettino has suffered a nightmare start as Manchester United manager, conceding 10 goals in three matches. Is there a way out of this mess for the club?"
+      "headline": "The Beach Boys co-founder Mike Love dies aged 85",
+      "link": "https://www.bbc.co.uk/news/articles/cw0k6n23453jo",
+      "outlet": "BBC News",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "He was known for the American band's hits including California Girls, Good Vibrations and I Get Around."
     },
     {
-      "headline": "Pochettino's Man Utd in crisis after Brentford battering",
-      "link": "https://www.bbc.co.uk/sport/football/videos/ckj05yl2lzgmo",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Manchester United lose back-to-back league games by four goals after being thumped by Brentford in Mauricio Pochettino's first Premier League game in charge at Old Trafford."
+      "headline": "Harry Styles fan injured after falling from balcony at concert",
+      "link": "https://www.bbc.co.uk/news/articles/c6174pld80rko",
+      "outlet": "BBC News",
+      "category": "Music",
+      "date": "2026-11-29",
+      "summary": "Audience members watched on in horror as the woman lost her balance while posing for a photo after the show in Melbourne."
     },
     {
-      "headline": "From jeers to European dreams - how Farke transformed Leeds",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c60rk07wp22vo",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Leeds United fans are starting to dream of Europe after climbing to sixth in the Premier League - but what is behind the Whites' rise under boss Daniel Farke?"
+      "headline": "How Shakespeare’s ‘Much Ado’ Birthed the ‘Enemies-to-Lovers’ Genre",
+      "link": "https://www.nytimes.com/2026/11/29/theater/shakespeare-much-ado-about-nothing-rom-coms.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-11-29",
+      "summary": "A new Broadway revival reminds us that the “enemies-to-lovers” genre was born when Shakespeare met Sally … and Harry and Rachel and Ross."
     },
     {
-      "headline": "Manchester United mauled by Brentford in Pochettino’s ugly Old Trafford debut",
-      "link": "https://www.theguardian.com/football/2026/nov/28/manchester-united-brentford-premier-league-match-report",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Utter despair for Mauricio Pochettino’s new Manchester United project; sheer deserving delight for Brentford who ended an 89-year wait to win here. They made this fine history because they were…"
+      "headline": "Mike Love Hated (and Relished) Being the Beach Boys’ ‘Villain’",
+      "link": "https://www.nytimes.com/2026/11/29/arts/music/mike-love-brian-wilson-beach-boys.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-11-29",
+      "summary": "In the band’s real and mythologized history, Love was the antagonist to Brian Wilson’s damaged hero. He was also an essential ingredient in the Beach Boys’ success."
     },
     {
-      "headline": "City and co all huffing and puffing to keep pace with the Arsenal title juggernaut | Jonathan Wilson",
-      "link": "https://www.theguardian.com/football/2026/nov/28/city-and-co-all-huffing-and-puffing-to-keep-pace-with-the-arsenal-title-juggernaut",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Recent wobbles aside, Mikel Arteta’s supreme side are widening the gap to Liverpool, Brighton and Sunday’s vexed rivals Two draws in a row. Three draws and a shootout defeat in their past eight…"
+      "headline": "Chronixx, Roots Reggae Revivalist, Returns From ‘Exile’",
+      "link": "https://www.nytimes.com/2026/11/28/arts/chronixx-roots-reggae-revivalist-returns-from-exile.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-11-29",
+      "summary": "He is performing his Grammy-nominated LP, which explores universal human connections, at two shows in Brooklyn."
     },
     {
-      "headline": "Jude Bellingham sent off for diving as Real Madrid slip to shock loss against Alavés",
-      "link": "https://www.theguardian.com/football/2026/nov/28/jude-bellingham-sent-off-for-diving-real-madrid-alaves-la-liga",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Jude Bellingham was sent off as Real Madrid were ⁠stunned 2-1 by Alavés in La Liga, ⁠their 10-game ⁠winning ​run in all competitions ending with their first home ⁠defeat this season. Toni ⁠Martínez…"
+      "headline": "Mike Love’s 6 Essential Beach Boys Songs",
+      "link": "https://www.nytimes.com/2026/11/29/arts/music/mike-love-beach-boys-songs.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-11-29",
+      "summary": "Love delivered doo-wop-flavored vocals and liked his lyrics romantic and upbeat."
     },
     {
-      "headline": "European football: Kimmich red card for hair pull in goalless draw caps Bayern’s bad week",
-      "link": "https://www.theguardian.com/football/2026/nov/28/european-football-hamburg-bayern-munich-lazio-inter-real-madrid-psg",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Munich captain sent off in 0-0 at Hamburg Lazio beat Torino to maintain Serie A title charge Bayern Munich were held to a scoreless draw at Hamburg in the Bundesliga on Saturday, with their captain…"
+      "headline": "Huw Edwards documentary does him few favours - and leaves questions for Channel 4",
+      "link": "https://www.bbc.co.uk/news/articles/cqy7re6378k8o",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-11-29",
+      "summary": "The BBC's media editor Katie Razzall questions the public interest in the documentary about the disgraced former presenter."
     },
     {
-      "headline": "Davis earns Ipswich vital point as they recover twice to draw with Aston Villa",
-      "link": "https://www.theguardian.com/football/2026/nov/28/ipswich-aston-villa-premier-league-match-report",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Unai Emery remains adamant that Aston Villa are going in the right direction, but acknowledged he was “a little bit worried” about another lead thrown away in their entertaining 2-2 draw at Ipswich…"
-    },
-    {
-      "headline": "Wasteful, ill-disciplined - did England get ahead of themselves?",
-      "link": "https://www.skysports.com/rugby-union/news/12040/13617804/england-8-26-new-zealand-wasteful-ill-disciplined-did-steve-borthwicks-side-get-ahead-of-themselves",
+      "headline": "Players Championship Finals: Schindler becomes first German to win major",
+      "link": "https://www.skysports.com/darts/news/12040/13618161/players-championship-finals-martin-schindler-beats-kevin-doets-11-8-to-become-first-german-to-win-a-major-pdc-title",
       "outlet": "Sky Sports",
       "category": "Football",
       "date": "2026-11-28",
-      "summary": "A week ago, England were being talked up as 2027 Rugby World Cup contenders after a comprehensive, near-flawless 25-point win over the All Blacks. Fast forward seven days and Steve Borthwick's…"
-    },
-    {
-      "headline": "Kabayel eyes AJ-Fury winner or unification after WBC heavyweight title defence",
-      "link": "https://www.skysports.com/boxing/news/12040/13617843/agit-kabayel-stops-nelson-hysa-in-two-rounds-to-retain-wbc-world-heavyweight-title-in-first-defence-in-dusseldorf",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Agit Kabayel retained his WBC heavyweight world title with a second-round stoppage of Nelson Hysa in Dusseldorf."
-    },
-    {
-      "headline": "MVG and Clayton set up showdown in PC Finals as Humphries, Greaves beaten",
-      "link": "https://www.skysports.com/darts/news/12040/13617597/players-championship-finals-michael-van-gerwen-jonny-clayton-set-up-quarter-final-showdown-as-luke-humphries-and-beau-greaves-beaten",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Jonny Clayton showed his class in a thrilling 10-9 last-leg deciding victory over Luke Humphries in the last 16 at the Players Championship Finals in Minehead."
-    },
-    {
-      "headline": "Frustrated Antonelli left unhappy with Mercedes decision",
-      "link": "https://www.skysports.com/f1/news/12040/13617471/kimi-antonelli-explains-qatar-gp-qualifying-unhappiness-as-george-russell-targets-victory-from-pole-position",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "A frustrated Kimi Antonelli said he wanted to \"review\" with Mercedes why they did not grant his track-positioning request for the final run of a Qatar Grand Prix qualifying session in which he was…"
-    },
-    {
-      "headline": "How much worse can it possibly get for Man Utd?",
-      "link": "https://www.skysports.com/football/news/12040/13617797/manchester-united-get-worse-by-the-week-is-this-rock-bottom-or-can-new-levels-of-low-be-found-in-the-perils-of-the-premier-league-relegation-scrap",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Mauricio Pochettino is new to this. It's not his fault. But one might argue there is a reason Joshua Zirkzee had not started a Premier League game since early May until Saturday. He is not very good."
+      "summary": "Martin Schindler became the first German player to win a major PDC darts title as he beat Kevin Doets 11-8 to win the Players Championship Finals in Minehead."
     },
     {
       "headline": "Inter Miami's surprise playoff exit exposes the challenges of building a cohesive team around Lionel Messi",
@@ -298,30 +619,6 @@
       "summary": "Despite a more free-flowing attack, Arsenal's goal-scoring numbers are down, presenting Arteta with a conundrum ahead of Manchester City"
     },
     {
-      "headline": "Mauricio Pochettino confronts discipline crisis at Manchester United as Red Devils pile up red cards",
-      "link": "https://www.cbssports.com/soccer/news/mauricio-pochettino-discipline-manchester-united-red-cards/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Heading into his third game in charge Pochettino is still awaiting the first match his side finishes with a full 11-player side"
-    },
-    {
-      "headline": "USWNT vs. El Salvador takeaways: Ashley Sanchez six-minute hat trick helps clinch spot in 2027 World Cup",
-      "link": "https://www.cbssports.com/soccer/news/uswnt-vs-el-salvador-takeaways-ashley-sanchez-six-minute-hat-trick-helps-clinch-spot-in-2027-world-cup/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "United States needed a win to secure one of four direct World Cup berths for the region"
-    },
-    {
-      "headline": "USWNT qualifies for World Cup with dominant 8-0 win over El Salvador",
-      "link": "https://www.cbssports.com/soccer/news/uswnt-qualifies-for-world-cup-with-dominant-8-0-win-over-el-salvador/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-11-28",
-      "summary": "Team USA only needed eight minutes to take the lead via Kennedy Wesley"
-    },
-    {
       "headline": "Dandora Stadium Erupts as Grassroots Football Draws Thousands to Chapa Dimba Finals",
       "link": "https://capitalfm.africa/dandora-stadium-erupts-as-grassroots-football-draws-thousands-to-chapa-dimba-finals/",
       "outlet": "Capital FM (Kenya)",
@@ -336,230 +633,6 @@
       "category": "Football",
       "date": "2026-11-28",
       "summary": "NAIROBI, Kenya, Nov 28 – Wamy High School and Green Kenya Football Academy are set to battle for the boys’ title in the Safaricom Chapa Dimba Nairobi Regional Finals at…"
-    },
-    {
-      "headline": "Pensions and benefits services still down after 'cyber incident'",
-      "link": "https://www.bbc.co.uk/news/articles/cm1wrgqyq4d8o",
-      "outlet": "BBC News",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "The UK's former chief technology officer says the Department for Work and Pensions may have been hit by hackers, but the government has not confirmed that."
-    },
-    {
-      "headline": "OpenAI counter-sues Apple over alleged theft of trade secrets",
-      "link": "https://www.bbc.co.uk/news/articles/cm15ekqvlezeo",
-      "outlet": "BBC News",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "The ChatGPT-maker alleges that tech giant Apple stole trade secrets through a former employee."
-    },
-    {
-      "headline": "How gamers are using AI and leaked files to clone Grand Theft Auto 6",
-      "link": "https://www.bbc.co.uk/news/articles/c64gn8pe5eeqo",
-      "outlet": "BBC News",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "With an official PC version potentially still months away, fans are getting impatient."
-    },
-    {
-      "headline": "Govee’s smart outdoor lights are 30 percent off just in time for the holidays",
-      "link": "https://www.theverge.com/gadgets/1044073/govee-permanent-outdoor-lights-2-black-friday-2026-deal-sale",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "If you’re starting to decorate for the holidays, Govee’s 50-foot Permanent Outdoor Lights 2 are currently on sale at Amazon and Govee for $125.99 ($54 off) for Black Friday, matching their lowest…"
-    },
-    {
-      "headline": "A tech girlie’s Black Friday guide to fabulous nails",
-      "link": "https://www.theverge.com/gadgets/1045324/tech-girlies-press-on-nail-sets-accessories-black-friday",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "You may have noticed some chic press-on nails in The Verge’s product photography over the last few years. I say this because some of you have commented on posts asking where I get these nails. The…"
-    },
-    {
-      "headline": "People are pissed about Shrek 5’s new look",
-      "link": "https://www.theverge.com/entertainment/1045450/people-are-pissed-about-shrek-5s-new-look",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "A new Shrek 5 teaser was posted to X this morning, and many fans are not thrilled with the tweaks to the characters' classic looks. People had already been grumbling about the more modern animation…"
-    },
-    {
-      "headline": "Birdbuddy’s latest smart feeders are still at their low Black Friday prices",
-      "link": "https://www.theverge.com/gadgets/1042303/birdbuddy-nook-home-smart-bird-feeders-black-friday-2026-deal-sale",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "If you’ve been wondering which winged visitors have been frequenting your backyard, wonder no more as Birdbuddy’s entire lineup of smart feeders is discounted for Black Friday — including the…"
-    },
-    {
-      "headline": "Iran reportedly used Starlink in military operations against U.S.",
-      "link": "https://techcrunch.com/2026/11/28/iran-reportedly-used-starlink-in-military-operations-against-u-s/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "Sounds like SpaceX CEO Elon Musk was not happy when he found out."
-    },
-    {
-      "headline": "Anthropic denies that Claude is ‘trained to sabotage work’",
-      "link": "https://techcrunch.com/2026/11/28/anthropic-denies-that-claude-is-trained-to-sabotage-work/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "Anthropic has been trying to address accusations that the company’s chatbot Claude is sabotaging certain types of work."
-    },
-    {
-      "headline": "OpenAI’s new countersuit accuses Apple of ‘unlawfully pressuring vendors’",
-      "link": "https://techcrunch.com/2026/11/28/openais-new-countersuit-accuses-apple-of-unlawfully-pressuring-vendors/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "After Apple sued OpenAI this summer, OpenAI has fired back with a countersuit of its own."
-    },
-    {
-      "headline": "This new sports app is designed specifically for women’s sports",
-      "link": "https://techcrunch.com/2026/11/28/this-new-sports-app-is-designed-specifically-for-womens-sports/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "A new sports app is looking to change the way fans engage with women’s sports — without real-money gambling."
-    },
-    {
-      "headline": "Sakana AI’s CEO says its homegrown models are about more than Japan’s national security",
-      "link": "https://techcrunch.com/2026/11/28/sakana-ais-ceo-says-its-homegrown-models-are-about-more-than-japans-national-security/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "Sakana AI aims to strengthen Japan’s industrial competitiveness with homegrown AI models."
-    },
-    {
-      "headline": "2026 Kindle Paperwhite review: Page-turn buttons are back, for a price",
-      "link": "https://arstechnica.com/gadgets/2026/11/2026-kindle-paperwhite-review-page-turn-buttons-are-back-for-a-price/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "Kindles are getting costlier faster than they're getting better."
-    },
-    {
-      "headline": "2026’s Best Black Friday Deals: We’ve Been Tracking Since 4 AM",
-      "link": "https://www.wired.com/story/best-black-friday-deals-11-28-2026/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "It’s time to shop the very best Black Friday deals on the very best tech gadgets we recommend."
-    },
-    {
-      "headline": "The 30 Very Best Amazon Black Friday Deals (2026): Up to 60% Off",
-      "link": "https://www.wired.com/story/amazon-black-friday-deals-11-28-2026/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "For die-hard Amazon shoppers, the retailer’s “Black Friday Week” sale is still ongoing. Score discounts on our favorite (and tested) products through November 30."
-    },
-    {
-      "headline": "The Peak Design Gear We Love Is Up to 40 Percent Off at Shop.com",
-      "link": "https://www.wired.com/story/peak-design-black-friday-11-28-2026/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-11-28",
-      "summary": "For Black Friday, Shop.com has deals on WIRED-tested favorites, including an expandable carry-on, a camera backpack that doubles as a laptop bag, and stretchy mesh packing cubes."
-    },
-    {
-      "headline": "A riot grrrl song inspired me to leave a controlling relationship",
-      "link": "https://www.theguardian.com/music/2026/nov/28/my-cultural-awakening-sleater-kinney-inspired-me-leave-controlling-relationship",
-      "outlet": "The Guardian",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "My jealous guitarist boyfriend stopped me from pursuing my own musical dreams, but then a powerful anthem by Sleater-Kinney gave my situation a soundtrack One winter afternoon in&nbsp;Maine in the…"
-    },
-    {
-      "headline": "Morrissey writes to Queen Mary University to end “grotesque” sepsis experiments on mice",
-      "link": "https://www.nme.com/news/music/morrissey-queen-mary-university-end-grotesque-sepsis-experiments-mice-3977196",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "The singer has offered to meet with the university’s president alongside PETA scientists during his upcoming UK tour The post Morrissey writes to Queen Mary University to end “grotesque” sepsis…"
-    },
-    {
-      "headline": "Riding Along With Devo at Macy’s 100th Thanksgiving Day Parade",
-      "link": "https://www.rollingstone.com/music/music-news/devo-macys-thanksgiving-day-parade-whip-it-1235665564/",
-      "outlet": "Rolling Stone",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "Mark Mothersbaugh and Gerald Casale look back on the band's early New York days, the enduring appeal of “Whip It,” and a holiday appearance they never expected"
-    },
-    {
-      "headline": "Devo Bring ‘Whip It’ to Thanksgiving Day Parade",
-      "link": "https://www.rollingstone.com/music/music-news/devo-whip-it-thanksgiving-day-parade-1235664212/",
-      "outlet": "Rolling Stone",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "New-wave legends hop aboard the GEICO float to bring their 1980 classic to the postponed parade"
-    },
-    {
-      "headline": "How to Watch U2 Live at the Tate Modern Streaming Online Free",
-      "link": "https://www.rollingstone.com/music/music-news/watch-u2-bbc-tate-modern-concert-us-streaming-online-free-1235665592/",
-      "outlet": "Rolling Stone",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "Tonight's hour-long special features the band performing songs from across their extensive catalogue, alongside tracks from new album, Carnaval De Luz"
-    },
-    {
-      "headline": "Dolly Parton’s Sister Reacts to ‘Jolene’ Duet From 2026 Soul Train Awards",
-      "link": "https://www.billboard.com/music/awards/dolly-parton-jolene-soul-train-awards-sister-stella-1236390540/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "\"If you’re gonna do something do it with your whole heart and both titties,\" Stella Parton wrote, raving about Mickey Guyton and Brittney Spencer's performance in tribute to the country icon."
-    },
-    {
-      "headline": "The Nintendo Switch 2 Is Marked Down Online Ahead of the Holidays With This Black Friday Deal",
-      "link": "https://www.billboard.com/culture/product-recommendations/nintendo-switch-sale-walmart-deals-1235437178/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "Here's how to score a rare $50 discount on the newest Switch console."
-    },
-    {
-      "headline": "Oathbreaker Share Previously Unreleased Cocteau Twins Cover",
-      "link": "https://stereogum.com/2522279/oathbreaker-share-previously-unreleased-cocteau-twins-cover/music/",
-      "outlet": "Stereogum",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "The post Oathbreaker Share Previously Unreleased Cocteau Twins Cover appeared first on Stereogum ."
-    },
-    {
-      "headline": "John Carpenter Will Give “Piece Of Shit” William Shatner Another Chance To Greet Him",
-      "link": "https://stereogum.com/2522275/john-carpenter-will-give-piece-of-shit-william-shatner-another-chance-to-greet-him/news/",
-      "outlet": "Stereogum",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "The post John Carpenter Will Give “Piece Of Shit” William Shatner Another Chance To Greet Him appeared first on Stereogum ."
-    },
-    {
-      "headline": "Jake Bugg reflects on 'vulnerable' new album he almost didn't release",
-      "link": "https://www.bbc.co.uk/news/articles/cqlymzvgvzyro",
-      "outlet": "BBC News",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "The singer, who had a number one with his first album, says his latest reflects tough years since."
-    },
-    {
-      "headline": "Take That say 10th number one album feels as special as first",
-      "link": "https://www.bbc.co.uk/news/articles/cvlyj7wy7j5go",
-      "outlet": "BBC News",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "The Manchester group has topped the UK album chart with Dreamers."
-    },
-    {
-      "headline": "Babydoll singer lands longest-running UK number one by Welsh artist in 56 years",
-      "link": "https://www.bbc.co.uk/news/articles/c920x6071g10o",
-      "outlet": "BBC News",
-      "category": "Music",
-      "date": "2026-11-28",
-      "summary": "Jamie Miller, originally from Cardiff, claims the top spot in the UK singles chart for the sixth week."
     },
     {
       "headline": "‘It reminds me of a bright star in the night sky’: Sophia Dom’s best phone picture",
@@ -594,6 +667,22 @@
       "summary": "Far from confronting the ideological premises of Orientalist representation, the exhibition seems to render them newly respectable."
     },
     {
+      "headline": "Listen to James Earl Jones, the Greatest Voice Ever to Perform Othello",
+      "link": "https://www.nytimes.com/2026/11/28/theater/othello-james-earl-jones.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-11-28",
+      "summary": "It took James Earl Jones a lifetime of performing this complex role to come to a “full comprehension of the man.”"
+    },
+    {
+      "headline": "'No present quite like a book,' says Queen Camilla in open letter to nation",
+      "link": "https://www.bbc.co.uk/news/articles/cqm25dee40zxo",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-11-28",
+      "summary": "The Queen shares an open letter warning that children are \"missing out on the joy and magic\" of reading."
+    },
+    {
       "headline": "Carly Rae Jepsen's viral hit proves what fans knew all along",
       "link": "https://www.bbc.co.uk/news/articles/cq3dgp88p744o",
       "outlet": "BBC News",
@@ -610,52 +699,12 @@
       "summary": "PJ Gallagher appeared on Irish television for more than two decades with shows including Naked Camera and The Young Offenders."
     },
     {
-      "headline": "AFCON 2027, World Athletics 2029 preps face Sh8.38bn funding crisis",
-      "link": "https://www.standardmedia.co.ke/sports/article/2001563142/afcon-2027-world-athletics-2029-preps-face-sh8-38bn-funding-crisis",
-      "outlet": "The Standard (Kenya)",
-      "category": "Football",
-      "date": "2026-11-27",
-      "summary": "Kenyas preparations to host the 2027 Afcon and the 2029 World Athletics Championships are facing financial pressure, with the Ministry of Sports warning of Sh8.38 billion funding shortfall."
-    },
-    {
-      "headline": "In Pictures: Safaricom Chapa Dimba players gain life skills ahead of Nairobi Finals",
-      "link": "https://capitalfm.africa/in-pictures-safaricom-chapa-dimba-players-gain-life-skills-ahead-of-nairobi-finals/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Football",
-      "date": "2026-11-27",
-      "summary": "NAIROBI, Kenya, Nov 27 – As excitement builds ahead of this weekend’s Safaricom Chapa Dimba Nairobi Region finals, players received valuable lessons beyond football during a series of player clinics…"
-    },
-    {
-      "headline": "Phoebe Bridgers review – phone-free arena show is a cosmic, communal revelation",
-      "link": "https://www.theguardian.com/music/2026/nov/27/phoebe-bridgers-review-co-op-live-manchester",
-      "outlet": "The Guardian",
-      "category": "Music",
-      "date": "2026-11-27",
-      "summary": "Co-op Live, Manchester Bridgers caused some controversy by banning phones on her Lost Weekend tour, but the intimacy and attention it forces feels as much a gift to fans as it does to her The giant…"
-    },
-    {
       "headline": "The week around the world in 20 pictures",
       "link": "https://www.theguardian.com/artanddesign/gallery/2026/nov/27/the-week-around-the-world-in-20-pictures",
       "outlet": "The Guardian",
       "category": "Arts",
       "date": "2026-11-27",
       "summary": "A wedding in Gaza, Russian strikes in Sloviansk, flooding in California and the postponed Thanksgiving Day parade in New York – the past seven days as captured by the world’s leading photojournalists…"
-    },
-    {
-      "headline": "Veruschka obituary",
-      "link": "https://www.theguardian.com/fashion/2026/nov/27/veruschka-obituary",
-      "outlet": "The Guardian",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "German model and artist whose bold and dynamic shoots made her one of the biggest stars of 1960s fashion The aspiring model Vera von Lehndorff created “Veruschka” – little Vera – as a memorable…"
-    },
-    {
-      "headline": "Teeny tiny Tracey Emin, the mother of the Moomins and Latvia’s Nazi murders – the week in art",
-      "link": "https://www.theguardian.com/artanddesign/2026/nov/27/tracey-emin-tove-jansson-the-544-the-week-in-art",
-      "outlet": "The Guardian",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "Small-scale paintings by the Margate avant garde, a celebration of Tove Jannson, and a homage to psychiatric patients killed by the Third Reich – all in your weekly dispatch Tove Jansson and Her…"
     },
     {
       "headline": "Keira Knightley’s Emerald-Green ‘Atonement’ Gown Heads to Christie’s",
@@ -682,46 +731,6 @@
       "summary": "Since 2022, at least 26 memorials dedicated to Gulag victims have disappeared."
     },
     {
-      "headline": "‘Focker In-Law’ Reunites Skyler Gisondo, Beanie Feldstein and Eduardo Franco",
-      "link": "https://www.nytimes.com/2026/11/27/movies/focker-in-law-cast-gisondo-feldstein-franco.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "Skyler Gisondo, Beanie Feldstein and Eduardo Franco had breakout roles in the 2019 high-school comedy. Now, they’re reuniting for “Focker In-Law.”"
-    },
-    {
-      "headline": "Alanis Morissette Made a Christmas Album for the Rest of Us",
-      "link": "https://www.nytimes.com/2026/11/27/arts/music/alanis-morissette-christmas-album.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "“Good Weather for Immaculate Conception” features holiday classics and original songs that ruminate on the season in surprising, occasionally somber ways."
-    },
-    {
-      "headline": "Sean Panikkar on Quickly Learning His Role in the Met’s ‘Jenufa’",
-      "link": "https://www.nytimes.com/2026/11/27/arts/music/metropolitan-opera-jenufa-sean-panikkar.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "For the Metropolitan Opera’s new production of “Jenufa,” Sean Panikkar learned the role of Laca in under two weeks. He talks about how it came together."
-    },
-    {
-      "headline": "How an Australian Troupe of Actors With Disabilities Conquered the World Stage",
-      "link": "https://www.nytimes.com/2026/11/27/theater/back-to-back-theatre-paris-vienna.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "With a major Paris residency and a new work headed to Vienna, Back to Back Theater puts power dynamics and audience assumptions under a magnifying glass."
-    },
-    {
-      "headline": "75 Years On, Stravinsky’s Opera Is ‘a Piece of Our Time’",
-      "link": "https://www.nytimes.com/2026/11/27/arts/stravinsky-the-rakes-progress-opera.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "Dismissed as a backward-looking flop after its Venice premiere, “The Rake’s Progress” is returning to Italy with productions that find fresh resonance in its tale of greed and deception."
-    },
-    {
       "headline": "How Contemporary Artists Hijacked Grand Theft Auto",
       "link": "https://www.artsy.net/article/artsy-editorial-contemporary-artists-hijacked-grand-theft-auto",
       "outlet": "Artsy",
@@ -738,28 +747,12 @@
       "summary": "British artist Rachel Whiteread has been commissioned to design the trophy for the 2027 BRIT Awards, the annual awards for British and international music. The artist’s design will be presented to…"
     },
     {
-      "headline": "'We have no interest in hearing from Huw Edwards', Downing Street says",
-      "link": "https://www.bbc.co.uk/news/articles/c60mdl2y2w3do",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "There has been a backlash against new interviews with the disgraced former BBC News presenter."
-    },
-    {
       "headline": "Five Gladiators will not return for new BBC series",
       "link": "https://www.bbc.co.uk/news/articles/cm0jx92d07n5o",
       "outlet": "BBC News",
       "category": "Arts",
       "date": "2026-11-27",
       "summary": "The programme is set to feature a host of new faces when it returns to screens next year."
-    },
-    {
-      "headline": "Dec Donnelly says I'm a Celebrity tension 'became much bigger deal than it should have'",
-      "link": "https://www.bbc.co.uk/news/articles/c65y1k8qx7q4o",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-11-27",
-      "summary": "The co-hosts discussed tensions that flared between Mariella Frostrup and AJ Odudu on the show."
     },
     {
       "headline": "Hoor Al Qasimi will curate the 2028 Venice Biennale.",
@@ -776,6 +769,14 @@
       "category": "Arts",
       "date": "2026-11-26",
       "summary": "Volcano, 2026 Nooka Shepherd Soho Revue Mai, 2026 Rogé Girard Galerie C.O.A “Artists on Our Radar” is a monthly series focused on five artists who have our attention. Utilizing our art expertise and…"
+    },
+    {
+      "headline": "Naudline Pierre Draws on Her Caribbean Ancestry in Mystical Paintings of Nymphs",
+      "link": "https://www.artsy.net/article/artsy-editorial-naudline-pierre-draws-caribbean-ancestry-mystical-paintings-nymphs",
+      "outlet": "Artsy",
+      "category": "Arts",
+      "date": "2026-11-26",
+      "summary": "Naudline Pierre is painting an altar to the elements. The contemporary artist, best known for her dreamy paintings of celestial beings with long tresses, was putting the final touches on a six-canvas…"
     }
   ]
 }
