@@ -1,86 +1,493 @@
 {
-  "updated": "2026-12-04T05:53:46.445Z",
+  "updated": "2026-12-05T05:53:39.767Z",
   "report": {
-    "feeds_ok": 25,
+    "feeds_ok": 26,
     "feeds_failed": [
       "Football / ESPN",
       "Technology / Techpoint Africa",
-      "Arts / Hyperallergic",
-      "Arts / Artsy"
+      "Arts / Hyperallergic"
     ]
   },
   "items": [
     {
-      "headline": "Who has made Troy's Premier League team of the week?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cx5y125y0rr7o",
+      "headline": "Emma Hayes, USWNT insist team is 'in development' before Concacaf W Championship third-place match",
+      "link": "https://www.cbssports.com/soccer/news/emma-hayes-uswnt-insist-team-is-in-development-before-concacaf-w-championship-third-place-match/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-05",
+      "summary": "The USWNT will face Mexico in Saturday’s third-place match after a surprise loss to Jamaica in the semifinals, the most notable defeat in Emma Hayes’ two-year tenure"
+    },
+    {
+      "headline": "No love lost as Gor, AFC collide in 100th Mashemeji derby",
+      "link": "https://www.standardmedia.co.ke/sports/article/2001563682/no-love-lost-as-gor-afc-collide-in-100th-mashemeji-derby",
+      "outlet": "The Standard (Kenya)",
+      "category": "Football",
+      "date": "2026-12-05",
+      "summary": "Both sides know that victory could have a major impact on their SportPesa Premier League title ambitions since they are only separated by four points on the league table."
+    },
+    {
+      "headline": "The biggest revelations of Jensen Huang's week in Washington",
+      "link": "https://www.bbc.co.uk/news/articles/cw1l0r63np6qo",
+      "outlet": "BBC News",
+      "category": "Technology",
+      "date": "2026-12-05",
+      "summary": "The Nvidia boss was questioned for many hours by lawmakers in public and private hearings."
+    },
+    {
+      "headline": "In new SEC filing, Nvidia faults its own bosses as Huang probe continues",
+      "link": "https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-12-05",
+      "summary": "Explaining why its quarterly report is late, the company pointed to a problem with the \"tone at the top.\""
+    },
+    {
+      "headline": "OpenAI’s annualized revenue reportedly hovers at $50B",
+      "link": "https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-12-05",
+      "summary": "Revenue was reportedly stagnant for the quarter, but the company also had a billing issue with its two new frontier models, it said, and ad revenue may be improving."
+    },
+    {
+      "headline": "Today’s Wordle answer and hints for #1995 on December 5",
+      "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "There's no need to lose your streak - here's the 'Wordle' answer for today The post Today’s Wordle answer and hints for #1995 on December 5 appeared first on NME ."
+    },
+    {
+      "headline": "‘Connections’ answers and hints for today, December 5",
+      "link": "https://www.nme.com/guides/gaming-guides/connections-answers-hints-groups-today-3557066",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "Here are hints, groups and answers for 'Connections' #1273 The post ‘Connections’ answers and hints for today, December 5 appeared first on NME ."
+    },
+    {
+      "headline": "Globle answer today – here’s the answer and hints for December 5",
+      "link": "https://www.nme.com/guides/gaming-guides/globle-hint-answer-today-3213991",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "Where in the world? The post Globle answer today – here’s the answer and hints for December 5 appeared first on NME ."
+    },
+    {
+      "headline": "Framed answer today – here’s the solution for December 5",
+      "link": "https://www.nme.com/guides/gaming-guides/framed-answer-today-3192186",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "You’ve been framed The post Framed answer today – here’s the solution for December 5 appeared first on NME ."
+    },
+    {
+      "headline": "Trump Pardons Anuel AA for Gun Possession Charge That Landed Rapper in Jail for 30 Months",
+      "link": "https://www.rollingstone.com/music/music-news/trump-pardons-anuel-aa-gun-possession-charge-1235670431/",
+      "outlet": "Rolling Stone",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "The Puerto Rican artist previously appeared at a rally for Trump and supported his run for a second term"
+    },
+    {
+      "headline": "Usher & Chris Brown’s R&B Tour: All of the Surprise Guests So Far",
+      "link": "https://www.billboard.com/lists/usher-chris-brown-rb-tour-guests/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "The North American trek kicked off in Denver on June 26."
+    },
+    {
+      "headline": "How Producer Alenoise Is Bridging J-Pop and Latin Music: Unbound Japan Interview",
+      "link": "https://www.billboard.com/music/music-news/alenoise-interview-bridging-j-pop-latin-music-unbound-japan-1236396171/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "This installment of Unbound Japan features Alenoise, a Colombian producer and songwriter based in Tokyo."
+    },
+    {
+      "headline": "In Canada: Billboard Canada Women in Music & 40 Under 40 Celebrations Draw Major Industry Players",
+      "link": "https://www.billboard.com/pro/billboard-canada-women-in-music-40-under-40-event-recaps/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "Also this week: A Finneas cover leads to a big streaming surge for Feist's \"My Moon My Man.\""
+    },
+    {
+      "headline": "Suge Knight Says ‘Hip-Hop Would’ve Been Better as a Whole’ If ‘Tupac Tapes’ Aired in 1996: ‘It Would’ve Forced Us to Sit Down as Men’",
+      "link": "https://www.billboard.com/music/rb-hip-hop/suge-knight-tupac-tapes-angie-martinez-diddy-biggie-1236396124/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "The former Death Row boss claims he would've been open to meeting with Diddy and Biggie."
+    },
+    {
+      "headline": "Billie Holiday and Anuel AA Pardoned by President Trump",
+      "link": "https://www.billboard.com/pro/billie-holiday-anuel-aa-pardoned-president-donald-trump/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-05",
+      "summary": "The two artists were included on a list of more than 60 clemency grants issued by the president this week."
+    },
+    {
+      "headline": "Fernandes needs to show calmness and manners with officials - Pochettino",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6jd7jvv0k31o",
       "outlet": "BBC Sport",
       "category": "Football",
       "date": "2026-12-04",
-      "summary": "After every round of Premier League matches this season, Troy Deeney gives us his team of the week. Do you agree with his choices?"
+      "summary": "Manchester United manager Mauricio Pochettino calls on captain Bruno Fernandes to improve his manners and have some empathy with officials."
     },
     {
-      "headline": "Premier League: 10 things to look out for this weekend",
-      "link": "https://www.theguardian.com/football/2026/dec/04/premier-league-10-things-to-look-out-for-this-weekend",
+      "headline": "MK Dons beat League One rivals Wycombe to reach FA Cup third round",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cjx2rx365g73o",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Ben Wiles and Aaron Collins score as MK Dons beat fellow League One side Wycombe Wanderers 2-0 in the second round of the FA Cup."
+    },
+    {
+      "headline": "Saudi official Alalshikh to revive interest in Derby takeover",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6kgv15pvlddo",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Saudi Arabia government official Turki Alalshikh prepares to revive his interest in completing a takeover of Championship side Derby County."
+    },
+    {
+      "headline": "'No plans' to loan out teenager Dowman - Arteta",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6pw4ng7kg15o",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Arsenal manager Mikel Arteta says \"there are no plans to do that\" when asked if the Premier League champions were looking to loan out teenage midfielder Max Dowman in the January transfer window."
+    },
+    {
+      "headline": "The quickest FA Cup goal that will never be watched again",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6z0knpdzvpyo",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Gareth Morris holds a special place in FA Cup folklore after scoring what is believed to be the quickest goal ever scored in the competition."
+    },
+    {
+      "headline": "Manchester United should be relegated. It would be good for football and good for the world | Barney Ronay",
+      "link": "https://www.theguardian.com/football/2026/dec/04/manchester-united-premier-league-relegation-glazers-pochettino",
       "outlet": "The Guardian",
       "category": "Football",
       "date": "2026-12-04",
-      "summary": "Alonso should unleash Estêvão, Bamford reveals ‘toxic’ Leeds lockout and will Everton’s wide men create a goal? Xabi Alonso was saved by a player who has struggled to earn his trust this season. It…"
+      "summary": "The club is just an idea that used to feel irresistible. In reality it’s only there as long as anyone cares enough to make it work Are Manchester United in a relegation battle? Are they though?…"
     },
     {
-      "headline": "USL seeking new ownership for Spokane Velocity amid club’s recent financial crisis",
-      "link": "https://www.cbssports.com/soccer/news/usl-seeking-new-ownership-for-spokane-velocity-amid-recent-financial-crisis/",
+      "headline": "Xabi Alonso struggles to silence critics before Chelsea’s key Liverpool test",
+      "link": "https://www.theguardian.com/football/2026/dec/04/chelsea-coach-xabi-alonso-critics-liverpool-premier-league",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Leaky defence and lack of tactical clarity have led to coach’s reputation waning since arrival at Stamford Bridge It is too simplistic to assume that two minutes changed everything for Xabi Alonso…"
+    },
+    {
+      "headline": "European football: Bayern scrape past Paderborn as Bologna hand Roma first defeat",
+      "link": "https://www.theguardian.com/football/2026/dec/04/european-football-bayern-munich-paderborn-bologna-roma-psg",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Olise strike helps Bayern reclaim top spot in Bundesliga Pobega earns Bologna 1-0 win against Roma in Serie A Bayern Munich scraped past promoted Paderborn 1-0 on Friday to ⁠reclaim top spot in the…"
+    },
+    {
+      "headline": "How Lucy Bronze uses gadgets and grit to set gold standard before 150th England cap",
+      "link": "https://www.theguardian.com/football/2026/dec/04/lucy-bronze-special-150th-england-cap",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Sarina Wiegman praised ‘a special person and special player’ as the Lionesses prepare to face Ukraine at Wembley Listening to Lucy Bronze discuss her enthusiasm for ice baths, oxygen chambers and…"
+    },
+    {
+      "headline": "Sunderland in choppy waters as Jaissle eyes ‘big chance’ to end Newcastle’s wait",
+      "link": "https://www.theguardian.com/football/2026/dec/04/newcastle-sunderland-regis-le-bris-matthias-jaissle-premier-league",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "The Magpies have not won a league Tyne-Wear derby since 2011 but will be favourites when they host Le Bris’s injury-hit side After spending much of his life based within a long goal-kick of…"
+    },
+    {
+      "headline": "McKenna retains middleweight title with ease as Aleksejevs tweaks shoulder",
+      "link": "https://www.skysports.com/boxing/news/12040/13619958/aaron-mckenna-retains-ibf-middleweight-title-with-ease-after-jevgenijs-aleksejevs-tweaks-shoulder-early-on-in-riyadh",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Aaron McKenna made a successful first defence of the IBF middleweight title as potential future opponent Denzel Bentley watched on in the Sky Sports studio."
+    },
+    {
+      "headline": "Sheffield United 1-1 West Ham highlights",
+      "link": "https://www.skysports.com/football/sheffield-united-vs-west-ham-united/live/560722",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": ""
+    },
+    {
+      "headline": "Trump holds off improved O’Sullivan to reach UK semi-finals",
+      "link": "https://www.skysports.com/snooker/news/12040/13619903/uk-championship-judd-trump-edges-much-improved-ronnie-osullivan-to-book-semi-final-clash-with-chang-bingyu",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Judd Trump edged a much-improved Ronnie O'Sullivan 6-4 to make the semi-finals of the UK Championship in York."
+    },
+    {
+      "headline": "NFL investigating Hurts' medical care after blood clot diagnosis",
+      "link": "https://www.skysports.com/nfl/news/12040/13620026/jalen-hurts-nfl-and-players-union-launch-investigation-into-handling-of-quarterbacks-blood-clot-diagnosis",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "The NFL and NFL Players Association (NFLPA) are officially launching an independent investigation into the Philadelphia Eagles' handling of Jalen Hurts' blood clot diagnosis."
+    },
+    {
+      "headline": "Woods remains last on day two of PGA Tour return",
+      "link": "https://www.skysports.com/golf/news/12040/13620008/pga-tour-tiger-woods-remains-last-on-day-two-of-hero-world-championship-as-scottie-scheffler-matt-fitzpatrick-chase-lead",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Tiger Woods showed signs of improvement in the second round of the Hero World Challenge but remains at the bottom of the leaderboard after carding a three-over-par 75 on Friday."
+    },
+    {
+      "headline": "Wilfried Nancy joins LAFC as head coach in return to MLS",
+      "link": "https://www.cbssports.com/soccer/news/wilfried-nancy-joins-lafc-as-head-coach-in-return-to-mls/",
       "outlet": "CBS Sports",
       "category": "Football",
       "date": "2026-12-04",
-      "summary": "The league is working to replace ownership group Aequus Sports after missed player paychecks, lapsed health insurance and mounting financial troubles raised questions about the club's future"
+      "summary": "The former Montreal and Columbus boss is back in MLS after an unsuccessful stint at Celtic"
     },
     {
-      "headline": "Bitcoin hits two-year low over AI encryption fears",
-      "link": "https://www.bbc.co.uk/news/articles/cw5y12262y5no",
+      "headline": "Arsenal heavily featured in FIFPRO player workload report ahead of North London Derby against Tottenham",
+      "link": "https://www.cbssports.com/soccer/news/arsenal-fifpro-player-workload-report-north-london-derby-tottenham/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Manager Mikel Arteta acknowledged the club is making an improved effort to keep players fresh over the long campaign"
+    },
+    {
+      "headline": "How to watch Serie A: Frosinone host Inter on Saturday; AC Milan to face Parma at San Siro",
+      "link": "https://www.cbssports.com/soccer/news/how-to-watch-serie-a-frosinone-inter-ac-milan-parma-at-san-siro/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Elsewhere, league leaders Lazio host Atalanta"
+    },
+    {
+      "headline": "Frosinone's rise explained: Newly promoted club exceeding expectations ahead of Saturday's showdown with Inter",
+      "link": "https://www.cbssports.com/soccer/news/frosinones-rise-explained-newly-promoted-club-exceeding-expectations-ahead-of-saturdays-showdown-with-inter/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "Massimiliano Alvini's will host Inter on Saturday"
+    },
+    {
+      "headline": "Reports: Ex-Stars coach McCarthy intensifies war against FKF at Fifa",
+      "link": "https://capitalfm.africa/reports-ex-stars-coach-mccarthy-intensifies-war-against-fkf-at-fifa/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Football",
+      "date": "2026-12-04",
+      "summary": "NAIROBI, Kenya, December 4, 2026 – Immediate former Harambee Stars coach Benni McCarthy seems to have made good on his vow to give no rest to Football Kenya Federation (FKF),…"
+    },
+    {
+      "headline": "Nvidia shares tumble and US markets slide on ongoing AI concerns",
+      "link": "https://www.bbc.co.uk/news/articles/cqgm340l8x41o",
       "outlet": "BBC News",
       "category": "Technology",
       "date": "2026-12-04",
-      "summary": "Some of the world's biggest tech firms have urged organisations to update their encryption systems."
+      "summary": "Several key issues in the tech and AI were weighing on investors, driving down key AI shares and broader US markets."
     },
     {
-      "headline": "Why people see totally different social media comments",
-      "link": "https://www.bbc.co.uk/news/articles/cwn70dlxn31vo",
+      "headline": "Tech giants agree to 10 rules for AI development after meeting with the King",
+      "link": "https://www.bbc.co.uk/news/articles/cq4gnw481y3mo",
       "outlet": "BBC News",
       "category": "Technology",
       "date": "2026-12-04",
-      "summary": "Why do Facebook and Instagram show different comments to different people and does it matter?"
+      "summary": "The Dumfries House Principles focus on responsibility and human-centred AI after meeting with tech leaders."
     },
     {
-      "headline": "Tesla shareholders lavish praise on Elon Musk and his robots — and avoid SpaceX merger talks",
-      "link": "https://www.theverge.com/transportation/1049833/tesla-shareholder-meeting-spacex-merger-silence",
+      "headline": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
+      "link": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo",
+      "outlet": "BBC News",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "The Nvidia boss faced an intense grilling from US lawmakers over AI chip smuggling, his affair with an alleged Chinese spy and national security concerns."
+    },
+    {
+      "headline": "Game companies told to do more to protect children from loot boxes",
+      "link": "https://www.bbc.co.uk/news/articles/cq98xjre6jeno",
+      "outlet": "BBC News",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "The government says agreements with game companies are not working, but stops short of legislation."
+    },
+    {
+      "headline": "Chamberlain is giving itself a permanent license to your data and may use it to train AI",
+      "link": "https://www.theverge.com/tech/1050757/chamberlain-garage-door-smart-home-camera-tos-terms-service-train-ai-license",
       "outlet": "The Verge",
       "category": "Technology",
       "date": "2026-12-04",
-      "summary": "At Tesla's annual meeting in Austin on Thursday, shareholders spent 90 minutes fawning over Elon Musk's sci-fi roadmap - robotaxis, humanoid armies, and an \"abundant\" future - while dutifully…"
+      "summary": "Chamberlain Group, the company behind the vast majority of garage door openers in the United States through its LiftMaster, MyQ, and Chamberlain brands, seems to be giving itself the right to reach…"
     },
     {
-      "headline": "T. Rowe Price raises $880M for late-stage startups",
-      "link": "https://techcrunch.com/2026/12/03/t-rowe-price-raises-880m-for-late-stage-startups/",
+      "headline": "TSMC breaks ground on fifth Arizona chipmaking plant",
+      "link": "https://www.theverge.com/gadgets/1050784/tsmc-us-chipmaking-groundbreaking-3nm",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Taiwan Semiconductor Manufacturing Company (TSMC) broke ground on its fifth chipmaking facility in Arizona on Friday, CNBC and the Associated Press report. President Donald Trump joined major tech…"
+    },
+    {
+      "headline": "Drugs aren’t good for everyone",
+      "link": "https://www.theverge.com/tldr/1050779/dare-for-adults",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "You know, I had been hoping that someone else would write this, but it's been long enough and the field of journalism has contracted enough that it has occurred to me that I may be one of the few…"
+    },
+    {
+      "headline": "Ex-NASA contractor admits he tried to sell a stolen rover wheel on Facebook",
+      "link": "https://www.theverge.com/science/1050754/nasa-viper-moon-rover-stolen-wheel-facebook",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Former NASA contractor Christopher Garcia pleaded guilty to theft of government property on Wednesday after stealing a rover wheel worth over $40,000, according to the US Attorney's Office for the…"
+    },
+    {
+      "headline": "The Verge’s 2026 holiday gift guide",
+      "link": "https://www.theverge.com/gadgets/1026041/holiday-gift-guide-2026",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Gift-giving isn't just about grabbing something solid under a determined spending limit. It's an expression of love, a way to show someone how well you really know them. That doesn't mean you have to…"
+    },
+    {
+      "headline": "Yo is back to remind us of a time when the internet was fun",
+      "link": "https://techcrunch.com/2026/12/04/yo-is-back-to-remind-us-of-a-time-when-the-internet-was-fun/",
       "outlet": "TechCrunch",
       "category": "Technology",
       "date": "2026-12-04",
-      "summary": "T. Rowe Price, the 89-year-old firm best known for mutual funds, just raised about $880 million to buy into big startups like Anthropic and Databricks before they go public."
+      "summary": "Yo, the once-viral one-word messenger from 2014 gets a modern reboot with end-to-end encryption, widgets, and more."
     },
     {
-      "headline": "Nvidia CEO Jensen Huang’s credibility takes a beating in the Senate",
-      "link": "https://techcrunch.com/2026/12/03/nvidia-ceo-jensen-huangs-credibility-takes-a-beating-in-the-senate/",
+      "headline": "TSMC adds $100B to Arizona factory because everyone is thirsty for chips",
+      "link": "https://techcrunch.com/2026/12/04/tsmc-adds-100b-to-arizona-factory-because-everyone-is-thirsty-for-chips/",
       "outlet": "TechCrunch",
       "category": "Technology",
       "date": "2026-12-04",
-      "summary": "Senators from both parties challenged Nvidia CEO Jensen Huang’s credibility, pressing him on chip smuggling to China, his relationship with Trump, and his affair with a former Megaspeed executive."
+      "summary": "You want chips? TSMC is going to pour another $100 billion into its new Arizona chip factory."
     },
     {
-      "headline": "Jensen Huang lied to Congress and should be prosecuted, Warren says",
-      "link": "https://techcrunch.com/2026/12/03/jensen-huang-lied-to-congress-and-should-be-prosecuted-warren-says/",
+      "headline": "OpenAI is restricting its independent evaluators, Apollo Research exec says",
+      "link": "https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/",
       "outlet": "TechCrunch",
       "category": "Technology",
       "date": "2026-12-04",
-      "summary": "The Senate Banking Committee's top Democrat said she would talk with colleagues about referring Huang to the Justice Department for possible criminal prosecution."
+      "summary": "OpenAI's pilot for hosting independent evaluators in its lab is already running into complaints."
+    },
+    {
+      "headline": "California to chatbot-weary customers: Starting in 2027, you can demand a human agent",
+      "link": "https://arstechnica.com/tech-policy/2026/12/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent/",
+      "outlet": "Ars Technica",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Large companies must offer a real person within 15 minutes or schedule a call."
+    },
+    {
+      "headline": "Canadian moron enrages LA Fire Department, gets nabbed by ICE after social media stunt",
+      "link": "https://arstechnica.com/tech-policy/2026/12/canadian-moron-enrages-la-fire-department-gets-nabbed-by-ice-after-social-media-stunt/",
+      "outlet": "Ars Technica",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "LA used 100+ people and 2 helicopters in search for man."
+    },
+    {
+      "headline": "“Unbelievable”: Jensen Huang’s biggest stumbles at the Senate hearing",
+      "link": "https://arstechnica.com/tech-policy/2026/12/10-times-nvidias-jensen-huang-looked-dumb-during-senate-hearing/",
+      "outlet": "Ars Technica",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Jensen Huang wants to believe Nvidia did nothing wrong."
+    },
+    {
+      "headline": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
+      "link": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
+      "outlet": "Ars Technica",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Co-founder’s lawsuit accuses Foundation’s CEO of being a “serial fraudster.”"
+    },
+    {
+      "headline": "Chrome will stop trusting popular HTTPS certificates in March",
+      "link": "https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/",
+      "outlet": "Ars Technica",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Google is suddenly hitting the gas on post-quantum HTTPS."
+    },
+    {
+      "headline": "Jensen Huang’s Testimony Was an Embarrassment",
+      "link": "https://www.wired.com/story/jensen-huangs-testimony-was-an-embarrassment/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "The reinstated Nvidia CEO came across as unrepentant, testy, and naive in congressional hearings this week. It’s time for him to go."
+    },
+    {
+      "headline": "Uncrustables Is the Nvidia of Snacks",
+      "link": "https://www.wired.com/story/uncrustables-is-the-nvidia-of-snacks/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "The popular Smucker’s pocket sandwich got a surprise shoutout during Jensen Huang’s congressional testimony. It makes more sense than you might think."
+    },
+    {
+      "headline": "Researchers Posed as Insecure Teen Boys on TikTok. They Were Flooded With Looksmaxxing Content",
+      "link": "https://www.wired.com/story/researchers-posed-as-insecure-teen-boys-on-tiktok-they-were-flooded-with-looksmaxxing-content/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "Thirteen-year-old boys with body anxiety are funneled into “rabbit holes of suicide and self-harm content,” according to a report from the Center for Countering Digital Harm."
+    },
+    {
+      "headline": "4 Best Alexa Speakers (2026): Echo Dot Max, Echo Show 11",
+      "link": "https://www.wired.com/gallery/best-alexa-and-amazon-echo-speakers/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2026-12-04",
+      "summary": "I’ve rounded up the best smart speakers that let you talk to Alexa, from the popular Echo Dot to the new Echo Time."
+    },
+    {
+      "headline": "Cliff Richard becomes oldest man to have a UK No 1 album: ‘I’m definitely not stopping here’",
+      "link": "https://www.theguardian.com/music/2026/dec/04/cliff-richard-becomes-oldest-man-to-have-a-uk-no-1-album-im-definitely-not-stopping-here",
+      "outlet": "The Guardian",
+      "category": "Music",
+      "date": "2026-12-04",
+      "summary": "Richard returns to the top with 48th studio album Only Number Ones, featuring covers of artists including the Beatles and Harry Styles Sixty-eight years since he first hit the UK charts, Cliff…"
+    },
+    {
+      "headline": "Masked and masterful, Liverpool rapper EsDeeKid deserves every inch of his hype",
+      "link": "https://www.theguardian.com/music/2026/dec/04/esdeekid-review-wembley-arena-london",
+      "outlet": "The Guardian",
+      "category": "Music",
+      "date": "2026-12-04",
+      "summary": "OVO Arena Wembley, London He may have rocketed to fame thanks to a remix with Timothée Chalamet, but EsDeeKid stands on his own two feet in this intense, roiling show Arena-wide mosh pits, an army of…"
+    },
+    {
+      "headline": "The week’s best new tracks and the act you need to know: Solana’s boundary-stretching Nigerian pop",
+      "link": "https://www.theguardian.com/music/2026/dec/04/the-weeks-best-new-tracks-and-the-act-you-need-to-know-solanas-boundary-stretching-nigerian-pop",
+      "outlet": "The Guardian",
+      "category": "Music",
+      "date": "2026-12-04",
+      "summary": "Initially rebuffed as uncommercial, her distinctive blend of chants and hooky synth riffs has seen her declared the mother of YoruPop, winning fans including SZA and Doechii From Lagos, Nigeria…"
+    },
+    {
+      "headline": "‘We must have been so off our tits!’ How history’s hippest Christmas album ended up a flop – except for one eternal classic",
+      "link": "https://www.theguardian.com/music/2026/dec/04/hippest-christmas-album-flop-ze-records",
+      "outlet": "The Guardian",
+      "category": "Music",
+      "date": "2026-12-04",
+      "summary": "In 1981, New York label Ze Records wrangled fringe acts including Suicide and Kid Creole for an original holiday compilation that made almost no one rich. The key players recall their ‘perverse joke’…"
     },
     {
       "headline": "Slayyyter: Worst Man in America review – 2026’s big breakout star transcends her trademark trash-pop",
@@ -91,196 +498,268 @@
       "summary": "(Columbia) After years in pop’s dumper, Slayyyter finally broke through with the frenzied, furious Worst Girl in America. This great ‘brother’ album finds a target for her rage – and suggests she has…"
     },
     {
-      "headline": "Today’s Wordle answer and hints for #1994 on December 4",
-      "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
+      "headline": "Noel Gallagher’s handwritten Oasis lyric sheets go up for sale",
+      "link": "https://www.nme.com/news/music/noel-gallaghers-handwritten-oasis-lyric-sheets-go-up-for-sale-3977829",
       "outlet": "NME",
       "category": "Music",
       "date": "2026-12-04",
-      "summary": "There's no need to lose your streak - here's the 'Wordle' answer for today The post Today’s Wordle answer and hints for #1994 on December 4 appeared first on NME ."
+      "summary": "Manuscripts for ‘Don’t Look Back In Anger’, ‘Champagne Supernova’ and more are available for up to £18,500 The post Noel Gallagher’s handwritten Oasis lyric sheets go up for sale appeared first on…"
     },
     {
-      "headline": "Slayyyter – ‘Wor$t Man In America’ review: a glittering, bruised, second act",
-      "link": "https://www.nme.com/reviews/album/slayyyter-worst-man-in-america-review-3977350",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "Trading self-destruction for melancholic release, the ‘Wor$t Girl In America’ companion shows Slayyyter has more than one viral moment in her The post Slayyyter – ‘Wor$t Man In America’ review: a…"
-    },
-    {
-      "headline": "‘Connections’ answers and hints for today, December 4",
-      "link": "https://www.nme.com/guides/gaming-guides/connections-answers-hints-groups-today-3557066",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "Here are hints, groups and answers for 'Connections' #1272 The post ‘Connections’ answers and hints for today, December 4 appeared first on NME ."
-    },
-    {
-      "headline": "Globle answer today – here’s the answer and hints for December 4",
-      "link": "https://www.nme.com/guides/gaming-guides/globle-hint-answer-today-3213991",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "Where in the world? The post Globle answer today – here’s the answer and hints for December 4 appeared first on NME ."
-    },
-    {
-      "headline": "Framed answer today – here’s the solution for December 4",
-      "link": "https://www.nme.com/guides/gaming-guides/framed-answer-today-3192186",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "You’ve been framed The post Framed answer today – here’s the solution for December 4 appeared first on NME ."
-    },
-    {
-      "headline": "Lana Del Rey Presents “Calico Christmas”",
-      "link": "https://pitchfork.com/story/lana-del-rey-presents-calico-christmas/",
+      "headline": "You Can Now Watch an Adrianne Lenker Concert Film on YouTube",
+      "link": "https://pitchfork.com/story/you-can-now-watch-an-adrianne-lenker-concert-film-on-youtube/",
       "outlet": "Pitchfork",
       "category": "Music",
       "date": "2026-12-04",
-      "summary": "“This is the most festive way of celebrating our albums being finished!”"
+      "summary": "Live at Revolution Hall was shot at the same Portland concerts where Lenker recorded her 2025 live album"
     },
     {
-      "headline": "Listen to Two New Burial Songs",
-      "link": "https://pitchfork.com/story/listen-to-two-new-burial-songs/",
+      "headline": "Watch Carly Rae Jepsen Attempt to Play GTA VI",
+      "link": "https://pitchfork.com/story/watch-carly-rae-jepsen-attempt-to-play-gta-vi/",
       "outlet": "Pitchfork",
       "category": "Music",
       "date": "2026-12-04",
-      "summary": "His latest two-tracker “Shy Occult/Laters” is out now"
+      "summary": "“I only killed one person!”"
     },
     {
-      "headline": "Druski Surprise Drops Soundtrack for Comedy Series ‘Collect and Praise’",
-      "link": "https://www.rollingstone.com/music/music-news/druski-comedy-series-collect-and-praise-soundtrack-1235669759/",
+      "headline": "What Happened at Pitchfork’s Zine Launch With Tinashe",
+      "link": "https://pitchfork.com/story/what-happened-at-pitchforks-zine-launch-with-tinashe/",
+      "outlet": "Pitchfork",
+      "category": "Music",
+      "date": "2026-12-04",
+      "summary": "At Rough Trade Below, our newly crowned Artist of the Year brought us under the hood of Popstar with writer Kiana Mickles"
+    },
+    {
+      "headline": "Damon Albarn Shares Two Songs From the Artificial Soundtrack",
+      "link": "https://pitchfork.com/story/damon-albarn-shares-two-songs-from-the-artificial-soundtrack/",
+      "outlet": "Pitchfork",
+      "category": "Music",
+      "date": "2026-12-04",
+      "summary": "The full project for Luca Guadagnino’s next film is out in January"
+    },
+    {
+      "headline": "The Distillers Unveil First Album in 24 Years",
+      "link": "https://pitchfork.com/story/the-distillers-unveil-first-album-in-24-years/",
+      "outlet": "Pitchfork",
+      "category": "Music",
+      "date": "2026-12-04",
+      "summary": "Joining 2026’s roster of unexpected comebacks, Brody Dalle’s punk band will release Prey on February 12"
+    },
+    {
+      "headline": "Trump Posthumously Pardons Billie Holiday for Drug Conviction Nearly 70 Years After Singer’s Death",
+      "link": "https://www.rollingstone.com/music/music-news/trump-pardons-billie-holiday-posthumously-1235670412/",
       "outlet": "Rolling Stone",
       "category": "Music",
       "date": "2026-12-04",
-      "summary": "The album features Kirk Franklin, Fridayy, Belly Gang Kushington, Jac Ross, Mike Epps, and more"
+      "summary": "Holiday was performing in Philadelphia in 1947 when federal authorities burst through her hotel room in a raid"
     },
     {
-      "headline": "Lana Del Rey Spreads the Holiday Cheer With ‘Calico Christmas’",
-      "link": "https://www.rollingstone.com/music/music-news/lana-del-rey-calico-christmas-1235667062/",
+      "headline": "Bad Bunny Wins Again, Judge Upholds Ruling to Gut Lawsuit Targeting Reggaeton Songs",
+      "link": "https://www.rollingstone.com/music/music-news/bad-bunny-drake-daddy-yankee-fish-market-reggaeton-ruling-1235670265/",
       "outlet": "Rolling Stone",
       "category": "Music",
       "date": "2026-12-04",
-      "summary": "\"This is the most festive way of celebrating our albums being finished!\" singer-songwriter says of upcoming dual album release"
+      "summary": "\"We're just very relieved the judge saw it our way,\" Bad Bunny's lawyer Kenneth D. Freundlich told Rolling Stone as he left the hearing Friday"
     },
     {
-      "headline": "Cardi B’s War With Jamaican Festival Organizer Escalates With $10 Million Lawsuit",
-      "link": "https://www.rollingstone.com/music/music-news/cardi-b-jamaican-festival-organizer-lawsuit-1235669733/",
+      "headline": "Johnny Cash Estate Settles Lawsuit With Coca-Cola Over Soundalike Ad",
+      "link": "https://www.rollingstone.com/music/music-news/johnny-cash-estate-settles-coca-cola-lawsuit-soundalike-ad-1235670299/",
       "outlet": "Rolling Stone",
       "category": "Music",
       "date": "2026-12-04",
-      "summary": "Cardi dared the company behind BZR WKND Jamaica to sue her, and it did"
+      "summary": "Country legend's estate and soda makers reach agreement over a year after lawsuit brought forth by the ELVIS Act"
     },
     {
-      "headline": "BLACKPINK’s Lisa Has a New Blind Box Collection With Bratz That Includes an Ultra-Rare Variation: Shop Here",
-      "link": "https://www.billboard.com/culture/product-recommendations/blackpink-lisa-bratz-bag-charm-blind-box-shop-online-1236391656/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "With these collectibles already selling by the thousands, shop the Bratziez x Lisa Seriez now for a chance to snag the ultra-rare fluffy white edition."
-    },
-    {
-      "headline": "Slayyyter, Don Toliver, LISA & More: New Music Friday Guide",
-      "link": "https://www.billboard.com/music/music-news/slayyyter-don-toliver-lisa-new-music-friday-guide-1236394031/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "Check out the must-hear releases of the week."
-    },
-    {
-      "headline": "LISA Releases Surprise Holiday Single ‘Christmas Came Early’: Stream It Now",
-      "link": "https://www.billboard.com/music/pop/lisa-christmas-came-early-holiday-single-stream-1236394835/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "The BLACKPINK member debuted the track as an unannounced encore on the closing night of her Las Vegas residency."
-    },
-    {
-      "headline": "Slayyyter’s ‘Wor$t Man in America’: All 9 Tracks Ranked",
-      "link": "https://www.billboard.com/lists/slayyyter-wort-man-in-america-best-songs-ranked/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "Billboard takes a look at the new \"brother album\" to Slayyyter's 2026 breakout set 'Wor$t Girl in America.'"
-    },
-    {
-      "headline": "Slayyyter Suits Up for ‘Wor$t Man in America’: Stream It Now",
-      "link": "https://www.billboard.com/music/music-news/slayyyter-wort-man-in-america-is-here-listen-1236394511/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-04",
-      "summary": "The LP serves as a \"brother album\" to the star's breakthrough album Wor$t Girl in America ."
-    },
-    {
-      "headline": "‘We needed to do something with our hands, with our grief’: thousands work together to bring light back to Bondi",
-      "link": "https://www.theguardian.com/culture/2026/dec/04/we-needed-to-do-something-with-our-hands-with-our-grief-thousands-work-together-to-bring-light-back-to-bondi-ntwnfb",
+      "headline": "Ethereal figures: the photography of Lilli Waters – in pictures",
+      "link": "https://www.theguardian.com/artanddesign/gallery/2026/dec/05/lilli-waters-photography-ethereal-figures-in-pictures",
       "outlet": "The Guardian",
       "category": "Arts",
       "date": "2026-12-04",
-      "summary": "One year on from the Bondi massacre, rows of handmade clay pots will glow at Archer Park in a project that offered solace to a devastated community Get our weekend culture and lifestyle email On 14…"
+      "summary": "Australian photographic artist Lilli Waters ’ work explores the relationship between the female body, mythology and the elemental forces that shape our world. Her exhibition, Physis: Elemental Bodies…"
     },
     {
-      "headline": "Missing the Maddison X-factor - tinkerman De Zerbi struggles for Spurs fix",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c623jrn9k9gjo",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Seeking a response after a poor first half against Fulham, Spurs manager Roberto de Zerbi made a triple substitution and changed his formation. Unfortunately for him, the man he really needed was in…"
-    },
-    {
-      "headline": "Bergvall rescues a point for Spurs against Fulham",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c6ly5exzvnpzo",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "In-form striker Rodrigo Muniz gives Fulham the lead in the first half, before three changes at the break by Roberto De Zerbi inspire Spurs to fight back for a draw through Lukas Bergvall's deflected…"
-    },
-    {
-      "headline": "A bad month for VAR - but has it actually got worse?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cklyew1d45xjo",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "It has been a month of VAR controversy in the Premier League, topped by the Viktor Gyokeres saga. Is it getting worse?"
-    },
-    {
-      "headline": "Liverpool opener included mistake, Pro Ref tells Sunderland",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cqd01y7zvdp1o",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Sunderland say Pro Ref has admitted there was a \"mistake\" in the build-up to Liverpool's opening goal in the Black Cats' 2-1 defeat at Anfield."
-    },
-    {
-      "headline": "Bergvall’s slice of luck salvages point for Tottenham against wasteful Fulham",
-      "link": "https://www.theguardian.com/football/2026/dec/03/tottenham-fulham-premier-league-match-report",
+      "headline": "Full Throttle: the National Gallery’s blockbuster car show is subversive, transgressive and queer",
+      "link": "https://www.theguardian.com/artanddesign/ng-interactive/2026/dec/05/full-throttle-canberra-national-gallery-blockbuster-car-show-is-subversive-transgressive-and-queer",
       "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Tottenham’s level remains difficult to judge. They are showing more fight under Roberto de Zerbi and the European places are within reach. On the other hand Spurs are not flowing in attack, are yet…"
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Featuring Tracey Moffatt and Pipilotti Rist, Canberra’s major summer exhibition is surreal and sometimes disturbing – and most powerful when it gets personal “People think I love cars,” Australian…"
     },
     {
-      "headline": "Senior Fifa executive raised concerns about Gianni Infantino tax arrangement",
-      "link": "https://www.theguardian.com/football/2026/dec/03/senior-fifa-executive-concerns-gianni-infantino-tax-arrangement",
+      "headline": "The week around the world in 20 pictures",
+      "link": "https://www.theguardian.com/artanddesign/gallery/2026/dec/04/week-around-the-world-in-20-pictures",
       "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "‘Uncomfortable’ with Fifa paying president’s $4m US bill Email reveals disquiet of Fifa’s then No 3, Kevin Lamour Fifa’s third-in-command expressed serious concerns about Gianni Infantino’s tax…"
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Flooding in Gaza, Russian strikes in Kyiv, the general election in Spain and Carlos Alcaraz in the Davis Cup – the past seven days as captured by the world’s leading photojournalists Warning: this…"
     },
     {
-      "headline": "Pro Ref tells Manchester City penalty claim at Arsenal should have been reviewed",
-      "link": "https://www.theguardian.com/football/2026/dec/03/pro-ref-manchester-city-penalty-claim-reviewed-gyokeres-var",
+      "headline": "Gallery’s Gaza disclaimer ‘outrageous and unnecessary’, says Nan Goldin",
+      "link": "https://www.theguardian.com/artanddesign/2026/dec/04/disclaimer-about-gaza-film-hayward-gallery-nan-goldin-southbank-centre",
       "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "No apology to City in relation to their five complaints Forest unhappy; Sunderland ‘sad’ over Pro Ref decisions Pro Ref has told Manchester City the video assistant referee decision not…"
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Artist condemns decision to place notice beside her film at Hayward Gallery exhibition in London Nan Goldin has described the Southbank Centre’s decision to place a political disclaimer beside her…"
     },
     {
-      "headline": "‘Mauricio has a huge personality’: former players on excelling under Pochettino",
-      "link": "https://www.theguardian.com/football/2026/dec/03/mauricio-pochettino-personality-former-players-manchester-united",
+      "headline": "Shocking Baselitz, gin-bingeing Gilbert and George and a dog-faced dust storm – the week in art",
+      "link": "https://www.theguardian.com/artanddesign/2026/dec/04/georg-baselitz-gilbert-and-george-ally-fallon-the-week-in-art",
       "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Former charges at Espanyol and Spurs say Argentinian can succeed at Manchester United if the squad embrace his methods Mauricio Pochettino is doing what he can to mould Manchester United’s players in…"
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Masterpieces from Georg Baselitz, a tipsy session with the two living sculptures and a dangerous hound in the sky – all in your weekly dispatch Ally Fallon: The Shape of a Room The youngest ever…"
+    },
+    {
+      "headline": "Pioneer Works Faces Backlash After Hosting Palantir Holiday Party",
+      "link": "https://www.artnews.com/art-news/news/pioneer-works-palantir-holiday-party-controversy-1234809225/",
+      "outlet": "ARTnews",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "A part-time worker has reportedly resigned in protest, and some writers and high-profile cultural workers are criticizing the rental."
+    },
+    {
+      "headline": "Frédéric Rouzaud of Champagne House Maison Louis Roederer on Helping Emerging Artists Find Lasting Audiences",
+      "link": "https://www.artnews.com/art-news/news/art-week-nyc-maison-louis-roederer-champagne-frederic-rouzaud-patronage-1234809069/",
+      "outlet": "ARTnews",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Rouzard, the seventh generation of his family to lead the Roederer Champagne house, started the foundation in 2011."
+    },
+    {
+      "headline": "Masterworks Acquires Rally, Bringing Fractional Platform’s 100,000-Plus Users Into Art Business",
+      "link": "https://www.artnews.com/art-news/market/masterworks-acquires-rally-fractional-investment-company-1234809215/",
+      "outlet": "ARTnews",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Rally, one of the first fractional investing platforms, had planned to convert to a publicly traded fund."
+    },
+    {
+      "headline": "Judge Rules That Kennedy Center Can Close for Two Years for Renovations, a ‘Win’ for Trump",
+      "link": "https://www.artnews.com/art-news/news/kennedy-center-judge-rules-closure-two-years-trump-1234809229/",
+      "outlet": "ARTnews",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Donald Trump treated the closure as a \"BIG WIN.\""
+    },
+    {
+      "headline": "Art Scammer Turned FBI Informant Tried—Unsuccessfully—to Avoid His Own Sentencing Hearing",
+      "link": "https://www.artnews.com/art-news/news/leslie-roberts-warhol-art-crime-miami-skipped-sentencing-1234809216/",
+      "outlet": "ARTnews",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Leslie Roberts was sentenced to nearly four years in prison for selling more than $6 million in fake Warhols from his Miami gallery."
+    },
+    {
+      "headline": "Judge Allows Closure of Kennedy Center for Trump’s Renovation Plan",
+      "link": "https://www.nytimes.com/2026/12/04/arts/kennedy-center-closure-renovation-allowed.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "The center says shuttering the center’s main building is the best way to make necessary repairs. The president suggested they would not begin until his efforts were recognized."
+    },
+    {
+      "headline": "How Far Does a New Rockettes Dance Swing From the Norm?",
+      "link": "https://www.nytimes.com/2026/12/04/arts/dance/rockettes-ring-christmas-spectacular.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "After the departure of the Rockettes’ director, a spotlight fell on a new routine in the “Christmas Spectacular.” Our critic checked it out."
+    },
+    {
+      "headline": "The Real Reason Tom Cruise and ‘Digger’ Are Getting an Oscar Campaign",
+      "link": "https://www.nytimes.com/2026/12/04/movies/tom-cruise-digger-oscar.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "The film was considered a major flop, but Hollywood heavyweights have turned out to support it."
+    },
+    {
+      "headline": "10 Best Video Games of 2026: G.T.A. 6 and More",
+      "link": "https://www.nytimes.com/2026/12/04/arts/best-video-games-2026.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Many of the year’s standout games, including G.T.A. VI and Big Walk, are deeply concerned with relationships and what it means to find connection."
+    },
+    {
+      "headline": "How Amelia Dimoldenberg Reinvented the Celebrity Interview, and Why She’s Quitting",
+      "link": "https://www.nytimes.com/2026/12/04/arts/television/amelia-dimoldenberg-popcast-interview.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "The host and creator of the YouTube series that helped redefine the modern celebrity interview talks about ending the show after 12 years."
+    },
+    {
+      "headline": "Canada, Ireland, and Iceland name artists for the 2028 Venice Biennale.",
+      "link": "https://www.artsy.net/article/artsy-editorial-canada-ireland-iceland-artists-2028-venice-biennale",
+      "outlet": "Artsy",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Canada, Ireland, and Iceland have named the artists who will represent them at the 2028 Venice Biennale, the first wave of national pavilion announcements ahead of the 62nd International Art…"
+    },
+    {
+      "headline": "5 Standout Shows to See This December",
+      "link": "https://www.artsy.net/article/artsy-editorial-5-standout-december",
+      "outlet": "Artsy",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Suburban Sucralose, 2026 Jason DeMarte Rule Gallery In this monthly roundup, we spotlight five stellar exhibitions at small and rising galleries. Jason DeMarte “ Simbiotica ” Rule Gallery , Marfa…"
+    },
+    {
+      "headline": "Howardena Pindell and Julie Mehretu among Gold Awardees at the 2026 Art Basel Awards.",
+      "link": "https://www.artsy.net/article/artsy-editorial-howardena-pindell-julie-mehretu-gold-awardees-2026-art-basel-awards",
+      "outlet": "Artsy",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Artists Howardena Pindell , Julie Mehretu , and Precious Okoyomon are among the 11 Gold Awardees of the 2026 Art Basel Awards. The winners were announced at a ceremony hosted by Grammy Award–winning…"
+    },
+    {
+      "headline": "Mona Chalabi appointed New York City's first-ever public artist-in-residence at NYC Mayor's Office.",
+      "link": "https://www.artsy.net/article/artsy-editorial-mona-chalabi-appointed-new-york-city-s-first-ever-public-artist-in-residence-nyc-mayor-s-office",
+      "outlet": "Artsy",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Mayor Zohran Mamdani‘s office named Mona Chalabi , the Pulitzer Prize-winning artist and data journalist, as New York City‘s first-ever Public Artist-in-Residence on December 2nd. The role will be…"
+    },
+    {
+      "headline": "Celine Dion announces first UK concerts in eight years",
+      "link": "https://www.bbc.co.uk/news/articles/cm702lg869j1o",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "The Canadian superstar recently made an acclaimed comeback after health problems."
+    },
+    {
+      "headline": "BBC boss warns of 'real jeopardy' for UK media as licence fee decision looms",
+      "link": "https://www.bbc.co.uk/news/articles/cm5y1526nr29o",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "There has been a backlash against extending the TV licence to cover streaming services."
+    },
+    {
+      "headline": "Taylor Swift addresses why she has not released photos of her wedding dress",
+      "link": "https://www.bbc.co.uk/news/articles/c69vwx1rdx18o",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "\"I’ve never heard anyone angrily demand of Travis: 'Show us your tux from the wedding!' 'Let’s see! Let’s see it!'\" the pop megastar said."
+    },
+    {
+      "headline": "GB News loses legal challenge over £100,000 Ofcom fine",
+      "link": "https://www.bbc.co.uk/news/articles/cv0l3xd49n45o",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "A judge rejects its effort to argue it did not breach the broadcasting code with a show featuring just Rishi Sunak."
+    },
+    {
+      "headline": "Chris Hemsworth charged at by man at Avengers event",
+      "link": "https://www.bbc.co.uk/news/articles/ck9q8prpge2xo",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-04",
+      "summary": "Australian police have charged a 27-year-old with causing public nuisance."
     },
     {
       "headline": "Liverpool win late, Man United lose again: Premier League reaction",
@@ -297,486 +776,6 @@
       "category": "Football",
       "date": "2026-12-03",
       "summary": "null"
-    },
-    {
-      "headline": "Pochettino targets signings after making worst Man United start in 105 years",
-      "link": "https://www.espn.com/soccer/story/_/id/50668339/mauricio-pochettino-man-united-transfers-january-newcastle",
-      "outlet": "ESPN",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Mauricio Pochettino said he will tell the Manchester United hierarchy they must be \"clinical\" in the January transfer market after a third straight league loss."
-    },
-    {
-      "headline": "Over 500K Women's WC tickets sold Tuesday in new single-day record",
-      "link": "https://www.espn.com/soccer/story/_/id/50670151/500k-women-world-cup-tickets-single-day-record",
-      "outlet": "ESPN",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Fans bought more than 518,000 tickets for the 2027 Women's World Cup in Brazil within the first 24 hours of availability, setting a record for the highest single-day sales in the tournament's…"
-    },
-    {
-      "headline": "Flick eases Yamal injury fears after Barça star scores, exits in win over Atlético",
-      "link": "https://www.espn.com/soccer/story/_/id/50668020/lamine-yamal-injured-scoring-barcelona-atletico-madrid",
-      "outlet": "ESPN",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "After scoring and winning a penalty in the 2-1 win, Lamine Yamal was subbed off with muscle fatigue in what Flick called a \"precautionary change.\""
-    },
-    {
-      "headline": "Papers: Trio of Man Utd stars heading for Old Trafford exit in January",
-      "link": "https://www.skysports.com/football/news/12040/13619688/manchester-united-transfer-news-trio-of-stars-heading-for-old-trafford-exit-in-january-paper-talk",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "The top stories and transfer rumours from Friday's newspapers..."
-    },
-    {
-      "headline": "Spurs miss Maddison in draw with Fulham",
-      "link": "https://www.skysports.com/football/tottenham-hotspur-vs-fulham/report/559573",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Lucas Bergvall's deflected strike earned Spurs a 1-1 draw with Fulham on a night Roberto De Zerbi opted to rest key man James Maddison."
-    },
-    {
-      "headline": "Spurs 1-1 Fulham highlights & rate the players",
-      "link": "https://www.skysports.com/football/tottenham-hotspur-vs-fulham/live/559573",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": ""
-    },
-    {
-      "headline": "PL Predictions: How will your team fare this weekend?",
-      "link": "https://www.skysports.com/football/news/12040/13619635/premier-league-predictions-jones-knows-best-bets-newcastle-vs-sunderland-tottenham-vs-arsenal-and-more",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Our top tipster Lewis Jones, aka Jones Knows, provides his analysis and betting insight across the Premier League ."
-    },
-    {
-      "headline": "Clever Muniz finish gives Fulham opener at Spurs!",
-      "link": "https://www.skysports.com/watch/video/13619743/goal-r-muniz-21-tottenham-hotspur-0-1-fulham",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Rodrigo Muniz gives Fulham a first-half lead at Tottenham"
-    },
-    {
-      "headline": "Barcelona will be fine in Champions League without Lamine Yamal, but young star needs more rest",
-      "link": "https://www.cbssports.com/soccer/news/barcelona-will-be-fine-in-champions-league-without-lamine-yamal-but-young-star-needs-more-rest/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Yamal will miss at least the next four games, including Bareclona's Champions League tie with Manchester City on Tuesday"
-    },
-    {
-      "headline": "USWNT vs Mexico preview: Concacaf W Championship third-place match has World Cup draw implications",
-      "link": "https://www.cbssports.com/soccer/news/uswnt-vs-mexico-preview-concacaf-w-championship-third-place-match-has-world-cup-draw-implications/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "A loss to Mexico could drop the UWSNT even further down the FIFA rankings with the Women's World Cup draw just around the corner"
-    },
-    {
-      "headline": "MLS to replace conferences with five divisions, shrink playoff field in 2027-2028 season",
-      "link": "https://www.cbssports.com/soccer/news/mls-replace-conferences-five-divisions-shrink-playoff-field-in-2027-2028-season/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-12-03",
-      "summary": "Major League Soccer is once again changing its playoff structure"
-    },
-    {
-      "headline": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
-      "link": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo",
-      "outlet": "BBC News",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "The Nvidia boss faced an intense grilling from US lawmakers over AI chip smuggling, his affair with an alleged Chinese spy and national security concerns."
-    },
-    {
-      "headline": "The biggest revelations of Jensen Huang's week in Washington",
-      "link": "https://www.bbc.co.uk/news/articles/cw1l0r63np6qo",
-      "outlet": "BBC News",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "The Nvidia boss was questioned for many hours by lawmakers in public and private hearings."
-    },
-    {
-      "headline": "China seeks to regulate relationships between humans and robots",
-      "link": "https://www.bbc.co.uk/news/articles/ckpdwyxg0nn7o",
-      "outlet": "BBC News",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "The proposed rules aim to stop people falling in love with robots and curb \"excessive emotional companionship\"."
-    },
-    {
-      "headline": "Silicon Valley, is this your king?",
-      "link": "https://www.theverge.com/ai-artificial-intelligence/1050049/jensen-huang-disastrous-performance-congress",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "You know, I was told by a lot of AI-boosters that Jensen Huang was an indispensable genius, that Nvidia - no, the entire AI industry - couldn't possibly do without him, that he was ferociously…"
-    },
-    {
-      "headline": "Rumors of the encryption AI apocalypse keep coming",
-      "link": "https://www.theverge.com/ai-artificial-intelligence/1049852/encryption-ai-cracked-rumors",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "The warnings have become dire. \"Do not ignore this. Do not underestimate it,\" Cloudflare CEO Matthew Prince wrote on X. \"hearing … it's probably over for [Bitcoin],\" read a popular X post. More…"
-    },
-    {
-      "headline": "9 big moments from Jensen Huang’s hearing",
-      "link": "https://www.theverge.com/tech/1049951/jensen-huang-congress-testimony-biggest-moments",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "Nvidia CEO Jensen Huang just spent around three hours before the Senate Banking Committee, where lawmakers grilled him on national security concerns and AI chip smuggling to China. They also…"
-    },
-    {
-      "headline": "Congress to Jensen: Seriously?",
-      "link": "https://www.theverge.com/policy/1049918/jensen-huang-nvidia-senate-banking-hearing",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "In his first public hearing since his affair with a suspected Chinese spy came to light, Nvidia CEO Jensen Huang presented himself as a chastened man. For the last several years, he's led one of the…"
-    },
-    {
-      "headline": "Inference startup Baseten raises $3B at $30B valuation",
-      "link": "https://techcrunch.com/2026/12/03/inference-startup-baseten-raises-3b-at-30b-valuation/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "This latest raise comes just six months after its last mega raise and represents more than double a bump in valuation."
-    },
-    {
-      "headline": "Trump backs congressional investigation into Nvidia CEO Jensen Huang",
-      "link": "https://techcrunch.com/2026/12/03/trump-backs-congressional-investigation-into-nvidia-ceo-jensen-huang/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "President Trump signaled that he supported a \"strong, tough, and concise\" probe into Nvidia, whose embattled CEO, Jensen Huang, has been a key Trump ally throughout his administration."
-    },
-    {
-      "headline": "The NSA's six steps to prepare for post-quantum cryptography",
-      "link": "https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "Preparing for quantum-safe encryption means securing today's systems."
-    },
-    {
-      "headline": "Man dies after eating cheesesteak, deepening mystery of tick-linked allergy",
-      "link": "https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "Researcher still don't know why tick bites sometimes spark deadly allergic reactions."
-    },
-    {
-      "headline": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
-      "link": "https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "Chatbot-powered toys need \"pre-approval,\" content filtering before being sold."
-    },
-    {
-      "headline": "Two intact royal tombs discovered in Guatemalan jungle",
-      "link": "https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "The find could help resolve a longstanding debate about a crucial period in Maya history."
-    },
-    {
-      "headline": "The Apollo 11 memorabilia hiding in Rocky for 50 years",
-      "link": "https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "Happy Rocky Day!"
-    },
-    {
-      "headline": "Jensen Huang’s Story Keeps Changing",
-      "link": "https://www.wired.com/story/jensen-huangs-story-keeps-changing/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "The Nvidia CEO spent three hours on Thursday trying to convince US senators that he is neither dishonest nor dangerously naive."
-    },
-    {
-      "headline": "Jensen Huang’s ‘I Don’t Recall’ Testimony",
-      "link": "https://www.wired.com/story/uncanny-valley-podcast-jensen-huangs-i-dont-recall-testimony/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "This week on “Uncanny Valley,” we tackle the Nvidia CEO’s congressional hearings, the false rumors that Anthropic broke encryption, and the earthquakes and storms that hit LA."
-    },
-    {
-      "headline": "How to Understand the NSA’s and Big Tech’s AI Encryption Warnings",
-      "link": "https://www.wired.com/story/all-hands-on-deck-how-to-understand-the-nsas-and-big-techs-encryption-warnings/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "Don’t panic. But if you work in tech, you’ll need to accelerate the transition to post-quantum—or rather, “post-AI”—encryption."
-    },
-    {
-      "headline": "The World Just Had Its Hottest Month on Record. That’s Not Even the Bad News",
-      "link": "https://www.wired.com/story/november-2026-hottest-month-on-record-yikes/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-12-03",
-      "summary": "You just lived through the first month 2 degrees Celsius warmer than preindustrial times. But what’s more concerning is the extreme warming of the past few years."
-    },
-    {
-      "headline": "From Blobby to Robbie and Noddy: every UK Christmas No 1 single – ranked!",
-      "link": "https://www.theguardian.com/music/2026/dec/03/every-uk-christmas-no-1-single-ranked",
-      "outlet": "The Guardian",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "Crushed by Cowell, stomped on by the Spice Girls, choked by charity singles, nobbled by novelty: the British festive No 1 race has a wayward, wonderful history. Our critic braves the Ladbaby landfill…"
-    },
-    {
-      "headline": "From Top of the Pops to Spotify Wrapped: how did we get here?",
-      "link": "https://www.theguardian.com/culture/video/2026/dec/03/from-top-of-the-pops-to-spotify-wrapped-how-did-we-get-here",
-      "outlet": "The Guardian",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "This year's Spotify Wrapped has just dropped, and all the usual suspects are there: Drake, Bad Bunny, Olivia Dean –&nbsp;but many unknowns, too. So, how did Steve Jobs’ creation of iTunes upend the…"
-    },
-    {
-      "headline": "‘You’re only allowed to play sacred music’: minimalism makes a maximal home in the Pantheon",
-      "link": "https://www.theguardian.com/music/2026/dec/03/youre-only-allowed-to-play-sacred-music-minimalism-makes-a-maximal-home-in-the-pantheon",
-      "outlet": "The Guardian",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "The Vatican might have needed some persuading but Steve Reich’s Four Organs concluded the Organum Multiplum festival in these august surrounds – and made a perfect fit At 1,900 years and counting…"
-    },
-    {
-      "headline": "Sorry, what? The Alanis Morissette who wrote the emotionally electric Jagged Little Pill now chooses emotionless AI? | Rebecca Shaw",
-      "link": "https://www.theguardian.com/commentisfree/2026/dec/04/alanis-morissette-who-wrote-jagged-little-pill-chooses-emotionless-ai",
-      "outlet": "The Guardian",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "To a closeted lesbian in grade 9, Alanis was bold, incisive and genuine. Decades later, I’m watching her endorse a technology that parrots human expression It feels like each week we learn about some…"
-    },
-    {
-      "headline": "Michelle Zauner Announces 2027 Book Tour for New Memoir",
-      "link": "https://pitchfork.com/story/michelle-zauner-announces-2027-book-tour-for-new-memoir/",
-      "outlet": "Pitchfork",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "Thank You for Your Suffering follows the Japanese Breakfast auteur’s 2021 bestseller, Crying in H Mart"
-    },
-    {
-      "headline": "Watch @ Perform Five Songs in an Old Mine",
-      "link": "https://pitchfork.com/story/watch-perform-five-songs-in-an-old-mine/",
-      "outlet": "Pitchfork",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "Victoria Rose and Stone Filipczak went underground to record live versions of “Autosmile,” “Bird,” and more"
-    },
-    {
-      "headline": "Ella Langley Announces 2027 Arena Tour",
-      "link": "https://pitchfork.com/story/ella-langley-announces-2027-arena-tour/",
-      "outlet": "Pitchfork",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "The country traditionalist has dozens of new dates in North America, the UK, and Ireland"
-    },
-    {
-      "headline": "Afrika Bambaataa Accuser Awarded $10 Million in Child Sex Abuse Lawsuit",
-      "link": "https://www.rollingstone.com/music/music-news/afrika-bambaataa-child-sex-abuse-lawsuit-ten-million-1235669607/",
-      "outlet": "Rolling Stone",
-      "category": "Music",
-      "date": "2026-12-03",
-      "summary": "A Bronx judge signed the ruling five months after the hip-hop pioneer's death"
-    },
-    {
-      "headline": "Sick of AI slop? We found seven beautiful gifts made by real humans",
-      "link": "https://www.theguardian.com/thefilter-us/2026/dec/03/best-holiday-gifts-ideas-etsy",
-      "outlet": "The Guardian",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "Hand-drawn cards, elegant candlesticks and handsome dopp kits – here are gifts made by real artists that are eager to be loved The 145 best holiday gifts Visit our ultimate holiday gift guide for…"
-    },
-    {
-      "headline": "Mesmerising visions from the psychedelic photographer who didn’t use a camera – review",
-      "link": "https://www.theguardian.com/artanddesign/2026/dec/03/garry-fabian-miller-review-ashmolean-museum-oxford",
-      "outlet": "The Guardian",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "Ashmolean Museum, Oxford At his best, Garry Fabian Miller could be a miraculous artist – but this curious show doesn’t always show him in the strongest light Garry Fabian Miller has occupied an…"
-    },
-    {
-      "headline": "Art Basel Miami 2026: artists confront onset of AI and advanced technology",
-      "link": "https://www.theguardian.com/artanddesign/2026/dec/03/art-basel-miami-ai-technology",
-      "outlet": "The Guardian",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "At this year’s assembly, artists from across the world will showcase work, many of which grapples with and makes the most of our brave new tech-first world “It’s nice to have it be AI without it…"
-    },
-    {
-      "headline": "‘The type of carpet that stuck to your feet!’: Tom Wood’s tour of 1980s nightlife – in pictures",
-      "link": "https://www.theguardian.com/artanddesign/gallery/2026/dec/03/tom-wood-photographer-1980s-nightlife-in-pictures",
-      "outlet": "The Guardian",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "From drunken snogs to cigarette breaks, the Irish photographer talks us through his intimate images of Merseyside clubs and the characters who frequented them Continue reading..."
-    },
-    {
-      "headline": "Settling One Vacancy, Smithsonian Taps Insider to Lead African American History Museum",
-      "link": "https://www.artnews.com/art-news/news/smithsonian-african-american-history-museum-director-shanita-brackett-1234809003/",
-      "outlet": "ARTnews",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "Shanita Brackett takes the helm as Secretary Lonnie Bunch, the museum's founding director, prepares to depart the Smithsonian."
-    },
-    {
-      "headline": "Zero 10: Somewhere Between the Matrix and Disneyland at Art Basel Miami Beach",
-      "link": "https://www.artnews.com/art-news/news/art-basel-miami-beach-2026-zero-10-digital-ai-art-1234809019/",
-      "outlet": "ARTnews",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "Somewhere between a technology showcase and an amusement park, Zero 10 offers plenty of novelty, a few questionable screensavers, and some genuinely compelling art."
-    },
-    {
-      "headline": "British Family Returns 2,350-Year-Old Sarcophagus Lid to Egypt",
-      "link": "https://www.artnews.com/art-news/news/uk-family-returns-sarcophagus-lid-egypt-1234809022/",
-      "outlet": "ARTnews",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "The artifact was officially handed over to Egypt’s Ministry of Tourism and Antiquities during a ceremony on December 1."
-    },
-    {
-      "headline": "Why Do Dealers Rank So Low on ArtReview’s ‘Power 100’ List?",
-      "link": "https://www.artnews.com/art-news/news/artreview-power-100-list-dealers-rank-low-1234809014/",
-      "outlet": "ARTnews",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "Not a single dealer appears in the top 50 on this year's edition."
-    },
-    {
-      "headline": "880-Pound Bronze Statue of Orpheus Stolen From Public Park in France",
-      "link": "https://www.artnews.com/art-news/news/bronze-statue-orpheus-stolen-park-grenoble-france-1234809007/",
-      "outlet": "ARTnews",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "The statue is worth $432,500, according to French police."
-    },
-    {
-      "headline": "Best TV Shows of 2026",
-      "link": "https://www.nytimes.com/2026/12/03/arts/television/best-tv-shows-2026.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "Our television critics on the best shows of the year."
-    },
-    {
-      "headline": "This Art Scammer’s Latest Con Was for the F.B.I.",
-      "link": "https://www.nytimes.com/2026/12/03/arts/design/leslie-roberts-warhol-art-fraud.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "Leslie Roberts has left his customers, an ex-wife and his children feeling betrayed. Could he find redemption as a government informant?"
-    },
-    {
-      "headline": "The TV Shows the Most Times Readers Want to Watch",
-      "link": "https://www.nytimes.com/2026/12/03/arts/television/most-saved-tv-shows-2026.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "This year, The Times listed the best TV shows of the 21st century. Here are the ones that were saved on the most reader watch lists."
-    },
-    {
-      "headline": "Adrienne Kennedy: Intimate Truths Refracted in a Hall of Mirrors",
-      "link": "https://www.nytimes.com/2026/12/03/theater/adrienne-kennedy-appraisal-dead.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "The playwright’s dreamlike, sometimes violent works taught us about the blurry boundary between the autobiographical and the surreal."
-    },
-    {
-      "headline": "‘What Would Happen if I Screamed?’ Surviving Marina Abramovic’s Boot Camp",
-      "link": "https://www.nytimes.com/2026/12/03/arts/design/marina-abramovic-balkan-erotic-epic-art-workshop.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "We were putting our bodies and minds into the hands of a woman most of us had never met. We surrendered our watches and our phones…"
-    },
-    {
-      "headline": "Russell Brand lodges appeal after rape and sexual assault convictions",
-      "link": "https://www.bbc.co.uk/news/articles/c63egd49k3x5o",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "The disgraced comedian was convicted in November and is currently serving his sentence at HMP Littlehey."
-    },
-    {
-      "headline": "David Jason says online allegations of being sexual predator are 'nasty and false'",
-      "link": "https://www.bbc.co.uk/news/articles/c6x28yxye5eno",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "The Only Fools and Horses star says he wants to \"put the record straight\" about online rumours, which are \"all lies\"."
-    },
-    {
-      "headline": "Weather presenter Tomasz Schafernaker to leave BBC after 25 years",
-      "link": "https://www.bbc.co.uk/news/articles/cj752xd45702o",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "\"My chapter at BBC Weather will soon draw to a close,\" the long-serving presenter posted on Instagram."
-    },
-    {
-      "headline": "I had chemo in a room with a picture of me on the wall, says comedian Rhod Gilbert",
-      "link": "https://www.bbc.co.uk/news/articles/c6808154en8go",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "The comedian says there's nothing funny about cancer but the irony and humour inspired his new show."
-    },
-    {
-      "headline": "King Charles and Idris Elba to appear as double act for charity film",
-      "link": "https://www.bbc.co.uk/news/articles/cmx20wg75gw0o",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-03",
-      "summary": "The monarch and the movie star mark the 50th anniversary of the King's Trust by discussing how it has helped young people."
-    },
-    {
-      "headline": "NASA launches artwork by Tony Oursler into space.",
-      "link": "https://www.artsy.net/article/artsy-editorial-nasa-launches-artwork-tony-oursler-space",
-      "outlet": "Artsy",
-      "category": "Arts",
-      "date": "2026-12-01",
-      "summary": "A new work by Tony Oursler left Earth’s atmosphere on November 29th, when Northrop Grumman’s NG-25 Cygnus spacecraft launched from Florida aboard a SpaceX Falcon 9 rocket. The launch was part of…"
-    },
-    {
-      "headline": "How Silencio Became the Art World’s Hottest Party",
-      "link": "https://www.artsy.net/article/artsy-editorial-silencio-art-worlds-hottest-party",
-      "outlet": "Artsy",
-      "category": "Arts",
-      "date": "2026-12-01",
-      "summary": "As the fast-sinking December sun reminds fairgoers not to be fooled by the summery weather, Miami Beach quickly changes attire for the evening’s affairs. Gallerists, collectors, and other…"
-    },
-    {
-      "headline": "Balloons by Jeff Koons, Yayoi Kusama, and Keith Haring return to Macy's Thanksgiving Day Parade.",
-      "link": "https://www.artsy.net/article/artsy-editorial-balloons-jeff-koons-yayoi-kusama-keith-haring-return-macy-s-thanksgiving-day-parade",
-      "outlet": "Artsy",
-      "category": "Arts",
-      "date": "2026-11-30",
-      "summary": "The 100th Macy's Thanksgiving Day Parade saw the return of balloons celebrating the works of world-famous artists including Jeff Koons , Yayoi Kusama , and Keith Haring when it took place in New York…"
-    },
-    {
-      "headline": "Dana Awartani’s Mosaics Recreate Middle Eastern Heritage Sites Lost to War",
-      "link": "https://www.artsy.net/article/artsy-editorial-dana-awartanis-mosaics-recreate-middle-eastern-heritage-sites-lost-war",
-      "outlet": "Artsy",
-      "category": "Arts",
-      "date": "2026-11-30",
-      "summary": "“I haven’t had a moment of pause,” said Dana Awartani . “I’m just trying to catch my breath.” The Saudi-born, U.A.E.-based artist was speaking to me ahead of her first solo show at Lisson Gallery in…"
     }
   ]
 }
