@@ -84,7 +84,7 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
 .read{display:inline-block;margin-top:.7rem;font-weight:800;font-size:.85rem;color:var(--accent-text)}
 
 /* ---------- Headline cards (following, archive) ---------- */
-#news-list,#archive-list{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem}
+#news-list,#archive-list,#newsroom-list{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem}
 .item{border-top:1px solid var(--rule);padding-top:.9rem}
 .item h3{font-family:var(--serif);font-weight:700;font-size:1.2rem;line-height:1.22;margin:0 0 .4rem}
 .item h3 a{text-decoration:none}
@@ -95,6 +95,31 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
 .take strong{font-weight:800}
 .pick{display:inline-flex;align-items:center;gap:.6rem;margin:0 0 1.25rem;color:var(--muted)}
 .pick select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:.2rem;padding:.4rem .7rem}
+
+#account-links a{color:#fff;text-decoration:none;font-weight:700}
+#account-links a:hover{text-decoration:underline}
+
+/* ---------- Newsroom page ---------- */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem}
+.front{display:grid;grid-template-columns:2fr 1fr;gap:2rem}
+.item.lead h3{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12}
+.item.lead p.sum{font-size:1.1rem;color:var(--ink);max-width:40rem}
+.stack .item:first-child{border-top:0;padding-top:0}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:1.75rem}
+.cols h3.colhead{font:800 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;border-bottom:3px solid var(--accent);padding-bottom:.4rem;margin:0 0 .6rem}
+.cols .item{padding-top:.7rem}
+.cols .item h3{font-size:1.05rem}
+@media (max-width:60rem){.grid3{grid-template-columns:repeat(2,1fr)}.front{grid-template-columns:1fr}.cols{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:40rem){.grid3,.cols{grid-template-columns:1fr}}
+
+/* ---------- Search and trends ---------- */
+.searchbar{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1rem}
+.searchbar input{flex:1 1 16rem;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:.2rem;padding:.65rem .9rem}
+.searchbar input:focus{border-color:var(--accent)}
+.searchbar .btn{cursor:pointer;font:inherit;font-weight:800}
+.trending{margin:0 0 1rem;font-size:.9rem}
+.trend{font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;background:var(--bg);color:var(--accent-text);border:1px solid var(--rule);border-radius:2rem;padding:.15rem .8rem;margin:0 .35rem .35rem 0}
+.trend:hover{border-color:var(--accent)}
 
 /* ---------- Beats ---------- */
 .beats{display:flex;flex-wrap:wrap;gap:.6rem;padding:0;margin:0;list-style:none}
@@ -167,10 +192,10 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
 
 /* ---------- Small screens ---------- */
 @media (max-width:60rem){
-  #stories,#news-list,#archive-list{grid-template-columns:repeat(2,1fr)}
+  #stories,#news-list,#archive-list,#newsroom-list{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:40rem){
-  #stories,#news-list,#archive-list{grid-template-columns:1fr}
+  #stories,#news-list,#archive-list,#newsroom-list{grid-template-columns:1fr}
   .brand{padding-top:2rem}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}

@@ -6,6 +6,8 @@
 <title>Kelvin Kamau | Freelance Journalist, Nairobi</title>
 <meta name="description" content="Kelvin Kamau is an MCK-accredited freelance journalist based in Nairobi, Kenya. News, features and PR content.">
 <meta name="theme-color" content="#0B0F14">
+<link rel="canonical" href="https://kelvinkamauk2-max.github.io/KELVINN/">
+<meta property="og:url" content="https://kelvinkamauk2-max.github.io/KELVINN/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kelvin Kamau | Freelance Journalist, Nairobi">
 <meta property="og:description" content="MCK-accredited freelance journalist in Nairobi, Kenya. News, features and PR content.">
@@ -23,7 +25,7 @@
 
 <header class="masthead">
   <div class="topbar">
-    <div class="wrap topbar-in"><span id="today"></span><span>Nairobi, Kenya</span></div>
+    <div class="wrap topbar-in"><span id="today"></span><span>Nairobi, Kenya</span><span id="account-links" hidden><a id="login-link" href="#">Log in</a><span id="account-sep"> · </span><a id="signup-link" href="#">Sign up</a></span></div>
   </div>
   <div class="wrap brand">
     <p class="role">Freelance journalist · Media Council of Kenya accredited</p>
@@ -38,7 +40,7 @@
   </div>
   <nav class="mainnav" aria-label="Page sections">
     <div class="wrap">
-      <a href="#work">Reporting</a><a href="#news">Following</a><a href="#archive" id="nav-archive" hidden>Archive</a><a href="#beats">Beats</a><a href="#services">Services</a><a href="#subscribe" id="nav-subscribe" hidden>Subscribe</a><a href="#support" id="nav-support" hidden>Donate</a><a href="#contact">Contact</a>
+      <a href="#work">Reporting</a><a href="#news">Following</a><a href="newsroom.html">Newsroom</a><a href="#" id="nav-newsroom" hidden>Contributors</a><a href="#archive" id="nav-archive" hidden>Archive</a><a href="#beats">Beats</a><a href="#services">Services</a><a href="#subscribe" id="nav-subscribe" hidden>Subscribe</a><a href="#support" id="nav-support" hidden>Donate</a><a href="#contact">Contact</a>
     </div>
   </nav>
 </header>
@@ -62,11 +64,27 @@
   </div>
 </section>
 
+<section id="newsroom" hidden>
+  <div class="wrap">
+    <h2>From our contributors</h2>
+    <p class="sub">Stories from verified journalists who contribute to this site. Each one is reviewed before it is published.</p>
+    <div id="newsroom-list"></div>
+    <p><a id="newsroom-all" class="read" href="#">Visit the contributors' page →</a></p>
+  </div>
+</section>
+
 <section class="panel" id="news">
   <div class="wrap">
     <h2>What I’m following</h2>
     <p class="sub">Headlines on football, technology, music and the arts from outlets around the world, refreshed every day, with links to the originals. Each headline belongs to the outlet named on it. Anything marked “My take” is my own writing.</p>
     <p id="news-updated" class="status"></p>
+    <form id="search-form" class="searchbar" role="search">
+      <input type="search" id="search-input" placeholder="Search headlines, for example Arsenal or AI" aria-label="Search headlines">
+      <button class="btn" type="submit">Search</button>
+      <button class="btn alt" type="button" id="search-clear" hidden>Clear</button>
+    </form>
+    <p class="trending" id="trending" hidden><strong>Trending now:</strong> <span id="trending-list"></span></p>
+    <p id="search-status" class="status" role="status"></p>
     <div class="sponsor" id="sponsor-slot" hidden></div>
     <div class="chips" id="news-chips" aria-label="Filter the headlines"></div>
     <div id="news-list"></div>
@@ -172,7 +190,7 @@
     </div>
     <div>
       <strong>About the headlines</strong>
-      <p>Headlines in “What I’m following” belong to the outlets named on them. © 2026 Kelvin Kamau.</p>
+      <p>Headlines in “What I’m following” belong to the outlets named on them. Some are found through the <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT Project</a>. © 2026 Kelvin Kamau.</p>
     </div>
   </div>
 </footer>

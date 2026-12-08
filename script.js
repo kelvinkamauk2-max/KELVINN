@@ -3,6 +3,11 @@
 // Order of the filter buttons in "What I’m following".
 var CATEGORY_ORDER = ["Football", "Technology", "Music", "Arts"];
 
+// Every item the page has loaded (my stories, the sheet, headlines). Search and trends use it.
+var POOL = [];
+var STOPWORDS = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
+  "could would there which while before between against under onto still first other some most only back year years new news said make made take takes today week").split(" ");
+
 // Saved stories, shown even when the sheet cannot be loaded.
 var BACKUP = [
   {
@@ -157,7 +162,7 @@ function newsBlock(s) {
   } else { h.textContent = s.headline; }
   art.appendChild(h);
   var meta = el("p", "meta");
-  var parts = [s.outlet, s.category];
+  var parts = [s.outlet, s.category, s.via ? "via " + s.via : ""];
   meta.appendChild(document.createTextNode(parts.filter(Boolean).join(" · ")));
   var month = formatDate(s.date);
   if (month) {
@@ -219,6 +224,84 @@ function section(listId, chipsId, items, block, emptyText, limit) {
   chips(); draw();
 }
 
+// ===== Search and trends =====
+function drawNews(items) {
+  section("news-list", "news-chips", sortItems(items), newsBlock,
+    "This section fills automatically once the daily update has run.", 4);
+}
+
+function renderTrends(items) {
+  var box = document.getElementById("trending");
+  var list = document.getElementById("trending-list");
+  if (!box || !list) return;
+  var since = Date.now() - 3 * 86400000, count = {};
+  items.forEach(function (x) {
+    if (x.mine) return;
+    var t = Date.parse(x.date);
+    if (!isNaN(t) && t < since) return;
+    var seen = {};
+    (String(x.headline).toLowerCase().match(/[a-z][a-z']{3,}/g) || []).forEach(function (w) {
+      if (STOPWORDS.indexOf(w) < 0 && !seen[w]) { seen[w] = 1; count[w] = (count[w] || 0) + 1; }
+    });
+  });
+  var top = Object.keys(count).filter(function (w) { return count[w] > 1; })
+    .sort(function (a, b) { return count[b] - count[a] || (a < b ? -1 : 1); }).slice(0, 10);
+  if (!top.length) return;
+  list.textContent = "";
+  top.forEach(function (w) {
+    var b = el("button", "trend", w);
+    b.type = "button";
+    b.addEventListener("click", function () {
+      var input = document.getElementById("search-input");
+      if (input) input.value = w;
+      runSearch(w);
+    });
+    list.appendChild(b);
+  });
+  box.hidden = false;
+}
+
+var archiveLoaded = false;
+function loadRecentArchive() {
+  if (archiveLoaded || typeof fetch !== "function") return Promise.resolve();
+  archiveLoaded = true;
+  var base = NEWS_URL.replace(/news\.json$/, "archive/");
+  return fetchText(base + "index.json").then(function (t) { return JSON.parse(t); }).then(function (idx) {
+    var days = (idx && Array.isArray(idx.days) ? idx.days : []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(0, 7);
+    return Promise.all(days.map(function (d) {
+      return fetchText(base + d + ".json").then(function (t) { return itemsFromFeed(JSON.parse(t)); }).catch(function () { return []; });
+    }));
+  }).then(function (lists) { POOL = mergeUnique([POOL].concat(lists)); }).catch(function () {});
+}
+
+function runSearch(q) {
+  q = String(q || "").trim().toLowerCase();
+  var status = document.getElementById("search-status");
+  var clear = document.getElementById("search-clear");
+  if (clear) clear.hidden = !q;
+  if (q.length < 2) {
+    if (status) status.textContent = "";
+    drawNews(POOL.filter(function (x) { return !x.mine; }));
+    return;
+  }
+  if (status) status.textContent = "Searching...";
+  loadRecentArchive().then(function () {
+    var hits = POOL.filter(function (x) {
+      return !x.mine && [x.headline, x.summary, x.outlet, x.category].join(" ").toLowerCase().indexOf(q) > -1;
+    }).slice(0, 60);
+    if (status) status.textContent = hits.length + " result" + (hits.length === 1 ? "" : "s") + " for “" + q + "” (this week's headlines)";
+    section("news-list", "news-chips", sortItems(hits), newsBlock, "No headlines match “" + q + "”.");
+  });
+}
+
+function initSearch() {
+  var form = document.getElementById("search-form");
+  var input = document.getElementById("search-input");
+  var clear = document.getElementById("search-clear");
+  if (form && input) form.addEventListener("submit", function (e) { e.preventDefault(); runSearch(input.value); });
+  if (clear && input) clear.addEventListener("click", function () { input.value = ""; runSearch(""); });
+}
+
 function showAll(items, loaded) {
   var mine = sortItems(items.filter(function (x) { return x.mine; }));
   var news = sortItems(items.filter(function (x) { return !x.mine; }));
@@ -243,7 +326,7 @@ function itemsFromFeed(feed) {
     return {
       headline: String(i.headline), link: safeUrl(i.link), outlet: String(i.outlet || ""),
       byline: "", date: String(i.date || ""), summary: String(i.summary || ""),
-      topics: [], category: String(i.category || "News"), mine: false, take: ""
+      topics: [], category: String(i.category || "News"), mine: false, take: "", via: String(i.via || "")
     };
   });
 }
@@ -465,6 +548,47 @@ function renderBusiness() {
   }
 }
 
+// ===== Newsroom (Django site) =====
+function renderNewsroom() {
+  var cfg = typeof NEWSROOM !== "undefined" && NEWSROOM ? NEWSROOM : null;
+  var base = cfg ? safeUrl(cfg.url).replace(/\/+$/, "") : "";
+  var sec = document.getElementById("newsroom");
+  if (!base || !sec) return;
+  var nav = document.getElementById("nav-newsroom");
+  if (nav) { nav.href = base; nav.hidden = false; }
+  var all = document.getElementById("newsroom-all");
+  if (all) { all.href = base; all.target = "_blank"; all.rel = "noopener"; }
+
+  fetchText(base + "/api/latest/").then(function (t) { return JSON.parse(t); }).then(function (d) {
+    var items = (d && Array.isArray(d.articles) ? d.articles : []).filter(function (a) { return a && a.title && safeUrl(a.url); }).map(function (a) {
+      return {
+        headline: String(a.title), link: safeUrl(a.url), summary: String(a.summary || ""),
+        outlet: "By " + String(a.author || "a contributor") + (a.outlet ? ", " + String(a.outlet) : ""),
+        category: String(a.category || ""), date: String(a.date || ""), topics: [], mine: false, take: ""
+      };
+    });
+    if (!items.length) return;
+    section("newsroom-list", "newsroom-chips", items, newsBlock, "");
+    sec.hidden = false;
+  }).catch(function () {});
+}
+
+// ===== Log in and sign up links =====
+// These point to wherever your accounts live (a newsroom site or a membership service). Set them in settings.js.
+function renderAccounts() {
+  var a = typeof ACCOUNTS !== "undefined" && ACCOUNTS ? ACCOUNTS : {};
+  var box = document.getElementById("account-links");
+  var login = document.getElementById("login-link");
+  var signup = document.getElementById("signup-link");
+  var sep = document.getElementById("account-sep");
+  var l = safeUrl(a.login), s = safeUrl(a.signup);
+  if (!box || !login || !signup || (!l && !s)) return;
+  login.hidden = !l; if (l) { login.href = l; login.rel = "noopener"; }
+  signup.hidden = !s; if (s) { signup.href = s; signup.rel = "noopener"; }
+  if (sep) sep.hidden = !(l && s);
+  box.hidden = false;
+}
+
 // ===== Subscribe =====
 function renderSubscribe() {
   var box = document.getElementById("subscribe-box");
@@ -572,6 +696,9 @@ function loadArchive() {
   showAll(BACKUP.slice(), false);
   if (typeof fetch !== "function") return;
   loadArchive();
+  renderNewsroom();
+  renderAccounts();
+  initSearch();
 
   var sheetP = SHEET_URL
     ? fetchText(SHEET_URL).then(function (t) { return itemsFromRows(parseCSV(t)); }).catch(function () { return null; })
@@ -581,7 +708,9 @@ function loadArchive() {
   Promise.all([sheetP, feedP]).then(function (r) {
     var sheetItems = r[0], feed = r[1];
     var all = mergeUnique([sheetItems || [], BACKUP, itemsFromFeed(feed)]);
+    POOL = all;
     showAll(all, feed !== null);
+    renderTrends(all);
 
     if (status && sheetItems === null) {
       status.textContent = "Couldn't load the Google Sheet, so only saved stories and daily headlines are shown.";
