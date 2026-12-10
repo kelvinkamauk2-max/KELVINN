@@ -1,6 +1,6 @@
 // Newsroom page: a front page built from the daily headlines. It only reads news.json and stores nothing.
 (function () {
-  var CATS = ["Football", "Technology", "Music", "Arts"];
+  var CATS = ["World", "Business", "Technology", "Football", "Music", "Arts"];
   var STOP = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
     "could would there which while before between against under onto still first other some most only back year years new news said make made take takes today week").split(" ");
   var items = [];

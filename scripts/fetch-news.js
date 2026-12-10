@@ -53,7 +53,31 @@ const FEEDS = [
   { category: "Arts", outlet: "Hyperallergic",  url: "https://hyperallergic.com/feed/" },
   { category: "Arts", outlet: "The New York Times", url: "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml" },
   { category: "Arts", outlet: "Artsy",          url: "https://www.artsy.net/rss/news" },
-  { category: "Arts", outlet: "BBC News",       url: "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml", exclude: MUSIC_WORDS }
+  { category: "Arts", outlet: "BBC News",       url: "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml", exclude: MUSIC_WORDS },
+
+  // ---- World (global coverage, no keys needed) ----
+  { category: "World", outlet: "BBC News",        url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  { category: "World", outlet: "Al Jazeera",      url: "https://www.aljazeera.com/xml/rss/all.xml" },
+  { category: "World", outlet: "DW",              url: "https://rss.dw.com/rdf/rss-en-all" },
+  { category: "World", outlet: "France 24",       url: "https://www.france24.com/en/rss" },
+  { category: "World", outlet: "The Guardian",    url: "https://www.theguardian.com/world/rss" },
+  { category: "World", outlet: "NPR",             url: "https://feeds.npr.org/1004/rss.xml" },
+  { category: "World", outlet: "Africanews",      url: "https://www.africanews.com/feed/rss" },
+  { category: "World", outlet: "The Conversation", url: "https://theconversation.com/africa/articles.atom" },
+  { category: "World", outlet: "UN News",         url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml" },
+
+  // ---- Business ----
+  { category: "Business", outlet: "BBC News",     url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+  { category: "Business", outlet: "The Guardian", url: "https://www.theguardian.com/uk/business/rss" },
+  { category: "Business", outlet: "CNBC",         url: "https://www.cnbc.com/id/100003114/device/rss/rss.html" },
+  { category: "Business", outlet: "The Africa Report", url: "https://www.theafricareport.com/feed/" },
+  { category: "Business", outlet: "Capital FM (Kenya)", url: "https://www.capitalfm.co.ke/business/feed/" }
+];
+
+// GDELT is a free, keyless, global news API. It throttles hard, so we make a
+// single request per run and fall back to the previous items when it refuses.
+const GDELT_FEEDS = [
+  { category: "World", outlet: "GDELT · Kenya", query: "sourcecountry:KE sourcelang:english" }
 ];
 
 function decode(s) {
@@ -147,6 +171,44 @@ async function getFeed(feed) {
   return parseFeed(await res.text(), feed);
 }
 
+async function getGdelt(feed) {
+  const url =
+    "https://api.gdeltproject.org/api/v2/doc/doc?query=" +
+    encodeURIComponent(feed.query) +
+    "&mode=ArtList&maxrecords=20&format=json&timespan=3d&sort=datedesc";
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; KelvinPortfolioNewsBot/1.0)" },
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (e) { throw new Error("non-JSON response"); }
+      const items = [];
+      for (const a of data.articles || []) {
+        const headline = (a.title || "").trim();
+        const link = cleanLink(a.url || "");
+        if (!headline || !link) continue;
+        const m = /^(\d{4})(\d{2})(\d{2})T/.exec(a.seendate || "");
+        items.push({
+          headline,
+          link,
+          outlet: a.domain || feed.outlet,
+          category: feed.category,
+          date: m ? m[1] + "-" + m[2] + "-" + m[3] : "",
+          summary: ""
+        });
+      }
+      return items.slice(0, PER_FEED);
+    } catch (err) {
+      if (attempt >= 1) throw err;
+      await new Promise((r) => setTimeout(r, 15000));
+    }
+  }
+}
+
 // Saves every headline into a file for the day it was published: archive/YYYY-MM-DD.json.
 // Files from earlier runs are kept and merged, so each day's file grows into a full record.
 function saveArchive(items, dir = ARCHIVE_DIR, today = new Date().toISOString().slice(0, 10)) {
@@ -181,23 +243,35 @@ async function main() {
   let previous = { items: [] };
   try { previous = JSON.parse(fs.readFileSync(OUTPUT, "utf8")); } catch (e) {}
 
-  const results = await Promise.allSettled(FEEDS.map(getFeed));
   const all = [];
   const failed = [];
-  results.forEach((r, i) => {
-    const f = FEEDS[i];
-    const label = f.category + " / " + f.outlet;
-    if (r.status === "fulfilled" && r.value.length) {
-      console.log("OK      " + label + ": " + r.value.length + " headlines");
-      all.push(...r.value);
+  const collect = (feed, items, err) => {
+    const label = feed.category + " / " + feed.outlet;
+    if (!err && items.length) {
+      console.log("OK      " + label + ": " + items.length + " headlines");
+      all.push(...items);
     } else {
-      const why = r.status === "rejected" ? r.reason.message : "no matching headlines";
+      const why = err ? err.message : "no matching headlines";
       console.warn("FAILED  " + label + " (" + why + ")");
       failed.push(label);
-      all.push(...(previous.items || []).filter((x) => x.category === f.category && x.outlet === f.outlet).slice(0, PER_FEED));
+      all.push(...(previous.items || []).filter((x) => x.category === feed.category && x.outlet === feed.outlet).slice(0, PER_FEED));
     }
+  };
+
+  const results = await Promise.allSettled(FEEDS.map(getFeed));
+  results.forEach((r, i) => {
+    collect(FEEDS[i], r.status === "fulfilled" ? r.value : [], r.status === "rejected" ? r.reason : null);
   });
-  if (failed.length === FEEDS.length && !all.length) throw new Error("All feeds failed and nothing is saved.");
+
+  // GDELT: one query at a time, at least five seconds apart (we use eight to be safe).
+  for (const g of GDELT_FEEDS) {
+    try { collect(g, await getGdelt(g), null); }
+    catch (err) { collect(g, [], err); }
+    await new Promise((r) => setTimeout(r, 8000));
+  }
+
+  const totalFeeds = FEEDS.length + GDELT_FEEDS.length;
+  if (failed.length === totalFeeds && !all.length) throw new Error("All feeds failed and nothing is saved.");
 
   // One copy of each link, newest first, capped per category.
   const seen = new Set();
@@ -212,12 +286,12 @@ async function main() {
   const days = saveArchive(unique);
   console.log("Archive now holds " + days.length + " day(s).");
 
-  const report = { feeds_ok: FEEDS.length - failed.length, feeds_failed: failed };
+  const report = { feeds_ok: totalFeeds - failed.length, feeds_failed: failed };
   fs.writeFileSync(OUTPUT, JSON.stringify({ updated: new Date().toISOString(), report, items }, null, 2) + "\n");
-  console.log("Saved " + items.length + " headlines. Feeds OK: " + report.feeds_ok + "/" + FEEDS.length);
+  console.log("Saved " + items.length + " headlines. Feeds OK: " + report.feeds_ok + "/" + totalFeeds);
 }
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });
 }
-module.exports = { parseFeed, clean, cleanLink, shorten, saveArchive, FEEDS };
+module.exports = { parseFeed, clean, cleanLink, shorten, saveArchive, FEEDS, GDELT_FEEDS, getGdelt };

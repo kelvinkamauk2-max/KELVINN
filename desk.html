@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Newsroom desk | Kelvin Kamau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span id="who">Newsroom desk</span>
+    <nav aria-label="Desk">
+      <a href="newsroom.html">← Newsroom</a>
+      <a href="board.html" id="board-link" hidden>Editorial board</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+  <h1 class="page-title">My desk</h1>
+  <p class="sub" id="sub">Write, submit and track your stories with the editorial board.</p>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <p id="cfg-note" class="note" hidden></p>
+
+    <div id="applicant-box" hidden>
+      <div class="note">
+        <p><strong>Your application is with the editorial board.</strong></p>
+        <p>You can log in anytime. When the board approves your account, this page turns into your writing desk and you can submit stories for review.</p>
+      </div>
+    </div>
+
+    <div id="writer-box" hidden>
+      <h2 id="form-heading">New story</h2>
+      <form id="story-form" class="form" novalidate>
+        <input type="hidden" name="id" value="">
+        <label>Headline
+          <input type="text" name="title" maxlength="160" required>
+        </label>
+        <label>Dek <span class="muted">(one sentence that sells the story)</span>
+          <input type="text" name="dek" maxlength="240">
+        </label>
+        <label>Section
+          <select name="category">
+            <option>World</option><option>Business</option><option>Technology</option>
+            <option>Football</option><option>Music</option><option>Arts</option>
+          </select>
+        </label>
+        <label>Story <span class="muted">(blank line between paragraphs; ## for subheads)</span>
+          <textarea name="body" required placeholder="Write your story here."></textarea>
+        </label>
+        <div class="row2">
+          <button class="btn" type="submit" value="draft" id="save-draft">Save draft</button>
+          <button class="btn alt" type="button" id="submit-review">Submit for review</button>
+        </div>
+        <p id="form-status" class="status" role="status"></p>
+      </form>
+
+      <h2>My stories</h2>
+      <div id="story-list" class="storylist"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 Kelvin Kamau · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var cfgNote = document.getElementById("cfg-note");
+  if (!sb) { RMS.notConfigured(cfgNote); return; }
+
+  var form = document.getElementById("story-form");
+  var statusEl = document.getElementById("form-status");
+  var listEl = document.getElementById("story-list");
+  var heading = document.getElementById("form-heading");
+  var userId = null;
+
+  function esc(s) { return RMS.esc(s); }
+  function field(name) { return form.elements.namedItem(name); }
+
+  function payload(status) {
+    var fd = new FormData(form);
+    return {
+      title: String(fd.get("title") || "").trim(),
+      dek: String(fd.get("dek") || "").trim(),
+      category: String(fd.get("category") || "World"),
+      body: String(fd.get("body") || "").trim(),
+      status: status
+    };
+  }
+
+  function resetForm() {
+    form.reset();
+    field("id").value = "";
+    heading.textContent = "New story";
+    statusEl.textContent = "";
+  }
+
+  async function loadStories() {
+    var r = await sb.from("stories")
+      .select("id,title,dek,category,status,editor_note,updated_at,published_at")
+      .eq("author_id", userId)
+      .order("updated_at", { ascending: false });
+    if (r.error) { listEl.innerHTML = '<p class="muted">Could not load stories: ' + esc(r.error.message) + "</p>"; return; }
+    if (!r.data.length) { listEl.innerHTML = '<p class="muted">Nothing yet. Your drafts and submissions appear here.</p>'; return; }
+    listEl.innerHTML = r.data.map(function (x) {
+      var actions = "";
+      if (x.status === "draft" || x.status === "returned") {
+        actions += ' <button class="btn alt" data-edit="' + x.id + '">Edit</button>';
+        actions += ' <button class="btn" data-send="' + x.id + '">Submit</button>';
+        actions += ' <button class="btn alt" data-del="' + x.id + '">Delete</button>';
+      }
+      if (x.status === "published") {
+        actions += ' <a class="btn alt" href="story.html?id=' + x.id + '">Read published</a>';
+      }
+      var note = x.editor_note && x.status !== "published"
+        ? '<p class="note"><strong>Editor note:</strong> ' + esc(x.editor_note) + "</p>" : "";
+      return '<div class="storycard">' +
+        '<span class="badge">' + esc(x.status) + "</span> <span class=\"muted\">" + esc(x.category) + " · " + RMS.todayLabel(x.updated_at) + "</span>" +
+        "<h3>" + esc(x.title) + "</h3>" +
+        (x.dek ? "<p class=\"muted\">" + esc(x.dek) + "</p>" : "") +
+        note +
+        "<p>" + actions + "</p></div>";
+    }).join("");
+  }
+
+  async function save(status) {
+    var data = payload(status);
+    if (!data.title || !data.body) { statusEl.textContent = "Headline and story text are required."; return; }
+    statusEl.textContent = "Saving…";
+    var id = field("id").value;
+    var r;
+    if (id) {
+      r = await sb.from("stories").update(data).eq("id", id).select("id").single();
+    } else {
+      data.author_id = userId;
+      r = await sb.from("stories").insert(data).select("id").single();
+    }
+    if (r.error) { statusEl.textContent = "Could not save: " + r.error.message; return; }
+    statusEl.textContent = status === "submitted" ? "Submitted to the editorial board." : "Draft saved.";
+    resetForm();
+    loadStories();
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    save("draft");
+  });
+  document.getElementById("submit-review").addEventListener("click", function () { save("submitted"); });
+
+  listEl.addEventListener("click", async function (e) {
+    var t = e.target;
+    var editId = t.getAttribute("data-edit");
+    var sendId = t.getAttribute("data-send");
+    var delId = t.getAttribute("data-del");
+    if (editId) {
+      var r = await sb.from("stories").select("id,title,dek,category,body").eq("id", editId).single();
+      if (r.error) { statusEl.textContent = r.error.message; return; }
+      field("id").value = r.data.id;
+      field("title").value = r.data.title || "";
+      field("dek").value = r.data.dek || "";
+      field("category").value = r.data.category || "World";
+      field("body").value = r.data.body || "";
+      heading.textContent = "Editing story";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (sendId) {
+      var r2 = await sb.from("stories").update({ status: "submitted" }).eq("id", sendId).select("id").single();
+      if (r2.error) { statusEl.textContent = "Could not submit: " + r2.error.message; return; }
+      loadStories();
+    }
+    if (delId && confirm("Delete this draft?")) {
+      var r3 = await sb.from("stories").delete().eq("id", delId);
+      if (r3.error) { statusEl.textContent = "Could not delete: " + r3.error.message; return; }
+      loadStories();
+    }
+  });
+
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+
+  (async function () {
+    var s = await RMS.requireUser();
+    if (!s) return;
+    userId = s.user.id;
+    var prof = await RMS.profile(userId);
+    var name = (prof && prof.full_name) || s.user.email;
+    document.getElementById("who").textContent = name + " · " + ((prof && prof.role) || "account");
+    document.getElementById("sub").textContent = "Signed in as " + s.user.email + ".";
+    if (prof && (prof.role === "editor" || prof.role === "admin")) {
+      document.getElementById("board-link").hidden = false;
+    }
+    if (prof && (prof.role === "journalist" || prof.role === "editor" || prof.role === "admin")) {
+      document.getElementById("writer-box").hidden = false;
+      loadStories();
+    } else {
+      document.getElementById("applicant-box").hidden = false;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

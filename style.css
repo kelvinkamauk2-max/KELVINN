@@ -105,7 +105,7 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
 .item.lead h3{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12}
 .item.lead p.sum{font-size:1.1rem;color:var(--ink);max-width:40rem}
 .stack .item:first-child{border-top:0;padding-top:0}
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:1.75rem}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem}
 .cols h3.colhead{font:800 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;border-bottom:3px solid var(--accent);padding-bottom:.4rem;margin:0 0 .6rem}
 .cols .item{padding-top:.7rem}
 .cols .item h3{font-size:1.05rem}
@@ -189,6 +189,31 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
 .tools{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
 .tools .pay{display:flex;flex-direction:column;align-items:flex-start}
 .tools .pay p{flex:1}
+
+/* ---------- Accounts: forms, desk, board, story reader ---------- */
+.form{display:grid;gap:1rem;max-width:44rem;margin:0 0 1.5rem}
+.form label{display:grid;gap:.35rem;font-weight:700;font-size:.9rem}
+.form input,.form select,.form textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:.2rem;padding:.65rem .9rem;width:100%}
+.form textarea{min-height:14rem;resize:vertical}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--accent)}
+.row2{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1.25rem}
+.row2 .btn{cursor:pointer;font:inherit;font-weight:800}
+.note{margin:0 0 1.25rem;padding:.9rem 1.1rem;border-left:4px solid var(--mark);background:var(--panel);font-size:.95rem}
+.muted{color:var(--muted)}
+.badge{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;border:1px solid var(--rule);border-radius:.2rem;padding:.05rem .55rem;color:var(--muted);vertical-align:.15em}
+.storylist{display:grid;gap:1.25rem}
+.storycard{border:1px solid var(--rule);border-radius:.3rem;padding:1.1rem 1.3rem;background:var(--bg)}
+.storycard h3{font-family:var(--serif);font-weight:700;font-size:1.25rem;line-height:1.2;margin:.45rem 0 .5rem}
+.storycard h3 a{text-decoration:none}
+.storycard h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.storycard .btn{cursor:pointer;font:inherit;font-weight:800;padding:.45rem .9rem;font-size:.82rem}
+.storybody p{margin:0 0 1rem}
+.storybody h2,.storybody h3{font-family:var(--serif);line-height:1.25;margin:1.5rem 0 .6rem}
+.article{max-width:46rem}
+.article h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.4rem 0 .9rem}
+.article .dek{font-family:var(--serif);font-size:1.2rem;color:var(--muted);margin:0 0 1rem}
+.article .byline{font-size:.85rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.6rem 0;margin:0 0 1.75rem}
+.article .storybody{font-family:var(--serif);font-size:1.1rem;line-height:1.7}
 
 /* ---------- Small screens ---------- */
 @media (max-width:60rem){

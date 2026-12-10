@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Editorial board | Kelvin Kamau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span id="who">Editorial board</span>
+    <nav aria-label="Board">
+      <a href="desk.html">My desk</a>
+      <a href="newsroom.html">← Newsroom</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+  <h1 class="page-title">Editorial board</h1>
+  <p class="sub">Review submissions, publish stories, and decide who writes for the newsroom.</p>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <p id="cfg-note" class="note" hidden></p>
+    <p id="gate" class="note" hidden>This page is for editors and admins only. You can apply through <a href="join.html">Join the newsroom</a>.</p>
+
+    <div id="board" hidden>
+      <div class="row2">
+        <button class="btn" id="tab-queue" type="button">Review queue</button>
+        <button class="btn alt" id="tab-people" type="button">People</button>
+        <button class="btn alt" id="tab-published" type="button">Published</button>
+      </div>
+      <p id="board-status" class="status" role="status"></p>
+
+      <div id="pane-queue">
+        <h2>Waiting for review</h2>
+        <p class="muted">Submitted stories appear here. Approve, return with a note, or publish directly.</p>
+        <div id="queue-list" class="storylist"></div>
+      </div>
+
+      <div id="pane-people" hidden>
+        <h2>People</h2>
+        <p class="muted">Journalists can write. Editors can review and publish. Admins can also change roles.</p>
+        <div id="people-list" class="storylist"></div>
+      </div>
+
+      <div id="pane-published" hidden>
+        <h2>Published</h2>
+        <div id="published-list" class="storylist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 Kelvin Kamau · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var cfgNote = document.getElementById("cfg-note");
+  if (!sb) { RMS.notConfigured(cfgNote); return; }
+
+  var me = null;
+  var statusEl = document.getElementById("board-status");
+  var queueEl = document.getElementById("queue-list");
+  var peopleEl = document.getElementById("people-list");
+  var publishedEl = document.getElementById("published-list");
+
+  function esc(s) { return RMS.esc(s); }
+  function bodyHtml(text) {
+    return String(text || "").split(/\n{2,}/).map(function (p) {
+      var part = esc(p).replace(/\n/g, "<br>");
+      if (part.indexOf("## ") === 0) return "<h3>" + part.slice(3) + "</h3>";
+      return "<p>" + part + "</p>";
+    }).join("");
+  }
+
+  function badge(status) { return '<span class="badge">' + esc(status) + "</span>"; }
+
+  function relabel(active) {
+    var names = { queue: "tab-queue", people: "tab-people", published: "tab-published" };
+    Object.keys(names).forEach(function (k) {
+      document.getElementById(names[k]).className = "btn" + (k === active ? "" : " alt");
+    });
+  }
+
+  function show(pane) {
+    ["queue", "people", "published"].forEach(function (p) {
+      document.getElementById("pane-" + p).hidden = p !== pane;
+    });
+  }
+
+  document.getElementById("tab-queue").addEventListener("click", function () { relabel("queue"); show("queue"); loadQueue(); });
+  document.getElementById("tab-people").addEventListener("click", function () { relabel("people"); show("people"); loadPeople(); });
+  document.getElementById("tab-published").addEventListener("click", function () { relabel("published"); show("published"); loadPublished(); });
+
+  async function loadQueue() {
+    var r = await sb.from("stories")
+      .select("id,title,dek,author_name,category,status,editor_note,updated_at,body")
+      .in("status", ["submitted", "approved"])
+      .order("updated_at", { ascending: true });
+    if (r.error) { queueEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
+    if (!r.data.length) { queueEl.innerHTML = '<p class="muted">Nothing waiting. The queue is clear.</p>'; return; }
+    queueEl.innerHTML = r.data.map(function (x) {
+      return '<div class="storycard" data-id="' + x.id + '">' +
+        badge(x.status) + ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.updated_at) + "</span>" +
+        "<h3>" + esc(x.title) + "</h3>" +
+        (x.dek ? '<p class="muted">' + esc(x.dek) + "</p>" : "") +
+        '<div class="storybody">' + bodyHtml(x.body) + "</div>" +
+        "<p>" +
+        '<button class="btn" data-approve="' + x.id + '">Approve</button> ' +
+        '<button class="btn alt" data-return="' + x.id + '">Return with note</button> ' +
+        '<button class="btn alt" data-publish="' + x.id + '">Publish</button>' +
+        "</p></div>";
+    }).join("");
+  }
+
+  async function loadPeople() {
+    var r = await sb.from("profiles")
+      .select("id,email,full_name,role,created_at")
+      .order("created_at", { ascending: true });
+    if (r.error) { peopleEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
+    peopleEl.innerHTML = r.data.map(function (x) {
+      var you = me && x.id === me.id ? ' <span class="muted">(you)</span>' : "";
+      var actions = "";
+      if (me && me.role === "admin") {
+        if (x.role === "applicant") actions = '<button class="btn" data-role="journalist" data-user="' + x.id + '">Approve as journalist</button>';
+        if (x.role === "journalist") actions = '<button class="btn alt" data-role="editor" data-user="' + x.id + '">Make editor</button>';
+        if (x.role === "editor") actions = '<button class="btn alt" data-role="journalist" data-user="' + x.id + '">Back to journalist</button>';
+      }
+      return '<div class="storycard">' + badge(x.role) +
+        ' <span class="muted">' + esc(x.email) + "</span>" +
+        "<h3>" + esc(x.full_name || "Unnamed account") + you + "</h3>" +
+        "<p>" + actions + "</p></div>";
+    }).join("");
+  }
+
+  async function loadPublished() {
+    var r = await sb.from("stories")
+      .select("id,title,author_name,category,published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+    if (r.error) { publishedEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
+    if (!r.data.length) { publishedEl.innerHTML = '<p class="muted">No published stories yet.</p>'; return; }
+    publishedEl.innerHTML = r.data.map(function (x) {
+      return '<div class="storycard">' + badge("published") +
+        ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.published_at) + "</span>" +
+        '<h3><a href="story.html?id=' + x.id + '">' + esc(x.title) + "</a></h3>" +
+        '<p><button class="btn alt" data-unpublish="' + x.id + '">Unpublish</button></p></div>';
+    }).join("");
+  }
+
+  async function setStatus(id, patch, message) {
+    statusEl.textContent = "Working…";
+    var r = await sb.from("stories").update(patch).eq("id", id).select("id").single();
+    if (r.error) { statusEl.textContent = "Failed: " + r.error.message; return; }
+    statusEl.textContent = message;
+    loadQueue();
+    loadPublished();
+  }
+
+  document.body.addEventListener("click", async function (e) {
+    var t = e.target;
+    var approve = t.getAttribute("data-approve");
+    var ret = t.getAttribute("data-return");
+    var pub = t.getAttribute("data-publish");
+    var unpub = t.getAttribute("data-unpublish");
+    var role = t.getAttribute("data-role");
+    var user = t.getAttribute("data-user");
+
+    if (approve) setStatus(approve, { status: "approved", editor_note: "" }, "Approved. It is now ready to publish.");
+    if (pub) setStatus(pub, { status: "published", published_at: new Date().toISOString() }, "Published to the newsroom.");
+    if (ret) {
+      var note = prompt("Note for the writer (they will see this):");
+      if (note === null) return;
+      setStatus(ret, { status: "returned", editor_note: note }, "Returned to the writer.");
+    }
+    if (unpub) setStatus(unpub, { status: "approved" }, "Unpublished.");
+    if (role && user) {
+      var r = await sb.rpc("set_role", { target: user, new_role: role });
+      if (r.error) { statusEl.textContent = "Could not change role: " + r.error.message; return; }
+      statusEl.textContent = "Role updated to " + role + ".";
+      loadPeople();
+    }
+  });
+
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+
+  (async function () {
+    var s = await RMS.requireUser();
+    if (!s) return;
+    me = await RMS.profile(s.user.id);
+    document.getElementById("who").textContent = ((me && me.full_name) || s.user.email) + " · " + ((me && me.role) || "");
+    if (!me || (me.role !== "editor" && me.role !== "admin")) {
+      document.getElementById("gate").hidden = false;
+      return;
+    }
+    document.getElementById("board").hidden = false;
+    loadQueue();
+  })();
+})();
+</script>
+</body>
+</html>

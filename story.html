@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Story | Kelvin Kamau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span>Kelvin Kamau · Newsroom</span>
+    <nav aria-label="Story"><a href="newsroom.html">← Newsroom</a><a href="desk.html">Desk</a></nav>
+  </div>
+</div>
+
+<main>
+<article class="wrap article" id="story">
+  <p id="story-status" class="status" role="status">Loading the story…</p>
+</article>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 Kelvin Kamau · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var host = document.getElementById("story");
+  var statusEl = document.getElementById("story-status");
+  var id = new URLSearchParams(location.search).get("id");
+
+  function esc(s) { return RMS.esc(s); }
+  function bodyHtml(text) {
+    return String(text || "").split(/\n{2,}/).map(function (p) {
+      var part = esc(p).replace(/\n/g, "<br>");
+      if (part.indexOf("## ") === 0) return "<h2>" + part.slice(3) + "</h2>";
+      return "<p>" + part + "</p>";
+    }).join("");
+  }
+
+  var sb = RMS.init();
+  if (!sb) { RMS.notConfigured(statusEl); statusEl.hidden = false; return; }
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
+    statusEl.textContent = "Story not found.";
+    return;
+  }
+
+  (async function () {
+    var r = await sb.from("stories").select("*").eq("id", id).maybeSingle();
+    if (r.error || !r.data || r.data.status !== "published") {
+      statusEl.textContent = "This story is not published, or it no longer exists.";
+      return;
+    }
+    var s = r.data;
+    document.title = s.title + " | Kelvin Kamau";
+    statusEl.hidden = true;
+    host.insertAdjacentHTML("beforeend",
+      '<p class="kicker">' + esc(s.category) + "</p>" +
+      "<h1>" + esc(s.title) + "</h1>" +
+      (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>" : "") +
+      '<p class="byline">By ' + esc(s.author_name) + " · " + RMS.todayLabel(s.published_at) + "</p>" +
+      '<div class="storybody">' + bodyHtml(s.body) + "</div>");
+  })();
+})();
+</script>
+</body>
+</html>

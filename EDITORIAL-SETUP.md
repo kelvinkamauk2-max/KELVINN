@@ -1,0 +1,99 @@
+# Set up the newsroom accounts (about 10 minutes, free)
+
+The signup, login, journalist desk and editorial board are already built into
+this site. They need one free backend. This guide walks you through it once.
+
+You will end up with:
+
+- `join.html` – anyone can apply to write. New accounts start as **applicant**.
+- `login.html` – email/password sign-in for staff.
+- `desk.html` – journalists write drafts and submit them for review.
+- `board.html` – editors review, return with notes, and publish. Admins also
+  decide who becomes a journalist or editor.
+- `story.html` – the public reader for published stories.
+
+## 1. Create the free Supabase project
+
+1. Go to https://supabase.com and sign up (GitHub sign-in works).
+2. Create a **New project**. Any name, a strong database password, region
+   closest to you (e.g. EU West or South Africa).
+3. Wait about two minutes for the project to finish provisioning.
+
+## 2. Run the database schema
+
+1. In the Supabase dashboard open **SQL Editor → New query**.
+2. Open `supabase/schema.sql` from this repository, copy the whole file, paste
+   it and click **Run**. It creates the profiles and stories tables, the
+   security rules (RLS), the signup trigger and the `set_role` function.
+3. You should see “Success. No rows returned”. That is correct.
+
+## 3. Paste your two public settings
+
+1. In Supabase open **Project Settings → API**.
+2. Copy **Project URL** and the **anon public** key.
+3. Open `supabase-config.js` in this repository and fill both values:
+
+```js
+var SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+var SUPABASE_ANON_KEY = "eyJ...";
+```
+
+The anon key is designed to be public: all security is enforced by the RLS
+rules from step 2. **Never** paste the `service_role` key into a website.
+
+## 4. Make yourself the first admin
+
+1. Open `join.html` on the live site and sign up with your own email.
+2. If Supabase asks you to confirm your email, click the link it sends.
+3. In the Supabase **SQL Editor** run:
+
+```sql
+update public.profiles set role = 'admin' where email = 'you@example.com';
+```
+
+4. Sign in at `login.html`, then open `board.html`. You now see the review
+   queue and the People tab.
+
+## 5. How the workflow runs
+
+1. A reader signs up at `join.html` → role **applicant**.
+2. An admin opens **board.html → People** and clicks **Approve as journalist**.
+3. The journalist writes in `desk.html` → **Save draft**, then **Submit for
+   review**.
+4. An editor opens **board.html → Review queue** and can **Approve**, **Return
+   with note** (the writer sees the note on their desk) or **Publish**.
+5. Published stories appear under **Published** and are readable at
+   `story.html?id=...` by anyone.
+
+Admins can promote journalists to **editor** (they can then review and
+publish). Only admins can change roles.
+
+## 6. Email confirmation (optional)
+
+By default Supabase requires email confirmation before first sign-in. To let
+people in immediately (faster for a small newsroom):
+
+1. Supabase → **Authentication → Providers → Email**.
+2. Turn **Confirm email** off and save.
+
+Otherwise leave it on – it is a good spam filter for a public signup page.
+
+## 7. Deployment notes
+
+- GitHub Pages serves these pages as-is; there is nothing to build.
+- Keep `supabase-config.js` filled in your repository. The URL and anon key
+  can safely be public.
+- Nothing about the daily headline fetching or the auto-written articles
+  changes; those keep working independently of the accounts system.
+- If you ever rotate the anon key in Supabase (Settings → API → Reset), update
+  `supabase-config.js` and push.
+
+## Troubleshooting
+
+- **“Accounts are not configured yet”** – `supabase-config.js` is still empty.
+- **Login says “Invalid login credentials”** – wrong password, or the email was
+  never confirmed (see step 6).
+- **Board page says editors/admin only** – your profile is still `applicant`.
+  Run the SQL in step 4, then log out and back in.
+- **Story not found on story.html** – the story is not published yet. Drafts
+  are private by design.
