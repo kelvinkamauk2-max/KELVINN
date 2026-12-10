@@ -19,8 +19,8 @@ MERGE_DAYS = 14
 
 
 def newest_article():
-    files = sorted(glob.glob(os.path.join(HERE, "articles", "*.md")))
-    return files[-1] if files else None
+    files = glob.glob(os.path.join(HERE, "articles", "*.md"))
+    return max(files, key=os.path.getmtime) if files else None
 
 
 def read_author():
