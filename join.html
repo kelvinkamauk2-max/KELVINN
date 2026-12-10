@@ -52,6 +52,7 @@
         <input type="file" name="press_card" accept="image/jpeg,image/png,application/pdf" required>
         <span class="muted">A current press card, or an accreditation card/letter from a media governing body in your country. The board checks it before approving you as a journalist.</span>
       </label>
+      <div id="turnstile" class="turnstile" hidden></div>
       <div class="row2">
         <button class="btn" type="submit">Create my account</button>
       </div>
@@ -67,6 +68,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="rms.js"></script>
+<script src="captcha.js"></script>
 <script>
 (function () {
   var sb = RMS.init();
@@ -74,6 +76,7 @@
   var form = document.getElementById("join-form");
   var statusEl = document.getElementById("join-status");
   if (!sb) { RMS.notConfigured(note); form.hidden = true; return; }
+  Captcha.render("turnstile");
 
   RMS.session().then(function (s) { if (s) location.href = "desk.html"; });
 
@@ -103,22 +106,35 @@
       statusEl.textContent = "The press card file must be under 5 MB.";
       return;
     }
+    var cap = Captcha.token("turnstile");
+    if (Captcha.enabled() && !cap) {
+      statusEl.textContent = "Please complete the human check above the button, then submit again.";
+      return;
+    }
     var r = await sb.auth.signUp({
       email: email,
       password: String(fd.get("password") || ""),
-      options: { data: {
-        full_name: String(fd.get("full_name") || "").trim(),
-        about: about,
-        beat: beat,
-        pitch: pitch,
-        portfolio_url: portfolio
-      } }
+      options: {
+        captchaToken: cap || undefined,
+        data: {
+          full_name: String(fd.get("full_name") || "").trim(),
+          about: about,
+          beat: beat,
+          pitch: pitch,
+          portfolio_url: portfolio
+        }
+      }
     });
-    if (r.error) { statusEl.textContent = "Could not sign up: " + r.error.message; return; }
+    if (r.error) {
+      Captcha.reset("turnstile");
+      statusEl.textContent = "Could not sign up: " + r.error.message;
+      return;
+    }
     if (!r.data.session) {
       localStorage.setItem("ironteal-card-pending", "1");
       statusEl.textContent = "Check your email to confirm the address, then log in and upload your press card on your desk.";
       form.reset();
+      Captcha.reset("turnstile");
       return;
     }
     var sess = r.data.session;

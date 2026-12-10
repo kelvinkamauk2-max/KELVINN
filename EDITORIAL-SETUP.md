@@ -218,7 +218,37 @@ Set up each channel (skip any you do not want):
 Read-only links are used (`stories/<id>.html`), so recipients land on the
 crawlable copy.
 
-## 11. Deployment notes
+## 11. Bot protection (Cloudflare Turnstile)
+
+The signup and login pages can show a free Cloudflare Turnstile human check,
+and Supabase can refuse sign-up, sign-in and password-reset requests that do
+not carry a verified token.
+
+1. Create the widget: sign in to the
+   [Cloudflare dashboard](https://dash.cloudflare.com) → **Turnstile → Add
+   widget**. Add the domain `kelvinkamauk2-max.github.io` (and `localhost` if
+   you test locally), choose mode **Managed**, save, then copy the
+   **Site Key** and **Secret Key**.
+2. Paste the **Site Key** into `supabase-config.js`:
+   `var TURNSTILE_SITE_KEY = "0x4AAAA...";`. This is public by design; commit
+   and push. The check now appears on `join.html` and `login.html`.
+3. In Supabase → **Authentication → Bot and Abuse Protection** (some projects
+   show it under Settings → Authentication), switch on **Enable CAPTCHA
+   protection**, choose **Cloudflare Turnstile** and paste the **Secret Key**.
+   Save. From then on Supabase rejects signups, sign-ins and password resets
+   without a valid token — the pages already send one.
+4. Leave `TURNSTILE_SITE_KEY` empty and no check appears (useful before you
+   enable the Supabase side; never enable Supabase CAPTCHA before setting the
+   site key, or nobody can log in).
+5. To try it safely first, Cloudflare publishes always-pass test keys
+   (site key `1x00000000000000000000AA`, secret
+   `1x0000000000000000000000000000000AA`); the widget shows an orange
+   "For testing only" band, so swap in the real keys before launch.
+
+The widget script loads only when a site key is present, so normal browsing
+is unaffected.
+
+## 12. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.
 - Keep `supabase-config.js` filled in your repository. The URL and anon key

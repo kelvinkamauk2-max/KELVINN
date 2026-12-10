@@ -31,6 +31,7 @@
       <label class="auth-field">Password
         <input type="password" name="password" autocomplete="current-password" required>
       </label>
+      <div id="turnstile" class="turnstile" hidden></div>
       <button class="btn full" type="submit">Submit</button>
       <p id="login-status" class="status" role="status"></p>
       <button type="button" class="auth-link" id="forgot">Forgotten your password?</button>
@@ -41,6 +42,7 @@
       <label class="auth-field">Email address
         <input type="email" id="reset-email" autocomplete="email">
       </label>
+      <div id="turnstile-reset" class="turnstile" hidden></div>
       <button class="btn full" type="button" id="reset-send">Send reset link</button>
       <p id="reset-status" class="status" role="status"></p>
       <button type="button" class="auth-link" id="reset-back">← Back to log in</button>
@@ -65,6 +67,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="rms.js"></script>
+<script src="captcha.js"></script>
 <script>
 (function () {
   var sb = RMS.init();
@@ -84,6 +87,7 @@
     loginForm.hidden = true;
     return;
   }
+  Captcha.render("turnstile");
 
   var next = new URLSearchParams(location.search).get("next") || "desk.html";
   if (!/^[\w.-]+\.html$/.test(next)) next = "desk.html";
@@ -93,17 +97,28 @@
     resetBox.hidden = mode !== "reset";
     newpassBox.hidden = mode !== "newpass";
     head.textContent = mode === "reset" ? "Reset password" : mode === "newpass" ? "New password" : "Log in";
+    if (mode === "reset") Captcha.render("turnstile-reset");
   }
 
   loginForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    var cap = Captcha.token("turnstile");
+    if (Captcha.enabled() && !cap) {
+      loginStatus.textContent = "Please complete the human check below the password, then submit again.";
+      return;
+    }
     loginStatus.textContent = "Signing in…";
     var fd = new FormData(loginForm);
     var r = await sb.auth.signInWithPassword({
       email: String(fd.get("email") || "").trim(),
-      password: String(fd.get("password") || "")
+      password: String(fd.get("password") || ""),
+      options: { captchaToken: cap || undefined }
     });
-    if (r.error) { loginStatus.textContent = "Could not sign in: " + r.error.message; return; }
+    if (r.error) {
+      Captcha.reset("turnstile");
+      loginStatus.textContent = "Could not sign in: " + r.error.message;
+      return;
+    }
     location.href = next;
   });
 
@@ -121,10 +136,17 @@
   document.getElementById("reset-send").addEventListener("click", async function () {
     var email = resetEmail.value.trim();
     if (!email) { resetStatus.textContent = "Enter your email address first."; return; }
+    var cap = Captcha.token("turnstile-reset");
+    if (Captcha.enabled() && !cap) {
+      resetStatus.textContent = "Please complete the human check, then try again.";
+      return;
+    }
     resetStatus.textContent = "Sending…";
     var r = await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname
+      redirectTo: location.origin + location.pathname,
+      captchaToken: cap || undefined
     });
+    if (r.error) Captcha.reset("turnstile-reset");
     resetStatus.textContent = r.error
       ? "Could not send the reset link: " + r.error.message
       : "Check your inbox — the reset link opens this page.";
