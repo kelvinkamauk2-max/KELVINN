@@ -38,6 +38,14 @@ const FEEDS = [
   { category: "Technology", outlet: "TechCabal",      url: "https://techcabal.com/feed/" },
   { category: "Technology", outlet: "Techpoint Africa", url: "https://techpoint.africa/feed/" },
 
+  // ---- Health ----
+  { category: "Health", outlet: "BBC News",       url: "https://feeds.bbci.co.uk/news/health/rss.xml" },
+  { category: "Health", outlet: "The Guardian",   url: "https://www.theguardian.com/society/health/rss" },
+  { category: "Health", outlet: "NPR",            url: "https://feeds.npr.org/1128/rss.xml" },
+  { category: "Health", outlet: "STAT",           url: "https://www.statnews.com/feed/" },
+  { category: "Health", outlet: "Medical Xpress", url: "https://medicalxpress.com/rss-feed/" },
+  { category: "Health", outlet: "WHO",            url: "https://www.who.int/rss-feeds/news-english.xml" },
+
   // ---- Music ----
   { category: "Music", outlet: "The Guardian",   url: "https://www.theguardian.com/music/rss" },
   { category: "Music", outlet: "NME",            url: "https://www.nme.com/feed" },

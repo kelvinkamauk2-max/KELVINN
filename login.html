@@ -12,31 +12,55 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <div class="bar"><span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom desk</span><nav aria-label="Newsroom"><a href="newsroom.html">← Newsroom</a><a href="join.html">Join</a></nav></div>
-  <h1 class="page-title">Log in</h1>
-  <p class="sub">For admins, editors and approved journalists.</p>
+<div class="auth-top">
+  <a href="newsroom.html" aria-label="IronTeal Newsroom home">
+    <img src="logo.svg" alt="">
+    <span class="name">Iron<span class="word-teal">Teal</span></span>
+  </a>
 </div>
 
-<main>
-<section>
-  <div class="wrap">
-    <p id="cfg-note" class="note" hidden></p>
-    <form id="login-form" class="form" novalidate>
-      <label>Email
+<main class="auth-main">
+  <p id="cfg-note" class="note" hidden></p>
+  <div class="auth-card">
+    <div class="auth-card-head" id="card-head">Log in</div>
+
+    <form id="login-form" class="auth-body" novalidate>
+      <label class="auth-field">Email address
         <input type="email" name="email" autocomplete="email" required>
       </label>
-      <label>Password
+      <label class="auth-field">Password
         <input type="password" name="password" autocomplete="current-password" required>
       </label>
-      <div class="row2"><button class="btn" type="submit">Log in</button></div>
+      <button class="btn full" type="submit">Submit</button>
       <p id="login-status" class="status" role="status"></p>
+      <button type="button" class="auth-link" id="forgot">Forgotten your password?</button>
     </form>
+
+    <div id="reset-box" class="auth-body" hidden>
+      <p class="muted" style="margin:0">Enter the email your account uses and we'll send a reset link.</p>
+      <label class="auth-field">Email address
+        <input type="email" id="reset-email" autocomplete="email">
+      </label>
+      <button class="btn full" type="button" id="reset-send">Send reset link</button>
+      <p id="reset-status" class="status" role="status"></p>
+      <button type="button" class="auth-link" id="reset-back">← Back to log in</button>
+    </div>
+
+    <div id="newpass-box" class="auth-body" hidden>
+      <p class="muted" style="margin:0">Choose a new password for your account.</p>
+      <label class="auth-field">New password
+        <input type="password" id="newpass" autocomplete="new-password">
+      </label>
+      <button class="btn full" type="button" id="newpass-save">Save new password</button>
+      <p id="newpass-status" class="status" role="status"></p>
+    </div>
   </div>
-</section>
+
+  <a class="auth-register" href="join.html">Register — apply to write</a>
+  <p class="auth-note">IronTeal accounts are for contributing journalists. Registration requires a press card or accreditation, checked by the editorial board. By using an account you agree to our <a href="policies.html">editorial policies</a>.</p>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a></div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="newsroom.html">Newsroom</a> · <a href="policies.html">Policies</a></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -45,22 +69,77 @@
 (function () {
   var sb = RMS.init();
   var note = document.getElementById("cfg-note");
-  var form = document.getElementById("login-form");
-  var statusEl = document.getElementById("login-status");
-  if (!sb) { RMS.notConfigured(note); form.hidden = true; return; }
+  var head = document.getElementById("card-head");
+  var loginForm = document.getElementById("login-form");
+  var loginStatus = document.getElementById("login-status");
+  var resetBox = document.getElementById("reset-box");
+  var resetEmail = document.getElementById("reset-email");
+  var resetStatus = document.getElementById("reset-status");
+  var newpassBox = document.getElementById("newpass-box");
+  var newpass = document.getElementById("newpass");
+  var newpassStatus = document.getElementById("newpass-status");
+
+  if (!sb) {
+    RMS.notConfigured(note);
+    loginForm.hidden = true;
+    return;
+  }
 
   var next = new URLSearchParams(location.search).get("next") || "desk.html";
   if (!/^[\w.-]+\.html$/.test(next)) next = "desk.html";
 
-  form.addEventListener("submit", async function (e) {
+  function showMode(mode) {
+    loginForm.hidden = mode !== "login";
+    resetBox.hidden = mode !== "reset";
+    newpassBox.hidden = mode !== "newpass";
+    head.textContent = mode === "reset" ? "Reset password" : mode === "newpass" ? "New password" : "Log in";
+  }
+
+  loginForm.addEventListener("submit", async function (e) {
     e.preventDefault();
-    statusEl.textContent = "Signing in…";
-    var fd = new FormData(form);
+    loginStatus.textContent = "Signing in…";
+    var fd = new FormData(loginForm);
     var r = await sb.auth.signInWithPassword({
       email: String(fd.get("email") || "").trim(),
       password: String(fd.get("password") || "")
     });
-    if (r.error) { statusEl.textContent = "Could not sign in: " + r.error.message; return; }
+    if (r.error) { loginStatus.textContent = "Could not sign in: " + r.error.message; return; }
+    location.href = next;
+  });
+
+  document.getElementById("forgot").addEventListener("click", function () {
+    var typed = loginForm.querySelector('input[name="email"]').value.trim();
+    if (typed && !resetEmail.value) resetEmail.value = typed;
+    showMode("reset");
+    resetEmail.focus();
+  });
+
+  document.getElementById("reset-back").addEventListener("click", function () {
+    showMode("login");
+  });
+
+  document.getElementById("reset-send").addEventListener("click", async function () {
+    var email = resetEmail.value.trim();
+    if (!email) { resetStatus.textContent = "Enter your email address first."; return; }
+    resetStatus.textContent = "Sending…";
+    var r = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+    resetStatus.textContent = r.error
+      ? "Could not send the reset link: " + r.error.message
+      : "Check your inbox — the reset link opens this page.";
+  });
+
+  sb.auth.onAuthStateChange(function (event) {
+    if (event === "PASSWORD_RECOVERY") showMode("newpass");
+  });
+  if (location.hash.indexOf("type=recovery") > -1) showMode("newpass");
+
+  document.getElementById("newpass-save").addEventListener("click", async function () {
+    if (newpass.value.length < 6) { newpassStatus.textContent = "Use at least 6 characters."; return; }
+    newpassStatus.textContent = "Saving…";
+    var r = await sb.auth.updateUser({ password: newpass.value });
+    if (r.error) { newpassStatus.textContent = "Could not save the password: " + r.error.message; return; }
     location.href = next;
   });
 })();

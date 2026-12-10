@@ -1,7 +1,7 @@
 // Your personal settings (sheet link, donate, subscribe) live in settings.js.
 
 // Order of the filter buttons in "What I’m following".
-var CATEGORY_ORDER = ["Football", "Technology", "Music", "Arts"];
+var CATEGORY_ORDER = ["Football", "Technology", "Health", "Music", "Arts"];
 
 // Every item the page has loaded (my stories, the sheet, headlines). Search and trends use it.
 var POOL = [];

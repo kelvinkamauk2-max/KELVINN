@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Newsroom | IronTeal</title>
-<meta name="description" content="Today's world, business, technology, football, music and arts headlines from outlets around the world, with links to the originals.">
+<meta name="description" content="Today's world, business, technology, football, health, music and arts headlines from outlets around the world, with links to the originals.">
 <meta name="theme-color" content="#071A18">
 <link rel="canonical" href="https://kelvinkamauk2-max.github.io/KELVINN/newsroom.html">
 <link rel="alternate" type="application/rss+xml" title="IronTeal published stories" href="https://kelvinkamauk2-max.github.io/KELVINN/feed.xml">
@@ -12,8 +12,12 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kelvinkamauk2-max.github.io/KELVINN/newsroom.html">
 <meta property="og:title" content="Newsroom | IronTeal">
-<meta property="og:description" content="Today's world, business, technology, football, music and arts headlines, with links to the originals.">
+<meta property="og:description" content="Today's world, business, technology, football, health, music and arts headlines, with links to the originals.">
 <meta property="og:image" content="https://kelvinkamauk2-max.github.io/KELVINN/og/newsroom-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Newsroom | IronTeal">
+<meta name="twitter:description" content="Today's world, business, technology, football, health, music and arts headlines, with links to the originals.">
+<meta name="twitter:image" content="https://kelvinkamauk2-max.github.io/KELVINN/og/newsroom-card.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,16 +25,22 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="masthead">
-  <div class="topbar"><div class="wrap topbar-in"><span id="today"></span><span>World edition</span></div></div>
-  <div class="wrap brand">
-    <p class="role">IronTeal · Daily headlines · World · Business · Technology · Football · Music · Arts</p>
-    <h1 class="wordmark"><img class="logo" src="logo.svg" alt="" width="72" height="72"><span>Newsroom</span></h1>
+<header class="edition">
+  <div class="wrap">
+    <div class="topbar-in">
+      <span id="today"></span>
+      <span class="muted">World edition</span>
+      <span><a href="index.html">Portfolio</a> <span class="muted">·</span> <a href="login.html">Log in</a> <span class="muted">·</span> <a href="join.html">Sign up</a></span>
+    </div>
+  </div>
+  <div class="wrap edition-brand">
+    <p class="role">Independent journalism · Global contributor network</p>
+    <h1 class="edition-wordmark"><img src="logo.svg" alt="" width="64" height="64"><span>Iron<span class="word-teal">Teal</span><span class="sub-word">Newsroom</span></span></h1>
     <p class="lead">What's happening today, from outlets around the world. Every headline links to the original report.</p>
   </div>
-  <nav class="mainnav" aria-label="Newsroom sections">
+  <nav class="nnav" aria-label="Newsroom sections">
     <div class="wrap">
-      <a href="index.html">← Portfolio</a><a href="#top">Top stories</a><a href="#latest">Latest</a><a href="#world">World</a><a href="#business">Business</a><a href="#technology">Technology</a><a href="#football">Football</a><a href="#music">Music</a><a href="#arts">Arts</a><a href="published.html">Published</a><a href="write.html">Write for us</a><a href="desk.html">Newsroom desk</a><a href="index.html#archive">Archive</a>
+      <a href="#top" aria-current="page">Top stories</a><a href="#latest">Latest</a><a href="#world">World</a><a href="#business">Business</a><a href="#technology">Technology</a><a href="#football">Football</a><a href="#health">Health</a><a href="#music">Music</a><a href="#arts">Arts</a><a href="published.html">Published</a><a href="write.html">Write for us</a><a href="desk.html">Newsroom desk</a><a href="index.html#archive">Archive</a>
     </div>
   </nav>
 </header>
@@ -39,13 +49,13 @@
 <section>
   <div class="wrap">
     <p id="updated" class="status"></p>
-    <p id="status" class="status" role="status"></p>
     <form id="search-form" class="searchbar" role="search">
-      <input type="search" id="search-input" placeholder="Search today's headlines, for example Arsenal or AI" aria-label="Search headlines">
+      <input type="search" id="search-input" placeholder="Search today's headlines, for example Arsenal or malaria" aria-label="Search headlines">
       <button class="btn" type="submit">Search</button>
       <button class="btn alt" type="button" id="search-clear" hidden>Clear</button>
     </form>
     <p class="trending" id="trending" hidden><strong>Trending now:</strong> <span id="trending-list"></span></p>
+    <p id="status" class="status" role="status"></p>
     <p id="search-status" class="status" role="status"></p>
   </div>
 </section>
@@ -68,14 +78,24 @@
     </div>
   </section>
 
+  <section id="our-reporting" hidden>
+    <div class="wrap">
+      <h2>From our newsroom</h2>
+      <p class="sub">Original reporting, written and edited by the IronTeal board.</p>
+      <div id="our-list" class="grid3"></div>
+      <a class="more-link" href="published.html">All published stories →</a>
+    </div>
+  </section>
+
   <section id="categories">
     <div class="wrap">
       <h2>By topic</h2>
       <div class="cols">
         <div id="world"><h3 class="colhead">World</h3><div id="col-world"></div></div>
         <div id="business"><h3 class="colhead">Business</h3><div id="col-business"></div></div>
-        <div id="football"><h3 class="colhead">Football</h3><div id="col-football"></div></div>
         <div id="technology"><h3 class="colhead">Technology</h3><div id="col-technology"></div></div>
+        <div id="football"><h3 class="colhead">Football</h3><div id="col-football"></div></div>
+        <div id="health"><h3 class="colhead">Health</h3><div id="col-health"></div></div>
         <div id="music"><h3 class="colhead">Music</h3><div id="col-music"></div></div>
         <div id="arts"><h3 class="colhead">Arts</h3><div id="col-arts"></div></div>
       </div>
@@ -94,11 +114,40 @@
 <footer class="site-footer">
   <div class="wrap foot">
     <div><strong>Newsroom</strong><p>Headlines belong to the outlets named on them. Some are found through the <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT Project</a>.</p></div>
-    <div><strong>More</strong><p><a href="index.html">Portfolio</a> · <a href="published.html">Published stories</a> · <a href="feed.xml">RSS feed</a> · <a href="write.html">Write for the newsroom</a> · <a href="login.html">Log in</a> · <a href="policies.html">Policies</a></p></div>
+    <div><strong>More</strong><p><a href="index.html">Portfolio</a> · <a href="published.html">Published stories</a> · <a href="feed.xml">RSS feed</a> · <a href="write.html">Write for the newsroom</a> · <a href="login.html">Log in</a> · <a href="join.html">Sign up</a> · <a href="policies.html">Policies</a></p></div>
     <div><strong>IronTeal</strong><p>Independent journalism and media services, worldwide. © 2026 IronTeal.</p></div>
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sec = document.getElementById("our-reporting");
+  var list = document.getElementById("our-list");
+  if (!sec || !list || !window.RMS || !window.supabase) return;
+  var sb = RMS.init();
+  if (!sb) return;
+  sb.from("stories")
+    .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(3)
+    .then(function (r) {
+      if (r.error || !r.data || !r.data.length) return;
+      list.innerHTML = r.data.map(function (s) {
+        return '<div class="storycard">' +
+          (s.cover_url ? '<img class="thumb" src="' + RMS.esc(s.cover_url) + '" alt="">' : "") +
+          '<p class="kicker">' + RMS.esc(s.category) + "</p>" +
+          '<h3><a href="story.html?id=' + s.id + '">' + RMS.esc(s.title) + "</a></h3>" +
+          (s.dek ? '<p class="muted">' + RMS.esc(s.dek) + "</p>" : "") +
+          '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + RMS.esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></div>";
+      }).join("");
+      sec.hidden = false;
+    });
+})();
+</script>
 <script src="settings.js"></script>
 <script src="newsroom.js" defer></script>
 </body>

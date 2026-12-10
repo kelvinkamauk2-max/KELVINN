@@ -1,6 +1,6 @@
 // Newsroom page: a front page built from the daily headlines. It only reads news.json and stores nothing.
 (function () {
-  var CATS = ["World", "Business", "Technology", "Football", "Music", "Arts"];
+  var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"];
   var STOP = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
     "could would there which while before between against under onto still first other some most only back year years new news said make made take takes today week").split(" ");
   var items = [];
@@ -60,6 +60,18 @@
     return top;
   }
 
+  // Latest keeps the date order but caps each topic, so one busy feed can't take the whole block.
+  function pickLatest(list, used) {
+    var pool = list.filter(function (x) { return !used[x.link]; });
+    var picks = [], count = {}, chosen = {};
+    pool.forEach(function (x) {
+      if (picks.length >= 12 || count[x.category] >= 3) return;
+      picks.push(x); count[x.category] = (count[x.category] || 0) + 1; chosen[x.link] = 1;
+    });
+    pool.forEach(function (x) { if (picks.length < 12 && !chosen[x.link]) { picks.push(x); chosen[x.link] = 1; } });
+    return picks;
+  }
+
   function render() {
     if (!items.length) {
       $("status").textContent = "No headlines yet. They appear after the daily update has run.";
@@ -69,9 +81,15 @@
     top.forEach(function (x) { used[x.link] = 1; });
     fill($("lead"), [top[0]], "lead", true);
     fill($("top-side"), top.slice(1), "", false);
-    fill($("latest-list"), items.filter(function (x) { return !used[x.link]; }).slice(0, 12), "", true);
+    var latest = pickLatest(items, used);
+    var usedAll = {};
+    top.forEach(function (x) { usedAll[x.link] = 1; });
+    latest.forEach(function (x) { usedAll[x.link] = 1; });
+    fill($("latest-list"), latest, "", true);
     CATS.forEach(function (c) {
-      fill($("col-" + c.toLowerCase()), items.filter(function (x) { return x.category === c; }).slice(0, 5), "", false, "No " + c + " headlines yet.");
+      var pool = items.filter(function (x) { return x.category === c && !usedAll[x.link]; });
+      if (!pool.length) pool = items.filter(function (x) { return x.category === c; });
+      fill($("col-" + c.toLowerCase()), pool.slice(0, 5), "", false, "No " + c + " headlines yet.");
     });
     trending();
   }
