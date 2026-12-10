@@ -35,6 +35,15 @@
         <p><strong>Your application is with the editorial board.</strong></p>
         <p>You can log in anytime. When the board approves your account, this page turns into your writing desk and you can submit stories for review. Approved contributors earn USD 25 for every published story — see the <a href="write.html">contributor program</a>.</p>
       </div>
+      <div class="note">
+        <p><strong>Press card verification.</strong> Applicants must upload a current press card, or an accreditation card or letter from a media governing body in their country. The board checks it before approving writing access.</p>
+        <p class="muted">Status: <span id="card-status">checking…</span></p>
+        <label>Upload press card <span class="muted">(JPG, PNG or PDF, under 5 MB)</span>
+          <input type="file" id="card-file" accept="image/jpeg,image/png,application/pdf">
+        </label>
+        <p><button class="btn" type="button" id="card-upload">Upload press card</button></p>
+        <p id="card-note" class="status" role="status"></p>
+      </div>
     </div>
 
     <div id="writer-box" hidden>
@@ -153,6 +162,35 @@
     var n = cents / 100;
     return "$" + n.toLocaleString("en-US", { maximumFractionDigits: n % 1 ? 2 : 0 });
   }
+
+  function cardStatusText(path) {
+    document.getElementById("card-status").textContent = path
+      ? "On file — the board can see it. Upload a newer one below to replace it."
+      : "Not uploaded yet. Without it the board cannot approve your application.";
+  }
+
+  document.getElementById("card-upload").addEventListener("click", async function () {
+    if (!userId) return;
+    var input = document.getElementById("card-file");
+    var note = document.getElementById("card-note");
+    var file = input.files && input.files[0];
+    if (!file) { note.textContent = "Choose a file first."; return; }
+    if (!/^(image\/jpeg|image\/png|application\/pdf)$/.test(file.type)) {
+      note.textContent = "The press card must be a JPG, PNG or PDF.";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) { note.textContent = "The file must be under 5 MB."; return; }
+    note.textContent = "Uploading…";
+    var ext = ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+    var path = userId + "/press-" + Date.now() + "." + ext;
+    var up = await sb.storage.from("press-cards").upload(path, file, { cacheControl: "3600", upsert: false });
+    if (up.error) { note.textContent = "Could not upload: " + up.error.message; return; }
+    var r = await sb.from("profiles").update({ press_card_path: path }).eq("id", userId);
+    if (r.error) { note.textContent = "Uploaded, but not saved to your profile: " + r.error.message; return; }
+    note.textContent = "Press card uploaded — the board will verify it.";
+    input.value = "";
+    cardStatusText(path);
+  });
 
   async function loadEarnings() {
     var st = await sb.from("stories").select("fee_cents").eq("author_id", userId).eq("status", "published");
@@ -278,6 +316,12 @@
       loadEarnings();
     } else {
       document.getElementById("applicant-box").hidden = false;
+      cardStatusText((prof && prof.press_card_path) || "");
+      if (localStorage.getItem("ironteal-card-pending")) {
+        document.getElementById("card-note").textContent =
+          "Your account was created but the press card did not upload. Attach it below so the board can approve you.";
+        localStorage.removeItem("ironteal-card-pending");
+      }
     }
   })();
 })();

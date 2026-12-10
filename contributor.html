@@ -90,6 +90,7 @@
       '<div class="profile-head">' +
         '<div class="avatar" aria-hidden="true">' + esc(initials || "IT") + "</div>" +
         "<div><h1>" + esc(name) + '</h1><p class="muted">' + roleLine + "</p>" +
+        (p.data.role === "journalist" ? '<p><span class="badge">Accredited press</span></p>' : "") +
         (p.data.about ? "<p>" + esc(p.data.about) + "</p>" : '<p class="muted">No bio yet.</p>') +
         "</div>" +
       "</div>";

@@ -34,6 +34,10 @@ You will end up with:
 5. Repeat once more with `supabase/migration-3-contributors-earnings.sql`.
    This adds beats, pitches and portfolio links to applications, a USD fee on
    every story and the `payouts` ledger behind the desk and board Earnings tab.
+6. And once more with `supabase/migration-4-press-cards.sql`. This adds the
+   private `press-cards` bucket, lets applicants upload and replace their own
+   card, lets editors/admins view it, and blocks approving an applicant as a
+   journalist until a press card or accreditation is on file.
 
 ## 3. Paste your two public settings
 
@@ -107,7 +111,8 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
   read them without any setup.
 - The daily Action also runs `scripts/export-stories.js`, which writes a
   crawlable copy of every published story to `stories/<id>.html` and every
-  author page to `contributors/<id>.html`, then rebuilds `sitemap.xml`.
+  author page to `contributors/<id>.html`, rebuilds `sitemap.xml` and
+  regenerates `feed.xml` (RSS 2.0, latest 30 stories) for feed readers.
   A story published today becomes crawlable at the next daily run — or run
   it now: Actions → **Update news daily** → **Run workflow**, or locally
   `node scripts/export-stories.js`.

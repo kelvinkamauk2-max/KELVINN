@@ -15,7 +15,7 @@
 <div class="wrap">
   <div class="bar"><span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom desk</span><nav aria-label="Newsroom"><a href="newsroom.html">← Newsroom</a><a href="login.html">Log in</a></nav></div>
   <h1 class="page-title">Join the newsroom</h1>
-  <p class="sub">Apply to write for IronTeal. Approved contributors are paid USD 25 per published story and get a public author page. The editorial board reviews every application before writing access is granted — see <a href="write.html">the contributor program</a>.</p>
+  <p class="sub">Apply to write for IronTeal. Approved contributors are paid USD 25 per published story and get a public author page. You will need a press card or accreditation from a media body in your country — the editorial board checks it before approving you. See <a href="write.html">the contributor program</a>.</p>
 </div>
 
 <main>
@@ -47,6 +47,10 @@
       </label>
       <label>Link to published work <span class="muted">(optional, one URL)</span>
         <input type="url" name="portfolio_url" maxlength="300" placeholder="https://">
+      </label>
+      <label>Press card or accreditation <span class="muted">(required — JPG, PNG or PDF under 5 MB)</span>
+        <input type="file" name="press_card" accept="image/jpeg,image/png,application/pdf" required>
+        <span class="muted">A current press card, or an accreditation card/letter from a media governing body in your country. The board checks it before approving you as a journalist.</span>
       </label>
       <div class="row2">
         <button class="btn" type="submit">Create my account</button>
@@ -85,6 +89,19 @@
       statusEl.textContent = "The portfolio link must start with https://";
       return;
     }
+    var card = fd.get("press_card");
+    if (!card || !card.size) {
+      statusEl.textContent = "Attach a photo or PDF of your press card to apply.";
+      return;
+    }
+    if (!/^(image\/jpeg|image\/png|application\/pdf)$/.test(card.type)) {
+      statusEl.textContent = "The press card must be a JPG, PNG or PDF file.";
+      return;
+    }
+    if (card.size > 5 * 1024 * 1024) {
+      statusEl.textContent = "The press card file must be under 5 MB.";
+      return;
+    }
     var r = await sb.auth.signUp({
       email: email,
       password: String(fd.get("password") || ""),
@@ -103,12 +120,22 @@
       return;
     }
     var sess = r.data.session;
-    if (about || beat || portfolio) {
-      var up = await sb.from("profiles").update({ about: about, beat: beat, portfolio_url: portfolio }).eq("id", sess.user.id);
+    var cardPath = "";
+    try {
+      var ext = ((card.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+      var path = sess.user.id + "/press-" + Date.now() + "." + ext;
+      var upCard = await sb.storage.from("press-cards").upload(path, card, { cacheControl: "3600", upsert: false });
+      if (!upCard.error) cardPath = path;
+    } catch (e) {}
+    var patch = { about: about, beat: beat, portfolio_url: portfolio };
+    if (cardPath) patch.press_card_path = cardPath;
+    if (about || beat || portfolio || cardPath) {
+      var up = await sb.from("profiles").update(patch).eq("id", sess.user.id);
       if (up.error && about) {
         await sb.from("profiles").update({ about: about }).eq("id", sess.user.id);
       }
     }
+    if (!cardPath) localStorage.setItem("ironteal-card-pending", "1");
     location.href = "desk.html";
   });
 })();

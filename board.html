@@ -154,7 +154,7 @@
 
   async function loadPeople() {
     var r = await sb.from("profiles")
-      .select("id,email,full_name,role,created_at,beat,pitch,portfolio_url")
+      .select("id,email,full_name,role,created_at,beat,pitch,portfolio_url,press_card_path")
       .order("created_at", { ascending: true });
     if (r.error) {
       r = await sb.from("profiles")
@@ -174,11 +174,19 @@
       if (x.beat) info.push("Beat: " + esc(x.beat));
       var link = safeHref(x.portfolio_url);
       if (link) info.push('<a href="' + esc(link) + '" target="_blank" rel="noopener">Portfolio ↗</a>');
+      var card = x.press_card_path || "";
+      var cardLine = "";
+      if (x.role === "applicant" || card) {
+        cardLine = '<p class="muted">Press card: ' + (card
+          ? '<button class="btn alt" data-card="' + esc(card) + '">View press card</button>'
+          : 'missing — the applicant must upload it in their desk') + "</p>";
+      }
       return '<div class="storycard">' + badge(x.role) +
         ' <span class="muted">' + esc(x.email) + "</span>" +
         "<h3>" + esc(x.full_name || "Unnamed account") + you + "</h3>" +
         (info.length ? '<p class="muted">' + info.join(" · ") + "</p>" : "") +
         (x.pitch ? '<p class="note"><strong>Pitch:</strong> ' + esc(x.pitch) + "</p>" : "") +
+        cardLine +
         "<p>" + actions + "</p></div>";
     }).join("");
   }
@@ -270,6 +278,7 @@
     var role = t.getAttribute("data-role");
     var user = t.getAttribute("data-user");
     var pay = t.getAttribute("data-pay");
+    var cardAttr = t.getAttribute("data-card");
 
     if (approve) setStatus(approve, { status: "approved", editor_note: "" }, "Approved. It is now ready to publish.");
     if (pub) setStatus(pub, { status: "published", published_at: new Date().toISOString() }, "Published to the newsroom.");
@@ -284,6 +293,11 @@
       if (r.error) { statusEl.textContent = "Could not change role: " + r.error.message; return; }
       statusEl.textContent = "Role updated to " + role + ".";
       loadPeople();
+    }
+    if (cardAttr) {
+      var su = await sb.storage.from("press-cards").createSignedUrl(cardAttr, 3600);
+      if (su.error) { statusEl.textContent = "Could not open the press card: " + su.error.message; return; }
+      window.open(su.data.signedUrl, "_blank", "noopener");
     }
     if (pay) {
       var balance = parseInt(t.getAttribute("data-balance"), 10) || 0;

@@ -206,6 +206,7 @@ async function main() {
       '<div class="profile-head">' +
       '<div class="avatar" aria-hidden="true">' + esc(initials || "IT") + "</div>" +
       "<div><h1>" + esc(name) + '</h1><p class="muted">' + esc(roleLine) + "</p>" +
+      (p.role === "journalist" ? '<p><span class="badge">Accredited press</span></p>' : "") +
       (p.about ? "<p>" + esc(p.about) + "</p>" : "") +
       "</div></div>\n" +
       "<h2>Their reporting</h2>\n" +
@@ -269,8 +270,37 @@ async function main() {
     "\n</urlset>\n";
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
+  const feedItems = storyRows.slice(0, 30).map(function (s) {
+    const author = people[s.author_id];
+    const authorName = s.author_name || (author && author.full_name) || "IronTeal";
+    const link = SITE + "/stories/" + s.id + ".html";
+    const desc = s.dek || String(s.body || "").slice(0, 280);
+    return "  <item>\n" +
+      "    <title>" + esc(s.title) + "</title>\n" +
+      "    <link>" + esc(link) + "</link>\n" +
+      '    <guid isPermaLink="true">' + esc(link) + "</guid>\n" +
+      "    <pubDate>" + (s.published_at ? new Date(s.published_at).toUTCString() : new Date().toUTCString()) + "</pubDate>\n" +
+      "    <category>" + esc(s.category) + "</category>\n" +
+      "    <dc:creator>" + esc(authorName) + "</dc:creator>\n" +
+      "    <description>" + esc(desc) + "</description>\n" +
+      "  </item>";
+  }).join("\n");
+
+  const feed = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
+    "<channel>\n" +
+    "  <title>IronTeal — Published stories</title>\n" +
+    "  <link>" + SITE + "/published.html</link>\n" +
+    "  <description>Reporting published by the IronTeal newsroom — reviewed, edited and written by approved contributors.</description>\n" +
+    "  <language>en</language>\n" +
+    "  <lastBuildDate>" + new Date().toUTCString() + "</lastBuildDate>\n" +
+    '  <atom:link href="' + SITE + '/feed.xml" rel="self" type="application/rss+xml"/>\n' +
+    (feedItems ? feedItems + "\n" : "") +
+    "</channel>\n</rss>\n";
+  fs.writeFileSync(path.join(ROOT, "feed.xml"), feed);
+
   console.log("Exported " + storyRows.length + " stories, " + contribRows.length +
-    " contributor pages, " + urls.length + " sitemap urls.");
+    " contributor pages, " + urls.length + " sitemap urls, " + storyRows.slice(0, 30).length + " feed items.");
 }
 
 main().catch(function (err) {
