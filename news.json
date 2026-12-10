@@ -1,16 +1,25 @@
 {
-  "updated": "2026-12-10T17:36:49.063Z",
+  "updated": "2026-12-10T17:53:46.405Z",
   "report": {
-    "feeds_ok": 46,
+    "feeds_ok": 45,
     "feeds_failed": [
       "Football / ESPN",
       "Technology / Techpoint Africa",
       "Health / WHO",
-      "Arts / Hyperallergic"
+      "Arts / Hyperallergic",
+      "World / GDELT · Kenya"
     ],
     "newsapi_added": 31
   },
   "items": [
+    {
+      "headline": "AI Regulation and Policy Affecting Technology Firms",
+      "link": "articles/2026-12-10-ai-regulation-and-policy-affecting-technology-firms.html",
+      "outlet": "IronTeal",
+      "category": "Technology",
+      "date": "2026-12-10",
+      "summary": "A sourced briefing on latest statistics and hard data."
+    },
     {
       "headline": "Tech Earnings and AI Capital Spending",
       "link": "articles/2026-12-10-tech-earnings-and-ai-capital-spending.html",
@@ -68,28 +77,20 @@
       "summary": "Scott Parker's comments after West Ham's defeat by Middlesbrough prompt the question: are the Hammers' top-two hopes already over?"
     },
     {
+      "headline": "Sutton's predictions v The Twang frontman Phil Etheridge",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6kgvyp91vwwo",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-10",
+      "summary": "BBC Sport football expert Chris Sutton takes on The Twang frontman Phil Etheridge, plus the BBC readers and AI, with his predictions for this weekend's Premier League fixtures."
+    },
+    {
       "headline": "Man Utd unlikely to get Wilcox replacement before transfer window shuts",
       "link": "https://www.bbc.co.uk/sport/football/articles/c6g7l42881vvo",
       "outlet": "BBC Sport",
       "category": "Football",
       "date": "2026-12-10",
       "summary": "Manchester United do not expect to appoint Jason Wilcox's replacement as director of football until after the transfer window closes on 1 February."
-    },
-    {
-      "headline": "Emery signs new Villa deal until 2031",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6z0v0r9n5vko",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-10",
-      "summary": "Aston Villa manager Unai Emery signs a new contract that runs until 2031."
-    },
-    {
-      "headline": "Mbappe proves he is still 'king of Europe' with 'magic' display",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6q8lp8yenj2o",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-10",
-      "summary": "Arsenal were unable to handle a Kylian Mbappe at the top of his game as both the striker and Jose Mourinho showed why they could take Real Madrid all the way in this season's Champions League."
     },
     {
       "headline": "Mourinho returns to haunt Arsenal as unlikely renaissance reaches new peak",
@@ -172,6 +173,14 @@
       "summary": "Arsenal manager Mikel Arteta criticized the players' lack of discipline in their historically poor start against Real Madrid."
     },
     {
+      "headline": "Everton latest: Norgaard undergoes surgery",
+      "link": "https://www.skysports.com/football/live-blog/12040/13279303/everton-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-10",
+      "summary": ""
+    },
+    {
       "headline": "Aston Martin sign Wheatley as new team boss in Newey reunion",
       "link": "https://www.skysports.com/f1/news/12040/13621307/jonathan-wheatley-joining-aston-martin-as-team-principal-from-2027-reporting-to-adrian-newey",
       "outlet": "Sky Sports",
@@ -202,14 +211,6 @@
       "category": "Football",
       "date": "2026-12-10",
       "summary": "Content creator Peter Finch described his DP World Tour debut as the 'most uncomfortable he has ever felt' on a golf course after a dismal start to the AfrAsia Bank Mauritius Open."
-    },
-    {
-      "headline": "England sweating as Gay suffers hand injury in warm-up game",
-      "link": "https://www.skysports.com/cricket/news/12040/13622294/england-sweating-as-emilio-gay-suffers-hand-injury-in-one-sided-warm-up-in-south-africa-against-csa-invitational-xv-in-durban",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-10",
-      "summary": "England are nervously awaiting an update on Emilio Gay after the opener injured his left hand on the second day of their only warm-up ahead of next week's first Test against South Africa."
     },
     {
       "headline": "Women's World Cup draw: Pot-by-pot breakdown as USWNT, more await group stage matchups in Brazil",
@@ -276,14 +277,6 @@
       "summary": "The regulator is laying out draft guidance for sites to stop under-16s accessing sites from 26 May."
     },
     {
-      "headline": "Sony’s XM4C headphones are cheaper now than they were on Black Friday",
-      "link": "https://www.theverge.com/gadgets/1053471/sony-wh-1000xm4c-noise-canceling-headphones-deal-sale",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-12-10",
-      "summary": "If you missed out on Sony’s excellent headphone deals during Black Friday, you’re in luck. The recently released WH-1000XM4C are now available at Amazon in all three colors for an all-time low of…"
-    },
-    {
       "headline": "FCC Chair Brendan Carr indicates more China tech bans are coming",
       "link": "https://www.theverge.com/policy/1053752/fcc-brendan-carr-china-bans",
       "outlet": "The Verge",
@@ -316,12 +309,20 @@
       "summary": "The G Pro X2 Superstrike from Logitech is one of the coolest gaming mice around, though its understated design doesn’t really tease at what makes it special. Under its main mouse buttons are haptics…"
     },
     {
+      "headline": "The Verge’s 2026 holiday gift guide for travelers",
+      "link": "https://www.theverge.com/gadgets/1021917/best-gifts-for-travelers-2026",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-12-10",
+      "summary": "Everyone has that traveler in their life. That person who feels more at home on a 14-hour train ride than a quiet Sunday on the couch. They speak multiple languages, have a gut like a goat, and make…"
+    },
+    {
       "headline": "Google updates its shopping protocol to let users buy directly from YouTube ads",
       "link": "https://techcrunch.com/2026/12/10/google-updates-its-shopping-protocol-to-let-users-buy-directly-from-youtube-ads/",
       "outlet": "TechCrunch",
       "category": "Technology",
       "date": "2026-12-10",
-      "summary": "Users will be able to checkout from YouTube mobile and TV in the U.S. in a few steps."
+      "summary": "Users will be able to check out from YouTube mobile and TV in the U.S. in a few steps."
     },
     {
       "headline": "Instinct brings its AI agent to Google Messages with RCS support",
@@ -548,6 +549,22 @@
       "summary": "Novartis believes three deaths in studies of its CAR-T therapy for autoimmune conditions may have been caused by interactions with immunosupressants"
     },
     {
+      "headline": "The supply challenge behind cancer theranostics",
+      "link": "https://medicalxpress.com/news/2026-12-cancer-theranostics.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-10",
+      "summary": "New cancer treatments can benefit patients only if they can be reliably produced and delivered when and where needed. In an invited comment in The Lancet Oncology titled \"Rare earth elements and the…"
+    },
+    {
+      "headline": "New study uncovers potential weakness in drug-resistant myeloma",
+      "link": "https://medicalxpress.com/news/2026-12-uncovers-potential-weakness-drug-resistant.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-10",
+      "summary": "Scientists have identified a potential new vulnerability in multiple myeloma cells that have become resistant to some of the most important treatments for this blood cancer, offering a potential new…"
+    },
+    {
       "headline": "Pregnancy boosts resting metabolism by 16%",
       "link": "https://medicalxpress.com/news/2026-12-pregnancy-boosts-resting-metabolism.html",
       "outlet": "Medical Xpress",
@@ -570,22 +587,6 @@
       "category": "Health",
       "date": "2026-12-10",
       "summary": "Turn on the television, and you are likely to find shows of horror, mystery and the macabre. Many people love the thrill of terror as suspense builds during a scary movie. These flicks can make your…"
-    },
-    {
-      "headline": "One-time gene therapy treatment could reduce need for daily medication in children living with HIV",
-      "link": "https://medicalxpress.com/news/2026-12-gene-therapy-treatment-daily-medication.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-10",
-      "summary": "A novel gene therapy approach could free children living with HIV from the need to take daily antiretroviral drugs. Working with infant monkeys, a team led by researchers at the Herbert Wertheim UF…"
-    },
-    {
-      "headline": "Clinical trial tests deep brain stimulation for speech, cognitive function in Parkinson's disease",
-      "link": "https://medicalxpress.com/news/2026-12-clinical-trial-deep-brain-speech.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-10",
-      "summary": "Keck Medicine of USC researchers are leading a phase 2 clinical trial to evaluate whether a new pattern of deep brain stimulation (DBS) could improve speech and thinking abilities in patients with…"
     },
     {
       "headline": "The 50 best albums of 2026",
@@ -700,6 +701,38 @@
       "summary": "She topped the charts, launched a festival, and stuck to her convictions even when critics shouted back. Behind the scenes of her blockbuster tour, she looks back on her big year"
     },
     {
+      "headline": "Luis Fernández to Retire as Chairman of Telemundo Enterprises; Javier Pons Named New President",
+      "link": "https://www.billboard.com/pro/luis-fernandez-retires-javier-pons-new-president-telemundo/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-10",
+      "summary": "Fernández, who became chairman in 2023, has decided to retire by the summer of 2027."
+    },
+    {
+      "headline": "Eiichiro Oda’s ‘ONE PIECE’ Vol. 116 Sweeps Two Metrics to Top Billboard Japan Book Hot 100",
+      "link": "https://www.billboard.com/music/chart-beat/eiichiro-oda-one-piece-vol-116-billboard-japan-book-hot-100-1236401919/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-10",
+      "summary": "At No. 2, Koji Miura's Ao no Hako ( Blue Box ) Vol. 28."
+    },
+    {
+      "headline": "The Azoff Company Launches Music Rights Network, Acquires Iconoclast’s Portfolio",
+      "link": "https://www.billboard.com/pro/azoff-company-music-rights-network-iconoclast-portfolio/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-10",
+      "summary": "Iconoclast's collection of music and NIL rights to artists like Tony Bennett will anchor the new catalog company that is geared toward acquiring and managing rights that come up for a second sale."
+    },
+    {
+      "headline": "John Legend Says Ms. Lauryn Hill Passed on ‘Ordinary People’ Remix Before Hopping on ‘So High’: ‘It’s Too Perfect’",
+      "link": "https://www.billboard.com/music/rb-hip-hop/john-legend-lauryn-hill-ordinary-people-so-high-remix-1236401495/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-10",
+      "summary": "The \"So High (Cloud 9 Remix)\" was nominated for a Grammy Award in 2006."
+    },
+    {
       "headline": "How a Label Exec’s Exit Inspired JADE’s Viral Hit ‘Angel Of My Dreams’",
       "link": "https://www.billboard.com/pro/billboard-on-the-record-jade-angel-of-my-dreams/",
       "outlet": "Billboard",
@@ -708,36 +741,12 @@
       "summary": "In the latest episode of Billboard On the Record , JADE joins to discuss her journey going solo after a decade in one of the world's biggest girl groups and the viral second life of \"Angel Of My…"
     },
     {
-      "headline": "SXSW to Spotlight Emerging Talent With Class of 2027 Showcases",
-      "link": "https://www.billboard.com/music/music-news/sxsw-class-2027-emerging-talent-showcase-top-87-chart-1236401829/",
-      "outlet": "Billboard",
+      "headline": "Lindsey Buckingham Signs To Secretly Canadian",
+      "link": "https://stereogum.com/2534710/lindsey-buckingham-signs-to-secretly-canadian/news/",
+      "outlet": "Stereogum",
       "category": "Music",
       "date": "2026-12-10",
-      "summary": "The new global initiative will feature 150 up-and-coming artists from around the world and coincide with the launch of Billboard's new Top 87 chart."
-    },
-    {
-      "headline": "Nogizaka46 Earns 34th Japan Hot 100 No. 1 With ‘Kimi Loss’ as Super Tozanbu Makes First Chart Appearance",
-      "link": "https://www.billboard.com/music/chart-beat/nogizaka46-34th-japan-hot-100-number-1-kimi-loss-1236401911/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-10",
-      "summary": "EBiDAN's \"Yes! Tokyo\" falls to No. 2."
-    },
-    {
-      "headline": "How Tame Impala Found ‘The Confidence to Do Anything’ — And Reached the Center of Pop Music",
-      "link": "https://www.billboard.com/music/features/tame-impala-dracula-spiderman-gta-vi-coachella-1236398784/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-10",
-      "summary": "After nearly 20 years, Kevin Parker completed his journey from psych-rock wunderkind to mainstream hitmaker in 2026."
-    },
-    {
-      "headline": "How Latin Music’s Global Rise Is Changing America’s Relationship With Spanish",
-      "link": "https://www.billboard.com/pro/latin-music-english-speaking-americans-learn-spanish/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-10",
-      "summary": "New Babbel data shows spikes in Spanish-language sign-ups during cultural moments like Bad Bunny’s Super Bowl performance and the Latin Grammys."
+      "summary": "The post Lindsey Buckingham Signs To Secretly Canadian appeared first on Stereogum ."
     },
     {
       "headline": "In Memoriam: Bands We Lost In 2026",
@@ -770,14 +779,6 @@
       "category": "Music",
       "date": "2026-12-10",
       "summary": "The post Tibet House US Announces Final Benefit Concert appeared first on Stereogum ."
-    },
-    {
-      "headline": "Jawnino & jackzebra – “Ecstasy (on me)”",
-      "link": "https://stereogum.com/2534632/jawnino-jackzebra-ecstasy-on-me/music/",
-      "outlet": "Stereogum",
-      "category": "Music",
-      "date": "2026-12-10",
-      "summary": "The post Jawnino & jackzebra – “Ecstasy (on me)” appeared first on Stereogum ."
     },
     {
       "headline": "Sometimes Labour follows Reform’s playbook on migration. My cartoons help me highlight that | Samuel Ojo",
@@ -1068,20 +1069,20 @@
       "summary": "As Gadi Eisenkot prepares to present his government to the Knesset, how did a relative political novice succeed in breaking Benjamin Netanyahu’s political bloc and assembling such an ideologically…"
     },
     {
-      "headline": "Weaponisation of hunger in Sudan war is ‘affront to humanity’, says UK minister",
-      "link": "https://www.theguardian.com/world/2026/dec/10/starvation-used-as-a-weapon-of-war-in-sudan-investigators",
-      "outlet": "The Guardian",
-      "category": "World",
-      "date": "2026-12-10",
-      "summary": "Africa minister Kirsty McNeill says report shows hunger has become ‘a deliberate tactic inflicted on innocent civilians’ The use of starvation as a weapon of war in Sudan is “an affront to our shared…"
-    },
-    {
       "headline": "Home Office bans all Eritreans from visiting UK in unprecedented move",
       "link": "https://www.theguardian.com/uk-news/2026/dec/10/home-office-bans-all-eritreans-uk-visits",
       "outlet": "The Guardian",
       "category": "World",
       "date": "2026-12-10",
       "summary": "Decision comes after Eritrean government’s refusal to take back criminals and rejected asylum seekers Tell us: are you affected by UK’s ban on entries from Eritrea? UK politics live – latest updates…"
+    },
+    {
+      "headline": "Weaponisation of hunger in Sudan war is ‘affront to humanity’, says UK minister",
+      "link": "https://www.theguardian.com/world/2026/dec/10/starvation-used-as-a-weapon-of-war-in-sudan-investigators",
+      "outlet": "The Guardian",
+      "category": "World",
+      "date": "2026-12-10",
+      "summary": "Africa minister Kirsty McNeill says report shows hunger has become ‘a deliberate tactic inflicted on innocent civilians’ The use of starvation as a weapon of war in Sudan is “an affront to our shared…"
     },
     {
       "headline": "Top retailers sold real ostrich feathers labelled as fake, investigation finds",
@@ -1332,52 +1333,60 @@
       "summary": "Half a cup of wastewater may be the key to finding and stopping outbreaks before they take off."
     },
     {
-      "headline": "Champions League matches today: Wednesday schedule, TV channel, and how to watch",
-      "link": "https://www.thebiglead.com/champions-league-matches-today-december-9-schedule-live-stream/",
-      "outlet": "The Big Lead",
+      "headline": "WR with over 2,000 career yards hits transfer portal after flopping with LSU football",
+      "link": "https://clutchpoints.com/ncaa-football/lsu-football-news-jayce-brown-wr-transfer-portal",
+      "outlet": "ClutchPoints",
       "category": "Football",
       "date": "2026-12-09",
-      "summary": "The UEFA Champions League returns on Wednesday, December 9, with nine matches on the schedule as Matchday 6 of the 2026-27 league phase comes to a close. Action begins at 12:45 p.m. ET with two…"
+      "summary": "Wide receiver Jayce Brown is reportedly entering the college football transfer portal, per Hayes Fawcett of On3. Brown has over 2,000 receiving yards and 14 touchdowns in his college football career…"
     },
     {
-      "headline": "Epic Games CEO Says Company Is “All In on AI” Despite Fortnite Backlash",
-      "link": "https://news.sankakucomplex.com/n/UNLT_GEPW4_8ywr7LdaW7g",
-      "outlet": "Sankakucomplex.com",
-      "category": "Arts",
+      "headline": "Week 14 Fantasy Football Tight End Rankings: Brock Bowers And George Kittle Battle For The Top Spot",
+      "link": "https://www.si.com/onsi/fantasy/rankings/week-14-fantasy-football-tight-end-rankings-brock-bowers-and-george-kittle-battle-for-the-top-spot",
+      "outlet": "Sports Illustrated",
+      "category": "Football",
       "date": "2026-12-09",
-      "summary": "Epic Games CEO Tim Sweeney has reaffirmed the company’s commitment to artificial intelligence despite mounting criticism from Fortnite players over allegedly AI-generated character skins and artwork…"
+      "summary": "Our fantasy football tight end rankings for Week 14."
     },
     {
-      "headline": "Avengers: Doomsday Promo Reveals Avengers vs. X-Men Battle As Doctor Doom's Sinister Guard Is Revealed",
-      "link": "https://comicbookmovie.com/avengers/avengers-doomsday/avengers-doomsday-promo-reveals-avengers-vs-x-men-battle-as-doctor-dooms-sinister-guard-is-revealed-a231426",
-      "outlet": "CBM (Comic Book Movie)",
+      "headline": "Relentless blackouts hit US Virgin Islands as residents demand emergency declaration",
+      "link": "https://abcnews.com/US/wireStory/relentless-blackouts-hit-us-virgin-islands-residents-demand-138791711",
+      "outlet": "Abcnews.com",
       "category": "Arts",
       "date": "2026-12-09",
-      "summary": "A new Avengers: Doomsday promo delivers fresh Avengers vs. X-Men footage, while the Russo Brothers address Iron Man's fate and Winston Duke seemingly walks back a Wolverine spoiler."
+      "summary": "Residents in the U.S. Virgin Islands are facing daily power outages and blackouts, leading to a health and economic crisis"
     },
     {
-      "headline": "Rome’s Cinema America Kids Launch Fundraising Effort to Reopen Shuttered Movie Theater With Support From Renzo Piano",
-      "link": "https://variety.com/2026/film/global/rome-cinema-america-kids-fundraise-reopen-theater-1236969934/",
-      "outlet": "Variety",
+      "headline": "These 5 Magic: The Gathering Trade Deals Took Our Breath Away",
+      "link": "https://comicbook.com/collectibles/list/these-5-magic-the-gathering-trade-deals-took-our-breath-away/",
+      "outlet": "ComicBook.com",
       "category": "Arts",
       "date": "2026-12-09",
-      "summary": "In 2012, a collective of young activists and film buffs known as the Cinema America kids occupied the Cinema America movie theater in Rome’s trendy Trastevere hood, which developers wanted to…"
+      "summary": "Who knew cardboard could be worth more than its weight in gold? The proud owners of these, the top ten most breath-taking Magic: The Gathering cards of all time, might have had an inkling token…"
     },
     {
-      "headline": "Why Build a Theater for a Movie That Doesn’t Exist? So You Can Play Along",
-      "link": "https://www.cnet.com/culture/entertainment/why-build-a-theater-for-a-movie-that-doesnt-exist-so-you-can-play-along/",
-      "outlet": "CNET",
+      "headline": "Sundance 2027 Announces Its Lineup",
+      "link": "https://nofilmschool.com/sundance-2027-lineup",
+      "outlet": "Nofilmschool.com",
       "category": "Arts",
       "date": "2026-12-09",
-      "summary": "I took a trip to Meow Wolf’s Space Oasis, opening next year. Its memory-distorting ideas remind me of the way the world’s already bleeding all around me. It starts with a mysterious egg."
+      "summary": "It's the most wonderful time of year, also known as the announcement day for the Sundance Film Festival.The lineup for the festival's first iteration in Boulder, Colorado, includes 107 features from…"
     },
     {
-      "headline": "Inside Meow Wolf’s New L.A. Space Oasis Experience, Where Visitors Step Into a Mind-Bending Movie",
-      "link": "https://variety.com/2026/film/news/meow-wolf-los-angeles-space-oasis-immersive-movie-1236969157/",
-      "outlet": "Variety",
+      "headline": "Reflection Robotics launches with new model to revolutionize electronics manufacturing",
+      "link": "https://siliconangle.com/2026/12/09/reflection-robotics-launches-with-new-model-to-revolutionize-electronics-manufacturing/",
+      "outlet": "SiliconANGLE News",
       "category": "Arts",
       "date": "2026-12-09",
-      "summary": "For its sixth immersive art exhibition, Meow Wolf is going Hollywood. The art collective started off with the sensory overload exhibit called House of Eternal Return inside a former bowling alley in…"
+      "summary": "Seattle-based robotics startup Reflection Robotics Inc. launched today, unveiling a precision manufacturing robot foundation model that can learn new workflows in a day rather than months. The…"
+    },
+    {
+      "headline": "Pioneer Works’ Co-Founder Has No Idea How Palantir Ended Up at His Arts Center",
+      "link": "https://www.motherjones.com/politics/2026/12/pioneer-works-co-founder-has-no-idea-how-palantir-ended-up-at-his-arts-center/",
+      "outlet": "Mother Jones",
+      "category": "Arts",
+      "date": "2026-12-09",
+      "summary": "Last Thursday, Pioneer Works, a politically progressive Brooklyn arts center, hosted a holiday party for Palantir, the surveillance and defense tech company whose software helps power ICE. Artists…"
     },
     {
       "headline": "Collectors Seeking Stability Pile Into Old Masters as Christie’s and Sotheby’s Post Strong Results",
