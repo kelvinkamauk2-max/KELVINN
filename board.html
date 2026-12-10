@@ -107,13 +107,14 @@
 
   async function loadQueue() {
     var r = await sb.from("stories")
-      .select("id,title,dek,author_name,category,status,editor_note,updated_at,body")
+      .select("id,title,dek,author_name,category,status,editor_note,updated_at,body,cover_url")
       .in("status", ["submitted", "approved"])
       .order("updated_at", { ascending: true });
     if (r.error) { queueEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { queueEl.innerHTML = '<p class="muted">Nothing waiting. The queue is clear.</p>'; return; }
     queueEl.innerHTML = r.data.map(function (x) {
       return '<div class="storycard" data-id="' + x.id + '">' +
+        (x.cover_url ? '<img class="thumb" src="' + esc(x.cover_url) + '" alt="">' : "") +
         badge(x.status) + ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.updated_at) + "</span>" +
         "<h3>" + esc(x.title) + "</h3>" +
         (x.dek ? '<p class="muted">' + esc(x.dek) + "</p>" : "") +
@@ -148,7 +149,7 @@
 
   async function loadPublished() {
     var r = await sb.from("stories")
-      .select("id,title,author_name,category,published_at")
+      .select("id,title,author_name,category,published_at,cover_url")
       .eq("status", "published")
       .order("published_at", { ascending: false });
     if (r.error) { publishedEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }

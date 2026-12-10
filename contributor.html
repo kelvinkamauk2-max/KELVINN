@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<title>Contributor | IronTeal</title>
+<meta name="description" content="Contributor profile and published reporting from the IronTeal newsroom.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom</span>
+    <nav aria-label="Newsroom">
+      <a href="newsroom.html">← Newsroom</a>
+      <a href="published.html">Published</a>
+      <a href="join.html">Write for us</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <p id="cfg-note" class="note" hidden></p>
+    <p id="status" class="status" role="status">Loading the contributor…</p>
+    <div id="profile" hidden></div>
+    <h2 id="their-stories-head" hidden>Their reporting</h2>
+    <div id="stories" class="grid3"></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="published.html">Published</a> · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var note = document.getElementById("cfg-note");
+  if (!sb) { RMS.notConfigured(note); return; }
+
+  var statusEl = document.getElementById("status");
+  var profEl = document.getElementById("profile");
+  var storiesEl = document.getElementById("stories");
+  var headEl = document.getElementById("their-stories-head");
+  var id = new URLSearchParams(location.search).get("id");
+
+  function esc(s) { return RMS.esc(s); }
+
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
+    statusEl.textContent = "Contributor not found.";
+    return;
+  }
+
+  (async function () {
+    var p = await sb.from("profiles")
+      .select("id,full_name,about,role")
+      .eq("id", id)
+      .maybeSingle();
+    if (p.error || !p.data) {
+      statusEl.textContent = "This contributor profile is not available.";
+      return;
+    }
+    var name = p.data.full_name || "IronTeal contributor";
+    var initials = name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
+    var role = p.data.role === "journalist" ? "Journalist" : "Editorial board";
+    document.title = name + " | IronTeal";
+    statusEl.hidden = true;
+    profEl.hidden = false;
+    profEl.innerHTML =
+      '<div class="profile-head">' +
+        '<div class="avatar" aria-hidden="true">' + esc(initials || "IT") + "</div>" +
+        "<div><h1>" + esc(name) + '</h1><p class="muted">' + esc(role) + " · IronTeal</p>" +
+        (p.data.about ? "<p>" + esc(p.data.about) + "</p>" : '<p class="muted">No bio yet.</p>') +
+        "</div>" +
+      "</div>";
+
+    var r = await sb.from("stories")
+      .select("id,title,dek,category,published_at,cover_url")
+      .eq("author_id", id)
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+    if (r.error) { return; }
+    var rows = r.data || [];
+    if (!rows.length) return;
+    headEl.hidden = false;
+    storiesEl.innerHTML = rows.map(function (s) {
+      return '<div class="storycard">' +
+        (s.cover_url ? '<img class="thumb" src="' + esc(s.cover_url) + '" alt="">' : "") +
+        '<p class="kicker">' + esc(s.category) + "</p>" +
+        '<h3><a href="story.html?id=' + s.id + '">' + esc(s.title) + "</a></h3>" +
+        (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
+        '<p class="muted">' + RMS.todayLabel(s.published_at) + "</p></div>";
+    }).join("");
+  })();
+})();
+</script>
+</body>
+</html>

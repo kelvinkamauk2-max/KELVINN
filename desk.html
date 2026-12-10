@@ -53,6 +53,10 @@
             <option>Football</option><option>Music</option><option>Arts</option>
           </select>
         </label>
+        <label>Cover image <span class="muted">(optional, JPG or PNG under 3 MB)</span>
+          <input type="file" name="cover" accept="image/*">
+        </label>
+        <div id="cover-preview" class="cover-preview" hidden></div>
         <label>Story <span class="muted">(blank line between paragraphs; ## for subheads)</span>
           <textarea name="body" required placeholder="Write your story here."></textarea>
         </label>
@@ -85,7 +89,9 @@
   var statusEl = document.getElementById("form-status");
   var listEl = document.getElementById("story-list");
   var heading = document.getElementById("form-heading");
+  var previewEl = document.getElementById("cover-preview");
   var userId = null;
+  var currentCover = "";
 
   function esc(s) { return RMS.esc(s); }
   function field(name) { return form.elements.namedItem(name); }
@@ -101,16 +107,41 @@
     };
   }
 
+  function showCover(url) {
+    currentCover = url || "";
+    if (currentCover) {
+      previewEl.innerHTML = '<img src="' + esc(currentCover) + '" alt="Current cover">';
+      previewEl.hidden = false;
+    } else {
+      previewEl.innerHTML = "";
+      previewEl.hidden = true;
+    }
+  }
+
   function resetForm() {
     form.reset();
     field("id").value = "";
+    showCover("");
     heading.textContent = "New story";
     statusEl.textContent = "";
   }
 
+  async function uploadCover() {
+    var input = field("cover");
+    var file = input && input.files && input.files[0];
+    if (!file) return currentCover;
+    if (!/^image\//.test(file.type)) throw new Error("The cover must be an image file.");
+    if (file.size > 3 * 1024 * 1024) throw new Error("The cover must be under 3 MB.");
+    var ext = ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+    var path = userId + "/" + Date.now() + "." + ext;
+    var up = await sb.storage.from("covers").upload(path, file, { cacheControl: "31536000", upsert: false });
+    if (up.error) throw up.error;
+    return sb.storage.from("covers").getPublicUrl(path).data.publicUrl;
+  }
+
   async function loadStories() {
     var r = await sb.from("stories")
-      .select("id,title,dek,category,status,editor_note,updated_at,published_at")
+      .select("id,title,dek,category,status,editor_note,updated_at,published_at,cover_url")
       .eq("author_id", userId)
       .order("updated_at", { ascending: false });
     if (r.error) { listEl.innerHTML = '<p class="muted">Could not load stories: ' + esc(r.error.message) + "</p>"; return; }
@@ -128,6 +159,7 @@
       var note = x.editor_note && x.status !== "published"
         ? '<p class="note"><strong>Editor note:</strong> ' + esc(x.editor_note) + "</p>" : "";
       return '<div class="storycard">' +
+        (x.cover_url ? '<img class="thumb" src="' + esc(x.cover_url) + '" alt="">' : "") +
         '<span class="badge">' + esc(x.status) + "</span> <span class=\"muted\">" + esc(x.category) + " · " + RMS.todayLabel(x.updated_at) + "</span>" +
         "<h3>" + esc(x.title) + "</h3>" +
         (x.dek ? "<p class=\"muted\">" + esc(x.dek) + "</p>" : "") +
@@ -139,16 +171,22 @@
   async function save(status) {
     var data = payload(status);
     if (!data.title || !data.body) { statusEl.textContent = "Headline and story text are required."; return; }
-    statusEl.textContent = "Saving…";
     var id = field("id").value;
-    var r;
-    if (id) {
-      r = await sb.from("stories").update(data).eq("id", id).select("id").single();
-    } else {
-      data.author_id = userId;
-      r = await sb.from("stories").insert(data).select("id").single();
+    try {
+      statusEl.textContent = "Saving…";
+      data.cover_url = await uploadCover();
+      var r;
+      if (id) {
+        r = await sb.from("stories").update(data).eq("id", id).select("id").single();
+      } else {
+        data.author_id = userId;
+        r = await sb.from("stories").insert(data).select("id").single();
+      }
+      if (r.error) { statusEl.textContent = "Could not save: " + r.error.message; return; }
+    } catch (err) {
+      statusEl.textContent = "Could not save: " + (err.message || err);
+      return;
     }
-    if (r.error) { statusEl.textContent = "Could not save: " + r.error.message; return; }
     statusEl.textContent = status === "submitted" ? "Submitted to the editorial board." : "Draft saved.";
     resetForm();
     loadStories();
@@ -166,13 +204,14 @@
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
     if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,category,body").eq("id", editId).single();
+      var r = await sb.from("stories").select("id,title,dek,category,body,cover_url").eq("id", editId).single();
       if (r.error) { statusEl.textContent = r.error.message; return; }
       field("id").value = r.data.id;
       field("title").value = r.data.title || "";
       field("dek").value = r.data.dek || "";
       field("category").value = r.data.category || "World";
       field("body").value = r.data.body || "";
+      showCover(r.data.cover_url || "");
       heading.textContent = "Editing story";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }

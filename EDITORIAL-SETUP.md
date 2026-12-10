@@ -27,6 +27,10 @@ You will end up with:
    it and click **Run**. It creates the profiles and stories tables, the
    security rules (RLS), the signup trigger and the `set_role` function.
 3. You should see “Success. No rows returned”. That is correct.
+4. Still in **SQL Editor → New query**, repeat the same thing with
+   `supabase/migration-2-covers-authors.sql`, then click **Run**. This adds
+   cover images (storage bucket + upload rules) and lets the public see the
+   profiles of writers and editors so author pages work. Run it once.
 
 ## 3. Paste your two public settings
 

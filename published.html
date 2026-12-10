@@ -94,10 +94,11 @@
       : (all.length ? "Nothing matches that search." : "No stories have been published yet. They appear here as soon as the editorial board publishes them.");
     listEl.innerHTML = rows.map(function (s) {
       return '<div class="storycard">' +
+        (s.cover_url ? '<img class="thumb" src="' + esc(s.cover_url) + '" alt="">' : "") +
         '<p class="kicker">' + esc(s.category) + "</p>" +
         '<h3><a href="story.html?id=' + s.id + '">' + esc(s.title) + "</a></h3>" +
         (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
-        '<p class="muted">By ' + esc(s.author_name) + " · " + RMS.todayLabel(s.published_at) + "</p></div>";
+        '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></div>";
     }).join("");
   }
 
@@ -116,7 +117,7 @@
 
   (async function () {
     var r = await sb.from("stories")
-      .select("id,title,dek,category,author_name,published_at")
+      .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
       .eq("status", "published")
       .order("published_at", { ascending: false });
     if (r.error) { statusEl.textContent = "Could not load stories: " + r.error.message; return; }
