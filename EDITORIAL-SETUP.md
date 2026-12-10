@@ -135,6 +135,14 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
   A story published today becomes crawlable at the next daily run — or run
   it now: Actions → **Update news daily** → **Run workflow**, or locally
   `node scripts/export-stories.js`.
+- The same run builds **IronTeal Daily**, an automated newsletter page at
+  `newsletter/` (linked from the newsroom navigation). `scripts/build-newsletter.py`
+  combines the day's headlines from `news.json` with the latest published
+  stories from Supabase and writes `newsletter/index.html` plus a dated
+  archive copy. Set `OPENAI_API_KEY` as a repository secret to get an
+  AI-written editor's brief; without it a neutral fallback line is used.
+  Run it locally with `python scripts/build-newsletter.py` (needs
+  `pip install jinja2 openai httpx`).
 - **Google Search Console**: add property → URL prefix →
   `https://kelvinkamauk2-max.github.io/KELVINN/` → verification method
   **HTML tag** → paste the `<meta name="google-site-verification" ...>` tag

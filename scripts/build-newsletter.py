@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Build the IronTeal daily newsletter.
+
+Combines the freshest headlines from news.json with the latest published
+stories from Supabase, writes an editor's brief (OpenAI when configured,
+otherwise a neutral fallback), and renders:
+
+  newsletter/index.html          the current edition
+  newsletter/<YYYY-MM-DD>.html   an archive copy per day
+
+Run daily from the workflow after export-stories.js. Safe to run repeatedly;
+missing keys or an offline API degrade to a fallback brief instead of failing.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+BASE_URL = os.environ.get("SITE_BASE_URL", "https://kelvinkamauk2-max.github.io/KELVINN").rstrip("/")
+CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"]
+PER_CATEGORY = 2
+MAX_HEADLINES = 14
+MAX_STORIES = 5
+
+
+def read_supabase_config(site):
+    path = site / "supabase-config.js"
+    if not path.exists():
+        return None, None
+    cfg = path.read_text(encoding="utf-8")
+    url = re.search(r'var SUPABASE_URL\s*=\s*"([^"]+)"', cfg)
+    key = re.search(r'var SUPABASE_ANON_KEY\s*=\s*"([^"]+)"', cfg)
+    return (url.group(1), key.group(1)) if url and key else (None, None)
+
+
+def fetch_published(url, key):
+    if not url or not key:
+        return []
+    try:
+        import httpx
+
+        r = httpx.get(
+            url.rstrip("/") + "/rest/v1/stories",
+            params={
+                "select": "id,title,dek,author_name,category,published_at",
+                "status": "eq.published",
+                "order": "published_at.desc",
+                "limit": str(MAX_STORIES),
+            },
+            headers={"apikey": key, "Authorization": "Bearer " + key},
+            timeout=20,
+            trust_env=False,
+        )
+        r.raise_for_status()
+        return r.json() or []
+    except Exception as exc:  # network, auth, parsing
+        print("published stories unavailable:", exc)
+        return []
+
+
+def pick_headlines(items):
+    ranked = sorted(items, key=lambda i: i.get("date") or "", reverse=True)
+    counts, seen, picked = {}, set(), []
+    for item in ranked:
+        link = item.get("link") or ""
+        headline = (item.get("headline") or "").strip()
+        if not link or not headline or link in seen:
+            continue
+        if item.get("outlet") == "IronTeal":
+            continue
+        category = item.get("category") or "News"
+        if counts.get(category, 0) >= PER_CATEGORY:
+            continue
+        counts[category] = counts.get(category, 0) + 1
+        seen.add(link)
+        picked.append(item)
+        if len(picked) >= MAX_HEADLINES:
+            break
+    return picked
+
+
+def group_headlines(picked):
+    groups = []
+    for category in CATS:
+        rows = [i for i in picked if (i.get("category") or "News") == category]
+        if rows:
+            groups.append({"category": category, "rows": rows})
+    other = [i for i in picked if (i.get("category") or "News") not in CATS]
+    if other:
+        groups.append({"category": "More news", "rows": other})
+    return groups
+
+
+def fallback_intro(picked, stories):
+    parts = []
+    if stories:
+        parts.append(f"{len(stories)} stor{'y' if len(stories) == 1 else 'ies'} from the IronTeal newsroom")
+    cats = []
+    for item in picked:
+        category = item.get("category") or "News"
+        if category not in cats:
+            cats.append(category)
+    if cats:
+        parts.append("headlines across " + ", ".join(cats[:-1]) + (", and " + cats[-1] if len(cats) > 1 else cats[0]))
+    if not parts:
+        return "Today's brief is being assembled; the newsroom keeps publishing in the meantime."
+    return "Today's edition: " + " and ".join(parts) + "."
+
+
+def openai_intro(picked, stories):
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not api_key or not picked:
+        return None
+    try:
+        from openai import OpenAI
+
+        kwargs = {"api_key": api_key}
+        base = os.environ.get("OPENAI_BASE_URL", "").strip()
+        if base:
+            kwargs["base_url"] = base
+        client = OpenAI(**kwargs)
+        model = os.environ.get("OPENAI_MODEL", "").strip() or "gpt-4o-mini"
+        lines = [f"- {i.get('headline')} ({i.get('outlet')}, {i.get('category')})" for i in picked[:12]]
+        if stories:
+            lines += [f"- Newsroom: {s.get('title')}" for s in stories]
+        prompt = (
+            "You are the editor of IronTeal, an independent global newsroom. "
+            "Write one short paragraph (2-3 sentences, under 60 words) introducing today's digest "
+            "for a browser newsletter page. Be plain, factual and neutral; do not invent details "
+            "beyond the list. No greeting, no sign-off.\n\nToday's items:\n" + "\n".join(lines)
+        )
+        r = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.4,
+            max_tokens=180,
+        )
+        text = (r.choices[0].message.content or "").strip()
+        return text or None
+    except Exception as exc:
+        print("openai brief unavailable:", exc)
+        return None
+
+
+def ensure_sitemap(site):
+    sitemap = site / "sitemap.xml"
+    if not sitemap.exists():
+        return
+    text = sitemap.read_text(encoding="utf-8")
+    loc = f"{BASE_URL}/newsletter/"
+    if loc in text:
+        return
+    entry = f"  <url><loc>{loc}</loc></url>\n</urlset>"
+    sitemap.write_text(text.replace("</urlset>", entry, 1), encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--site-dir", default=str(Path(__file__).resolve().parent.parent))
+    args = parser.parse_args()
+    site = Path(args.site_dir).resolve()
+
+    news_path = site / "news.json"
+    if not news_path.exists():
+        print("news.json not found; nothing to build")
+        return 0
+    data = json.loads(news_path.read_text(encoding="utf-8"))
+    picked = pick_headlines(data.get("items", []))
+    if not picked:
+        print("no headlines available; newsletter not written")
+        return 0
+
+    url, key = read_supabase_config(site)
+    published = fetch_published(url, key)
+    stories = [
+        {
+            "title": s.get("title") or "Untitled",
+            "dek": s.get("dek") or "",
+            "author_name": s.get("author_name") or "IronTeal",
+            "category": s.get("category") or "News",
+            "url": f"{BASE_URL}/story.html?id={s.get('id')}",
+        }
+        for s in published
+    ]
+
+    intro = openai_intro(picked, stories)
+    used_ai = bool(intro)
+    if not intro:
+        intro = fallback_intro(picked, stories)
+
+    from jinja2 import Environment, FileSystemLoader
+
+    env = Environment(loader=FileSystemLoader(str(Path(__file__).resolve().parent)), autoescape=True)
+    template = env.get_template("newsletter-template.html")
+
+    today = datetime.now(timezone.utc).date()
+    html = template.render(
+        edition_date=today.strftime("%A, %d %B %Y").replace(" 0", " "),
+        intro=intro,
+        stories=stories,
+        groups=group_headlines(picked),
+        count=len(picked),
+    )
+
+    out_dir = site / "newsletter"
+    out_dir.mkdir(exist_ok=True)
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    (out_dir / f"{today.isoformat()}.html").write_text(html, encoding="utf-8")
+    ensure_sitemap(site)
+
+    print(f"newsletter: {len(picked)} headlines, {len(stories)} newsroom stories, "
+          f"brief={'ai' if used_ai else 'fallback'} -> newsletter/index.html")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
