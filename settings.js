@@ -61,7 +61,7 @@ var ADVERTISE = {
 var SPONSOR = { name: "", message: "", link: "" };
 
 var ABOUT = {
-  bio: "I'm a freelance journalist based in Nairobi and accredited by the Media Council of Kenya. I report on county government, public health, security and tourism, and I follow football, technology, music and the arts. My reporting has been published by the Kenya News Agency. I also write press releases, social media posts and website content for Kenyan businesses.",
+  bio: "I'm an independent freelance journalist, accredited by the Media Council of Kenya, working with editors and clients worldwide. I report on county government, public health, security and tourism, and I follow football, technology, music and the arts. My reporting has been published by the Kenya News Agency. I also write press releases, social media posts and website content for businesses anywhere.",
   pressCard: "Media Council of Kenya accredited",
   education: "Communications and Public Relations",
   languages: ""
@@ -73,3 +73,6 @@ var TESTIMONIALS = [];
 
 // Paste the full web address of each profile you use. Empty ones stay hidden.
 var SOCIAL = { x: "", linkedin: "", facebook: "", instagram: "", youtube: "", tiktok: "" };
+
+// 8) Newsroom accounts. These power the Log in / Sign up links on the site.
+var ACCOUNTS = { login: "login.html", signup: "join.html" };

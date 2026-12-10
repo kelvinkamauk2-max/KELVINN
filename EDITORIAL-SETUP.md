@@ -11,6 +11,7 @@ You will end up with:
 - `board.html` – editors review, return with notes, and publish. Admins also
   decide who becomes a journalist or editor.
 - `story.html` – the public reader for published stories.
+- `published.html` – every published story in one searchable, filterable feed.
 
 ## 1. Create the free Supabase project
 
@@ -62,8 +63,8 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
    review**.
 4. An editor opens **board.html → Review queue** and can **Approve**, **Return
    with note** (the writer sees the note on their desk) or **Publish**.
-5. Published stories appear under **Published** and are readable at
-   `story.html?id=...` by anyone.
+5. Published stories appear on **published.html**, linked from the site
+   navigation, and are readable at `story.html?id=...` by anyone.
 
 Admins can promote journalists to **editor** (they can then review and
 publish). Only admins can change roles.

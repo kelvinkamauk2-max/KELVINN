@@ -131,7 +131,7 @@
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : a.n - b.n; });
     var when = new Date(d && d.updated);
     if (!isNaN(when.getTime())) {
-      $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { timeZone: "Africa/Nairobi", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (Nairobi time).";
+      $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (UTC).";
     }
     render();
   }).catch(function () {

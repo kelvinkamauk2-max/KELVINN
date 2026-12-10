@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<title>Published stories | IronTeal</title>
+<meta name="description" content="Reporting published by the IronTeal newsroom — reviewed, edited and written by approved contributors.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom</span>
+    <nav aria-label="Newsroom">
+      <a href="newsroom.html">← Newsroom</a>
+      <a href="join.html">Write for us</a>
+      <a href="login.html">Log in</a>
+    </nav>
+  </div>
+  <h1 class="page-title">Published</h1>
+  <p class="sub">Original reporting from the IronTeal newsroom. Every story is edited by the editorial board before it goes live.</p>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <p id="cfg-note" class="note" hidden></p>
+    <form id="search-form" class="searchbar" role="search" hidden>
+      <input type="search" id="search-input" placeholder="Search published stories" aria-label="Search published stories">
+      <button class="btn" type="submit">Search</button>
+      <button class="btn alt" type="button" id="search-clear" hidden>Clear</button>
+    </form>
+    <div class="chips" id="chips" hidden></div>
+    <p id="status" class="status" role="status"></p>
+    <div id="list" class="grid3"></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var note = document.getElementById("cfg-note");
+  if (!sb) { RMS.notConfigured(note); return; }
+
+  var CATS = ["World", "Business", "Technology", "Football", "Music", "Arts"];
+  var form = document.getElementById("search-form");
+  var input = document.getElementById("search-input");
+  var clearBtn = document.getElementById("search-clear");
+  var chipsEl = document.getElementById("chips");
+  var statusEl = document.getElementById("status");
+  var listEl = document.getElementById("list");
+  var all = [];
+  var cat = "All";
+  var query = "";
+
+  function esc(s) { return RMS.esc(s); }
+
+  ["All"].concat(CATS).forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = c;
+    b.setAttribute("aria-pressed", c === cat ? "true" : "false");
+    b.addEventListener("click", function () {
+      cat = c;
+      [].forEach.call(chipsEl.children, function (el) {
+        el.setAttribute("aria-pressed", el === b ? "true" : "false");
+      });
+      render();
+    });
+    chipsEl.appendChild(b);
+  });
+
+  function render() {
+    var q = query.toLowerCase();
+    var rows = all.filter(function (s) {
+      if (cat !== "All" && s.category !== cat) return false;
+      if (!q) return true;
+      return (s.title + " " + (s.dek || "") + " " + s.author_name).toLowerCase().indexOf(q) !== -1;
+    });
+    statusEl.textContent = rows.length
+      ? rows.length + (rows.length === 1 ? " published story" : " published stories")
+      : (all.length ? "Nothing matches that search." : "No stories have been published yet. They appear here as soon as the editorial board publishes them.");
+    listEl.innerHTML = rows.map(function (s) {
+      return '<div class="storycard">' +
+        '<p class="kicker">' + esc(s.category) + "</p>" +
+        '<h3><a href="story.html?id=' + s.id + '">' + esc(s.title) + "</a></h3>" +
+        (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
+        '<p class="muted">By ' + esc(s.author_name) + " · " + RMS.todayLabel(s.published_at) + "</p></div>";
+    }).join("");
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    query = input.value.trim();
+    clearBtn.hidden = !query;
+    render();
+  });
+  clearBtn.addEventListener("click", function () {
+    input.value = "";
+    query = "";
+    clearBtn.hidden = true;
+    render();
+  });
+
+  (async function () {
+    var r = await sb.from("stories")
+      .select("id,title,dek,category,author_name,published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+    if (r.error) { statusEl.textContent = "Could not load stories: " + r.error.message; return; }
+    all = r.data || [];
+    form.hidden = false;
+    chipsEl.hidden = false;
+    render();
+  })();
+})();
+</script>
+</body>
+</html>

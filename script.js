@@ -581,7 +581,8 @@ function renderAccounts() {
   var login = document.getElementById("login-link");
   var signup = document.getElementById("signup-link");
   var sep = document.getElementById("account-sep");
-  var l = safeUrl(a.login), s = safeUrl(a.signup);
+  var page = function (u) { u = (u || "").trim(); return /^[\w.-]+\.html$/.test(u) ? u : safeUrl(u); };
+  var l = page(a.login), s = page(a.signup);
   if (!box || !login || !signup || (!l && !s)) return;
   login.hidden = !l; if (l) { login.href = l; login.rel = "noopener"; }
   signup.hidden = !s; if (s) { signup.href = s; signup.rel = "noopener"; }
