@@ -1,6 +1,6 @@
-// Newsroom account settings.
-// After creating your free project at https://supabase.com, paste these two
-// values from Project Settings -> API. The anon key is public by design;
-// row-level security in supabase/schema.sql protects the data.
-var SUPABASE_URL = "";
-var SUPABASE_ANON_KEY = "";
+// Fill these in after creating your free Supabase project.
+// Project Settings -> API. The anon/publishable key is public by design;
+// security is enforced by Row Level Security in supabase/schema.sql.
+// Never put the service_role / secret key here.
+var SUPABASE_URL = "https://cdfxfyfaienxromeokxw.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_Y5_tt1l-0-9t0dmbSH49nw_SwVtOSPf";
