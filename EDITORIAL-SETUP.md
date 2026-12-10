@@ -42,6 +42,11 @@ You will end up with:
    beat to the story category constraint; without it, saving a Health story
    fails with "violates check constraint stories_category_check". Existing
    projects created before Health was added must run this once.
+8. Also run `supabase/migration-6-newsletter.sql`. It creates the
+   `newsletter_subscribers` table (public insert only), the unique email index
+   and the `unsubscribe_newsletter` function behind the one-click
+   unsubscribe link. Without it the "Get this digest by email" forms on
+   `newsletter/` and `published.html` cannot save subscribers.
 
 ## 3. Paste your two public settings
 
@@ -143,6 +148,25 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
   AI-written editor's brief; without it a neutral fallback line is used.
   Run it locally with `python scripts/build-newsletter.py` (needs
   `pip install jinja2 openai httpx`).
+- **Email subscribers.** The digest page and `published.html` carry a
+  "Get this digest by email" form that saves addresses to
+  `newsletter_subscribers` (needs the migration-6 SQL from step 2). The daily
+  job then runs `scripts/send-newsletter.py`, which emails the digest through
+  [Resend](https://resend.com) to every subscriber with a personal
+  unsubscribe link. Set three repository secrets to switch it on:
+  `SUPABASE_SERVICE_KEY` (Supabase → Settings → API → `service_role` key —
+  a secret here, never in any file), `RESEND_API_KEY`, and
+  `NEWSLETTER_FROM` (e.g. `IronTeal Daily <digest@yourdomain.com>`; Resend
+  only delivers once that sender is verified in your Resend account).
+  Without all three the step prints a note and sends nothing. `newsletter/last-send.json`
+  records the day so repeated runs do not double-send; `--force` overrides.
+  The subscriber list is private: the anon key can insert but never read it.
+- **Advertising and outreach.** `advertise.html` is the public rate card
+  (sponsored story, per-edition newsletter sponsorship, weekly display); edit
+  the prices there when they change, and use the `.ad-slot` /
+  `.sponsor-label` CSS classes when a placement goes live. `OUTREACH-KIT.md`
+  holds ready-to-send recruiting copy for journalism schools, freelancer
+  groups and press associations.
 - **Google Search Console**: add property → URL prefix →
   `https://kelvinkamauk2-max.github.io/KELVINN/` → verification method
   **HTML tag** → paste the `<meta name="google-site-verification" ...>` tag

@@ -51,9 +51,21 @@
     <div id="list" class="grid3"></div>
   </div>
 </section>
+
+<section class="panel" id="subscribe">
+  <div class="wrap">
+    <h2>Get the daily digest by email</h2>
+    <p class="sub">One short email a day: the headlines that matter and every story our newsroom publishes.</p>
+    <form id="sub-form" class="searchbar" novalidate>
+      <input type="email" id="sub-email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+      <button class="btn" type="submit">Subscribe</button>
+    </form>
+    <p id="sub-status" class="status" role="status"></p>
+  </div>
+</section>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="feed.xml">RSS feed</a> · <a href="policies.html">Policies</a></div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="feed.xml">RSS feed</a> · <a href="advertise.html">Advertise</a> · <a href="policies.html">Policies</a></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -137,6 +149,36 @@
     chipsEl.hidden = false;
     render();
   })();
+})();
+</script>
+<script>
+(function () {
+  var form = document.getElementById("sub-form");
+  var input = document.getElementById("sub-email");
+  var note = document.getElementById("sub-status");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = input.value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      note.textContent = "That email address doesn't look right.";
+      return;
+    }
+    var sb = RMS.init();
+    if (!sb) { note.textContent = "Subscriptions are not available right now."; return; }
+    var btn = form.querySelector("button");
+    btn.disabled = true;
+    sb.from("newsletter_subscribers").insert({ email: email, source: "published" }).then(function (r) {
+      btn.disabled = false;
+      if (!r.error) {
+        form.reset();
+        note.textContent = "You're on the list. The next daily digest will reach your inbox.";
+        return;
+      }
+      note.textContent = r.error.code === "23505"
+        ? "You're already subscribed — no action needed."
+        : "Could not subscribe right now. Please try again later.";
+    });
+  });
 })();
 </script>
 </body>

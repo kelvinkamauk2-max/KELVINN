@@ -4,7 +4,7 @@
 
   function init() {
     if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return null;
-    client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    if (!client) client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
     return client;
   }
 

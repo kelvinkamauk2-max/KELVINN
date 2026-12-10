@@ -304,3 +304,7 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 .more-link{display:inline-block;margin:1.1rem 0 0;font-weight:800;font-size:.85rem;color:var(--accent-text);text-decoration:none}
 .more-link:hover{text-decoration:underline;text-decoration-thickness:2px}
 
+
+/* ---------- Advertising ---------- */
+.ad-slot{display:flex;align-items:center;justify-content:center;min-height:92px;margin:1.6rem 0;border:1px dashed var(--rule);border-radius:.6rem;background:var(--panel);color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.sponsor-label{display:inline-block;margin:0 0 .4rem;padding:.15rem .5rem;border:1px solid var(--rule);border-radius:.3rem;color:var(--muted);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}

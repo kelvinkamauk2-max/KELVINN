@@ -56,6 +56,13 @@ jobs:
         run: |
           python -m pip install --quiet jinja2 openai httpx
           python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Email the daily digest to subscribers
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
+        run: python scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Save news.json, the archive and the research desk
         run: |
           git config user.name "news-bot"

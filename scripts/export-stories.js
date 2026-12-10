@@ -248,7 +248,8 @@ async function main() {
 
   const today = new Date().toISOString().slice(0, 10);
   const staticPages = [
-    "", "newsroom.html", "published.html", "write.html", "join.html", "policies.html", "newsletter/"
+    "", "newsroom.html", "published.html", "write.html", "join.html", "policies.html",
+    "advertise.html", "newsletter/"
   ];
   const articlesDir = path.join(ROOT, "articles");
   const articles = fs.existsSync(articlesDir)

@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Email the daily IronTeal digest to newsletter subscribers.
+
+Reads the subscriber list through the Supabase service role key (the list is
+not readable with the public anon key), renders a compact branded digest from
+news.json and the latest published stories, and sends it with Resend.
+
+Environment:
+  SUPABASE_SERVICE_KEY   service_role key (GitHub secret; never in a file)
+  RESEND_API_KEY         Resend API key
+  NEWSLETTER_FROM        e.g. "IronTeal Daily <digest@yourdomain.com>"
+
+Without the three settings above the script prints a note and sends nothing,
+so the workflow never fails. Sends at most NEWSLETTER_MAX_SENDS (default 100)
+emails per run and records the date in newsletter/last-send.json so a manual
+re-run on the same day does not double-send (use --force to override).
+"""
+
+import argparse
+import html
+import importlib.util
+import json
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+BASE_URL = os.environ.get("SITE_BASE_URL", "https://kelvinkamauk2-max.github.io/KELVINN").rstrip("/")
+MAX_SENDS = int(os.environ.get("NEWSLETTER_MAX_SENDS", "100") or 100)
+
+
+def load_builder(site):
+    path = site / "scripts" / "build-newsletter.py"
+    spec = importlib.util.spec_from_file_location("build_newsletter", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def fetch_subscribers(url, service_key):
+    import httpx
+
+    r = httpx.get(
+        url.rstrip("/") + "/rest/v1/newsletter_subscribers",
+        params={"select": "id,email,token", "order": "created_at.asc", "limit": "1000"},
+        headers={"apikey": service_key, "Authorization": "Bearer " + service_key},
+        timeout=25,
+        trust_env=False,
+    )
+    r.raise_for_status()
+    return r.json() or []
+
+
+def esc(s):
+    return html.escape(str(s or ""))
+
+
+def digest_html(edition_date, intro, picked, stories, unsubscribe_url):
+    rows = []
+    if stories:
+        rows.append('<h2 style="font-family:Georgia,serif;font-size:18px;border-bottom:1px solid #e3e3e3;'
+                    'padding-bottom:6px;margin:28px 0 14px">From our newsroom</h2>')
+        for s in stories:
+            rows.append(
+                '<p style="margin:0 0 4px"><a href="' + esc(s["url"]) + '" '
+                'style="color:#111;font-family:Georgia,serif;font-size:17px;text-decoration:none">'
+                + esc(s["title"]) + "</a></p>"
+                '<p style="margin:0 0 14px;color:#888;font-size:12px;letter-spacing:.08em;text-transform:uppercase">'
+                "By " + esc(s.get("author_name")) + " · " + esc(s.get("category")) + "</p>"
+            )
+    if picked:
+        rows.append('<h2 style="font-family:Georgia,serif;font-size:18px;border-bottom:1px solid #e3e3e3;'
+                    'padding-bottom:6px;margin:28px 0 14px">Today\'s headlines</h2>')
+        for i in picked[:10]:
+            rows.append(
+                '<p style="margin:0 0 4px"><a href="' + esc(i.get("link")) + '" '
+                'style="color:#111;font-family:Georgia,serif;font-size:16px;text-decoration:none">'
+                + esc(i.get("headline")) + "</a></p>"
+                '<p style="margin:0 0 12px;color:#888;font-size:12px">'
+                + esc(i.get("outlet")) + " · " + esc(i.get("category")) + "</p>"
+            )
+    return (
+        '<!DOCTYPE html><html><body style="margin:0;background:#f6f8f7;padding:24px 12px">'
+        '<div style="max-width:600px;margin:0 auto;background:#fff;border-top:4px solid #0D9488;'
+        'padding:28px 26px;font-family:Arial,Helvetica,sans-serif;color:#111;line-height:1.55">'
+        '<a href="' + BASE_URL + '/newsroom.html" style="font-family:Georgia,serif;font-size:26px;'
+        'font-weight:bold;color:#111;text-decoration:none">Iron<span style="color:#0D9488">Teal</span></a>'
+        '<span style="display:inline-block;margin-left:8px;color:#0D9488;font-size:11px;'
+        'letter-spacing:.2em;font-weight:bold">DAILY</span>'
+        '<p style="margin:6px 0 22px;color:#888;font-size:11px;letter-spacing:.12em;'
+        'text-transform:uppercase;font-weight:bold">' + esc(edition_date) + " · World edition</p>"
+        '<p style="margin:0 0 10px;font-size:16px;border-left:3px solid #0D9488;padding-left:12px">'
+        + esc(intro) + "</p>"
+        + "".join(rows) +
+        '<p style="margin:30px 0 0;padding-top:14px;border-top:1px solid #e3e3e3;color:#888;font-size:12px">'
+        "IronTeal · Independent journalism · "
+        '<a href="' + BASE_URL + '/published.html" style="color:#0F766E">Published stories</a> · '
+        '<a href="' + BASE_URL + '/write.html" style="color:#0F766E">Write for us</a><br>'
+        'You subscribed to the IronTeal daily digest. '
+        '<a href="' + esc(unsubscribe_url) + '" style="color:#0F766E">Unsubscribe</a>.</p>'
+        "</div></body></html>"
+    )
+
+
+def digest_text(edition_date, intro, picked, stories, unsubscribe_url):
+    lines = ["IRONTEAL DAILY — " + edition_date, "", intro, ""]
+    if stories:
+        lines.append("FROM OUR NEWSROOM")
+        for s in stories:
+            lines += [s["title"] + " — " + s["url"], "By " + str(s.get("author_name")), ""]
+    if picked:
+        lines.append("TODAY'S HEADLINES")
+        for i in picked[:10]:
+            lines += [str(i.get("headline")) + " (" + str(i.get("outlet")) + ")", str(i.get("link")), ""]
+    lines += ["—", "Unsubscribe: " + unsubscribe_url]
+    return "\n".join(lines)
+
+
+def send_resend(api_key, from_addr, to_addr, subject, html_body, text_body):
+    import httpx
+
+    r = httpx.post(
+        "https://api.resend.com/emails",
+        headers={"Authorization": "Bearer " + api_key},
+        json={"from": from_addr, "to": [to_addr], "subject": subject,
+              "html": html_body, "text": text_body},
+        timeout=30,
+        trust_env=False,
+    )
+    if not r.is_success:
+        raise RuntimeError(f"resend {r.status_code}: {r.text[:200]}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--site-dir", default=str(Path(__file__).resolve().parent.parent))
+    parser.add_argument("--force", action="store_true", help="send even if already sent today")
+    args = parser.parse_args()
+    site = Path(args.site_dir).resolve()
+
+    service_key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+    api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    from_addr = os.environ.get("NEWSLETTER_FROM", "").strip()
+    if not (service_key and api_key and from_addr):
+        print("send-newsletter: SUPABASE_SERVICE_KEY / RESEND_API_KEY / NEWSLETTER_FROM "
+              "not all set; nothing sent")
+        return 0
+
+    nl = load_builder(site)
+    url, anon = nl.read_supabase_config(site)
+    if not url:
+        print("send-newsletter: supabase-config.js is missing the project URL")
+        return 1
+
+    today = date.today().isoformat()
+    state_path = site / "newsletter" / "last-send.json"
+    if state_path.exists() and not args.force:
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        except ValueError:
+            state = {}
+        if state.get("date") == today and state.get("sent", 0) > 0:
+            print(f"send-newsletter: digest already sent {today} ({state.get('sent')} emails)")
+            return 0
+
+    try:
+        subscribers = fetch_subscribers(url, service_key)
+    except Exception as exc:
+        print("send-newsletter: could not load subscribers:", exc)
+        return 1
+    if not subscribers:
+        print("send-newsletter: no subscribers yet; nothing sent")
+        return 0
+
+    news = []
+    news_path = site / "news.json"
+    if news_path.exists():
+        try:
+            news = json.loads(news_path.read_text(encoding="utf-8"))
+        except ValueError:
+            news = []
+    picked = nl.pick_headlines(news) if isinstance(news, list) else []
+    raw_stories = nl.fetch_published(url, anon)
+    stories = [{
+        "url": f"{BASE_URL}/story.html?id={s['id']}",
+        "title": s.get("title"),
+        "author_name": s.get("author_name"),
+        "category": s.get("category"),
+    } for s in raw_stories]
+    intro = nl.fallback_intro(picked, stories)
+    subject = "IronTeal Daily — " + date.today().strftime("%d %B %Y")
+    edition = date.today().strftime("%d %B %Y")
+
+    sent, failed = 0, 0
+    for sub in subscribers[:MAX_SENDS]:
+        unsub = f"{BASE_URL}/unsubscribe.html?id={sub['id']}&t={sub['token']}"
+        body_html = digest_html(edition, intro, picked, stories, unsub)
+        body_text = digest_text(edition, intro, picked, stories, unsub)
+        try:
+            send_resend(api_key, from_addr, sub["email"], subject, body_html, body_text)
+            sent += 1
+        except Exception as exc:
+            failed += 1
+            print(f"send-newsletter: failed for {sub['email']}: {exc}")
+
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(
+        {"date": today, "sent": sent, "failed": failed, "total": len(subscribers)}, indent=1),
+        encoding="utf-8")
+    print(f"send-newsletter: {sent} sent, {failed} failed, {len(subscribers)} subscribers")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

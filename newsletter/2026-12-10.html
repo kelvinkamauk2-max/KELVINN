@@ -27,6 +27,13 @@
   .by{margin-top:.3rem;font-size:.74rem!important;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--accent-text)!important}
   .foot{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
   .foot a{color:var(--accent-text)}
+  .sub{margin-top:2.4rem;padding:1.3rem 1.4rem;background:var(--panel);border-left:.22rem solid var(--accent)}
+  .sub h2{border:none;margin:0 0 .5rem;padding:0;font-size:1.05rem;text-transform:none}
+  .sub form{display:flex;gap:.5rem;flex-wrap:wrap;margin:0}
+  .sub input{flex:1 1 14rem;padding:.6rem .8rem;border:1px solid var(--rule);border-radius:.45rem;background:var(--bg);color:var(--ink);font:inherit}
+  .sub button{padding:.6rem 1.1rem;border:0;border-radius:.45rem;background:var(--accent);color:#04211e;font:inherit;font-weight:700;cursor:pointer}
+  .sub button:hover{background:var(--accent-text);color:var(--bg)}
+  .substatus{margin:.55rem 0 0;font-size:.85rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -177,7 +184,52 @@
   </section>
   
 
+  <section class="sub" aria-labelledby="sub-head">
+    <h2 id="sub-head">Get this digest by email</h2>
+    <form id="sub-form" novalidate>
+      <input type="email" id="sub-email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+      <button type="submit">Subscribe</button>
+    </form>
+    <p id="sub-status" class="substatus" role="status"></p>
+  </section>
+
   <p class="foot">You are reading the IronTeal daily digest, assembled automatically from the day's headlines. <a href="../newsroom.html">Open the full newsroom</a> · <a href="../published.html">Published stories</a> · <a href="../write.html">Write for us</a>.</p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js"></script>
+<script>
+(function () {
+  var form = document.getElementById("sub-form");
+  var input = document.getElementById("sub-email");
+  var note = document.getElementById("sub-status");
+  function cfg() {
+    return window.SUPABASE_URL && window.SUPABASE_ANON_KEY
+      ? { url: window.SUPABASE_URL, key: window.SUPABASE_ANON_KEY } : null;
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = input.value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      note.textContent = "That email address doesn't look right.";
+      return;
+    }
+    var c = cfg();
+    if (!c || !window.supabase) { note.textContent = "Subscriptions are not available right now."; return; }
+    var sb = window.supabase.createClient(c.url, c.key);
+    form.querySelector("button").disabled = true;
+    sb.from("newsletter_subscribers").insert({ email: email, source: "newsletter" }).then(function (r) {
+      form.querySelector("button").disabled = false;
+      if (!r.error) {
+        form.reset();
+        note.textContent = "You're on the list. The next daily digest will reach your inbox.";
+        return;
+      }
+      note.textContent = r.error.code === "23505"
+        ? "You're already subscribed — no action needed."
+        : "Could not subscribe right now. Please try again later.";
+    });
+  });
+})();
+</script>
 </body>
 </html>
