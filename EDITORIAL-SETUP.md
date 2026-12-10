@@ -101,7 +101,28 @@ people in immediately (faster for a small newsroom):
 
 Otherwise leave it on – it is a good spam filter for a public signup page.
 
-## 8. Deployment notes
+## 9. Search engines and sharing
+
+- `robots.txt` and `sitemap.xml` live in the repository root. Google and Bing
+  read them without any setup.
+- The daily Action also runs `scripts/export-stories.js`, which writes a
+  crawlable copy of every published story to `stories/<id>.html` and every
+  author page to `contributors/<id>.html`, then rebuilds `sitemap.xml`.
+  A story published today becomes crawlable at the next daily run — or run
+  it now: Actions → **Update news daily** → **Run workflow**, or locally
+  `node scripts/export-stories.js`.
+- **Google Search Console**: add property → URL prefix →
+  `https://kelvinkamauk2-max.github.io/KELVINN/` → verification method
+  **HTML tag** → paste the `<meta name="google-site-verification" ...>` tag
+  into `index.html`'s `<head>` → push → click **Verify**. Then open
+  **Sitemaps** and submit `sitemap.xml`.
+- Link previews use `og/write-card.png` (contributor page) and
+  `og/newsroom-card.png` (everything else). To change one, edit the matching
+  `.html` in `og/` and screenshot it at 1200×630 with a browser.
+- `desk.html`, `board.html`, `login.html` and `admin.html` are deliberately
+  excluded from search.
+
+## 10. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.
 - Keep `supabase-config.js` filled in your repository. The URL and anon key

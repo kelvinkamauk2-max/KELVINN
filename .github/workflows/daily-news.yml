@@ -32,9 +32,12 @@ jobs:
       - name: Render the article and merge it into the newsroom
         working-directory: research-kit
         run: python publish_site.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Export published stories for search engines
+        continue-on-error: true
+        run: node scripts/export-stories.js
       - name: Save news.json, the archive and the research desk
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add news.json archive articles research-kit
+          git add news.json archive articles research-kit stories contributors sitemap.xml
           git diff --staged --quiet || (git commit -m "Update news and research desk" && git push)
