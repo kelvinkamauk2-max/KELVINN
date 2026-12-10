@@ -21,6 +21,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Add NewsAPI.org headlines
+        continue-on-error: true
+        env:
+          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
+        run: |
+          python -m pip install --quiet newsapi-python
+          python scripts/fetch-newsapi.py
       - name: Write today's original article
         working-directory: research-kit
         env:

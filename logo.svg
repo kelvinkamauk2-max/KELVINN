@@ -1,18 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="IronTeal monogram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="IronTeal">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#11544C"/>
-      <stop offset=".55" stop-color="#0A3833"/>
-      <stop offset="1" stop-color="#041C1A"/>
-    </linearGradient>
-    <radialGradient id="glow" cx=".3" cy=".22" r=".95">
-      <stop offset="0" stop-color="#2DD4BF" stop-opacity=".22"/>
-      <stop offset=".55" stop-color="#2DD4BF" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="lt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#DDF3ED"/>
-    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11544C"/><stop offset=".55" stop-color="#0A3833"/><stop offset="1" stop-color="#041C1A"/></linearGradient>
+    <radialGradient id="glow" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#2DD4BF" stop-opacity=".22"/><stop offset=".55" stop-color="#2DD4BF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDF3ED"/></linearGradient>
   </defs>
   <circle cx="48" cy="48" r="46" fill="url(#bg)"/>
   <circle cx="48" cy="48" r="46" fill="url(#glow)"/>
@@ -26,4 +16,5 @@
     <rect x="57.5" y="25" width="7" height="41"/>
   </g>
   <path d="M48 71.5 L51.7 75.2 L48 78.9 L44.3 75.2 Z" fill="#2DD4BF"/>
+  <g transform="translate(55.9 10.5) scale(0.21)"><g fill="#2DD4BF"><path d="M27 57 L9 69 L31 64 Z"/><path d="M24 60 C23 48 32 40 44 39 L57 39 C63 39 69 43 71 49 C73 55 68 61 60 63 C50 66 34 65 24 60 Z"/><circle cx="60" cy="37" r="11"/><path d="M70 33 L91 39 L70 43 Z" fill="#D9FFF8"/><path d="M35 45 C44 41 55 42 59 47 C55 56 44 60 37 56 C33 53 32 48 35 45 Z" fill="#0D9488" opacity=".85"/><circle cx="64" cy="34" r="2.7" fill="#041C1A"/></g></g>
 </svg>

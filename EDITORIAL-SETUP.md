@@ -80,6 +80,21 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 Admins can promote journalists to **editor** (they can then review and
 publish). Only admins can change roles.
 
+**NewsAPI.org (optional extra headlines).** The daily job can also pull
+headlines from NewsAPI.org using the official `newsapi-python` client:
+
+1. Sign up at <https://newsapi.org>, copy your API key.
+2. In the repository: **Settings → Secrets and variables → Actions → New
+   repository secret**, name it `NEWSAPI_KEY`, paste the key. Never put the
+   key in any file in the repository.
+3. The next daily run merges the NewsAPI headlines into `news.json` and the
+   archive. Without the secret, the step simply skips, so nothing breaks.
+4. To try it locally: `pip install newsapi-python` then, in Git Bash,
+   `NEWSAPI_KEY=your-key python scripts/fetch-newsapi.py`.
+
+The free NewsAPI plan allows 100 requests a day and reports articles with a
+24-hour delay; this job uses 7 requests per run.
+
 ## 6. Contributor payouts
 
 - The contributor program is described publicly at `write.html`; applicants
