@@ -253,8 +253,9 @@
       statusEl.textContent = "Could not save: " + (err.message || err);
       return;
     }
-    statusEl.textContent = status === "submitted" ? "Submitted to the editorial board." : "Draft saved.";
+    var message = status === "submitted" ? "Submitted to the editorial board." : "Draft saved.";
     resetForm();
+    statusEl.textContent = message;
     loadStories();
     loadEarnings();
   }

@@ -38,6 +38,10 @@ You will end up with:
    private `press-cards` bucket, lets applicants upload and replace their own
    card, lets editors/admins view it, and blocks approving an applicant as a
    journalist until a press card or accreditation is on file.
+7. Finally run `supabase/migration-5-health-category.sql`. It adds the Health
+   beat to the story category constraint; without it, saving a Health story
+   fails with "violates check constraint stories_category_check". Existing
+   projects created before Health was added must run this once.
 
 ## 3. Paste your two public settings
 

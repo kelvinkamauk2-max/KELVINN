@@ -88,7 +88,7 @@ create table if not exists public.stories (
   dek text default '',
   body text not null,
   category text not null default 'World'
-    check (category in ('World', 'Business', 'Technology', 'Football', 'Music', 'Arts')),
+    check (category in ('World', 'Business', 'Technology', 'Football', 'Health', 'Music', 'Arts')),
   status text not null default 'draft'
     check (status in ('draft', 'submitted', 'returned', 'approved', 'published')),
   editor_note text default '',
