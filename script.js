@@ -13,28 +13,28 @@ var BACKUP = [
   {
     headline: "Nakuru County channels resources towards mental health",
     link: "https://www.kenyanews.go.ke/nakuru-county-channels-resources-towards-mental-health/",
-    outlet: "Kenya News Agency", byline: "Esther Mwangi and Kelvin Kamau", date: "", category: "News", mine: true,
+    outlet: "Kenya News Agency", byline: "Esther Mwangi and IronTeal", date: "", category: "News", mine: true,
     summary: "Nakuru County is putting more money into preventing and treating mental illness. Governor Lee Kinyanjui said 55 community health workers have been trained with USAID’s Tujenge Jamii programme, and psychiatric units now run in all 14 level four and five hospitals.",
     topics: ["Public health", "County government"]
   },
   {
     headline: "Matiang’i reigns on Nakuru terror gangs",
     link: "https://www.kenyanews.go.ke/kasarani-ocpd-appointed-nakuru-commander-over-escalating-criminal-activities/",
-    outlet: "Kenya News Agency", byline: "Jane Ngugi and Kelvin Kamau", date: "", category: "News", mine: true,
+    outlet: "Kenya News Agency", byline: "Jane Ngugi and IronTeal", date: "", category: "News", mine: true,
     summary: "Interior CS Fred Matiang’i replaced Nakuru’s police commander after a wave of gang killings and vowed to pursue the gangs and those who fund them. A special squad had arrested 128 suspects.",
     topics: ["Security", "Policing"]
   },
   {
     headline: "Nakuru moves to promote conference tourism",
     link: "https://www.kenyanews.go.ke/nakuru-moves-to-promote-conference-tourism/",
-    outlet: "Kenya News Agency", byline: "Esther Mwangi and Kelvin Kamau", date: "", category: "News", mine: true,
+    outlet: "Kenya News Agency", byline: "Esther Mwangi and IronTeal", date: "", category: "News", mine: true,
     summary: "Nakuru County is investing in conference tourism to help the industry recover from Covid-19. Trade CEC Francis Mwangi announced preparations for the Love Festival in Naivasha, expected to draw over 13,000 participants.",
     topics: ["Tourism", "Business"]
   },
   {
     headline: "Proliferation of oral nicotine products enhancing access to minors",
     link: "https://www.kenyanews.go.ke/proliferation-of-oral-nicotine-products-enhancing-access-to-minors/",
-    outlet: "Kenya News Agency", byline: "Anne Mwale and Kelvin Kamau", date: "", category: "News", mine: true,
+    outlet: "Kenya News Agency", byline: "Anne Mwale and IronTeal", date: "", category: "News", mine: true,
     summary: "Health experts warned that oral nicotine products are easy for school children and young people to get. Dr Joy Mugambi of Nakuru County’s Department of Health spoke at the launch of the county’s anti-tobacco campaign.",
     topics: ["Public health", "Youth"]
   }
@@ -449,7 +449,7 @@ function quoteButtons(topic) {
   var c = contactInfo();
   var row = el("div", "btns");
   var wa = el("a", "btn", "WhatsApp");
-  wa.href = "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent("Hello Kelvin, I'd like a quote for: " + topic);
+  wa.href = "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent("Hello IronTeal, I'd like a quote for: " + topic);
   wa.target = "_blank"; wa.rel = "noopener";
   var mail = el("a", "btn alt", "Email");
   mail.href = "mailto:" + c.email + "?subject=" + encodeURIComponent("Quote request: " + topic);

@@ -27,9 +27,9 @@ def read_author():
     try:
         with open(os.path.join(HERE, "author.txt"), encoding="utf-8") as f:
             name = f.read().strip()
-        return name or "Kelvin Kamau"
+        return name or "IronTeal"
     except OSError:
-        return "Kelvin Kamau"
+        return "IronTeal"
 
 
 def parse_article(text):
@@ -115,8 +115,9 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title} | Kelvin Kamau</title>
+<title>{title} | IronTeal</title>
 <meta name="description" content="{dek}">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
@@ -124,7 +125,7 @@ PAGE = """<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><span>Kelvin Kamau · Freelance journalist, Nairobi</span><nav aria-label="Back"><a href="../newsroom.html">Back to the newsroom</a></nav></div>
+  <div class="bar"><span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal · Newsroom</span><nav aria-label="Back"><a href="../newsroom.html">Back to the newsroom</a></nav></div>
   <h1 class="page-title">{title}</h1>
   <p class="sub">{dek}</p>
   <p class="sub"><strong>By {author}</strong> · {date_long}</p>
@@ -136,7 +137,7 @@ PAGE = """<!DOCTYPE html>
   </div>
 </section>
 </main>
-<footer class="site-footer"><div class="wrap">© 2026 Kelvin Kamau</div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal</div></footer>
 </body>
 </html>
 """

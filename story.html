@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Story | Kelvin Kamau</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<title>Story | IronTeal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,7 +13,7 @@
 <body>
 <div class="wrap">
   <div class="bar">
-    <span>Kelvin Kamau · Newsroom</span>
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom</span>
     <nav aria-label="Story"><a href="newsroom.html">← Newsroom</a><a href="desk.html">Desk</a></nav>
   </div>
 </div>
@@ -23,7 +24,7 @@
 </article>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 Kelvin Kamau · <a href="policies.html">Policies</a></div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -57,7 +58,7 @@
       return;
     }
     var s = r.data;
-    document.title = s.title + " | Kelvin Kamau";
+    document.title = s.title + " | IronTeal";
     statusEl.hidden = true;
     host.insertAdjacentHTML("beforeend",
       '<p class="kicker">' + esc(s.category) + "</p>" +

@@ -1,6 +1,6 @@
 :root{
   --bg:#FFFFFF; --panel:#F3F4F6; --ink:#111418; --muted:#5B6270; --rule:#D9DCE1;
-  --accent:#C8102E; --accent-text:#C8102E; --on-accent:#FFFFFF; --mark:#FFD84D;
+  --accent:#0D9488; --accent-text:#0F766E; --on-accent:#FFFFFF; --mark:#14B8A6;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
   --sans:"Public Sans","Helvetica Neue",Arial,sans-serif;
   box-sizing:border-box;
@@ -10,12 +10,12 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0D1117; --panel:#161B22; --ink:#F0F3F6; --muted:#9AA4B2; --rule:#2B323C;
-    --accent:#E02D44; --accent-text:#FF6B7D; color-scheme:dark;
+    --accent:#14B8A6; --accent-text:#5EEAD4; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0D1117; --panel:#161B22; --ink:#F0F3F6; --muted:#9AA4B2; --rule:#2B323C;
-  --accent:#E02D44; --accent-text:#FF6B7D; color-scheme:dark;
+  --accent:#14B8A6; --accent-text:#5EEAD4; color-scheme:dark;
 }
 html{scroll-padding-top:4rem;scroll-behavior:smooth}
 *,*::before,*::after{box-sizing:inherit}
@@ -28,17 +28,17 @@ a{color:inherit}
 .skip:focus{left:1rem}
 
 /* ---------- Masthead ---------- */
-.masthead{background:#0B0F14;color:#fff}
-.topbar{background:#000;color:#B8C0CC;font-size:.8rem}
+.masthead{background:#071A18;color:#fff}
+.topbar{background:#031110;color:#9BB7B3;font-size:.8rem}
 .topbar-in{display:flex;justify-content:space-between;gap:1rem;padding-top:.45rem;padding-bottom:.45rem}
 .brand{padding-top:2.75rem;padding-bottom:2.25rem}
-.role{margin:0 0 .9rem;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#FF8A98}
+.role{margin:0 0 .9rem;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5EEAD4}
 .brand h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.8rem,9vw,5.5rem);line-height:1;letter-spacing:-.02em;margin:0}
 .lead{max-width:40rem;margin:1.25rem 0 1.75rem;font-size:1.15rem;color:#C9D1DB}
-nav.mainnav{background:#000;border-top:3px solid var(--accent);position:sticky;top:0;z-index:10}
+nav.mainnav{background:#031110;border-top:3px solid #14B8A6;position:sticky;top:0;z-index:10}
 nav.mainnav .wrap{display:flex;gap:0 1.75rem;overflow-x:auto;scrollbar-width:none}
 nav.mainnav a{color:#fff;text-decoration:none;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:.95rem 0 .8rem;white-space:nowrap;border-bottom:3px solid transparent}
-nav.mainnav a:hover{border-bottom-color:var(--accent)}
+nav.mainnav a:hover{border-bottom-color:#5EEAD4}
 
 /* ---------- Buttons ---------- */
 .btns{display:flex;flex-wrap:wrap;gap:.75rem}
@@ -126,12 +126,12 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
 .beats li{background:var(--bg);border:1px solid var(--rule);padding:.4rem .95rem;border-radius:.2rem;font-weight:500}
 
 /* ---------- Subscribe band (always dark) ---------- */
-#subscribe{background:#0B0F14;color:#fff}
+#subscribe{background:#071A18;color:#fff}
 #subscribe .sub{color:#C9D1DB}
 #subscribe .email{background:#fff;color:#111;border-color:#fff}
 #subscribe .sub-note{color:#9AA4B2}
 #subscribe .sub-thanks{background:#161B22;color:#fff}
-#subscribe .alt-link{color:#FF8A98}
+#subscribe .alt-link{color:#5EEAD4}
 .sub-form{display:flex;flex-wrap:wrap;gap:.75rem;margin:0 0 1rem}
 .sub-form .email{flex:1 1 16rem;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:.2rem;padding:.8rem 1rem}
 .sub-form .email:focus{border-color:var(--accent)}
@@ -173,7 +173,7 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
 
 /* ---------- Footer ---------- */
 footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.9rem}
-.site-footer{background:#000;color:#9AA4B2;border-top:4px solid var(--accent);padding:2.25rem 0 3rem}
+.site-footer{background:#031110;color:#9AA4B2;border-top:4px solid var(--accent);padding:2.25rem 0 3rem}
 .site-footer strong{color:#fff;display:block;margin-bottom:.35rem}
 .site-footer p{margin:0}
 .site-footer a{text-decoration:none}
@@ -224,3 +224,10 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
   .brand{padding-top:2rem}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+/* ---------- IronTeal brand mark ---------- */
+.wordmark{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.logo{width:clamp(3.25rem,8vw,4.75rem);height:auto;border-radius:50%;flex:none;filter:drop-shadow(0 8px 28px rgba(45,212,191,.28))}
+.word-teal{color:#5EEAD4}
+.barbrand{display:inline-flex;align-items:center;gap:.55rem}
+.logo-sm{width:1.55rem;height:1.55rem;border-radius:50%;flex:none}

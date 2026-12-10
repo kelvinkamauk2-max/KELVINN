@@ -2,7 +2,7 @@
 
 **Dek:** A sourced briefing on case studies and real-world examples.
 
-*By Kelvin Kamau · December 2026*
+*By IronTeal · December 2026*
 
 ## Highlights
 
@@ -36,7 +36,7 @@ _Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env fo
 
 ---
 
-*Drafting notes for Kelvin Kamau (delete before publishing):*
+*Drafting notes for IronTeal (delete before publishing):*
 
 - Topic beat: AI agents in business workflows
 - Angle: case studies and real-world examples

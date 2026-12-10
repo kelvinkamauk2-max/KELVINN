@@ -2,7 +2,7 @@
 
 Autonomous research-to-article pipeline for a journalism website. Each morning it
 picks a topic from your beat list, searches the web, gathers readable sources,
-writes a sourced article under your byline (Kelvin Kamau), fact-checks the
+writes a sourced article under your byline (IronTeal), fact-checks the
 numbers, saves it as Markdown, and can publish it as a website post.
 
 Everything is Python standard library — no `pip install` needed.
