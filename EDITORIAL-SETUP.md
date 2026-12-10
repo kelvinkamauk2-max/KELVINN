@@ -151,10 +151,50 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
 - Link previews use `og/write-card.png` (contributor page) and
   `og/newsroom-card.png` (everything else). To change one, edit the matching
   `.html` in `og/` and screenshot it at 1200×630 with a browser.
+- **Branded auto-thumbnails.** `scripts/build-thumbnails.py` renders a
+  1200×630 IronTeal card for every published story into `thumbs/<id>.png`
+  (teal gradient, category kicker, serif headline, byline, wordmark). The
+  exporter sets it as `og:image`/JSON-LD image, and `story.html` and
+  `board.html` live pages point their share previews at it too, so Telegram,
+  WhatsApp, X and link previews all show the branded card. Needs
+  `pip install pillow httpx`; runs automatically in the daily job before the
+  export. Run locally with `python scripts/build-thumbnails.py`.
+- **Structured data (JSON-LD).** Exported story pages carry `NewsArticle` +
+  `BreadcrumbList`; `story.html` injects the same at runtime; `newsroom.html`
+  declares `Organization` + `WebSite`; `published.html` declares
+  `CollectionPage`. Rich results can be checked at
+  <https://search.google.com/test/rich-results> with any story URL.
 - `desk.html`, `board.html`, `login.html` and `admin.html` are deliberately
   excluded from search.
 
-## 10. Deployment notes
+## 10. Instant distribution (Telegram & WhatsApp)
+
+`scripts/distribute.py` posts each newly published story to a Telegram
+channel and/or your WhatsApp as soon as the daily job runs. It keeps its
+progress in `distributed.json`, so nothing is ever sent twice. On the very
+first run it marks existing stories as seen instead of blasting old links;
+use `python scripts/distribute.py --story <id>` to force-send one story now.
+
+Set up each channel (skip any you do not want):
+
+1. **Telegram** — create a bot with
+   [@BotFather](https://t.me/BotFather) (`/newbot`, copy the token), add the
+   bot as an **admin of your channel** (or of a group), then add the token as
+   secret `TELEGRAM_BOT_TOKEN` and the channel/group id (e.g. `@yourchannel`
+   or a `-100…` id) as `TELEGRAM_CHAT_ID`.
+2. **WhatsApp (your own number, via CallMeBot)** — send
+   `I allow callmebot to send me messages` to **+34 644 51 95 23** on
+   WhatsApp, copy the API key you receive, then add secrets
+   `WHATSAPP_PHONE` (with country code, e.g. `254712345678`) and
+   `WHATSAPP_APIKEY`.
+3. Secrets go under **Settings → Secrets and variables → Actions**. Never put
+   them in a file. Without them the distribution step prints a note and does
+   nothing, so the workflow never breaks.
+
+Read-only links are used (`stories/<id>.html`), so recipients land on the
+crawlable copy.
+
+## 11. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.
 - Keep `supabase-config.js` filled in your repository. The URL and anon key

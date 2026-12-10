@@ -199,10 +199,15 @@
     if (r.error) { publishedEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { publishedEl.innerHTML = '<p class="muted">No published stories yet.</p>'; return; }
     publishedEl.innerHTML = r.data.map(function (x) {
+      var pageUrl = location.href.replace(/board\.html.*$/, "") + "story.html?id=" + x.id;
+      var shareText = encodeURIComponent(x.title + " — IronTeal");
+      var shareUrl = encodeURIComponent(pageUrl);
       return '<div class="storycard">' + badge("published") +
         ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.published_at) + "</span>" +
         '<h3><a href="story.html?id=' + x.id + '">' + esc(x.title) + "</a></h3>" +
-        '<p><button class="btn alt" data-unpublish="' + x.id + '">Unpublish</button></p></div>';
+        '<p><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '">Telegram</a> ' +
+        '<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '">WhatsApp</a> ' +
+        '<button class="btn alt" data-unpublish="' + x.id + '">Unpublish</button></p></div>';
     }).join("");
   }
 

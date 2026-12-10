@@ -39,6 +39,11 @@ jobs:
       - name: Render the article and merge it into the newsroom
         working-directory: research-kit
         run: python publish_site.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Build branded social thumbnails
+        continue-on-error: true
+        run: |
+          python -m pip install --quiet pillow httpx
+          python scripts/build-thumbnails.py --site-dir "$GITHUB_WORKSPACE"
       - name: Export published stories for search engines
         continue-on-error: true
         run: node scripts/export-stories.js
@@ -55,5 +60,19 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add news.json archive articles research-kit stories contributors newsletter sitemap.xml feed.xml
+          git add news.json archive articles research-kit stories contributors newsletter thumbs sitemap.xml feed.xml
           git diff --staged --quiet || (git commit -m "Update news and research desk" && git push)
+      - name: Distribute new stories to Telegram and WhatsApp
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
+        run: |
+          python -m pip install --quiet httpx
+          python scripts/distribute.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Save distribution state
+        run: |
+          [ -f distributed.json ] && git add distributed.json
+          git diff --staged --quiet || (git commit -m "Record story distribution" && git push)

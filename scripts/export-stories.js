@@ -126,28 +126,45 @@ async function main() {
     const person = people[s.author_id];
     const authorName = s.author_name || (person && person.full_name) || "IronTeal";
     const description = s.dek || s.title;
+    const thumb = path.join(ROOT, "thumbs", s.id + ".png");
+    const thumbUrl = fs.existsSync(thumb) ? SITE + "/thumbs/" + s.id + ".png" : "";
+    const ld = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "NewsArticle",
+          headline: s.title,
+          description: description,
+          image: [thumbUrl || s.cover_url].filter(Boolean),
+          datePublished: s.published_at || undefined,
+          dateModified: s.published_at || undefined,
+          articleSection: s.category,
+          inLanguage: "en",
+          author: { "@type": "Person", name: authorName,
+            url: SITE + "/contributors/" + s.author_id + ".html" },
+          publisher: { "@type": "Organization", name: "IronTeal",
+            url: SITE + "/newsroom.html",
+            logo: { "@type": "ImageObject", url: SITE + "/og/logo-512.png", width: 512, height: 512 } },
+          mainEntityOfPage: { "@type": "WebPage", "@id": canonical }
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Newsroom", item: SITE + "/newsroom.html" },
+            { "@type": "ListItem", position: 2, name: "Published", item: SITE + "/published.html" },
+            { "@type": "ListItem", position: 3, name: s.title, item: canonical }
+          ]
+        }
+      ]
+    };
     const page =
       head({
         title: s.title,
         description: description,
         canonical: canonical,
-        image: s.cover_url || "",
+        image: thumbUrl || s.cover_url || "",
         ogType: "article",
-        ld: {
-          "@context": "https://schema.org",
-          "@type": "NewsArticle",
-          headline: s.title,
-          description: description,
-          image: s.cover_url ? [s.cover_url] : undefined,
-          datePublished: s.published_at || undefined,
-          dateModified: s.published_at || undefined,
-          articleSection: s.category,
-          author: { "@type": "Person", name: authorName,
-            url: SITE + "/contributors/" + s.author_id + ".html" },
-          publisher: { "@type": "Organization", name: "IronTeal",
-            logo: { "@type": "ImageObject", url: SITE + "/og/logo-512.png", width: 512, height: 512 } },
-          mainEntityOfPage: canonical
-        }
+        ld: ld
       }) +
       BAR +
       '<main><article class="wrap article">\n' +
@@ -231,7 +248,7 @@ async function main() {
 
   const today = new Date().toISOString().slice(0, 10);
   const staticPages = [
-    "", "newsroom.html", "published.html", "write.html", "join.html", "policies.html"
+    "", "newsroom.html", "published.html", "write.html", "join.html", "policies.html", "newsletter/"
   ];
   const articlesDir = path.join(ROOT, "articles");
   const articles = fs.existsSync(articlesDir)

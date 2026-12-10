@@ -280,6 +280,9 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 .auth-top img.auth-bird{width:auto;height:3rem;border-radius:0}
 .auth-top .name{font-family:var(--serif);font-weight:700;font-size:clamp(1.8rem,4vw,2.3rem);letter-spacing:-.01em}
 .auth-top .name .word-teal{color:var(--accent)}
+.share-row{margin:.4rem 0 1.2rem;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.share-row a{color:var(--accent-text);font-weight:700;text-decoration:none}
+.share-row a:hover{text-decoration:underline;text-underline-offset:.15em}
 .auth-main{padding:0 1.5rem 3.5rem}
 .auth-card{max-width:27rem;margin:0 auto;border:1px solid var(--rule);background:var(--bg)}
 .auth-card-head{background:var(--accent);color:var(--on-accent);text-align:center;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:1rem;padding:.95rem 1rem}
