@@ -31,6 +31,9 @@ You will end up with:
    `supabase/migration-2-covers-authors.sql`, then click **Run**. This adds
    cover images (storage bucket + upload rules) and lets the public see the
    profiles of writers and editors so author pages work. Run it once.
+5. Repeat once more with `supabase/migration-3-contributors-earnings.sql`.
+   This adds beats, pitches and portfolio links to applications, a USD fee on
+   every story and the `payouts` ledger behind the desk and board Earnings tab.
 
 ## 3. Paste your two public settings
 
@@ -73,7 +76,22 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 Admins can promote journalists to **editor** (they can then review and
 publish). Only admins can change roles.
 
-## 6. Email confirmation (optional)
+## 6. Contributor payouts
+
+- The contributor program is described publicly at `write.html`; applicants
+  sign up at `join.html` with a beat, bio, pitch and portfolio link.
+- Every published story carries a fee of **USD 25** (`stories.fee_cents`,
+  2500 cents). To change the rate for new stories, adjust the default in
+  `migration-3-contributors-earnings.sql` before running it, or run
+  `alter table public.stories alter column fee_cents set default <cents>;`.
+- Writers see stories published, total earned, paid and pending in their
+  `desk.html`.
+- After paying someone (M-Pesa or bank transfer), open **board.html →
+  Earnings**, click **Record payment** and enter the USD amount. That writes a
+  row to `payouts`; the writer's desk updates immediately. The ledger is the
+  record of what has been settled — it does not move money by itself.
+
+## 7. Email confirmation (optional)
 
 By default Supabase requires email confirmation before first sign-in. To let
 people in immediately (faster for a small newsroom):
@@ -83,7 +101,7 @@ people in immediately (faster for a small newsroom):
 
 Otherwise leave it on – it is a good spam filter for a public signup page.
 
-## 7. Deployment notes
+## 8. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.
 - Keep `supabase-config.js` filled in your repository. The URL and anon key

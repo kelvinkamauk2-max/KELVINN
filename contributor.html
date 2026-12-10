@@ -19,7 +19,7 @@
     <nav aria-label="Newsroom">
       <a href="newsroom.html">← Newsroom</a>
       <a href="published.html">Published</a>
-      <a href="join.html">Write for us</a>
+      <a href="write.html">Write for us</a>
     </nav>
   </div>
 </div>
@@ -62,9 +62,12 @@
 
   (async function () {
     var p = await sb.from("profiles")
-      .select("id,full_name,about,role")
+      .select("id,full_name,about,role,beat")
       .eq("id", id)
       .maybeSingle();
+    if (p.error) {
+      p = await sb.from("profiles").select("id,full_name,about,role").eq("id", id).maybeSingle();
+    }
     if (p.error || !p.data) {
       statusEl.textContent = "This contributor profile is not available.";
       return;
@@ -72,13 +75,14 @@
     var name = p.data.full_name || "IronTeal contributor";
     var initials = name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
     var role = p.data.role === "journalist" ? "Journalist" : "Editorial board";
+    var roleLine = esc(role) + (p.data.beat ? " · " + esc(p.data.beat) + " beat" : "") + " · IronTeal";
     document.title = name + " | IronTeal";
     statusEl.hidden = true;
     profEl.hidden = false;
     profEl.innerHTML =
       '<div class="profile-head">' +
         '<div class="avatar" aria-hidden="true">' + esc(initials || "IT") + "</div>" +
-        "<div><h1>" + esc(name) + '</h1><p class="muted">' + esc(role) + " · IronTeal</p>" +
+        "<div><h1>" + esc(name) + '</h1><p class="muted">' + roleLine + "</p>" +
         (p.data.about ? "<p>" + esc(p.data.about) + "</p>" : '<p class="muted">No bio yet.</p>') +
         "</div>" +
       "</div>";

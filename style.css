@@ -240,3 +240,18 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
 .profile-head h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 .3rem}
 .profile-head p{margin:.3rem 0 0;max-width:44rem}
 .avatar{width:4.5rem;height:4.5rem;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:#fff;font:800 1.5rem var(--sans);letter-spacing:.03em}
+
+/* ---------- Contributor program ---------- */
+.earnings{margin:2.25rem 0 0;padding:1.4rem 1.6rem;border:1px solid var(--rule);border-left:4px solid var(--mark);border-radius:.3rem;background:var(--panel)}
+.earn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1.25rem}
+.earn-grid strong{display:block;font-family:var(--sans);font-weight:800;font-size:1.6rem;line-height:1.15;color:var(--accent-text)}
+.earn-grid span{display:block;margin-top:.25rem;color:var(--muted);font-size:.85rem;line-height:1.4}
+ol.steps{counter-reset:step;list-style:none;padding:0;margin:0;display:grid;gap:1.1rem;max-width:48rem}
+ol.steps li{counter-increment:step;position:relative;padding-left:3.25rem;min-height:2.25rem}
+ol.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:.95rem}
+ul.standards{list-style:none;padding:0;margin:0;display:grid;gap:1rem;max-width:48rem}
+ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
+.faq{max-width:48rem}
+.faq details{border:1px solid var(--rule);border-radius:.3rem;padding:.85rem 1.1rem;margin:0 0 .6rem;background:var(--bg)}
+.faq summary{cursor:pointer;font-weight:800}
+.faq details p{margin:.6rem 0 0;color:var(--muted)}
