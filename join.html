@@ -57,6 +57,7 @@
       </div>
       <p id="join-status" class="status" role="status"></p>
     </form>
+    <p class="muted">Questions about the programme, press cards or payouts? Email the editorial board at <a href="mailto:kelvinkamauk2@gmail.com?subject=Contributor%20question">kelvinkamauk2@gmail.com</a>.</p>
   </div>
 </section>
 </main>
@@ -115,7 +116,8 @@
     });
     if (r.error) { statusEl.textContent = "Could not sign up: " + r.error.message; return; }
     if (!r.data.session) {
-      statusEl.textContent = "Check your email to confirm the address, then log in.";
+      localStorage.setItem("ironteal-card-pending", "1");
+      statusEl.textContent = "Check your email to confirm the address, then log in and upload your press card on your desk.";
       form.reset();
       return;
     }
