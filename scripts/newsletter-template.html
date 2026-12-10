@@ -25,6 +25,7 @@
   h3 a:hover{color:var(--accent-text);text-decoration:underline;text-underline-offset:.15em}
   article p{margin:.2rem 0;color:var(--muted);font-size:.95rem}
   .by{margin-top:.3rem;font-size:.74rem!important;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--accent-text)!important}
+  .slabel{display:inline-block;margin:0 0 .3rem;padding:.12rem .45rem;border:1px solid var(--rule);border-radius:.3rem;color:var(--accent-text);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
   .foot{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
   .foot a{color:var(--accent-text)}
   .sub{margin-top:2.4rem;padding:1.3rem 1.4rem;background:var(--panel);border-left:.22rem solid var(--accent)}
@@ -49,6 +50,7 @@
     <h2>From our newsroom</h2>
     {% for s in stories %}
     <article>
+      {% if s.sponsored %}<p class="slabel">Sponsored{% if s.sponsor_name %} · {{ s.sponsor_name }}{% endif %}</p>{% endif %}
       <h3><a href="{{ s.url }}">{{ s.title }}</a></h3>
       {% if s.dek %}<p>{{ s.dek }}</p>{% endif %}
       <p class="by">By {{ s.author_name }} · {{ s.category }}</p>

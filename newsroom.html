@@ -132,23 +132,41 @@
   if (!sec || !list || !window.RMS || !window.supabase) return;
   var sb = RMS.init();
   if (!sb) return;
-  sb.from("stories")
-    .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
-    .eq("status", "published")
-    .order("published_at", { ascending: false })
-    .limit(3)
-    .then(function (r) {
-      if (r.error || !r.data || !r.data.length) return;
-      list.innerHTML = r.data.map(function (s) {
-        return '<div class="storycard">' +
-          (s.cover_url ? '<img class="thumb" src="' + RMS.esc(s.cover_url) + '" alt="">' : "") +
-          '<p class="kicker">' + RMS.esc(s.category) + "</p>" +
-          '<h3><a href="story.html?id=' + s.id + '">' + RMS.esc(s.title) + "</a></h3>" +
-          (s.dek ? '<p class="muted">' + RMS.esc(s.dek) + "</p>" : "") +
-          '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + RMS.esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></div>";
-      }).join("");
-      sec.hidden = false;
-    });
+  function loadOurReporting() {
+    var cols = "id,title,dek,category,author_name,author_id,published_at,cover_url,sponsored,sponsor_name";
+    sb.from("stories")
+      .select(cols)
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(3)
+      .then(function (r) {
+        if (r.error && /sponsored/.test(r.error.message)) {
+          return sb.from("stories")
+            .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
+            .eq("status", "published")
+            .order("published_at", { ascending: false })
+            .limit(3)
+            .then(render);
+        }
+        render(r);
+      });
+  }
+
+  function render(r) {
+    if (r.error || !r.data || !r.data.length) return;
+    list.innerHTML = r.data.map(function (s) {
+      return '<div class="storycard">' +
+        (s.cover_url ? '<img class="thumb" src="' + RMS.esc(s.cover_url) + '" alt="">' : "") +
+        (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + RMS.esc(s.sponsor_name) : "") + "</p>" : "") +
+        '<p class="kicker">' + RMS.esc(s.category) + "</p>" +
+        '<h3><a href="story.html?id=' + s.id + '">' + RMS.esc(s.title) + "</a></h3>" +
+        (s.dek ? '<p class="muted">' + RMS.esc(s.dek) + "</p>" : "") +
+        '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + RMS.esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></div>";
+    }).join("");
+    sec.hidden = false;
+  }
+
+  loadOurReporting();
 })();
 </script>
 <script src="settings.js"></script>

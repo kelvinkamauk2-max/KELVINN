@@ -130,6 +130,7 @@
     var shareUrl = encodeURIComponent(base + "story.html?id=" + id);
     host.insertAdjacentHTML("beforeend",
       (s.cover_url ? '<img class="hero" src="' + esc(s.cover_url) + '" alt="">' : "") +
+      (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>" : "") +
       '<p class="kicker">' + esc(s.category) + "</p>" +
       "<h1>" + esc(s.title) + "</h1>" +
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>" : "") +

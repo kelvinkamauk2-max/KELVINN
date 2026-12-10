@@ -48,6 +48,11 @@ function bodyHtml(text) {
   }).join("");
 }
 
+function sponsorLabel(s) {
+  if (!s.sponsored) return "";
+  return '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>\n";
+}
+
 function jsonLd(obj) {
   return '<script type="application/ld+json">' +
     JSON.stringify(obj).replace(/</g, "\\u003c") + "</script>";
@@ -89,12 +94,11 @@ const FOOTER =
   '<footer class="site-footer"><div class="wrap">© 2026 IronTeal · ' +
   '<a href="../published.html">Published</a> · <a href="../policies.html">Policies</a></div></footer>\n';
 
-async function api(base, key, pathAndQuery, retryWithoutBeat) {
+async function api(base, key, pathAndQuery, transform) {
   const headers = { apikey: key, Authorization: "Bearer " + key };
   let r = await fetch(base + "/rest/v1/" + pathAndQuery, { headers });
-  if (!r.ok && retryWithoutBeat) {
-    const q = pathAndQuery.replace(/,beat(?=[,&])/, "");
-    r = await fetch(base + "/rest/v1/" + q, { headers });
+  if (!r.ok && transform) {
+    r = await fetch(base + "/rest/v1/" + transform(pathAndQuery), { headers });
   }
   if (!r.ok) throw new Error("Supabase " + r.status + " for " + pathAndQuery + ": " + (await r.text()).slice(0, 300));
   return r.json();
@@ -103,10 +107,12 @@ async function api(base, key, pathAndQuery, retryWithoutBeat) {
 async function main() {
   const { url, key } = readConfig();
   const stories = await api(url, key,
-    "stories?select=id,title,dek,body,category,author_id,author_name,published_at,cover_url" +
-    "&status=eq.published&order=published_at.desc");
+    "stories?select=id,title,dek,body,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
+    "&status=eq.published&order=published_at.desc",
+    function (q) { return q.replace(",sponsored,sponsor_name", ""); });
   const profiles = await api(url, key,
-    "profiles?select=id,full_name,role,beat,about&role=in.(journalist,editor,admin)", true);
+    "profiles?select=id,full_name,role,beat,about&role=in.(journalist,editor,admin)",
+    function (q) { return q.replace(/,beat(?=[,&])/, ""); });
   const people = {};
   profiles.forEach(function (p) { people[p.id] = p; });
 
@@ -169,6 +175,7 @@ async function main() {
       BAR +
       '<main><article class="wrap article">\n' +
       (s.cover_url ? '<img class="hero" src="' + esc(s.cover_url) + '" alt="">\n' : "") +
+      sponsorLabel(s) +
       '<p class="kicker">' + esc(s.category) + "</p>\n" +
       "<h1>" + esc(s.title) + "</h1>\n" +
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>\n" : "") +
@@ -231,6 +238,7 @@ async function main() {
       mine.map(function (s) {
         return '<div class="storycard">' +
           (s.cover_url ? '<img class="thumb" src="' + esc(s.cover_url) + '" alt="">' : "") +
+          sponsorLabel(s) +
           '<p class="kicker">' + esc(s.category) + "</p>" +
           '<h3><a href="../stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
           (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
@@ -299,6 +307,7 @@ async function main() {
       '    <guid isPermaLink="true">' + esc(link) + "</guid>\n" +
       "    <pubDate>" + (s.published_at ? new Date(s.published_at).toUTCString() : new Date().toUTCString()) + "</pubDate>\n" +
       "    <category>" + esc(s.category) + "</category>\n" +
+      (s.sponsored ? "    <category>Sponsored</category>\n" : "") +
       "    <dc:creator>" + esc(authorName) + "</dc:creator>\n" +
       "    <description>" + esc(desc) + "</description>\n" +
       "  </item>";

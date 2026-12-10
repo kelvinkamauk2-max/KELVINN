@@ -47,6 +47,9 @@ You will end up with:
    and the `unsubscribe_newsletter` function behind the one-click
    unsubscribe link. Without it the "Get this digest by email" forms on
    `newsletter/` and `published.html` cannot save subscribers.
+9. And `supabase/migration-7-sponsored.sql`. It adds the `sponsored` flag and
+   optional `sponsor_name` on stories so paid placements can carry a
+   "Sponsored" label everywhere the story appears.
 
 ## 3. Paste your two public settings
 
@@ -164,9 +167,14 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
 - **Advertising and outreach.** `advertise.html` is the public rate card
   (sponsored story, per-edition newsletter sponsorship, weekly display); edit
   the prices there when they change, and use the `.ad-slot` /
-  `.sponsor-label` CSS classes when a placement goes live. `OUTREACH-KIT.md`
-  holds ready-to-send recruiting copy for journalism schools, freelancer
-  groups and press associations.
+  `.sponsor-label` CSS classes when a placement goes live. To publish a paid
+  story, tick **Paid placement** (and optionally type the sponsor's name) in
+  the board's review queue before clicking **Publish** — the site then shows a
+  "Sponsored" label on the story page, the published list, the newsroom feed,
+  the contributor page and the archived copy. Already-live stories can be
+  marked or unmarked with **Mark sponsored** in the board's Published tab.
+  `OUTREACH-KIT.md` holds ready-to-send recruiting copy for journalism
+  schools, freelancer groups and press associations.
 - **Google Search Console**: add property → URL prefix →
   `https://kelvinkamauk2-max.github.io/KELVINN/` → verification method
   **HTML tag** → paste the `<meta name="google-site-verification" ...>` tag

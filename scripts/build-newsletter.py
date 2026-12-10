@@ -43,20 +43,25 @@ def fetch_published(url, key):
     try:
         import httpx
 
-        r = httpx.get(
-            url.rstrip("/") + "/rest/v1/stories",
-            params={
-                "select": "id,title,dek,author_name,category,published_at",
-                "status": "eq.published",
-                "order": "published_at.desc",
-                "limit": str(MAX_STORIES),
-            },
-            headers={"apikey": key, "Authorization": "Bearer " + key},
-            timeout=20,
-            trust_env=False,
-        )
+        for cols in (
+            "id,title,dek,author_name,category,published_at,sponsored,sponsor_name",
+            "id,title,dek,author_name,category,published_at",
+        ):
+            r = httpx.get(
+                url.rstrip("/") + "/rest/v1/stories",
+                params={
+                    "select": cols,
+                    "status": "eq.published",
+                    "order": "published_at.desc",
+                    "limit": str(MAX_STORIES),
+                },
+                headers={"apikey": key, "Authorization": "Bearer " + key},
+                timeout=20,
+                trust_env=False,
+            )
+            if r.status_code < 400:
+                return r.json() or []
         r.raise_for_status()
-        return r.json() or []
     except Exception as exc:  # network, auth, parsing
         print("published stories unavailable:", exc)
         return []
@@ -182,6 +187,8 @@ def main():
             "dek": s.get("dek") or "",
             "author_name": s.get("author_name") or "IronTeal",
             "category": s.get("category") or "News",
+            "sponsored": bool(s.get("sponsored")),
+            "sponsor_name": (s.get("sponsor_name") or "").strip(),
             "url": f"{BASE_URL}/story.html?id={s.get('id')}",
         }
         for s in published

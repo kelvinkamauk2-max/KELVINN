@@ -61,7 +61,15 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url):
         rows.append('<h2 style="font-family:Georgia,serif;font-size:18px;border-bottom:1px solid #e3e3e3;'
                     'padding-bottom:6px;margin:28px 0 14px">From our newsroom</h2>')
         for s in stories:
+            tag = ""
+            if s.get("sponsored"):
+                tag = ('<p style="margin:0 0 4px"><span style="display:inline-block;padding:1px 6px;'
+                       'border:1px solid #ccc;border-radius:3px;color:#666;font-size:10px;'
+                       'letter-spacing:.12em;text-transform:uppercase">Sponsored'
+                       + (" · " + esc(s["sponsor_name"]) if s.get("sponsor_name") else "")
+                       + "</span></p>")
             rows.append(
+                tag +
                 '<p style="margin:0 0 4px"><a href="' + esc(s["url"]) + '" '
                 'style="color:#111;font-family:Georgia,serif;font-size:17px;text-decoration:none">'
                 + esc(s["title"]) + "</a></p>"
@@ -107,7 +115,8 @@ def digest_text(edition_date, intro, picked, stories, unsubscribe_url):
     if stories:
         lines.append("FROM OUR NEWSROOM")
         for s in stories:
-            lines += [s["title"] + " — " + s["url"], "By " + str(s.get("author_name")), ""]
+            lines += [("[Sponsored] " if s.get("sponsored") else "") + s["title"] + " — " + s["url"],
+                      "By " + str(s.get("author_name")), ""]
     if picked:
         lines.append("TODAY'S HEADLINES")
         for i in picked[:10]:
@@ -186,6 +195,8 @@ def main():
         "title": s.get("title"),
         "author_name": s.get("author_name"),
         "category": s.get("category"),
+        "sponsored": bool(s.get("sponsored")),
+        "sponsor_name": s.get("sponsor_name") or "",
     } for s in raw_stories]
     intro = nl.fallback_intro(picked, stories)
     subject = "IronTeal Daily — " + date.today().strftime("%d %B %Y")

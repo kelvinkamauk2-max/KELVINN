@@ -138,7 +138,10 @@
         '<button class="btn" data-approve="' + x.id + '">Approve</button> ' +
         '<button class="btn alt" data-return="' + x.id + '">Return with note</button> ' +
         '<button class="btn alt" data-publish="' + x.id + '">Publish</button>' +
-        "</p></div>";
+        "</p>" +
+        '<p class="muted"><label><input type="checkbox" data-sponsor-check="' + x.id + '"> Paid placement (prints a Sponsored label)</label></p>' +
+        '<input type="text" data-sponsor-name="' + x.id + '" placeholder="Sponsor name (optional)" maxlength="120" hidden style="max-width:22rem">' +
+        "</div>";
     }).join("");
   }
 
@@ -192,10 +195,18 @@
   }
 
   async function loadPublished() {
+    var cols = "id,title,author_name,category,published_at,cover_url,sponsored,sponsor_name";
     var r = await sb.from("stories")
-      .select("id,title,author_name,category,published_at,cover_url")
+      .select(cols)
       .eq("status", "published")
       .order("published_at", { ascending: false });
+    if (r.error && /sponsored/.test(r.error.message)) {
+      cols = "id,title,author_name,category,published_at,cover_url";
+      r = await sb.from("stories")
+        .select(cols)
+        .eq("status", "published")
+        .order("published_at", { ascending: false });
+    }
     if (r.error) { publishedEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { publishedEl.innerHTML = '<p class="muted">No published stories yet.</p>'; return; }
     publishedEl.innerHTML = r.data.map(function (x) {
@@ -203,11 +214,14 @@
       var shareText = encodeURIComponent(x.title + " — IronTeal");
       var shareUrl = encodeURIComponent(pageUrl);
       return '<div class="storycard">' + badge("published") +
+        (x.sponsored ? ' <span class="sponsor-label">Sponsored' + (x.sponsor_name ? " · " + esc(x.sponsor_name) : "") + "</span>" : "") +
         ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.published_at) + "</span>" +
         '<h3><a href="story.html?id=' + x.id + '">' + esc(x.title) + "</a></h3>" +
         '<p><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '">Telegram</a> ' +
         '<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '">WhatsApp</a> ' +
-        '<button class="btn alt" data-unpublish="' + x.id + '">Unpublish</button></p></div>';
+        '<button class="btn alt" data-unpublish="' + x.id + '">Unpublish</button> ' +
+        '<button class="btn alt" data-sponsor-toggle="' + x.id + '" data-sponsored="' + (x.sponsored ? "1" : "0") + '">' +
+        (x.sponsored ? "Unmark sponsored" : "Mark sponsored") + "</button></p></div>";
     }).join("");
   }
 
@@ -268,7 +282,11 @@
   async function setStatus(id, patch, message) {
     statusEl.textContent = "Working…";
     var r = await sb.from("stories").update(patch).eq("id", id).select("id").single();
-    if (r.error) { statusEl.textContent = "Failed: " + r.error.message; return; }
+    if (r.error) {
+      statusEl.textContent = "Failed: " + r.error.message +
+        (/sponsor/i.test(r.error.message) ? " Run supabase/migration-7-sponsored.sql once." : "");
+      return;
+    }
     statusEl.textContent = message;
     loadQueue();
     loadPublished();
@@ -284,15 +302,41 @@
     var user = t.getAttribute("data-user");
     var pay = t.getAttribute("data-pay");
     var cardAttr = t.getAttribute("data-card");
+    var sponsorToggle = t.getAttribute("data-sponsor-toggle");
 
     if (approve) setStatus(approve, { status: "approved", editor_note: "" }, "Approved. It is now ready to publish.");
-    if (pub) setStatus(pub, { status: "published", published_at: new Date().toISOString() }, "Published to the newsroom.");
+    if (pub) {
+      var card = t.closest(".storycard");
+      var check = card && card.querySelector("[data-sponsor-check]");
+      var nameInput = card && card.querySelector("[data-sponsor-name]");
+      var isSponsored = !!(check && check.checked);
+      var sponsorName = isSponsored && nameInput ? nameInput.value.trim() : "";
+      setStatus(pub, {
+        status: "published",
+        published_at: new Date().toISOString(),
+        sponsored: isSponsored,
+        sponsor_name: sponsorName || null
+      }, isSponsored ? "Published with a Sponsored label." : "Published to the newsroom.");
+    }
     if (ret) {
       var note = prompt("Note for the writer (they will see this):");
       if (note === null) return;
       setStatus(ret, { status: "returned", editor_note: note }, "Returned to the writer.");
     }
-    if (unpub) setStatus(unpub, { status: "approved" }, "Unpublished.");
+    if (unpub) setStatus(unpub, { status: "approved", sponsored: false, sponsor_name: null }, "Unpublished.");
+    if (sponsorToggle) {
+      var markOn = t.getAttribute("data-sponsored") === "0";
+      var sponsorNm = "";
+      if (markOn) {
+        sponsorNm = prompt("Sponsor name shown with the label (leave blank for just “Sponsored”):");
+        if (sponsorNm === null) return;
+        sponsorNm = sponsorNm.trim();
+      }
+      setStatus(sponsorToggle, {
+        sponsored: markOn,
+        sponsor_name: markOn ? (sponsorNm || null) : null
+      }, markOn ? "Marked as sponsored." : "Sponsored label removed.");
+    }
     if (role && user) {
       var r = await sb.rpc("set_role", { target: user, new_role: role });
       if (r.error) { statusEl.textContent = "Could not change role: " + r.error.message; return; }
@@ -316,6 +360,15 @@
       statusEl.textContent = "Payment of " + usdCents(amount) + " recorded for " + name + ".";
       loadEarnings();
     }
+  });
+
+  document.body.addEventListener("change", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-sponsor-check");
+    if (!id) return;
+    var input = document.querySelector('[data-sponsor-name="' + id + '"]');
+    if (!input) return;
+    input.hidden = !e.target.checked;
+    if (!e.target.checked) input.value = "";
   });
 
   document.getElementById("logout").addEventListener("click", function (e) {
