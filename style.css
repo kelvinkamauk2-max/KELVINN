@@ -291,9 +291,11 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
 .justin-line a{text-decoration:none}
 .justin-line a:hover{text-decoration:underline}
 .justin-new{font-style:normal;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#B42318;margin-left:.5rem;border:1px solid currentColor;border-radius:.2rem;padding:0 .3rem;vertical-align:.08em}
+.justin-src{color:var(--muted);font-family:var(--sans);font-size:.75rem;font-weight:600;white-space:nowrap}
 .justin-time{flex:none;color:var(--muted);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase}
 .justin-thumb{flex:none;width:2.1rem;height:2.1rem;object-fit:cover;border-radius:.25rem;background:var(--bg)}
 @media (max-width:26rem){.justin-thumb{display:none}}
+@media (max-width:34rem){.justin-src{display:none}}
 .justin-fresh{animation:justin-fresh 1.4s ease-out 2}
 @keyframes justin-blink{0%,100%{opacity:1}50%{opacity:.3}}
 @keyframes justin-fresh{0%{background:rgba(180,35,24,.16)}100%{background:var(--panel)}}

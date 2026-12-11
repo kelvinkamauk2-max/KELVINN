@@ -70,9 +70,18 @@ const FEEDS = [
   { category: "World", outlet: "France 24",       url: "https://www.france24.com/en/rss" },
   { category: "World", outlet: "The Guardian",    url: "https://www.theguardian.com/world/rss" },
   { category: "World", outlet: "NPR",             url: "https://feeds.npr.org/1004/rss.xml" },
+  { category: "World", outlet: "CNN",             url: "http://rss.cnn.com/rss/edition_world.rss" },
+  { category: "World", outlet: "The New York Times", url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" },
+  { category: "World", outlet: "The Washington Post", url: "https://feeds.washingtonpost.com/rss/world" },
+  { category: "World", outlet: "Sky News",        url: "https://feeds.skynews.com/feeds/rss/world.xml" },
+  { category: "World", outlet: "Euronews",        url: "https://www.euronews.com/rss?level=theme&name=news" },
   { category: "World", outlet: "Africanews",      url: "https://www.africanews.com/feed/rss" },
   { category: "World", outlet: "The Conversation", url: "https://theconversation.com/africa/articles.atom" },
   { category: "World", outlet: "UN News",         url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml" },
+
+  // ---- Kenya (RSS from national outlets) ----
+  { category: "World", outlet: "Capital FM (Kenya)", url: "https://www.capitalfm.co.ke/news/feed/" },
+  { category: "World", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/headlines.php" },
 
   // ---- Business ----
   { category: "Business", outlet: "BBC News",     url: "https://feeds.bbci.co.uk/news/business/rss.xml" },

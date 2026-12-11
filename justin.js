@@ -89,6 +89,7 @@
       key: "b:" + r.id,
       href: "story.html?id=" + encodeURIComponent(r.id),
       title: r.title,
+      outlet: "IronTeal",
       time: r.published_at,
       thumb: /^https?:\/\//i.test(r.cover_url || "") ? r.cover_url : thumb(r.category, r.title)
     };
@@ -103,6 +104,7 @@
       key: "n:" + link,
       href: link,
       title: title,
+      outlet: String(x.outlet || "").trim(),
       time: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date + "T06:00:00Z" : "",
       thumb: thumb(x.category, title)
     };
@@ -134,6 +136,12 @@
     a.textContent = it.title;
     if (/^https?:/i.test(it.href)) { a.target = "_blank"; a.rel = "noopener"; }
     line.appendChild(a);
+    if (it.outlet) {
+      var src = document.createElement("span");
+      src.className = "justin-src";
+      src.textContent = " · " + it.outlet;
+      line.appendChild(src);
+    }
     if (it.key.indexOf("b:") === 0 && it.time && Date.now() - Date.parse(it.time) < NEW_MS) {
       var badge = document.createElement("span");
       badge.className = "justin-new";
