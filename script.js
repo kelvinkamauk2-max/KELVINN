@@ -106,8 +106,7 @@ function itemsFromRows(rows) {
       topics: (o.topics || "").split(/[,;]/).map(function (t) { return t.trim(); }).filter(Boolean),
       category: o.category || "News",
       mine: /^(yes|y|true|1|mine)$/i.test(o.mine || ""),
-      take: o.take || "",
-      image: safeUrl(o.image)
+      take: o.take || ""
     });
   });
   return out;
@@ -122,31 +121,6 @@ function sortItems(list) {
 }
 
 // ===== Rendering =====
-// Beat thumbnails. A story's own "image" URL wins; otherwise the beat picks the photo.
-var THUMB_RULES = [
-  [["health", "clinic", "hospital", "tobacco", "mental"], "health"],
-  [["security", "policing", "police", "crime", "terror"], "security"],
-  [["tourism", "travel", "hotel", "business", "conference"], "tourism"],
-  [["football", "sport"], "football"],
-  [["technology", "tech", "digital", "startup", "code"], "tech"],
-  [["music", "song", "concert"], "music"],
-  [["art", "culture", "theatre", "film"], "arts"],
-  [["county", "government", "governor", "public"], "county"]
-];
-
-function thumbFor(s) {
-  var own = safeUrl(s.image);
-  if (own) return own;
-  var text = " " + ((s.topics || []).join(" ") + " " + (s.category || "") + " " + (s.headline || "")).toLowerCase() + " ";
-  for (var i = 0; i < THUMB_RULES.length; i++) {
-    var words = THUMB_RULES[i][0];
-    for (var j = 0; j < words.length; j++) {
-      if (text.indexOf(words[j]) >= 0) return "img/thumbs/" + THUMB_RULES[i][1] + ".jpg";
-    }
-  }
-  return "img/thumbs/news.jpg";
-}
-
 function storyBlock(s) {
   var art = el("article", "story");
   var side = el("div", "side");
@@ -159,12 +133,6 @@ function storyBlock(s) {
   if (month) { var p = el("p"); var t = el("time", "", month); t.setAttribute("datetime", s.date); p.appendChild(t); side.appendChild(p); }
 
   var main = el("div");
-  var thumb = el(s.link ? "a" : "div", "thumb");
-  if (s.link) { thumb.href = s.link; thumb.target = "_blank"; thumb.rel = "noopener"; }
-  var img = document.createElement("img");
-  img.src = thumbFor(s); img.alt = ""; img.width = 1200; img.height = 800; img.loading = "lazy";
-  thumb.appendChild(img);
-  main.appendChild(thumb);
   var kick = s.topics.length ? s.topics[0] : s.category;
   if (kick) main.appendChild(el("p", "kicker", kick));
   var h = el("h3");
@@ -187,13 +155,6 @@ function storyBlock(s) {
 
 function newsBlock(s) {
   var art = el("article", "item");
-  var thumb = el(s.link ? "a" : "div", "thumb");
-  if (s.link) { thumb.href = s.link; thumb.target = "_blank"; thumb.rel = "noopener"; }
-  var img = document.createElement("img");
-  img.src = safeUrl(s.cover_url) || thumbFor(s);
-  img.alt = ""; img.width = 1200; img.height = 800; img.loading = "lazy";
-  thumb.appendChild(img);
-  art.appendChild(thumb);
   if (s.category) art.appendChild(el("p", "kicker", s.category));
   var h = el("h3");
   if (s.link) {

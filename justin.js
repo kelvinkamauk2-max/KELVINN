@@ -1,10 +1,10 @@
-// Live "News just in" strip. Shows the newest IronTeal stories together with
-// the day's top headlines from around the world. Refreshes from the published
-// stories every 45 seconds; the world feed is re-read every five minutes.
+// Live "News just in" ticker. Newest IronTeal stories and the day's top
+// headlines from around the world scroll past with their topic labels.
+// Refreshes from the published stories every 45 seconds; the world feed is
+// re-read every five minutes.
 (function () {
   var POLL_MS = 45000;
   var FEED_MS = 5 * 60000;
-  var ROTATE_MS = 7000;
   var NEW_MS = 60 * 60000;
 
   var main = document.querySelector("main");
@@ -25,62 +25,46 @@
   tag.appendChild(document.createTextNode("News just in"));
   box.appendChild(tag);
 
-  var thumbEl = document.createElement("img");
-  thumbEl.className = "justin-thumb";
-  thumbEl.alt = "";
-  thumbEl.width = 64;
-  thumbEl.height = 64;
-  box.appendChild(thumbEl);
+  var bird = document.createElement("span");
+  bird.className = "justin-bird";
+  bird.setAttribute("aria-hidden", "true");
+  bird.innerHTML =
+    '<svg viewBox="0 0 56 36" focusable="false">' +
+      '<path class="b-tail" d="M25 15 L1 4 L8 14 Z"/>' +
+      '<path class="b-tail" d="M25 18 L1 32 L8 21 Z"/>' +
+      '<ellipse class="b-body" cx="31" cy="16.5" rx="8.5" ry="5"/>' +
+      '<circle class="b-body" cx="38.5" cy="13" r="4.4"/>' +
+      '<path class="b-beak" d="M42.6 12.2 L50 13.6 L42.6 15 Z"/>' +
+      '<circle class="b-eye" cx="39.6" cy="11.8" r=".9"/>' +
+      '<path class="b-farwing" d="M28 16 C29 23 39 23 37.5 16 Z"/>' +
+      '<path class="b-wing" d="M29 12 C28 1.5 42 1 39.5 12 Z"/>' +
+    "</svg>";
+  box.appendChild(bird);
 
-  var line = document.createElement("span");
-  line.className = "justin-line";
-  box.appendChild(line);
-
-  var timeEl = document.createElement("span");
-  timeEl.className = "justin-time";
-  box.appendChild(timeEl);
+  var view = document.createElement("div");
+  view.className = "justin-view";
+  var track = document.createElement("div");
+  track.className = "justin-track";
+  view.appendChild(track);
+  box.appendChild(view);
 
   main.parentNode.insertBefore(box, main);
-
-  var BEATS = [
-    [["health", "clinic", "hospital", "tobacco", "mental"], "health"],
-    [["security", "policing", "police", "crime", "terror"], "security"],
-    [["tourism", "travel", "hotel", "business", "conference"], "tourism"],
-    [["football", "sport"], "football"],
-    [["technology", "tech", "digital", "startup", "code"], "tech"],
-    [["music", "song", "concert"], "music"],
-    [["art", "culture", "theatre", "film"], "arts"],
-    [["county", "government", "governor", "public"], "county"]
-  ];
-
-  function thumb(category, text) {
-    var t = (" " + (category || "") + " " + (text || "") + " ").toLowerCase();
-    for (var i = 0; i < BEATS.length; i++) {
-      for (var j = 0; j < BEATS[i][0].length; j++) {
-        if (t.indexOf(BEATS[i][0][j]) >= 0) return "img/thumbs/" + BEATS[i][1] + ".jpg";
-      }
-    }
-    return "img/thumbs/news.jpg";
-  }
 
   var briefs = [];
   var feed = [];
   var items = [];
-  var idx = 0;
+  var lastSig = "";
   var known = null;
-  var rotating = false;
 
   function ago(iso) {
     var t = Date.parse(iso);
     if (!t) return "";
-    var d = Math.max(0, Date.now() - t);
-    var m = Math.round(d / 60000);
-    if (m < 1) return "just now";
-    if (m < 60) return m + " min ago";
+    var m = Math.round(Math.max(0, Date.now() - t) / 60000);
+    if (m < 1) return "now";
+    if (m < 60) return m + "m ago";
     var h = Math.round(m / 60);
-    if (h < 24) return h === 1 ? "1 hour ago" : h + " hours ago";
-    var days = Math.round(h / 24);
-    return days === 1 ? "yesterday" : days + " days ago";
+    if (h < 24) return h + "h ago";
+    return Math.round(h / 24) + "d ago";
   }
 
   function briefItem(r) {
@@ -89,9 +73,9 @@
       key: "b:" + r.id,
       href: "story.html?id=" + encodeURIComponent(r.id),
       title: r.title,
+      topics: String(r.category || "").trim() || "Newsroom",
       outlet: "IronTeal",
-      time: r.published_at,
-      thumb: /^https?:\/\//i.test(r.cover_url || "") ? r.cover_url : thumb(r.category, r.title)
+      time: r.published_at
     };
   }
 
@@ -104,9 +88,9 @@
       key: "n:" + link,
       href: link,
       title: title,
+      topics: String(x.category || "").trim() || "World",
       outlet: String(x.outlet || "").trim(),
-      time: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date + "T06:00:00Z" : "",
-      thumb: thumb(x.category, title)
+      time: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date + "T06:00:00Z" : ""
     };
   }
 
@@ -126,70 +110,94 @@
     return list.slice(0, 8);
   }
 
-  function show(i) {
-    if (!items.length) return;
-    idx = ((i % items.length) + items.length) % items.length;
-    var it = items[idx];
-    line.textContent = "";
+  function makeItem(it) {
+    var span = document.createElement("span");
+    span.className = "justin-item";
+
+    var topic = document.createElement("span");
+    topic.className = "justin-topic";
+    topic.textContent = it.topics;
+    span.appendChild(topic);
+
     var a = document.createElement("a");
     a.href = it.href;
     a.textContent = it.title;
     if (/^https?:/i.test(it.href)) { a.target = "_blank"; a.rel = "noopener"; }
-    line.appendChild(a);
+    span.appendChild(a);
+
     if (it.outlet) {
       var src = document.createElement("span");
       src.className = "justin-src";
       src.textContent = " · " + it.outlet;
-      line.appendChild(src);
+      span.appendChild(src);
     }
+
+    if (it.time) {
+      var t = document.createElement("span");
+      t.className = "justin-time";
+      t.textContent = ago(it.time);
+      span.appendChild(t);
+    }
+
     if (it.key.indexOf("b:") === 0 && it.time && Date.now() - Date.parse(it.time) < NEW_MS) {
       var badge = document.createElement("span");
       badge.className = "justin-new";
       badge.textContent = "New";
-      line.appendChild(badge);
+      span.appendChild(badge);
     }
-    thumbEl.src = it.thumb;
-    timeEl.textContent = it.time ? ago(it.time) : "";
+    return span;
+  }
+
+  // Two identical sequences make the rightward scroll loop without a jump.
+  function fill(list) {
+    track.textContent = "";
+    for (var pass = 0; pass < 2; pass++) {
+      var seq = document.createElement("span");
+      seq.className = "justin-seq";
+      for (var i = 0; i < list.length; i++) seq.appendChild(makeItem(list[i]));
+      if (pass === 1) {
+        seq.setAttribute("aria-hidden", "true");
+        Array.prototype.forEach.call(seq.querySelectorAll("a"), function (a) {
+          a.tabIndex = -1;
+        });
+      }
+      track.appendChild(seq);
+    }
+    track.style.animationDuration = Math.max(60, list.length * 9) + "s";
   }
 
   function render() {
     var list = merge();
     if (!list.length) { box.hidden = true; return; }
 
-    var currentKey = items.length ? items[idx].key : null;
     var fresh = false;
+    var sigParts = [];
+    for (var i = 0; i < list.length; i++) sigParts.push(list[i].key);
+    var sig = sigParts.join("|");
     if (known) {
-      for (var j = 0; j < list.length; j++) {
-        if (!known[list[j].key]) fresh = true;
-        known[list[j].key] = 1;
-      }
-    } else {
-      known = {};
-      for (var m = 0; m < list.length; m++) known[list[m].key] = 1;
+      for (var j = 0; j < list.length; j++) if (!known[list[j].key]) fresh = true;
     }
+    known = {};
+    for (var k = 0; k < list.length; k++) known[list[k].key] = 1;
 
     items = list;
     box.hidden = false;
 
-    var keep = -1;
-    for (var k = 0; k < list.length; k++) if (list[k].key === currentKey) keep = k;
-    idx = fresh ? 0 : keep > -1 ? keep : 0;
-    show(idx);
+    if (sig !== lastSig) {
+      lastSig = sig;
+      fill(items);
+    }
 
     if (fresh) {
       box.classList.remove("justin-fresh");
       void box.offsetWidth;
       box.classList.add("justin-fresh");
     }
-    if (!rotating && items.length > 1) {
-      rotating = true;
-      setInterval(function () { show(idx + 1); }, ROTATE_MS);
-    }
   }
 
   function loadBriefs(sb) {
     sb.from("published_briefs")
-      .select("id,title,category,cover_url,published_at")
+      .select("id,title,category,published_at")
       .order("published_at", { ascending: false, nullsFirst: false })
       .limit(12)
       .then(function (r) {

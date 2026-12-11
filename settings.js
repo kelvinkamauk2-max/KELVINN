@@ -5,10 +5,9 @@
 // 1) Google Sheet with your own stories and "My take" notes.
 //    Paste the published CSV link between the quotes (File > Share > Publish to web > Sheet1 + CSV).
 //    Sheet columns (row 1 headings, any order):
-//    headline | link | outlet | byline | date | summary | topics | category | mine | take | image
+//    headline | link | outlet | byline | date | summary | topics | category | mine | take
 //    date: "YYYY-MM" or "YYYY-MM-DD", or leave empty.  mine: type yes if you wrote the story.
 //    take: your own one or two sentences about a headline (shows as "My take").
-//    image: web address of a photo for that story (optional; otherwise a beat photo is used).
 var SHEET_URL = "";
 
 // 2) Daily headlines file written by the GitHub Action. Leave this as it is.
