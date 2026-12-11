@@ -98,6 +98,11 @@ account itself is the key, and any account that has never visited is unlocked
 automatically on its first page load. The daily email is a bonus they can
 unsubscribe from at any time.
 
+A **News just in** strip sits under the masthead on the front page, the signup
+page and the newsroom: it shows the newest published headline with its age and
+refreshes from the database every 45 seconds, so a story published by the daily
+run or the schedule appears without anyone reloading the page.
+
 Known limit: GitHub Pages is static hosting, so `gate.js` is a browser-side
 lock. It keeps casual visitors out and the database lock keeps story text out,
 but anyone who downloads a page's raw HTML can read that page's own markup.

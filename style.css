@@ -261,6 +261,21 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
 .tick-item{font-size:.8rem;color:#C9D1DB;white-space:nowrap}
 .tick-item em{font-style:normal;color:#6F8B87;font-weight:700;margin-left:.45rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
 
+/* ---------- News just in ---------- */
+.justin{display:flex;align-items:center;gap:1rem;background:var(--panel);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.5rem 1.5rem;font-size:.85rem}
+.justin-tag{flex:none;display:inline-flex;align-items:center;gap:.45rem;background:#B42318;color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;padding:.3rem .6rem;border-radius:.2rem}
+.justin-dot{width:.4rem;height:.4rem;border-radius:50%;background:#fff;animation:justin-blink 1.6s ease-in-out infinite}
+.justin-line{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:var(--serif);font-weight:600}
+.justin-line a{text-decoration:none}
+.justin-line a:hover{text-decoration:underline}
+.justin-new{font-style:normal;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#B42318;margin-left:.5rem;border:1px solid currentColor;border-radius:.2rem;padding:0 .3rem;vertical-align:.08em}
+.justin-time{flex:none;color:var(--muted);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase}
+.justin-fresh{animation:justin-fresh 1.4s ease-out 2}
+@keyframes justin-blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes justin-fresh{0%{background:rgba(180,35,24,.16)}100%{background:var(--panel)}}
+@media (prefers-reduced-motion:reduce){.justin-dot{animation:none}}
+@media (max-width:40rem){.justin{padding:.45rem 1rem;gap:.7rem}.justin-time{display:none}}
+
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes mark-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes globe-spin{to{transform:rotate(360deg)}}
