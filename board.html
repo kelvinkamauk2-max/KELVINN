@@ -102,6 +102,10 @@
 
   function badge(status) { return '<span class="badge">' + esc(status) + "</span>"; }
 
+  function kindLabel(k) {
+    return k === "update" ? "Update" : k === "clarification" ? "Clarification" : "Correction";
+  }
+
   function relabel(active) {
     var names = { queue: "tab-queue", people: "tab-people", published: "tab-published", earnings: "tab-earnings" };
     Object.keys(names).forEach(function (k) {
@@ -209,19 +213,40 @@
     }
     if (r.error) { publishedEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { publishedEl.innerHTML = '<p class="muted">No published stories yet.</p>'; return; }
-    publishedEl.innerHTML = r.data.map(function (x) {
+    var byStory = {};
+    var notesMissing = false;
+    var ur = await sb.from("story_updates")
+      .select("story_id,kind,note,created_at")
+      .in("story_id", r.data.map(function (x) { return x.id; }))
+      .order("created_at", { ascending: false });
+    if (ur.error) {
+      notesMissing = /does not exist|story_updates/i.test(ur.error.message);
+    } else {
+      (ur.data || []).forEach(function (u) {
+        (byStory[u.story_id] = byStory[u.story_id] || []).push(u);
+      });
+    }
+    publishedEl.innerHTML =
+      (notesMissing ? '<p class="note">Correction notes need supabase/migration-8-corrections.sql. Run it once in the SQL Editor.</p>' : "") +
+      r.data.map(function (x) {
       var pageUrl = location.href.replace(/board\.html.*$/, "") + "story.html?id=" + x.id;
       var shareText = encodeURIComponent(x.title + " — IronTeal");
       var shareUrl = encodeURIComponent(pageUrl);
+      var notes = byStory[x.id] || [];
+      var latest = notes[0];
       return '<div class="storycard">' + badge("published") +
         (x.sponsored ? ' <span class="sponsor-label">Sponsored' + (x.sponsor_name ? " · " + esc(x.sponsor_name) : "") + "</span>" : "") +
         ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.published_at) + "</span>" +
         '<h3><a href="story.html?id=' + x.id + '">' + esc(x.title) + "</a></h3>" +
+        (latest ? '<p class="note"><strong>' + kindLabel(latest.kind) + " · " + RMS.todayLabel(latest.created_at) + "</strong> — " + esc(latest.note) +
+          (notes.length > 1 ? ' <span class="muted">(' + notes.length + " notes)</span>" : "") + "</p>" : "") +
         '<p><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '">Telegram</a> ' +
         '<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '">WhatsApp</a> ' +
         '<button class="btn alt" data-unpublish="' + x.id + '">Unpublish</button> ' +
         '<button class="btn alt" data-sponsor-toggle="' + x.id + '" data-sponsored="' + (x.sponsored ? "1" : "0") + '">' +
-        (x.sponsored ? "Unmark sponsored" : "Mark sponsored") + "</button></p></div>";
+        (x.sponsored ? "Unmark sponsored" : "Mark sponsored") + "</button> " +
+        '<button class="btn alt" data-add-update="' + x.id + '" data-kind="correction">Add correction</button> ' +
+        '<button class="btn alt" data-add-update="' + x.id + '" data-kind="update">Add update</button></p></div>';
     }).join("");
   }
 
@@ -303,6 +328,7 @@
     var pay = t.getAttribute("data-pay");
     var cardAttr = t.getAttribute("data-card");
     var sponsorToggle = t.getAttribute("data-sponsor-toggle");
+    var addUpdate = t.getAttribute("data-add-update");
 
     if (approve) setStatus(approve, { status: "approved", editor_note: "" }, "Approved. It is now ready to publish.");
     if (pub) {
@@ -336,6 +362,23 @@
         sponsored: markOn,
         sponsor_name: markOn ? (sponsorNm || null) : null
       }, markOn ? "Marked as sponsored." : "Sponsored label removed.");
+    }
+    if (addUpdate) {
+      var noteKind = t.getAttribute("data-kind") || "correction";
+      var noteText = prompt(noteKind === "update"
+        ? "What changed? This is shown publicly under the story with today's date:"
+        : "What was wrong, and what is correct now? This is shown publicly under the story with today's date:");
+      if (noteText === null) return;
+      noteText = noteText.trim();
+      if (!noteText) { statusEl.textContent = "The note cannot be empty."; return; }
+      var ru = await sb.from("story_updates").insert({ story_id: addUpdate, kind: noteKind, note: noteText }).select("id").single();
+      if (ru.error) {
+        statusEl.textContent = "Could not save the note: " + ru.error.message +
+          (/story_updates|does not exist/i.test(ru.error.message) ? " Run supabase/migration-8-corrections.sql once." : "");
+        return;
+      }
+      statusEl.textContent = noteKind === "update" ? "Update note saved." : "Correction saved.";
+      loadPublished();
     }
     if (role && user) {
       var r = await sb.rpc("set_role", { target: user, new_role: role });

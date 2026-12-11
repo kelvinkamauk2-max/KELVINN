@@ -50,6 +50,9 @@ You will end up with:
 9. And `supabase/migration-7-sponsored.sql`. It adds the `sponsored` flag and
    optional `sponsor_name` on stories so paid placements can carry a
    "Sponsored" label everywhere the story appears.
+10. Finally `supabase/migration-8-corrections.sql`. It creates the
+   `story_updates` table behind the dated corrections and updates notes
+   editors can attach to published stories.
 
 ## 3. Paste your two public settings
 
@@ -88,6 +91,11 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
    with note** (the writer sees the note on their desk) or **Publish**.
 5. Published stories appear on **published.html**, linked from the site
    navigation, and are readable at `story.html?id=...` by anyone.
+6. If a published story needs fixing, an editor opens **Published**, clicks
+   **Add correction** (or **Add update**) and types the note. It appears under
+   the story — live and in the archived copy — with its date; the original
+   text is not silently rewritten. Admins can delete a mistaken note in the
+   Supabase Table Editor.
 
 Admins can promote journalists to **editor** (they can then review and
 publish). Only admins can change roles.

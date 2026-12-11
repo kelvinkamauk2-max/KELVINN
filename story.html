@@ -60,6 +60,12 @@
     }
     var s = r.data;
     document.title = s.title + " | IronTeal";
+    var updates = [];
+    var u = await sb.from("story_updates").select("kind,note,created_at").eq("story_id", id).order("created_at", { ascending: true });
+    if (!u.error && u.data) updates = u.data;
+    function kindLabel(k) {
+      return k === "update" ? "Update" : k === "clarification" ? "Clarification" : "Correction";
+    }
     fetch("stories/" + id + ".html", { method: "HEAD" }).then(function (res) {
       if (res.ok) {
         document.getElementById("canonical").href =
@@ -105,6 +111,7 @@
           description: s.dek || s.title,
           image: [thumbUrl],
           datePublished: s.published_at || undefined,
+          dateModified: updates.length ? updates[updates.length - 1].created_at : (s.published_at || undefined),
           articleSection: s.category,
           inLanguage: "en",
           author: { "@type": "Person", name: s.author_name },
@@ -139,6 +146,12 @@
         '<a href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '" target="_blank" rel="noopener">Telegram</a> · ' +
         '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a></p>' +
       '<div class="storybody">' + bodyHtml(s.body) + "</div>" +
+      (updates.length
+        ? '<div class="corrections"><h2>Corrections and updates</h2>' +
+          updates.map(function (x) {
+            return '<p><strong>' + kindLabel(x.kind) + " · " + RMS.todayLabel(x.created_at) + "</strong> — " + esc(x.note) + "</p>";
+          }).join("") + "</div>"
+        : "") +
       '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
   })();
 })();

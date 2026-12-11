@@ -53,6 +53,18 @@ function sponsorLabel(s) {
   return '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>\n";
 }
 
+function kindLabel(k) {
+  return k === "update" ? "Update" : k === "clarification" ? "Clarification" : "Correction";
+}
+
+function updatesHtml(ups) {
+  if (!ups.length) return "";
+  return '<div class="corrections"><h2>Corrections and updates</h2>' +
+    ups.map(function (u) {
+      return "<p><strong>" + kindLabel(u.kind) + " · " + dateLabel(u.created_at) + "</strong> — " + esc(u.note) + "</p>";
+    }).join("") + "</div>\n";
+}
+
 function jsonLd(obj) {
   return '<script type="application/ld+json">' +
     JSON.stringify(obj).replace(/</g, "\\u003c") + "</script>";
@@ -113,6 +125,16 @@ async function main() {
   const profiles = await api(url, key,
     "profiles?select=id,full_name,role,beat,about&role=in.(journalist,editor,admin)",
     function (q) { return q.replace(/,beat(?=[,&])/, ""); });
+  let updates = [];
+  try {
+    updates = await api(url, key, "story_updates?select=story_id,kind,note,created_at&order=created_at.asc");
+  } catch (err) {
+    updates = [];
+  }
+  const updatesBy = {};
+  updates.forEach(function (u) {
+    (updatesBy[u.story_id] = updatesBy[u.story_id] || []).push(u);
+  });
   const people = {};
   profiles.forEach(function (p) { people[p.id] = p; });
 
@@ -134,6 +156,7 @@ async function main() {
     const description = s.dek || s.title;
     const thumb = path.join(ROOT, "thumbs", s.id + ".png");
     const thumbUrl = fs.existsSync(thumb) ? SITE + "/thumbs/" + s.id + ".png" : "";
+    const ups = updatesBy[s.id] || [];
     const ld = {
       "@context": "https://schema.org",
       "@graph": [
@@ -143,7 +166,7 @@ async function main() {
           description: description,
           image: [thumbUrl || s.cover_url].filter(Boolean),
           datePublished: s.published_at || undefined,
-          dateModified: s.published_at || undefined,
+          dateModified: (ups.length ? ups[ups.length - 1].created_at : s.published_at) || undefined,
           articleSection: s.category,
           inLanguage: "en",
           author: { "@type": "Person", name: authorName,
@@ -182,6 +205,7 @@ async function main() {
       '<p class="byline">By <a href="../contributor.html?id=' + s.author_id + '">' + esc(authorName) +
       "</a> · " + dateLabel(s.published_at) + "</p>\n" +
       '<div class="storybody">' + bodyHtml(s.body) + "</div>\n" +
+      updatesHtml(ups) +
       '<p class="muted" style="margin-top:2rem"><a href="../published.html">← More published stories</a></p>\n' +
       "</article></main>\n" + FOOTER + "</body>\n</html>\n";
     fs.writeFileSync(path.join(storiesDir, file), page);

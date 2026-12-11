@@ -309,6 +309,12 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 .ad-slot{display:flex;align-items:center;justify-content:center;min-height:92px;margin:1.6rem 0;border:1px dashed var(--rule);border-radius:.6rem;background:var(--panel);color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
 .sponsor-label{display:inline-block;margin:0 0 .4rem;padding:.15rem .5rem;border:1px solid var(--rule);border-radius:.3rem;color:var(--muted);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
 
+/* ---------- Corrections and updates ---------- */
+.corrections{margin:2.2rem 0 0;padding:1rem 1.2rem;border-left:.22rem solid var(--accent);background:var(--panel);border-radius:.2rem}
+.corrections h2{margin:0 0 .6rem;font-size:1rem;letter-spacing:.04em}
+.corrections p{margin:.4rem 0;font-size:.95rem}
+.corrections strong{color:var(--accent-text);letter-spacing:.04em;text-transform:uppercase;font-size:.74rem}
+
 /* ---------- Human check (Cloudflare Turnstile) ---------- */
 .turnstile{margin:.35rem 0 .2rem}
 .turnstile iframe{border-radius:.4rem}
