@@ -40,14 +40,6 @@ function dateOnly(iso, fallback) {
   return d.toISOString().slice(0, 10);
 }
 
-function bodyHtml(text) {
-  return String(text || "").split(/\n{2,}/).map(function (p) {
-    const part = esc(p).replace(/\n/g, "<br>");
-    if (part.indexOf("## ") === 0) return "<h2>" + part.slice(3) + "</h2>";
-    return "<p>" + part + "</p>";
-  }).join("");
-}
-
 function sponsorLabel(s) {
   if (!s.sponsored) return "";
   return '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>\n";
@@ -72,7 +64,7 @@ function jsonLd(obj) {
 
 function head(o) {
   const image = o.image || (SITE + "/og/newsroom-card.png");
-  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n' +
+  return '<!DOCTYPE html>\n<html lang="en" class="it-pending">\n<head>\n' +
     '<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
     '<meta name="theme-color" content="#071A18">\n' +
@@ -91,6 +83,8 @@ function head(o) {
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">\n' +
     '<link rel="stylesheet" href="../style.css">\n' +
+    '<script src="../supabase-config.js"></script>\n' +
+    '<script src="../gate.js"></script>\n' +
     (o.ld ? jsonLd(o.ld) : "") +
     "\n</head>\n<body>\n";
 }
@@ -118,13 +112,24 @@ async function api(base, key, pathAndQuery, transform) {
 
 async function main() {
   const { url, key } = readConfig();
-  const stories = await api(url, key,
-    "stories?select=id,title,dek,body,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
-    "&status=eq.published&order=published_at.desc",
-    function (q) { return q.replace(",sponsored,sponsor_name", ""); });
-  const profiles = await api(url, key,
-    "profiles?select=id,full_name,role,beat,about&role=in.(journalist,editor,admin)",
-    function (q) { return q.replace(/,beat(?=[,&])/, ""); });
+  let stories;
+  try {
+    stories = await api(url, key,
+      "published_briefs?select=id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
+      "&order=published_at.desc");
+  } catch (err) {
+    // Before migration 11 runs the view does not exist; never fetch body text.
+    stories = await api(url, key,
+      "stories?select=id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
+      "&status=eq.published&order=published_at.desc",
+      function (q) { return q.replace(",sponsored,sponsor_name", ""); });
+  }
+  let profiles = [];
+  try {
+    profiles = await api(url, key, "public_contributors?select=id,full_name,role,beat,about");
+  } catch (err) {
+    profiles = [];
+  }
   let updates = [];
   try {
     updates = await api(url, key, "story_updates?select=story_id,kind,note,created_at&order=created_at.asc");
@@ -204,7 +209,8 @@ async function main() {
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>\n" : "") +
       '<p class="byline">By <a href="../contributor.html?id=' + s.author_id + '">' + esc(authorName) +
       "</a> · " + dateLabel(s.published_at) + "</p>\n" +
-      '<div class="storybody">' + bodyHtml(s.body) + "</div>\n" +
+      '<div class="paywall"><p>This story is part of the IronTeal members\' edition.</p>' +
+      '<p><a class="btn" href="../story.html?id=' + encodeURIComponent(s.id) + '">Read the full story</a></p></div>\n' +
       updatesHtml(ups) +
       '<p class="muted" style="margin-top:2rem"><a href="../published.html">← More published stories</a></p>\n' +
       "</article></main>\n" + FOOTER + "</body>\n</html>\n";
@@ -279,35 +285,11 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = [
-    "", "newsroom.html", "published.html", "write.html", "join.html", "policies.html", "masthead.html",
-    "advertise.html", "newsletter/"
-  ];
-  const articlesDir = path.join(ROOT, "articles");
-  const articles = fs.existsSync(articlesDir)
-    ? fs.readdirSync(articlesDir).filter(function (f) { return /^\d{4}-\d{2}-\d{2}.*\.html$/.test(f); })
-    : [];
+  const staticPages = ["policies.html"];
 
   const urls = [];
   staticPages.forEach(function (p) {
-    urls.push({ loc: SITE + "/" + p, lastmod: today, priority: p === "" ? "1.0" : p === "write.html" ? "0.9" : "0.7" });
-  });
-  articles.sort().reverse().forEach(function (f) {
-    urls.push({
-      loc: SITE + "/articles/" + encodeURIComponent(f),
-      lastmod: f.slice(0, 10),
-      priority: "0.6"
-    });
-  });
-  storyRows.forEach(function (s) {
-    urls.push({
-      loc: SITE + "/stories/" + s.id + ".html",
-      lastmod: dateOnly(s.published_at, today),
-      priority: "0.8"
-    });
-  });
-  contribRows.forEach(function (p) {
-    urls.push({ loc: SITE + "/contributors/" + p.id + ".html", lastmod: today, priority: "0.5" });
+    urls.push({ loc: SITE + "/" + p, lastmod: today, priority: "0.4" });
   });
 
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -324,7 +306,7 @@ async function main() {
     const author = people[s.author_id];
     const authorName = s.author_name || (author && author.full_name) || "IronTeal";
     const link = SITE + "/stories/" + s.id + ".html";
-    const desc = s.dek || String(s.body || "").slice(0, 280);
+    const desc = s.dek || s.title;
     return "  <item>\n" +
       "    <title>" + esc(s.title) + "</title>\n" +
       "    <link>" + esc(link) + "</link>\n" +

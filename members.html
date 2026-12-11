@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>Create your free account | IronTeal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="auth-top">
+  <a href="index.html" aria-label="IronTeal home">
+    <img src="logo-bird.svg" alt="" class="auth-bird">
+    <span class="name">Iron<span class="word-teal">Teal</span></span>
+  </a>
+</div>
+
+<main class="auth-main">
+  <p id="cfg-note" class="note" hidden></p>
+  <div class="auth-card">
+    <div class="auth-card-head">Members' edition</div>
+    <form id="join-form" class="auth-body" novalidate>
+      <p class="muted" style="margin:0">IronTeal is read by members. Create a free account and subscribe to the daily email to unlock every page. The newsroom, editorial desk and admin tools stay private to the editorial board.</p>
+      <label class="auth-field">Your name
+        <input type="text" name="full_name" autocomplete="name" required maxlength="80">
+      </label>
+      <label class="auth-field">Email address
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label class="auth-field">Password
+        <input type="password" name="password" autocomplete="new-password" minlength="6" required>
+      </label>
+      <div id="turnstile" class="turnstile" hidden></div>
+      <button class="btn full" type="submit">Create account and subscribe</button>
+      <p id="join-status" class="status" role="status"></p>
+    </form>
+  </div>
+
+  <a class="auth-register" href="login.html" id="login-link">Already a member? Log in</a>
+  <p class="auth-note">Free forever. One email a day, unsubscribe in one click. The IronTeal <a href="policies.html">Privacy policy</a> applies. Writing for IronTeal is a separate <a href="join.html">application</a>.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="policies.html#cookies">Cookie preferences</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="captcha.js"></script>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var nextParam = qs.get("next") || "";
+  var dest = /^\/(?!\/)/.test(nextParam) ? nextParam : "index.html";
+
+  var note = document.getElementById("cfg-note");
+  var form = document.getElementById("join-form");
+  var status = document.getElementById("join-status");
+  var sb = RMS.init();
+
+  document.getElementById("login-link").href =
+    "login.html" + (nextParam ? "?next=" + encodeURIComponent(dest) : "");
+  if (qs.get("blocked")) status.textContent = "That account has been blocked by the editor. Contact kelvinkamauk2@gmail.com if you think this is a mistake.";
+
+  if (!sb) { RMS.notConfigured(note); form.hidden = true; return; }
+  Captcha.render("turnstile");
+
+  sb.auth.getSession().then(async function (r) {
+    var s = r.data && r.data.session;
+    if (!s) return;
+    var pr = await sb.from("profiles").select("role").eq("id", s.user.id).maybeSingle();
+    var role = pr.data && pr.data.role;
+    if (role === "admin" || role === "editor" || role === "journalist") {
+      location.replace(dest);
+      return;
+    }
+    var m = await sb.from("reader_memberships").select("status").eq("user_id", s.user.id).maybeSingle();
+    location.replace(
+      m.data && m.data.status === "active"
+        ? dest
+        : "subscribe.html?next=" + encodeURIComponent(dest)
+    );
+  });
+
+  async function subscribe() {
+    var r = await sb.auth.getSession();
+    var s = r.data && r.data.session;
+    if (!s) return false;
+    await sb.from("reader_memberships").upsert(
+      { user_id: s.user.id, source: "free" },
+      { onConflict: "user_id", ignoreDuplicates: true }
+    );
+    if (s.user.email) {
+      await sb.from("newsletter_subscribers").insert(
+        { email: s.user.email, source: "member" }
+      );
+    }
+    return true;
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var fd = new FormData(form);
+    var email = String(fd.get("email") || "").trim();
+    var password = String(fd.get("password") || "");
+    var name = String(fd.get("full_name") || "").trim();
+    if (!email || password.length < 6) {
+      status.textContent = "Enter your name, a valid email and a password of at least 6 characters.";
+      return;
+    }
+    var cap = Captcha.token("turnstile");
+    if (Captcha.enabled() && !cap) {
+      status.textContent = "Please complete the human check, then submit again.";
+      return;
+    }
+    status.textContent = "Creating your account…";
+    var r = await sb.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: { account_type: "reader", full_name: name },
+        captchaToken: cap || undefined
+      }
+    });
+    if (r.error) {
+      Captcha.reset("turnstile");
+      status.textContent = "Could not create the account: " + r.error.message;
+      return;
+    }
+    if (r.data && r.data.session) {
+      await subscribe();
+      location.href = dest;
+      return;
+    }
+    status.textContent = "Check your inbox and confirm your email. Then log in — your free access and daily email switch on automatically.";
+  });
+})();
+</script>
+<script src="consent.js" defer></script>
+</body>
+</html>

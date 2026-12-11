@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>Members and sign-ins | IronTeal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .admin-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));margin:1.2rem 0}
+  .kpi{border:1px solid var(--rule);padding:1rem 1.2rem;background:var(--panel)}
+  .kpi b{display:block;font-size:1.9rem;line-height:1.1}
+  .kpi span{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .mtable{width:100%;border-collapse:collapse;font-size:.9rem}
+  .mtable th,.mtable td{border-bottom:1px solid var(--rule);padding:.55rem .5rem;text-align:left;vertical-align:top}
+  .mtable th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .mtable select{font:inherit;padding:.25rem}
+  .mini{font:inherit;font-size:.78rem;padding:.3rem .55rem;border:1px solid var(--rule);background:var(--bg);cursor:pointer}
+  .mini:hover{border-color:var(--accent)}
+  .pill{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .pill.ok{background:#d1fae5;color:#065f46}
+  .pill.no{background:#fee2e2;color:#991b1b}
+  .pill.staff{background:#ccfbf1;color:#115e59}
+  .scroll{overflow-x:auto}
+  #status{margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Members · admin only</span>
+    <nav aria-label="Admin">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="newsroom.html">Newsroom</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+  <h1 class="page-title">Members and sign-ins</h1>
+  <p class="sub">Who has an account, who is subscribed, who signed in, and the reset button only you can press.</p>
+
+  <div id="deny" class="note" hidden>This page is for the admin account only.</div>
+  <div id="admin" hidden>
+    <div class="admin-grid" id="kpis"></div>
+
+    <section class="panel" style="margin-top:1rem">
+      <div class="wrap" style="padding:1rem 1.2rem">
+        <h2 style="margin:.2rem 0 .8rem">Accounts</h2>
+        <div class="scroll"><table class="mtable" id="people"></table></div>
+        <div id="turnstile-admin" class="turnstile" hidden></div>
+        <p id="status" class="status" role="status"></p>
+      </div>
+    </section>
+
+    <section style="margin-top:1.4rem">
+      <h2>Recent sign-ins</h2>
+      <p class="sub">Recorded whenever a member opens a page after signing in. The newest 60 are shown.</p>
+      <div class="scroll"><table class="mtable" id="events"></table></div>
+    </section>
+  </div>
+</div>
+
+<footer class="site-footer" style="margin-top:2.5rem"><div class="wrap">Admin page · not linked from the public site</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-staff="1"></script>
+<script src="rms.js"></script>
+<script src="captcha.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var status = document.getElementById("status");
+  if (!sb) return;
+
+  function when(iso) {
+    return RMS.todayLabel(iso) + " · " +
+      new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  async function load() {
+    var s = await RMS.session();
+    var me = await sb.from("profiles").select("role").eq("id", s.user.id).maybeSingle();
+    if (!me.data || me.data.role !== "admin") {
+      document.getElementById("deny").hidden = false;
+      return;
+    }
+    document.getElementById("admin").hidden = false;
+    Captcha.render("turnstile-admin");
+
+    var p = await sb.from("profiles").select("id,email,full_name,role,created_at").order("created_at", { ascending: false });
+    var m = await sb.from("reader_memberships").select("user_id,status,created_at");
+    var ev = await sb.from("login_events").select("user_id,page,user_agent,created_at").order("created_at", { ascending: false }).limit(60);
+
+    var people = p.data || [];
+    var mem = {};
+    (m.data || []).forEach(function (x) { mem[x.user_id] = x; });
+    var emails = {};
+    people.forEach(function (x) { emails[x.id] = x.email; });
+
+    var active = 0, staff = 0;
+    people.forEach(function (x) {
+      if (x.role === "admin" || x.role === "editor" || x.role === "journalist") staff++;
+      if (mem[x.id] && mem[x.id].status === "active") active++;
+    });
+
+    document.getElementById("kpis").innerHTML =
+      '<div class="kpi"><b>' + people.length + '</b><span>Accounts</span></div>' +
+      '<div class="kpi"><b>' + active + '</b><span>Active members</span></div>' +
+      '<div class="kpi"><b>' + staff + '</b><span>Editorial staff</span></div>' +
+      '<div class="kpi"><b>' + (ev.data || []).length + '</b><span>Sign-ins shown</span></div>';
+
+    var roles = ["reader", "applicant", "journalist", "editor", "admin"];
+    var html = "<tr><th>Email</th><th>Name</th><th>Role</th><th>Membership</th><th>Joined</th><th>Actions</th></tr>";
+    people.forEach(function (x) {
+      var mm = mem[x.id];
+      var isStaff = x.role === "admin" || x.role === "editor" || x.role === "journalist";
+      var pill = isStaff
+        ? '<span class="pill staff">staff</span>'
+        : mm && mm.status === "active"
+          ? '<span class="pill ok">active</span>'
+          : mm && mm.status === "blocked"
+            ? '<span class="pill no">blocked</span>'
+            : '<span class="pill no">not subscribed</span>';
+      var roleSel = '<select data-role="' + x.id + '">' + roles.map(function (r) {
+        return '<option value="' + r + '"' + (r === x.role ? " selected" : "") + ">" + r + "</option>";
+      }).join("") + "</select>";
+      html += "<tr><td>" + RMS.esc(x.email) + "</td><td>" + RMS.esc(x.full_name || "—") + "</td>" +
+        "<td>" + roleSel + "</td><td>" + pill + "</td><td>" + RMS.todayLabel(x.created_at) + "</td>" +
+        '<td><button class="mini" data-reset="' + x.id + '">Email reset link</button> ' +
+        (isStaff ? "" : '<button class="mini" data-block="' + x.id + '" data-status="' +
+          (mm && mm.status === "blocked" ? "active" : "blocked") + '">' +
+          (mm && mm.status === "blocked" ? "Unblock" : "Block") + "</button>") +
+        "</td></tr>";
+    });
+    document.getElementById("people").innerHTML = html;
+
+    var eh = "<tr><th>Member</th><th>Page</th><th>When</th><th>Device</th></tr>";
+    (ev.data || []).forEach(function (x) {
+      eh += "<tr><td>" + RMS.esc(emails[x.user_id] || x.user_id) + "</td><td>" + RMS.esc(x.page) +
+        "</td><td>" + when(x.created_at) + "</td><td>" + RMS.esc((x.user_agent || "").slice(0, 60)) + "</td></tr>";
+    });
+    document.getElementById("events").innerHTML = eh;
+
+    document.getElementById("people").addEventListener("click", async function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.reset) {
+        var email = emails[b.dataset.reset];
+        var cap = Captcha.token("turnstile-admin");
+        if (Captcha.enabled() && !cap) {
+          status.textContent = "Complete the human check, then press the reset button again.";
+          return;
+        }
+        status.textContent = "Sending a reset link to " + email + "…";
+        var r = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: location.origin + location.pathname.replace("members-admin.html", "login.html"),
+          captchaToken: cap || undefined
+        });
+        if (r.error) Captcha.reset("turnstile-admin");
+        status.textContent = r.error
+          ? "Could not send: " + r.error.message
+          : "Reset link sent to " + email + ". Only this admin console can do that on someone's behalf.";
+      }
+      if (b.dataset.block) {
+        status.textContent = "Updating membership…";
+        var r2 = await sb.from("reader_memberships").upsert(
+          { user_id: b.dataset.block, status: b.dataset.status },
+          { onConflict: "user_id" }
+        );
+        if (r2.error) { status.textContent = "Could not update: " + r2.error.message; return; }
+        status.textContent = "Membership marked " + b.dataset.status + ".";
+        setTimeout(function () { location.reload(); }, 700);
+      }
+    });
+
+    document.getElementById("people").addEventListener("change", async function (e) {
+      var sel = e.target.closest("select[data-role]");
+      if (!sel) return;
+      status.textContent = "Changing role…";
+      var r = await sb.rpc("set_role", { target: sel.dataset.role, new_role: sel.value });
+      status.textContent = r.error ? "Could not change role: " + r.error.message : "Role updated to " + sel.value + ".";
+      if (!r.error) setTimeout(function () { location.reload(); }, 700);
+    });
+  }
+
+  RMS.requireUser().then(function (s) { if (s) load(); });
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+})();
+</script>
+<script src="consent.js" defer></script>
+</body>
+</html>

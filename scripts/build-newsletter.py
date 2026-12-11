@@ -43,18 +43,36 @@ def fetch_published(url, key):
     try:
         import httpx
 
-        for cols in (
-            "id,title,dek,author_name,category,published_at,sponsored,sponsor_name",
-            "id,title,dek,author_name,category,published_at",
-        ):
-            r = httpx.get(
-                url.rstrip("/") + "/rest/v1/stories",
-                params={
-                    "select": cols,
+        for endpoint, params in (
+            (
+                "published_briefs",
+                {
+                    "select": "id,title,dek,author_name,category,published_at,sponsored,sponsor_name",
+                    "order": "published_at.desc",
+                    "limit": str(MAX_STORIES),
+                },
+            ),
+            (
+                "published_briefs",
+                {
+                    "select": "id,title,dek,author_name,category,published_at",
+                    "order": "published_at.desc",
+                    "limit": str(MAX_STORIES),
+                },
+            ),
+            (
+                "stories",
+                {
+                    "select": "id,title,dek,author_name,category,published_at",
                     "status": "eq.published",
                     "order": "published_at.desc",
                     "limit": str(MAX_STORIES),
                 },
+            ),
+        ):
+            r = httpx.get(
+                url.rstrip("/") + "/rest/v1/" + endpoint,
+                params=params,
                 headers={"apikey": key, "Authorization": "Bearer " + key},
                 timeout=20,
                 trust_env=False,

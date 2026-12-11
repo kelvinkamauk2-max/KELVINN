@@ -118,6 +118,7 @@
       options: {
         captchaToken: cap || undefined,
         data: {
+          account_type: "applicant",
           full_name: String(fd.get("full_name") || "").trim(),
           about: about,
           beat: beat,
@@ -133,7 +134,7 @@
     }
     if (!r.data.session) {
       localStorage.setItem("ironteal-card-pending", "1");
-      statusEl.textContent = "Check your email to confirm the address, then log in and upload your press card on your desk.";
+      statusEl.textContent = "Check your email to confirm the address. The editorial board reviews your application, and your desk opens once you are approved.";
       form.reset();
       Captcha.reset("turnstile");
       return;
@@ -155,7 +156,7 @@
       }
     }
     if (!cardPath) localStorage.setItem("ironteal-card-pending", "1");
-    location.href = "desk.html";
+    location.href = "index.html";
   });
 })();
 </script>

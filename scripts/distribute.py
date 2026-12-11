@@ -42,10 +42,9 @@ def fetch_published(url, key):
     import httpx
 
     r = httpx.get(
-        url.rstrip("/") + "/rest/v1/stories",
+        url.rstrip("/") + "/rest/v1/published_briefs",
         params={
             "select": "id,title,dek,category,author_name,published_at",
-            "status": "eq.published",
             "order": "published_at.desc",
             "limit": "50",
         },

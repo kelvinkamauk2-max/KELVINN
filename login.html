@@ -65,12 +65,13 @@
     </div>
   </div>
 
-  <a class="auth-register" href="join.html">Register — apply to write</a>
+  <a class="auth-register" href="members.html">Create a free reader account</a>
+  <p class="auth-note" style="margin-top:1rem">Journalists: <a href="join.html">apply to write for IronTeal</a> with a press card or accreditation, checked by the editorial board.</p>
   <button type="button" class="auth-google" id="google">
     <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.8.54-1.84.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.96 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.96a9 9 0 0 0 0 8.08l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z"/></svg>
     Sign in with Google
   </button>
-  <p class="auth-note">This site is protected by Cloudflare Turnstile, and the IronTeal <a href="policies.html">Privacy policy</a> applies. Accounts are for contributing journalists; registration needs a press card or accreditation, checked by the editorial board.</p>
+  <p class="auth-note">This site is protected by Cloudflare Turnstile, and the IronTeal <a href="policies.html">Privacy policy</a> applies. Reading accounts are free; your sign-ins are visible to the editor.</p>
 </main>
 
 <footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="newsroom.html">Newsroom</a> · <a href="policies.html">Policies</a></div></footer>
@@ -102,16 +103,35 @@
 
   var qs = new URLSearchParams(location.search);
   var explicitNext = qs.get("next");
-  var next = explicitNext || "desk.html";
-  if (!/^[\w.-]+\.html$/.test(next)) next = "desk.html";
+  var next = "index.html";
+  if (explicitNext && /^[\w.-]+\.html$/.test(explicitNext)) next = explicitNext;
+  else if (explicitNext && /^\/(?!\/)/.test(explicitNext)) next = explicitNext;
 
-  async function landing(userId) {
-    if (explicitNext) return next;
+  async function landing(user) {
+    var dest = next;
     try {
-      var pr = await sb.from("profiles").select("role").eq("id", userId).maybeSingle();
-      if (!pr.error && pr.data && (pr.data.role === "editor" || pr.data.role === "admin")) return "dashboard.html";
+      var pr = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      var role = pr.data && pr.data.role;
+      var staff = role === "journalist" || role === "editor" || role === "admin";
+      if (!explicitNext && (role === "editor" || role === "admin")) dest = "dashboard.html";
+      if (!staff) {
+        var m = await sb.from("reader_memberships").select("status").eq("user_id", user.id).maybeSingle();
+        if (m.data && m.data.status === "blocked") {
+          await sb.auth.signOut();
+          return "members.html?blocked=1";
+        }
+        if (!m.data) {
+          await sb.from("reader_memberships").upsert(
+            { user_id: user.id, source: "free" },
+            { onConflict: "user_id", ignoreDuplicates: true }
+          );
+          if (user.email) {
+            await sb.from("newsletter_subscribers").insert({ email: user.email, source: "member" });
+          }
+        }
+      }
     } catch (err) {}
-    return next;
+    return dest;
   }
 
   function showMode(mode) {
@@ -151,7 +171,14 @@
       loginStatus.textContent = "Could not sign in: " + r.error.message;
       return;
     }
-    location.href = await landing(r.data.user.id);
+    try {
+      await sb.from("login_events").insert({
+        user_id: r.data.user.id,
+        page: "login",
+        user_agent: (navigator.userAgent || "").slice(0, 300)
+      });
+    } catch (err) {}
+    location.href = await landing(r.data.user);
   });
 
   var googleBtn = document.getElementById("google");
@@ -235,7 +262,7 @@
   (async function () {
     if (location.hash.indexOf("type=recovery") > -1 || errDesc) return;
     var s = await RMS.session();
-    if (s) location.replace(await landing(s.user.id));
+    if (s) location.replace(await landing(s.user));
   })();
 })();
 </script>

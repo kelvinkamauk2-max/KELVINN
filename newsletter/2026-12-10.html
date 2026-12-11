@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="it-pending">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,6 +36,7 @@
   .sub button:hover{background:var(--accent-text);color:var(--bg)}
   .substatus{margin:.55rem 0 0;font-size:.85rem;color:var(--muted)}
 </style>
+<style>html.it-pending body{visibility:hidden}</style>
 </head>
 <body>
 <header class="mast">
@@ -200,6 +201,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../supabase-config.js"></script>
+<script src="../gate.js"></script>
 <script>
 (function () {
   var form = document.getElementById("sub-form");

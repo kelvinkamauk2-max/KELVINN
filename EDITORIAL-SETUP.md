@@ -66,6 +66,38 @@ You will end up with:
    `stories.scheduled_at` (publish later) and the `social_posts` queue behind
    the board's Social tab. Without it the Schedule and Social controls show a
    hint instead of failing silently.
+13. Finally `supabase/migration-11-members.sql`. It turns IronTeal into a
+   members-only edition: a new `reader` role, the free `reader_memberships`
+   table, the `login_events` sign-in log, and a locked `stories` table where
+   only active members and editorial staff can read published stories. It also
+   creates `published_briefs` (headline metadata, never body text) so the daily
+   newsletter, thumbnails, social posts and static teaser pages keep working
+   with the public key.
+
+### Make the site private (members-only)
+
+After running `migration-11-members.sql`:
+
+1. Open `members.html` on the live site and create an account with the email
+   you want to use as editor.
+2. In **Supabase → SQL Editor**, run:
+   `update public.profiles set role = 'admin' where lower(email) = lower('your@email');`
+3. Log out, log back in. You land on `dashboard.html` (admin). Open
+   **Members** in the dashboard navigation — that is `members-admin.html`.
+4. There you can see every account, every sign-in record, block or unblock a
+   membership, change someone's role, and send a password-reset email on their
+   behalf. Members can also use “Forgotten your password?” themselves.
+
+How access flows for a normal reader: `members.html` (create account) →
+confirm email → log in → free subscription switches on automatically → site
+unlocks. A logged-in account without the subscription is sent to
+`subscribe.html` until they press **Activate free access**.
+
+Known limit: GitHub Pages is static hosting, so `gate.js` is a browser-side
+lock. It keeps casual visitors out and the database lock keeps story text out,
+but anyone who downloads a page's raw HTML can read that page's own markup.
+Story bodies are no longer written into static files — `story.html` fetches
+them from Supabase only for signed-in members.
 
 ## 3. Paste your two public settings
 
