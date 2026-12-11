@@ -5,34 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="robots" content="noindex, nofollow">
-<title>My portfolio · admin | IronTeal</title>
+<title>Private portfolio | IronTeal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  .admin-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));margin:1.2rem 0}
-  .kpi{border:1px solid var(--rule);padding:.9rem 1.1rem;background:var(--panel)}
-  .kpi b{display:block;font-size:1.8rem;line-height:1.1}
-  .kpi span{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .kpi small{display:block;margin-top:.2rem;color:var(--muted);font-size:.74rem}
+  .admin-grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));margin:1.3rem 0 1.9rem}
+  .kpi{border:1px solid var(--rule);border-top:3px solid var(--accent);padding:.85rem 1rem .95rem;background:var(--bg)}
+  .kpi span{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .kpi b{display:block;font-family:var(--serif);font-weight:700;font-size:1.75rem;line-height:1.15;margin:.25rem 0 .15rem;letter-spacing:-.01em}
+  .kpi small{display:block;color:var(--muted);font-size:.75rem}
+
+  .hero-lede{margin:0 0 1.1rem;color:#C9D1DB;max-width:44rem;font-size:1.02rem}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:0 0 1.4rem;padding:0;list-style:none;color:#9BB7B3;font-size:.85rem}
+  .hero-meta li{display:inline-flex;align-items:center;gap:.4rem}
+  .hero-meta li+li::before{content:"·";color:#5b7a75}
+  .hero-meta a{color:#5EEAD4;text-decoration:none}
+  .hero-meta a:hover{text-decoration:underline}
+
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:2.4rem 0 1rem;padding-bottom:.5rem}
+  .section-head h2{margin:0;font-family:var(--serif);font-weight:700}
+  .section-head p{margin:0;color:var(--muted);font-size:.85rem}
+
+  .directory{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+  .dir-group{border:1px solid var(--rule);background:var(--bg);padding:1rem 1.15rem 1.1rem}
+  .dir-group h3{margin:0 0 .5rem;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+  .dir-link{display:flex;align-items:baseline;justify-content:space-between;gap:.9rem;padding:.55rem 0;border-bottom:1px solid var(--rule);text-decoration:none}
+  .dir-link:last-child{border-bottom:0;padding-bottom:.1rem}
+  .dir-link b{font-weight:600;font-size:.92rem}
+  .dir-link span{color:var(--muted);font-size:.78rem;text-align:right;max-width:13.5rem;line-height:1.35}
+  .dir-link:hover b{color:var(--accent-text)}
+  .dir-link:focus-visible{outline-offset:2px}
+
   .mtable{width:100%;border-collapse:collapse;font-size:.9rem}
   .mtable th,.mtable td{border-bottom:1px solid var(--rule);padding:.5rem .45rem;text-align:left;vertical-align:top}
   .mtable th{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .mtable tbody tr:last-child td{border-bottom:0}
   .scroll{overflow-x:auto}
-  .who-card{display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0}
-  .who-card img{width:4.2rem;height:4.2rem;border-radius:50%}
-  .who-card p{margin:.15rem 0}
-  .dash-hero .sub{color:#C9D1DB;margin:0 0 1.2rem;max-width:46rem}
-  .dash-hero .muted{color:#9BB7B3}
-  .dash-hero .who-card a{color:#5EEAD4}
+  .refreshed{margin:-1rem 0 1.6rem;color:var(--muted);font-size:.78rem}
+
+  @media (max-width:40rem){
+    .dash-hero{padding:1.8rem 1.3rem 1.6rem}
+    .dir-link{flex-direction:column;gap:.15rem}
+    .dir-link span{text-align:left;max-width:none}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Portfolio · admin only</span>
-    <nav aria-label="Portfolio">
+    <nav aria-label="Private portfolio">
       <a href="dashboard.html">Dashboard</a>
       <a href="board.html">Board</a>
       <a href="members-admin.html">Members</a>
@@ -46,29 +70,27 @@
 <section>
   <div class="wrap">
     <p id="cfg-note" class="note" hidden></p>
-    <div id="deny" class="note" hidden>This portfolio is for the admin account only. <a href="dashboard.html">Go to the command centre instead</a>.</div>
+    <div id="deny" class="note" hidden>This portfolio belongs to the admin account. <a href="dashboard.html">Go to the command centre instead</a>.</div>
 
     <div id="page" hidden>
       <div class="dash-hero">
-        <p class="kicker">Editor-in-chief · private portfolio</p>
+        <p class="kicker">The editor's desk · private</p>
         <h1 id="name">My portfolio</h1>
-        <p id="bio" class="sub">Everything I write, publish and run on IronTeal, in one place.</p>
-        <div class="who-card">
-          <img src="logo-bird.svg" alt="">
-          <div>
-            <p><strong id="beat-line">Independent freelance journalist</strong></p>
-            <p class="muted" id="contact-line"></p>
-          </div>
-        </div>
+        <p id="bio" class="hero-lede">Published work, the newsroom's numbers and every tool behind IronTeal — in one private place.</p>
+        <ul class="hero-meta">
+          <li id="beat-line">Editor-in-chief</li>
+          <li id="contact-line"></li>
+        </ul>
         <div class="btns">
           <a class="btn" href="index.html">Public portfolio</a>
           <a class="btn alt" href="desk.html">Write a story</a>
           <a class="btn alt" href="newsroom.html">Newsroom</a>
-          <button class="btn alt" type="button" id="refresh">Refresh</button>
+          <button class="btn alt" type="button" id="refresh">Refresh data</button>
         </div>
       </div>
 
-      <div class="admin-grid" id="kpis" aria-label="My totals"></div>
+      <div class="admin-grid" id="kpis" aria-label="Newsroom totals"></div>
+      <p class="refreshed" id="refreshed"></p>
 
       <div class="dash-grid">
         <div>
@@ -85,39 +107,50 @@
 
         <aside>
           <div class="dash-block">
-            <h2>Social queue <span><a href="board.html">Open</a></span></h2>
+            <h2>Social queue <span><a href="board.html">Open board</a></span></h2>
             <div id="social-list"></div>
           </div>
 
           <div class="dash-block">
-            <h2>Fees and payouts <span><a href="board.html">Ledger</a></span></h2>
+            <h2>Fees and payouts <span><a href="board.html">View ledger</a></span></h2>
             <div id="fees-list"></div>
           </div>
         </aside>
       </div>
 
-      <h2>Everything on IronTeal</h2>
-      <p class="sub">Every page and tool I run, with what it is for.</p>
-      <div class="dash-actions">
-        <a class="dash-action" href="index.html"><b>Public portfolio</b><span>My reporting, archive, beats, services and contact</span></a>
-        <a class="dash-action" href="newsroom.html"><b>Newsroom</b><span>Today's headlines from the global desk</span></a>
-        <a class="dash-action" href="published.html"><b>Published stories</b><span>Every IronTeal story, as readers see it</span></a>
-        <a class="dash-action" href="desk.html"><b>My desk</b><span>Draft, edit and submit a story</span></a>
-        <a class="dash-action" href="board.html"><b>Editorial board</b><span>Review queue, publishing, fees and the social queue</span></a>
-        <a class="dash-action" href="dashboard.html"><b>Command centre</b><span>Pipeline, rhythm and coverage by beat</span></a>
-        <a class="dash-action" href="members-admin.html"><b>Members and sign-ins</b><span>Every account, block or unblock, reset a password</span></a>
-        <a class="dash-action" href="admin.html"><b>Admin shortcuts</b><span>Daily-update status and the tools I use</span></a>
-        <a class="dash-action" href="newsletter/index.html"><b>Newsletter archive</b><span>Every daily edition, as emailed</span></a>
-        <a class="dash-action" href="account.html"><b>My account</b><span>Email, access details and password change</span></a>
-        <a class="dash-action" href="policies.html"><b>Policies</b><span>Privacy, corrections and terms</span></a>
-        <a class="dash-action" href="join.html"><b>Contributor programme</b><span>What writers see when they apply</span></a>
+      <div class="section-head">
+        <h2>Everything on IronTeal</h2>
+        <p>Every page and tool the desk runs, by purpose.</p>
+      </div>
+      <div class="directory">
+        <div class="dir-group">
+          <h3>Publishing</h3>
+          <a class="dir-link" href="desk.html"><b>My desk</b><span>Draft, edit and submit a story</span></a>
+          <a class="dir-link" href="board.html"><b>Editorial board</b><span>Review, publish, schedule, fees and social</span></a>
+          <a class="dir-link" href="published.html"><b>Published stories</b><span>Every story, as readers see it</span></a>
+          <a class="dir-link" href="newsroom.html"><b>Newsroom</b><span>Today's headlines from the global desk</span></a>
+        </div>
+        <div class="dir-group">
+          <h3>Audience &amp; operations</h3>
+          <a class="dir-link" href="dashboard.html"><b>Command centre</b><span>Pipeline, rhythm and coverage by beat</span></a>
+          <a class="dir-link" href="members-admin.html"><b>Members &amp; sign-ins</b><span>Accounts, blocks and password resets</span></a>
+          <a class="dir-link" href="newsletter/index.html"><b>Newsletter archive</b><span>Every daily edition, as emailed</span></a>
+          <a class="dir-link" href="admin.html"><b>Admin shortcuts</b><span>Daily-update status and the tools I use</span></a>
+        </div>
+        <div class="dir-group">
+          <h3>Site &amp; account</h3>
+          <a class="dir-link" href="index.html"><b>Public portfolio</b><span>Reporting, archive, beats, services and contact</span></a>
+          <a class="dir-link" href="account.html"><b>My account</b><span>Email, access details and password</span></a>
+          <a class="dir-link" href="policies.html"><b>Policies</b><span>Privacy, corrections and terms</span></a>
+          <a class="dir-link" href="join.html"><b>Contributor programme</b><span>What writers see when they apply</span></a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 </main>
 
-<footer class="site-footer"><div class="wrap">Private admin page · never linked from the members' site</div></footer>
+<footer class="site-footer"><div class="wrap">IronTeal · private admin page, never indexed or linked from the members' edition</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -137,9 +170,13 @@
     return RMS.todayLabel(iso) + " · " +
       new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   }
+  function dollars(cents) {
+    var v = (cents / 100).toFixed(2).replace(/\.00$/, "");
+    return "$" + v;
+  }
   function money(cents) { return "USD " + (cents / 100).toFixed(2); }
   function kpi(n, label, note) {
-    return '<div class="kpi"><b>' + esc(n) + "</b><span>" + esc(label) + "</span><small>" + esc(note) + "</small></div>";
+    return '<div class="kpi"><span>' + esc(label) + "</span><b>" + esc(n) + "</b><small>" + esc(note) + "</small></div>";
   }
 
   async function loadStories() {
@@ -179,7 +216,7 @@
             '<h4><a href="story.html?id=' + esc(x.id) + '">' + esc(x.title) + "</a></h4></div>";
         }).join("") +
         '<p class="dash-meta" style="margin-top:.8rem"><a href="published.html">All published stories →</a></p>'
-      : '<p class="dash-empty">Nothing under my byline yet. <a href="desk.html">Write the first story</a>.</p>';
+      : '<p class="dash-empty">Nothing published under my byline yet. <a href="desk.html">Start a story</a>.</p>';
   }
 
   async function readerKpis() {
@@ -197,14 +234,14 @@
     var ev = await sb.from("login_events").select("user_id,page,created_at").order("created_at", { ascending: false }).limit(500);
     var events = ev.error ? [] : (ev.data || []);
     var week = events.filter(function (e) { return Date.parse(e.created_at) >= Date.now() - 7 * 86400000; }).length;
-    out.push(kpi(events.length ? week : "—", "Sign-ins, 7 days", events.length ? "newest 500 kept" : "no log yet"));
+    out.push(kpi(events.length ? week : "—", "Sign-ins, 7 days", events.length ? "from the latest 500" : "no log yet"));
 
     if (events.length) {
       var pm = await sb.from("profiles").select("id,email").limit(500);
       var emails = {};
       if (!pm.error) (pm.data || []).forEach(function (p) { emails[p.id] = p.email || ""; });
       document.getElementById("signins").innerHTML =
-        "<thead><tr><th>Who</th><th>Page</th><th>When</th></tr></thead><tbody>" +
+        "<thead><tr><th>Account</th><th>Page</th><th>When</th></tr></thead><tbody>" +
         events.slice(0, 6).map(function (e) {
           return "<tr><td>" + esc(emails[e.user_id] || "member") + "</td><td>" + esc(e.page || "/") +
             "</td><td>" + esc(when(e.created_at)) + "</td></tr>";
@@ -227,7 +264,7 @@
             " · " + (p.status === "sent" ? "sent " + RMS.todayLabel(p.sent_at) : "due " + RMS.todayLabel(p.scheduled_at)) + "</span>" +
             "<h4>" + esc(text) + (text.length >= 90 ? "…" : "") + "</h4></div>";
         }).join("")
-      : '<p class="dash-empty">' + (soc.error ? "The social queue needs migration 10." : "Nothing queued right now.") + "</p>";
+      : '<p class="dash-empty">' + (soc.error ? "The social queue needs migration 10." : "Nothing queued at the moment.") + "</p>";
 
     return out;
   }
@@ -255,7 +292,7 @@
     }
     me = s.user;
     document.getElementById("page").hidden = false;
-    document.title = (prof.full_name || "My portfolio") + " | IronTeal";
+    document.title = (prof.full_name || "My portfolio") + " · Private portfolio | IronTeal";
 
     document.getElementById("name").textContent = prof.full_name ? prof.full_name : "My portfolio";
     if (prof.about) document.getElementById("bio").textContent = prof.about;
@@ -279,11 +316,14 @@
       kpi(sum.mine.length, "Under my byline", "published stories")
     ].concat(await readerKpis());
 
-    if (res.ledger) kpis.push(kpi(money(sum.due), "Fees due", sum.collected ? money(sum.collected) + " collected" : "none collected yet"));
+    if (res.ledger) kpis.push(kpi(dollars(sum.due), "Fees due", sum.collected ? dollars(sum.collected) + " collected" : "none collected yet"));
     else kpis.push(kpi("—", "Fees due", "needs migration 9"));
     renderFees(sum.due, sum.collected, res.ledger);
 
     document.getElementById("kpis").innerHTML = kpis.join("");
+    document.getElementById("refreshed").textContent =
+      "Refreshed " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) +
+      " · " + RMS.todayLabel(new Date().toISOString());
   })();
 })();
 </script>
