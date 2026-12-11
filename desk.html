@@ -17,6 +17,7 @@
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> <span id="who">Newsroom desk</span></span>
     <nav aria-label="Desk">
       <a href="newsroom.html">← Newsroom</a>
+      <a href="dashboard.html" id="overview-link" hidden>Overview</a>
       <a href="board.html" id="board-link" hidden>Editorial board</a>
       <a href="#" id="logout">Log out</a>
     </nav>
@@ -334,6 +335,7 @@
     document.getElementById("sub").textContent = "Signed in as " + s.user.email + ".";
     if (prof && (prof.role === "editor" || prof.role === "admin")) {
       document.getElementById("board-link").hidden = false;
+      document.getElementById("overview-link").hidden = false;
     }
     if (prof && (prof.role === "journalist" || prof.role === "editor" || prof.role === "admin")) {
       document.getElementById("writer-box").hidden = false;

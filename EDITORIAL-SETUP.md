@@ -8,6 +8,8 @@ You will end up with:
 - `join.html` – anyone can apply to write. New accounts start as **applicant**.
 - `login.html` – email/password sign-in for staff.
 - `desk.html` – journalists write drafts and submit them for review.
+- `dashboard.html` – the editorial command centre: pipeline, publishing
+  rhythm, beat coverage and recent activity (editors and admins only).
 - `board.html` – editors review, return with notes, and publish. Admins also
   decide who becomes a journalist or editor.
 - `story.html` – the public reader for published stories.

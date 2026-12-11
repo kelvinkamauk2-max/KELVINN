@@ -100,8 +100,19 @@
   }
   Captcha.render("turnstile");
 
-  var next = new URLSearchParams(location.search).get("next") || "desk.html";
+  var qs = new URLSearchParams(location.search);
+  var explicitNext = qs.get("next");
+  var next = explicitNext || "desk.html";
   if (!/^[\w.-]+\.html$/.test(next)) next = "desk.html";
+
+  async function landing(userId) {
+    if (explicitNext) return next;
+    try {
+      var pr = await sb.from("profiles").select("role").eq("id", userId).maybeSingle();
+      if (!pr.error && pr.data && (pr.data.role === "editor" || pr.data.role === "admin")) return "dashboard.html";
+    } catch (err) {}
+    return next;
+  }
 
   function showMode(mode) {
     loginForm.hidden = mode !== "login";
@@ -140,7 +151,7 @@
       loginStatus.textContent = "Could not sign in: " + r.error.message;
       return;
     }
-    location.href = next;
+    location.href = await landing(r.data.user.id);
   });
 
   var googleBtn = document.getElementById("google");
@@ -169,12 +180,11 @@
     }
     var g = await sb.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: location.origin + location.pathname + "?next=" + encodeURIComponent(next) }
+      options: { redirectTo: location.origin + location.pathname + (explicitNext ? "?next=" + encodeURIComponent(next) : "") }
     });
     if (g.error) loginStatus.textContent = "Could not start Google sign-in: " + g.error.message;
   });
 
-  var qs = new URLSearchParams(location.search);
   var hashQs = new URLSearchParams(location.hash.replace(/^#/, ""));
   var errDesc = qs.get("error_description") || hashQs.get("error_description");
   if (errDesc) loginStatus.textContent = "Sign-in failed: " + errDesc.slice(0, 200);
@@ -225,7 +235,7 @@
   (async function () {
     if (location.hash.indexOf("type=recovery") > -1 || errDesc) return;
     var s = await RMS.session();
-    if (s) location.replace(next);
+    if (s) location.replace(await landing(s.user.id));
   })();
 })();
 </script>
