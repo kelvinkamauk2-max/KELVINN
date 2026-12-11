@@ -264,7 +264,34 @@ not carry a verified token.
 The widget script loads only when a site key is present, so normal browsing
 is unaffected.
 
-## 12. Deployment notes
+## 12. Google sign-in (optional)
+
+`login.html` carries a **Sign in with Google** button. Until Google is
+enabled in Supabase the button answers with a friendly note; the email and
+password form keeps working. To switch it on:
+
+1. Open the [Google Cloud Console](https://console.cloud.google.com), create
+   (or pick) a project, then **APIs & Services → OAuth consent screen**:
+   choose **External**, set the app name to IronTeal, add your support email
+   and save. The default `email` and `profile` scopes are all it needs.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID →
+   Web application.** Under **Authorized redirect URIs** add
+   `https://YOUR-PROJECT.supabase.co/auth/v1/callback` (for this site:
+   `https://cdfxfyfaienxromeokxw.supabase.co/auth/v1/callback`). Save and copy
+   the **Client ID** and **Client secret**.
+3. In Supabase → **Authentication → Sign In / Providers → Google**, enable the
+   provider and paste the Client ID and Client secret. Save. The secret lives
+   only in Supabase — never in a repository file.
+4. In Supabase → **Authentication → URL Configuration** set the **Site URL**
+   to `https://kelvinkamauk2-max.github.io/KELVINN/` and add
+   `https://kelvinkamauk2-max.github.io/KELVINN/login.html` under
+   **Redirect URLs** (add `http://localhost:8000/login.html` if you test
+   locally with `python -m http.server`).
+5. People who sign in with Google get an **applicant** account, exactly like
+   the signup form: approve them in the board's People tab once their press
+   card is on file.
+
+## 13. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.
 - Keep `supabase-config.js` filled in your repository. The URL and anon key

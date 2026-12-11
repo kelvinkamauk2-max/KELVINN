@@ -299,6 +299,17 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 .auth-note a{color:var(--accent-text);font-weight:700}
 .auth-sub{text-align:center;color:var(--muted);font-size:.92rem;margin:0 0 1.4rem}
 .auth-sub a{color:var(--accent-text);font-weight:700}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:2.8rem}
+.pw-toggle{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;padding:.35rem;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:.3rem}
+.pw-toggle:hover,.pw-toggle:focus-visible{color:var(--accent-text)}
+.pw-toggle .eye-hide{display:none}
+.pw-toggle[aria-pressed="true"] .eye-show{display:none}
+.pw-toggle[aria-pressed="true"] .eye-hide{display:block}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:.7rem;width:100%;max-width:27rem;margin:.8rem auto 0;padding:.8rem 1rem;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font-family:inherit;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;cursor:pointer;box-sizing:border-box}
+.auth-google:hover{border-color:var(--accent);color:var(--accent-text)}
+.auth-google:disabled{opacity:.6;cursor:wait}
+.auth-google svg{width:1.1rem;height:1.1rem;flex:none}
 
 /* ---------- Front page section footers ---------- */
 .more-link{display:inline-block;margin:1.1rem 0 0;font-weight:800;font-size:.85rem;color:var(--accent-text);text-decoration:none}
