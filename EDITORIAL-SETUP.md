@@ -192,6 +192,9 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
   `service_role` key — a secret here, never in any file), `RESEND_API_KEY`,
   and `NEWSLETTER_FROM` (e.g. `IronTeal Daily <digest@yourdomain.com>`; Resend
   only delivers once that sender is verified in your Resend account).
+  Each run also saves a dated copy (`newsletter/YYYY-MM-DD.html`); the newest
+  past editions appear under **Past editions** on the digest page and in the
+  sitemap, so old editions stay readable and crawlable.
   Without all three the step prints a note and sends nothing. `newsletter/last-send.json`
   records the day so repeated runs do not double-send; `--force` overrides.
   The subscriber list is private: the anon key can insert but never read it.
@@ -329,7 +332,8 @@ Publish.
    `scripts/post-social.py` (next section).
 4. GitHub's cron is best-effort: a slot can start a few minutes late, so treat
    the time as "about then", not to the second. You can always publish by hand
-   from the board.
+   from the board. Writers see the scheduled time on their desk, and the
+   dashboard counts scheduled stories under "Ready to publish".
 5. To run it once immediately: **Actions → Publish scheduled stories → Run
    workflow**. Without the service key secret the job prints a note and skips,
    so nothing breaks.

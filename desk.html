@@ -219,15 +219,20 @@
   }
 
   async function loadStories() {
-    var r = await sb.from("stories")
-      .select("id,title,dek,category,status,editor_note,updated_at,published_at,cover_url,fee_cents,fee_paid")
-      .eq("author_id", userId)
-      .order("updated_at", { ascending: false });
-    if (r.error && /fee_/.test(r.error.message)) {
+    var base = "id,title,dek,category,status,editor_note,updated_at,published_at,cover_url";
+    var attempts = [
+      base + ",fee_cents,fee_paid,scheduled_at",
+      base + ",fee_cents,fee_paid",
+      base + ",scheduled_at",
+      base
+    ];
+    var r;
+    for (var ai = 0; ai < attempts.length; ai++) {
       r = await sb.from("stories")
-        .select("id,title,dek,category,status,editor_note,updated_at,published_at,cover_url")
+        .select(attempts[ai])
         .eq("author_id", userId)
         .order("updated_at", { ascending: false });
+      if (!r.error) break;
     }
     if (r.error) { listEl.innerHTML = '<p class="muted">Could not load stories: ' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { listEl.innerHTML = '<p class="muted">Nothing yet. Your drafts and submissions appear here.</p>'; return; }
@@ -237,6 +242,11 @@
         feeTag = x.fee_paid
           ? ' · <span class="fee-ok">fee paid</span>'
           : ' · <span class="fee-due">fee ' + usd(x.fee_cents || 0) + " due</span>";
+      }
+      var schedTag = "";
+      if (x.status === "approved" && x.scheduled_at) {
+        schedTag = ' · <span class="fee-ok">scheduled ' + RMS.todayLabel(x.scheduled_at) + " " +
+          new Date(x.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "</span>";
       }
       var actions = "";
       if (x.status === "draft" || x.status === "returned") {
@@ -251,7 +261,7 @@
         ? '<p class="note"><strong>Editor note:</strong> ' + esc(x.editor_note) + "</p>" : "";
       return '<div class="storycard">' +
         (x.cover_url ? '<img class="thumb" src="' + esc(x.cover_url) + '" alt="">' : "") +
-        '<span class="badge">' + esc(x.status) + "</span> <span class=\"muted\">" + esc(x.category) + " · " + RMS.todayLabel(x.updated_at) + feeTag + "</span>" +
+        '<span class="badge">' + esc(x.status) + "</span> <span class=\"muted\">" + esc(x.category) + " · " + RMS.todayLabel(x.updated_at) + feeTag + schedTag + "</span>" +
         "<h3>" + esc(x.title) + "</h3>" +
         (x.dek ? "<p class=\"muted\">" + esc(x.dek) + "</p>" : "") +
         note +

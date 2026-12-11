@@ -151,16 +151,19 @@ def openai_intro(picked, stories):
         return None
 
 
-def ensure_sitemap(site):
+def ensure_sitemap(site, out_dir):
     sitemap = site / "sitemap.xml"
     if not sitemap.exists():
         return
     text = sitemap.read_text(encoding="utf-8")
-    loc = f"{BASE_URL}/newsletter/"
-    if loc in text:
+    locs = [f"{BASE_URL}/newsletter/"]
+    for page in sorted(out_dir.glob("20??-??-??.html")):
+        locs.append(f"{BASE_URL}/newsletter/{page.name}")
+    missing = [loc for loc in locs if loc not in text]
+    if not missing:
         return
-    entry = f"  <url><loc>{loc}</loc></url>\n</urlset>"
-    sitemap.write_text(text.replace("</urlset>", entry, 1), encoding="utf-8")
+    entry = "".join(f"  <url><loc>{loc}</loc></url>\n" for loc in missing)
+    sitemap.write_text(text.replace("</urlset>", entry + "</urlset>", 1), encoding="utf-8")
 
 
 def main():
@@ -205,19 +208,34 @@ def main():
     template = env.get_template("newsletter-template.html")
 
     today = datetime.now(timezone.utc).date()
+    out_dir = site / "newsletter"
+    out_dir.mkdir(exist_ok=True)
+
+    editions = []
+    for page in sorted(out_dir.glob("20??-??-??.html"), reverse=True):
+        try:
+            day = datetime.strptime(page.stem, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if day == today:
+            continue
+        editions.append({
+            "href": page.name,
+            "label": day.strftime("%A, %d %B %Y").replace(" 0", " "),
+        })
+
     html = template.render(
         edition_date=today.strftime("%A, %d %B %Y").replace(" 0", " "),
         intro=intro,
         stories=stories,
         groups=group_headlines(picked),
         count=len(picked),
+        editions=editions,
     )
 
-    out_dir = site / "newsletter"
-    out_dir.mkdir(exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     (out_dir / f"{today.isoformat()}.html").write_text(html, encoding="utf-8")
-    ensure_sitemap(site)
+    ensure_sitemap(site, out_dir)
 
     print(f"newsletter: {len(picked)} headlines, {len(stories)} newsroom stories, "
           f"brief={'ai' if used_ai else 'fallback'} -> newsletter/index.html")

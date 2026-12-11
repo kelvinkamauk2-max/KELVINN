@@ -145,6 +145,7 @@
   function statCards(rows) {
     var submitted = rows.filter(function (x) { return x.status === "submitted"; }).length;
     var approved = rows.filter(function (x) { return x.status === "approved"; }).length;
+    var scheduled = rows.filter(function (x) { return x.status === "approved" && x.scheduled_at; }).length;
     var drafts = rows.filter(function (x) { return x.status === "draft"; }).length;
     var published = rows.filter(function (x) { return x.status === "published"; });
     var week = 0, prev = 0, cutoff = Date.now() - 7 * 86400000, prevCutoff = Date.now() - 14 * 86400000;
@@ -158,7 +159,8 @@
       : (prev - week) + " fewer than last week";
     return [
       { n: submitted, label: "In review", note: submitted ? "waiting on a decision" : "queue is clear" },
-      { n: approved, label: "Ready to publish", note: approved ? "accepted, not live yet" : "nothing pending" },
+      { n: approved, label: "Ready to publish", note: scheduled ? scheduled + " scheduled to go live"
+        : approved ? "accepted, not live yet" : "nothing pending" },
       { n: drafts, label: "Drafts", note: "in writers' desks" },
       { n: published.length, label: "Published", note: "all time" },
       { n: week, label: "This week", note: trend }
@@ -166,10 +168,14 @@
   }
 
   function itemHtml(x, cta) {
+    var when = x.scheduled_at
+      ? " · scheduled " + RMS.todayLabel(x.scheduled_at) + " " +
+        new Date(x.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "";
     return '<div class="dash-item">' + pill(x.status) +
       ' <span class="dash-meta">' + esc(x.category) + " · " + esc(x.author_name || "writer") + "</span>" +
       "<h4>" + esc(x.title) + "</h4>" +
-      '<p class="dash-meta">' + esc(daysAgo(x.updated_at)) +
+      '<p class="dash-meta">' + esc(daysAgo(x.updated_at)) + esc(when) +
       (cta ? ' · <a href="board.html">' + cta + "</a>" : "") + "</p></div>";
   }
 
@@ -289,10 +295,16 @@
   async function load() {
     var box = document.getElementById("dash");
     var who = document.getElementById("who");
-    var r = await sb.from("stories")
-      .select("id,title,author_name,category,status,updated_at,published_at")
-      .order("updated_at", { ascending: false })
-      .limit(500);
+    var base = "id,title,author_name,category,status,updated_at,published_at";
+    var attempts = [base + ",scheduled_at", base];
+    var r;
+    for (var ai = 0; ai < attempts.length; ai++) {
+      r = await sb.from("stories")
+        .select(attempts[ai])
+        .order("updated_at", { ascending: false })
+        .limit(500);
+      if (!r.error) break;
+    }
     if (r.error) {
       document.getElementById("hero-note").textContent = "Could not load stories: " + r.error.message;
       return;
