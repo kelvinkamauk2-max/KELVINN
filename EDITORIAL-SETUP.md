@@ -86,8 +86,9 @@ After running `migration-11-members.sql`:
    **Members** in the dashboard navigation — that is `members-admin.html`.
 4. There you can see every account, every sign-in record, block or unblock a
    membership, change someone's role, and send a password-reset email on their
-   behalf. Only this console issues reset links — the login page no longer has
-   a self-service “Forgotten your password?” form.
+   behalf. Members can also request their own reset with “Forgotten your
+   password?” on the login page; both routes end on the same screen, where the
+   new password is typed twice.
 
 How access flows for a normal reader: `members.html` (create account) →
 confirm email → log in → free subscription switches on automatically → site
