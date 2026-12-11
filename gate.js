@@ -40,6 +40,17 @@
     for (var i = 0; i < links.length; i++) links[i].parentNode.removeChild(links[i]);
   }
 
+  function addAccountLink() {
+    var navs = document.querySelectorAll(".bar nav, .topbar nav");
+    for (var i = 0; i < navs.length; i++) {
+      if (navs[i].querySelector('a[href$="account.html"]')) continue;
+      var a = document.createElement("a");
+      a.href = BASE + "account.html";
+      a.textContent = "Account";
+      navs[i].appendChild(a);
+    }
+  }
+
   function logVisit(sb, userId) {
     try {
       if (sessionStorage.getItem("ironteal-visit")) return;
@@ -66,11 +77,13 @@
 
       if (staffOnly) {
         if (!STAFF[role]) { go("index.html"); return; }
+        addAccountLink();
         logVisit(sb, s.user.id);
         return show();
       }
 
       if (STAFF[role]) {
+        addAccountLink();
         logVisit(sb, s.user.id);
         return show();
       }
@@ -88,6 +101,7 @@
       }
 
       hideStaffLinks();
+      addAccountLink();
       logVisit(sb, s.user.id);
       show();
     } catch (e) {

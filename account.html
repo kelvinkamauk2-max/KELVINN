@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>Your account | IronTeal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Your account</span>
+    <nav aria-label="Account">
+      <a href="index.html">Members' edition</a>
+      <a href="dashboard.html" id="staff-link" style="display:none">Dashboard</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<section>
+  <div class="wrap" style="max-width:44rem">
+    <h1 class="page-title">Your account</h1>
+    <p id="cfg-note" class="note" hidden></p>
+    <p id="who" class="sub">Loading your details…</p>
+
+    <div class="pay" style="margin:0 0 1.6rem">
+      <dl>
+        <div class="row"><dt>Email</dt><dd id="acc-email">—</dd></div>
+        <div class="row"><dt>Name</dt><dd id="acc-name">—</dd></div>
+        <div class="row"><dt>Access</dt><dd id="acc-access">—</dd></div>
+        <div class="row"><dt>Daily email</dt><dd id="acc-news">—</dd></div>
+      </dl>
+    </div>
+
+    <h2>Change your password</h2>
+    <p class="sub">Enter your current password once, then choose the new one twice.</p>
+    <div class="auth-card" style="margin:0;max-width:100%">
+      <form id="pw-form" class="auth-body" novalidate>
+        <label class="auth-field">Current password
+          <input type="password" name="current" autocomplete="current-password" required>
+        </label>
+        <label class="auth-field">New password
+          <input type="password" name="next" autocomplete="new-password" minlength="6" required>
+        </label>
+        <label class="auth-field">Confirm new password
+          <input type="password" name="confirm" autocomplete="new-password" minlength="6" required>
+        </label>
+        <div id="turnstile" class="turnstile" hidden></div>
+        <button class="btn full" type="submit">Save new password</button>
+        <p id="pw-status" class="status" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="index.html">Members' edition</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="captcha.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var note = document.getElementById("cfg-note");
+  var status = document.getElementById("pw-status");
+  var who = document.getElementById("who");
+  var me = null;
+
+  if (!sb) { RMS.notConfigured(note); return; }
+
+  var STAFF = { journalist: 1, editor: 1, admin: 1 };
+  var ROLE_LABEL = {
+    admin: "Editor-in-chief (admin)",
+    editor: "Editorial board",
+    journalist: "Journalist",
+    reader: "Reader member",
+    applicant: "Writer applicant"
+  };
+
+  sb.auth.getSession().then(async function (r) {
+    var s = r.data && r.data.session;
+    if (!s) {
+      location.replace("login.html?next=account.html");
+      return;
+    }
+    me = s.user;
+    Captcha.render("turnstile");
+    document.getElementById("acc-email").textContent = me.email || "—";
+
+    var pr = await sb.from("profiles").select("full_name,role").eq("id", me.id).maybeSingle();
+    var prof = pr.data || {};
+    document.getElementById("acc-name").textContent = prof.full_name || "—";
+    var role = prof.role || "reader";
+    if (STAFF[role]) document.getElementById("staff-link").style.display = "";
+
+    var m = await sb.from("reader_memberships").select("status,created_at").eq("user_id", me.id).maybeSingle();
+    if (m.data && m.data.status === "blocked") {
+      document.getElementById("acc-access").textContent = "Blocked by the editor";
+      document.getElementById("acc-news").textContent = "Paused";
+      who.textContent = "This account has been blocked by the editor. Write to kelvinkamauk2@gmail.com if you think this is a mistake.";
+      document.getElementById("pw-form").hidden = true;
+      return;
+    }
+    if (STAFF[role]) {
+      document.getElementById("acc-access").textContent = "Editorial staff — full access";
+    } else if (m.data && m.data.status === "active") {
+      document.getElementById("acc-access").textContent = "Free member since " + RMS.todayLabel(m.data.created_at);
+    } else {
+      document.getElementById("acc-access").textContent = "Active";
+    }
+    document.getElementById("acc-news").textContent =
+      STAFF[role] ? "Not required" : m.data ? "Subscribed to the daily email" : "On";
+    who.textContent = "Signed in as " + (me.email || "member") + " · " + (ROLE_LABEL[role] || role) + ".";
+  });
+
+  document.getElementById("pw-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!me) return;
+    var fd = new FormData(e.target);
+    var current = String(fd.get("current") || "");
+    var next = String(fd.get("next") || "");
+    var confirm = String(fd.get("confirm") || "");
+    if (next.length < 6) { status.textContent = "Use at least 6 characters for the new password."; return; }
+    if (next !== confirm) { status.textContent = "The two new passwords do not match."; return; }
+    if (next === current) { status.textContent = "The new password must be different from the current one."; return; }
+
+    var cap = Captcha.token("turnstile");
+    if (Captcha.enabled() && !cap) {
+      status.textContent = "Please complete the human check, then submit again.";
+      return;
+    }
+    status.textContent = "Checking your current password…";
+    var check = await sb.auth.signInWithPassword({
+      email: me.email,
+      password: current,
+      options: { captchaToken: cap || undefined }
+    });
+    if (check.error) {
+      Captcha.reset("turnstile");
+      status.textContent = "Your current password is not correct.";
+      return;
+    }
+    status.textContent = "Saving…";
+    var up = await sb.auth.updateUser({ password: next });
+    if (up.error) {
+      status.textContent = "Could not save the password: " + up.error.message;
+      return;
+    }
+    e.target.reset();
+    status.textContent = "Password changed. Use the new one next time you log in.";
+  });
+
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+})();
+</script>
+<script src="consent.js" defer></script>
+</body>
+</html>

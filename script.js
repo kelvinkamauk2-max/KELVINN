@@ -614,6 +614,33 @@ function renderAccounts() {
   signup.hidden = !s; if (s) { signup.href = s; signup.rel = "noopener"; }
   if (sep) sep.hidden = !(l && s);
   box.hidden = false;
+
+  // Signed-in members and staff get Account / Log out instead.
+  function swap(tries) {
+    var sb = typeof RMS !== "undefined" ? RMS.init() : null;
+    if (!sb) {
+      if (tries > 0) setTimeout(function () { swap(tries - 1); }, 150);
+      return;
+    }
+    sb.auth.getSession().then(function (r) {
+      if (!(r.data && r.data.session)) return;
+      login.hidden = true;
+      signup.hidden = true;
+      if (sep) sep.hidden = true;
+      box.textContent = "";
+      var acc = document.createElement("a");
+      acc.href = "account.html";
+      acc.textContent = "Account";
+      var out = document.createElement("a");
+      out.href = "#";
+      out.textContent = "Log out";
+      out.addEventListener("click", function (e) { e.preventDefault(); RMS.logout(); });
+      box.appendChild(acc);
+      box.appendChild(document.createTextNode(" · "));
+      box.appendChild(out);
+    });
+  }
+  swap(40);
 }
 
 // ===== Subscribe =====
