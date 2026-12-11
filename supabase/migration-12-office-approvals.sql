@@ -1,4 +1,4 @@
--- Migration 12: The editor's office.
+-- Migration 12: registration approvals in the command centre.
 -- Every registration waits for the editor. Readers and writers get access only
 -- after the editor approves them from the command centre. Run once in
 -- Supabase -> SQL Editor, after migration 11.
@@ -12,7 +12,7 @@ alter table public.profiles
 create index if not exists profiles_account_status_idx
   on public.profiles (account_status, created_at desc);
 
--- Accounts that existed before the office opened keep working.
+-- Accounts that existed before approvals were switched on keep working.
 update public.profiles
    set account_status = 'approved',
        decided_at = coalesce(decided_at, now())

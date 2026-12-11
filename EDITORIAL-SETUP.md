@@ -8,9 +8,9 @@ You will end up with:
 - `join.html` – anyone can apply to write. New accounts start as **applicant**.
 - `login.html` – email/password sign-in for staff.
 - `desk.html` – journalists write drafts and submit them for review.
-- `dashboard.html` – **The Office**: the office inbox for every registration,
-  plus the pipeline, publishing rhythm, beat coverage and recent activity
-  (editors see the newsroom view; only the admin sees the office inbox).
+- `dashboard.html` – **Command centre**: the registration queue for every
+  account, plus the pipeline, publishing rhythm, beat coverage and recent
+  activity (editors see the newsroom view; only the admin sees registrations).
 - `board.html` – editors review, return with notes, and publish. Admins also
   decide who becomes a journalist or editor.
 - `story.html` – the public reader for published stories.
@@ -74,17 +74,19 @@ You will end up with:
    `published_briefs` (headline metadata, never body text) so the daily
    newsletter, thumbnails, social posts and static teaser pages keep working
    with the public key.
-14. Finally `supabase/migration-12-office-approvals.sql`. This is the office.
+14. Finally `supabase/migration-12-office-approvals.sql`. This is the
+    approval layer behind the command centre.
     Every profile gets an `account_status` (`pending`, `approved`, `declined`),
     the admin-only `decide_account` function (approve as reader, journalist or
     editor, or decline), and reading access that requires approval. Accounts
     that already exist are marked approved so current readers keep working;
     every signup after this one waits for you. `set_role` also marks an account
     approved, so approving someone from the board's People tab still works.
-    Until this migration is run, the site keeps the old behaviour: the office
-    inbox shows a "run the migration" note and accounts open on signup.
+    Until this migration is run, the site keeps the old behaviour: the
+    registration queue shows a "run the migration" note and accounts open on
+    signup.
 
-### The office: every registration waits for you
+### The command centre: every registration waits for you
 
 After running `migration-12-office-approvals.sql`:
 
@@ -95,16 +97,17 @@ After running `migration-12-office-approvals.sql`:
    (add `, account_status = 'approved'` in the same statement if this is a
    brand-new project; existing rows are grandfathered automatically).
 3. Log out, log back in. You land on `dashboard.html`, and the first block is
-   **The office inbox**: every pending registration with name, email, role,
+   **Registrations**: every pending account with name, email, role,
    beat, bio, portfolio link and press card. Approve as reader, journalist or
    editorial board, or decline. A writer cannot be approved as journalist until
    a press card is on file. Every decision is recorded with its date and your
    account.
 
 5. **Members** in the dashboard navigation is `members-admin.html`: every
-   account with its office status, every sign-in record, block or unblock,
+   account with its approval status, every sign-in record, block or unblock,
    role changes and password-reset emails sent on someone's behalf. Changing a
-   role there also approves the account; declining happens only in The Office.
+   role there also approves the account; declining happens only in the command
+   centre.
    Readers can also request their own reset with “Forgotten your
    password?” on the login page; both routes end on the same screen, where the
    new password is typed twice. Once signed in, every reader has an **Account**
@@ -164,7 +167,7 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 ## 5. How the workflow runs
 
 1. A reader signs up at `members.html` → role **reader**, status **pending**.
-2. The editor opens **dashboard.html → The office inbox** and approves them as
+2. The editor opens **dashboard.html → Registrations** and approves them as
    a reader. A writer applies at `join.html` with a press card and appears in
    the same inbox; approve as journalist (press card required), reader or
    editor, or decline.
@@ -182,8 +185,8 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 Admins can promote journalists to **editor** (they can then review and
 publish). Only admins can change roles. Approving anyone from the board's
-People tab also marks their account approved (the office decision); declining
-happens only in the dashboard's office inbox.
+People tab also marks their account approved (the approval decision); declining
+happens only in the command centre's registration queue.
 
 **NewsAPI.org (optional extra headlines).** The daily job can also pull
 headlines from NewsAPI.org using the official `newsapi-python` client:
@@ -386,7 +389,7 @@ password form keeps working. To switch it on:
    **Redirect URLs** (add `http://localhost:8000/login.html` if you test
    locally with `python -m http.server`).
 5. People who sign in with Google get a **pending** account, exactly like the
-   signup form: they wait in The Office until you approve them as reader,
+   signup form: they wait in the command centre until you approve them as reader,
    journalist or editor (journalist needs a press card on file).
 
 ## 13. Scheduled publishing
@@ -485,11 +488,11 @@ It runs only on your own computer, on a local address the app prints (usually
   never confirmed (see step 6).
 - **Board page says editors/admin only** – your profile is still `applicant`.
   Run the SQL in step 4, then log out and back in.
-- **The site keeps opening `pending.html`** – the account is still waiting in
-  The Office. Sign in as the admin, open the dashboard's office inbox and
-  approve it. If the migration has not been run, the inbox shows a note and
+- **The site keeps opening `pending.html`** – the account is still waiting for
+  approval. Sign in as the admin, open the dashboard's registration queue and
+  approve it. If the migration has not been run, the queue shows a note and
   accounts open immediately (old behaviour).
 - **"This applicant has not uploaded a press card yet"** – approve them from
-  The Office once the card appears, or approve as reader/editor instead.
+  the command centre once the card appears, or approve as reader/editor instead.
 - **Story not found on story.html** – the story is not published yet. Drafts
   are private by design.

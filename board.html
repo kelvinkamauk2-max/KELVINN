@@ -51,7 +51,7 @@
 
       <div id="pane-people" hidden>
         <h2>People</h2>
-        <p class="muted">Journalists can write. Editors can review and publish. Registrations are approved or declined in <a href="dashboard.html">The Office</a>; changing a role here also approves the account.</p>
+        <p class="muted">Journalists can write. Editors can review and publish. Registrations are approved or declined in the <a href="dashboard.html">command centre</a>; changing a role here also approves the account.</p>
         <div id="people-list" class="storylist"></div>
       </div>
 
@@ -258,8 +258,8 @@
     if (r.error) { peopleEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     peopleEl.innerHTML = r.data.map(function (x) {
       var you = me && x.id === me.id ? ' <span class="muted">(you)</span>' : "";
-      var office = x.account_status && x.account_status !== "approved"
-        ? ' <span class="badge">office: ' + esc(x.account_status) + "</span>" : "";
+      var approvalTag = x.account_status && x.account_status !== "approved"
+        ? ' <span class="badge">approval: ' + esc(x.account_status) + "</span>" : "";
       var actions = "";
       if (me && me.role === "admin") {
         if (x.role === "applicant" && x.account_status !== "declined") actions = '<button class="btn" data-role="journalist" data-user="' + x.id + '">Approve as journalist</button>';
@@ -267,7 +267,7 @@
         if (x.role === "editor") actions = '<button class="btn alt" data-role="journalist" data-user="' + x.id + '">Back to journalist</button>';
       }
       if (x.account_status === "declined") {
-        actions = '<span class="muted">Declined in the office. Re-approve from The Office if that was a mistake.</span>';
+        actions = '<span class="muted">Declined by the editor. Re-approve from the command centre if that was a mistake.</span>';
       }
       var info = [];
       if (x.beat) info.push("Beat: " + esc(x.beat));
@@ -280,7 +280,7 @@
           ? '<button class="btn alt" data-card="' + esc(card) + '">View press card</button>'
           : 'missing — the applicant must upload it in their desk') + "</p>";
       }
-      return '<div class="storycard">' + badge(x.role) + office +
+      return '<div class="storycard">' + badge(x.role) + approvalTag +
         ' <span class="muted">' + esc(x.email) + "</span>" +
         "<h3>" + esc(x.full_name || "Unnamed account") + you + "</h3>" +
         (info.length ? '<p class="muted">' + info.join(" · ") + "</p>" : "") +

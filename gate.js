@@ -74,7 +74,7 @@
 
       var pr = await sb.from("profiles").select("role, account_status").eq("id", s.user.id).maybeSingle();
       if (pr.error && /account_status/.test(pr.error.message || "")) {
-        // The office migration has not been run yet; every account counts as approved.
+        // The approvals migration has not been run yet; every account counts as approved.
         pr = await sb.from("profiles").select("role").eq("id", s.user.id).maybeSingle();
       }
       var role = pr.data && pr.data.role;

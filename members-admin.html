@@ -51,7 +51,7 @@
     <section class="panel" style="margin-top:1rem">
       <div class="wrap" style="padding:1rem 1.2rem">
         <h2 style="margin:.2rem 0 .8rem">Accounts</h2>
-        <p class="muted" style="margin:0 0 .8rem">The office inbox in the <a href="dashboard.html">dashboard</a> approves or declines registrations. Changing a role here also approves the account.</p>
+        <p class="muted" style="margin:0 0 .8rem">The <a href="dashboard.html">command centre</a> approves or declines registrations. Changing a role here also approves the account.</p>
         <div class="scroll"><table class="mtable" id="people"></table></div>
         <div id="turnstile-admin" class="turnstile" hidden></div>
         <p id="status" class="status" role="status"></p>
@@ -121,7 +121,7 @@
 
     document.getElementById("kpis").innerHTML =
       '<div class="kpi"><b>' + people.length + '</b><span>Accounts</span></div>' +
-      (hasStatus ? '<div class="kpi"><b>' + waiting + '</b><span>Waiting in the office</span></div>' : "") +
+      (hasStatus ? '<div class="kpi"><b>' + waiting + '</b><span>Waiting for approval</span></div>' : "") +
       '<div class="kpi"><b>' + active + '</b><span>Active members</span></div>' +
       '<div class="kpi"><b>' + staff + '</b><span>Editorial staff</span></div>' +
       '<div class="kpi"><b>' + (ev.data || []).length + '</b><span>Sign-ins shown</span></div>';
@@ -135,7 +135,7 @@
 
     var roles = ["reader", "applicant", "journalist", "editor", "admin"];
     var html = "<tr><th>Email</th><th>Name</th><th>Role</th>" +
-      (hasStatus ? "<th>Office</th>" : "") + "<th>Membership</th><th>Joined</th><th>Actions</th></tr>";
+      (hasStatus ? "<th>Approval</th>" : "") + "<th>Membership</th><th>Joined</th><th>Actions</th></tr>";
     people.forEach(function (x) {
       var mm = mem[x.id];
       var isStaff = x.role === "admin" || x.role === "editor" || x.role === "journalist";

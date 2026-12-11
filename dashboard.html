@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="robots" content="noindex, nofollow">
-<title>The Office | IronTeal</title>
+<title>Command centre | IronTeal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
@@ -25,8 +25,8 @@
 <body>
 <div class="wrap">
   <div class="bar">
-    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> <span id="who">The Office</span></span>
-    <nav aria-label="The Office">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> <span id="who">Command centre</span></span>
+    <nav aria-label="Command centre">
       <a href="newsroom.html">Newsroom</a>
       <a href="board.html">Board</a>
       <a href="desk.html">My desk</a>
@@ -45,7 +45,7 @@
 
     <div id="dash" hidden>
       <div class="dash-hero">
-        <p class="kicker">The editor's office</p>
+        <p class="kicker">Editorial command centre</p>
         <h1 id="greeting">Your newsroom, at a glance.</h1>
         <p id="hero-note">Every registration, story and decision waits for the editor before anything moves.</p>
         <div class="btns">
@@ -57,7 +57,7 @@
       </div>
 
       <div class="dash-block" id="office" hidden>
-        <h2>The office inbox <span id="office-count">0</span></h2>
+        <h2>Registrations <span id="office-count">0</span></h2>
         <p class="dash-caption">Every registration — reader accounts and writer applications — lands here. Nothing opens until you approve it.</p>
         <p id="office-note" class="note" hidden></p>
         <div id="office-list"></div>
@@ -326,8 +326,8 @@
     if (me && me.role === "admin") {
       cards.unshift({
         n: officePending,
-        label: "In the office",
-        note: officePending ? "registrations waiting on you" : "inbox is clear"
+        label: "Waiting for approval",
+        note: officePending ? "registrations waiting on you" : "nothing waiting"
       });
     }
     document.getElementById("kpis").innerHTML = cards.map(function (k) {
@@ -422,7 +422,7 @@
       officePending = 0;
       note.hidden = false;
       note.textContent = /account_status/.test(r.error.message || "")
-        ? "The office inbox needs the approvals migration. Run supabase/migration-12-office-approvals.sql in the Supabase SQL editor, then refresh this page."
+        ? "Registrations need the approvals migration. Run supabase/migration-12-office-approvals.sql in the Supabase SQL editor, then refresh this page."
         : "Could not load registrations: " + r.error.message;
       list.innerHTML = '<p class="dash-empty">The inbox is unavailable until the migration is run.</p>';
       return;
@@ -439,7 +439,7 @@
     var openBtn = document.getElementById("open-office");
     openBtn.textContent = pendingRows.length
       ? "Registrations waiting (" + pendingRows.length + ")"
-      : "The office is clear";
+      : "No registrations waiting";
 
     list.innerHTML = pendingRows.length
       ? pendingRows.map(officeItemHtml).join("")
@@ -544,7 +544,7 @@
       : '<p class="dash-empty">Nothing has moved yet.</p>';
 
     renderAlsoWaiting();
-    who.textContent = (me && me.full_name ? me.full_name : "The Office") + " · The Office";
+    who.textContent = (me && me.full_name ? me.full_name : "Command centre") + " · Command centre";
   }
 
   var me = null;
@@ -597,7 +597,7 @@
     document.getElementById("hero-note").textContent = RMS.todayLabel(new Date().toISOString()) +
       (me.role === "admin"
         ? " · every registration, story and decision waits for you before anything moves."
-        : " · the office decides registrations; stories and fees are yours to move.");
+        : " · the command centre decides registrations; stories and fees are yours to move.");
     load();
   })();
 })();

@@ -38,7 +38,7 @@
 
       <ol id="steps" class="office-steps" hidden>
         <li class="done" id="step-1">Your account was created.</li>
-        <li class="now" id="step-2">The editor reviews every registration personally. This one is in the office now.</li>
+        <li class="now" id="step-2">The editor reviews every registration personally. This one is in the command centre now.</li>
         <li id="step-3">The whole site opens the moment the editor approves it.</li>
       </ol>
 
@@ -160,13 +160,13 @@
       return;
     }
 
-    // Pending: the editor's office is looking at this account.
+    // Pending: the editor is looking at this account.
     var writer = role === "applicant" || role === "journalist";
     head.textContent = "Waiting for the editor";
     if (writer) {
-      lede.textContent = "Your writer application is in the editor's office. The editor reviews your press card, your background and your pitch personally before the desk opens.";
+      lede.textContent = "Your writer application is in the editor's command centre. The editor reviews your press card, your background and your pitch personally before the desk opens.";
     } else {
-      lede.textContent = "Your account is in the editor's office. IronTeal reviews every registration personally — the whole site opens the moment this one is approved.";
+      lede.textContent = "Your account is in the editor's command centre. IronTeal reviews every registration personally — the whole site opens the moment this one is approved.";
     }
     steps.hidden = false;
 
@@ -174,12 +174,12 @@
     if (cardPath) try { localStorage.removeItem("ironteal-card-pending"); } catch (e) {}
 
     if (role === "applicant" && !cardPath) {
-      steps.children[1].textContent = "The editor checks your press card and decides. In the office now.";
+      steps.children[1].textContent = "The editor checks your press card and decides. In the command centre now.";
       cardBox.hidden = false;
     } else {
       cardBox.hidden = true;
       if (writer) {
-        steps.children[1].textContent = "The editor checks your press card and your application. In the office now.";
+        steps.children[1].textContent = "The editor checks your press card and your application. In the command centre now.";
       }
     }
     if (role === "editor" || role === "journalist") {
@@ -227,7 +227,7 @@
       return;
     }
     try { localStorage.removeItem("ironteal-card-pending"); } catch (e2) {}
-    cardStatus.textContent = "Press card received. The editor will see it in the office.";
+    cardStatus.textContent = "Press card received. The editor will see it in the command centre.";
     cardForm.reset();
     cardBox.hidden = true;
   });
