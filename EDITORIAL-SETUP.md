@@ -8,8 +8,9 @@ You will end up with:
 - `join.html` – anyone can apply to write. New accounts start as **applicant**.
 - `login.html` – email/password sign-in for staff.
 - `desk.html` – journalists write drafts and submit them for review.
-- `dashboard.html` – the editorial command centre: pipeline, publishing
-  rhythm, beat coverage and recent activity (editors and admins only).
+- `dashboard.html` – **The Office**: the office inbox for every registration,
+  plus the pipeline, publishing rhythm, beat coverage and recent activity
+  (editors see the newsroom view; only the admin sees the office inbox).
 - `board.html` – editors review, return with notes, and publish. Admins also
   decide who becomes a journalist or editor.
 - `story.html` – the public reader for published stories.
@@ -73,20 +74,38 @@ You will end up with:
    `published_briefs` (headline metadata, never body text) so the daily
    newsletter, thumbnails, social posts and static teaser pages keep working
    with the public key.
+14. Finally `supabase/migration-12-office-approvals.sql`. This is the office.
+    Every profile gets an `account_status` (`pending`, `approved`, `declined`),
+    the admin-only `decide_account` function (approve as reader, journalist or
+    editor, or decline), and reading access that requires approval. Accounts
+    that already exist are marked approved so current readers keep working;
+    every signup after this one waits for you. `set_role` also marks an account
+    approved, so approving someone from the board's People tab still works.
+    Until this migration is run, the site keeps the old behaviour: the office
+    inbox shows a "run the migration" note and accounts open on signup.
 
-### Put the news behind a free account
+### The office: every registration waits for you
 
-After running `migration-11-members.sql`:
+After running `migration-12-office-approvals.sql`:
 
 1. Open `members.html` on the live site and create an account with the email
    you want to use as editor.
 2. In **Supabase → SQL Editor**, run:
    `update public.profiles set role = 'admin' where lower(email) = lower('your@email');`
-3. Log out, log back in. You land on `dashboard.html` (admin). Open
-   **Members** in the dashboard navigation — that is `members-admin.html`.
-4. There you can see every account, every sign-in record, block or unblock a
-   reader, change someone's role, and send a password-reset email on their
-   behalf. Readers can also request their own reset with “Forgotten your
+   (add `, account_status = 'approved'` in the same statement if this is a
+   brand-new project; existing rows are grandfathered automatically).
+3. Log out, log back in. You land on `dashboard.html`, and the first block is
+   **The office inbox**: every pending registration with name, email, role,
+   beat, bio, portfolio link and press card. Approve as reader, journalist or
+   editorial board, or decline. A writer cannot be approved as journalist until
+   a press card is on file. Every decision is recorded with its date and your
+   account.
+
+5. **Members** in the dashboard navigation is `members-admin.html`: every
+   account with its office status, every sign-in record, block or unblock,
+   role changes and password-reset emails sent on someone's behalf. Changing a
+   role there also approves the account; declining happens only in The Office.
+   Readers can also request their own reset with “Forgotten your
    password?” on the login page; both routes end on the same screen, where the
    new password is typed twice. Once signed in, every reader has an **Account**
    link (top right) to `account.html`, where they see their access details and
@@ -96,11 +115,11 @@ After running `migration-11-members.sql`:
    newsroom tool, the admin's own published stories, reader and sign-in totals,
    the social queue and the fee ledger — editors and readers never see it.
 
-How access flows for a reader: `members.html` (create account) → confirm email
-→ log in → the whole site opens. There is no separate subscription step — the
-account itself is the key, and any account that has never visited is unlocked
-automatically on its first page load. The daily email is a bonus they can
-unsubscribe from at any time.
+A new reader signs up at `members.html` → lands on `pending.html`, the waiting
+room. They can check status; writers can upload their press card there. Nothing
+on the site opens until you approve them. A declined account is signed out and
+told to write to you if it was a mistake. Writers apply at `join.html` and
+appear in the same inbox with their card attached.
 
 A **News just in** ticker sits under the masthead on the front page, the signup
 page and the newsroom: it scrolls the newest published story together with the
@@ -144,8 +163,11 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 ## 5. How the workflow runs
 
-1. A reader signs up at `join.html` → role **applicant**.
-2. An admin opens **board.html → People** and clicks **Approve as journalist**.
+1. A reader signs up at `members.html` → role **reader**, status **pending**.
+2. The editor opens **dashboard.html → The office inbox** and approves them as
+   a reader. A writer applies at `join.html` with a press card and appears in
+   the same inbox; approve as journalist (press card required), reader or
+   editor, or decline.
 3. The journalist writes in `desk.html` → **Save draft**, then **Submit for
    review**.
 4. An editor opens **board.html → Review queue** and can **Approve**, **Return
@@ -159,7 +181,9 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
    Supabase Table Editor.
 
 Admins can promote journalists to **editor** (they can then review and
-publish). Only admins can change roles.
+publish). Only admins can change roles. Approving anyone from the board's
+People tab also marks their account approved (the office decision); declining
+happens only in the dashboard's office inbox.
 
 **NewsAPI.org (optional extra headlines).** The daily job can also pull
 headlines from NewsAPI.org using the official `newsapi-python` client:
@@ -361,9 +385,9 @@ password form keeps working. To switch it on:
    `https://kelvinkamauk2-max.github.io/KELVINN/login.html` under
    **Redirect URLs** (add `http://localhost:8000/login.html` if you test
    locally with `python -m http.server`).
-5. People who sign in with Google get an **applicant** account, exactly like
-   the signup form: approve them in the board's People tab once their press
-   card is on file.
+5. People who sign in with Google get a **pending** account, exactly like the
+   signup form: they wait in The Office until you approve them as reader,
+   journalist or editor (journalist needs a press card on file).
 
 ## 13. Scheduled publishing
 
@@ -461,5 +485,11 @@ It runs only on your own computer, on a local address the app prints (usually
   never confirmed (see step 6).
 - **Board page says editors/admin only** – your profile is still `applicant`.
   Run the SQL in step 4, then log out and back in.
+- **The site keeps opening `pending.html`** – the account is still waiting in
+  The Office. Sign in as the admin, open the dashboard's office inbox and
+  approve it. If the migration has not been run, the inbox shows a note and
+  accounts open immediately (old behaviour).
+- **"This applicant has not uploaded a press card yet"** – approve them from
+  The Office once the card appears, or approve as reader/editor instead.
 - **Story not found on story.html** – the story is not published yet. Drafts
   are private by design.

@@ -98,10 +98,14 @@
     Captcha.render("turnstile");
     document.getElementById("acc-email").textContent = me.email || "—";
 
-    var pr = await sb.from("profiles").select("full_name,role").eq("id", me.id).maybeSingle();
+    var pr = await sb.from("profiles").select("full_name,role,account_status").eq("id", me.id).maybeSingle();
+    if (pr.error) {
+      pr = await sb.from("profiles").select("full_name,role").eq("id", me.id).maybeSingle();
+    }
     var prof = pr.data || {};
     document.getElementById("acc-name").textContent = prof.full_name || "—";
     var role = prof.role || "reader";
+    var state = prof.account_status || "approved";
     if (STAFF[role]) document.getElementById("staff-link").style.display = "";
     if (role === "admin") document.getElementById("portfolio-link").style.display = "";
 
@@ -113,16 +117,27 @@
       document.getElementById("pw-form").hidden = true;
       return;
     }
-    if (STAFF[role]) {
+
+    var label = ROLE_LABEL[role] || role;
+    if (state === "declined" && role !== "admin") {
+      document.getElementById("acc-access").textContent = "Not approved by the editor";
+      document.getElementById("acc-news").textContent = "Off";
+      who.textContent = "This registration was not approved. Write to kelvinkamauk2@gmail.com if you think this is a mistake.";
+    } else if (state === "pending" && role !== "admin") {
+      document.getElementById("acc-access").textContent = "Waiting for the editor — your registration is in the office";
+      document.getElementById("acc-news").textContent = STAFF[role] ? "Not required" : "Starts after approval";
+      who.textContent = "Signed in as " + (me.email || "member") + " · " + label + " · waiting for the editor's decision.";
+    } else if (STAFF[role]) {
       document.getElementById("acc-access").textContent = "Editorial staff — full access";
-    } else if (m.data && m.data.status === "active") {
-      document.getElementById("acc-access").textContent = "Free reader since " + RMS.todayLabel(m.data.created_at);
+      document.getElementById("acc-news").textContent = "Not required";
+      who.textContent = "Signed in as " + (me.email || "member") + " · " + label + ".";
     } else {
-      document.getElementById("acc-access").textContent = "Active";
+      document.getElementById("acc-access").textContent = m.data && m.data.status === "active"
+        ? "Free reader since " + RMS.todayLabel(m.data.created_at)
+        : "Active";
+      document.getElementById("acc-news").textContent = m.data ? "Subscribed to the daily email" : "On";
+      who.textContent = "Signed in as " + (me.email || "member") + " · " + label + ".";
     }
-    document.getElementById("acc-news").textContent =
-      STAFF[role] ? "Not required" : m.data ? "Subscribed to the daily email" : "On";
-    who.textContent = "Signed in as " + (me.email || "member") + " · " + (ROLE_LABEL[role] || role) + ".";
   });
 
   document.getElementById("pw-form").addEventListener("submit", async function (e) {

@@ -29,7 +29,7 @@
       <button type="button" class="auth-link" id="switch">Use a different account</button>
     </div>
   </div>
-  <p class="auth-note">Every page opens with a free account. The IronTeal <a href="policies.html">Privacy policy</a> applies.</p>
+  <p class="auth-note">Every page opens with a free account, reviewed by the editor. The IronTeal <a href="policies.html">Privacy policy</a> applies.</p>
 </main>
 
 <footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a></div></footer>
@@ -55,13 +55,29 @@
       return;
     }
     if (s.user.email) who.textContent = "Signed in as " + s.user.email + " — opening the news…";
+
+    var STAFF = { journalist: 1, editor: 1, admin: 1 };
+    var pr = await sb.from("profiles").select("role,account_status").eq("id", s.user.id).maybeSingle();
+    if (pr.error) pr = await sb.from("profiles").select("role").eq("id", s.user.id).maybeSingle();
+    var prof = pr.data || {};
+    var state = prof.account_status || "approved";
+    if (state === "declined" && prof.role !== "admin") {
+      await sb.auth.signOut();
+      location.replace("members.html?declined=1");
+      return;
+    }
+    if (state === "pending" && prof.role !== "admin") {
+      location.replace("pending.html");
+      return;
+    }
+
     var m = await sb.from("reader_memberships").select("status").eq("user_id", s.user.id).maybeSingle();
     if (m.data && m.data.status === "blocked") {
       status.textContent = "This account has been blocked by the editor. Write to kelvinkamauk2@gmail.com if you think this is a mistake.";
       document.getElementById("switch").hidden = true;
       return;
     }
-    if (!m.data) {
+    if (!m.data && !STAFF[prof.role]) {
       await sb.from("reader_memberships").upsert(
         { user_id: s.user.id, source: "free" },
         { onConflict: "user_id", ignoreDuplicates: true }

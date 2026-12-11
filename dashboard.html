@@ -5,18 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="robots" content="noindex, nofollow">
-<title>Command centre | IronTeal</title>
+<title>The Office | IronTeal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+  .office-item { border-left: 3px solid var(--accent); padding-left: .9rem; }
+  .office-name { display: block; font-size: 1.05rem; margin: .15rem 0 .1rem; }
+  .office-head { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .office-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .65rem 0 .1rem; }
+  .office-actions select { font: inherit; padding: .4rem .5rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .office-actions .btn { padding: .4rem .85rem; font-size: .85rem; }
+  .office-card-link { font: inherit; background: none; border: 0; padding: 0; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
+  .office-err { flex-basis: 100%; }
+</style>
 <script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
   <div class="bar">
-    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> <span id="who">Command centre</span></span>
-    <nav aria-label="Command centre">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> <span id="who">The Office</span></span>
+    <nav aria-label="The Office">
       <a href="newsroom.html">Newsroom</a>
       <a href="board.html">Board</a>
       <a href="desk.html">My desk</a>
@@ -35,13 +45,26 @@
 
     <div id="dash" hidden>
       <div class="dash-hero">
-        <p class="kicker">Editorial command centre</p>
+        <p class="kicker">The editor's office</p>
         <h1 id="greeting">Your newsroom, at a glance.</h1>
-        <p id="hero-note">Everything waiting on a decision, ready to publish, and published this week.</p>
+        <p id="hero-note">Every registration, story and decision waits for the editor before anything moves.</p>
         <div class="btns">
+          <button class="btn" type="button" id="open-office" style="display:none">Registrations waiting</button>
           <a class="btn" href="board.html">Open review queue</a>
           <a class="btn alt" href="desk.html">Write a story</a>
           <button class="btn alt" type="button" id="refresh">Refresh data</button>
+        </div>
+      </div>
+
+      <div class="dash-block" id="office" hidden>
+        <h2>The office inbox <span id="office-count">0</span></h2>
+        <p class="dash-caption">Every registration — reader accounts and writer applications — lands here. Nothing opens until you approve it.</p>
+        <p id="office-note" class="note" hidden></p>
+        <div id="office-list"></div>
+        <p id="also-waiting" class="dash-caption" hidden></p>
+        <div id="office-decided-wrap" hidden>
+          <h3 style="margin-top:1.4rem">Recently decided <span id="decided-count"></span></h3>
+          <div id="office-decided"></div>
         </div>
       </div>
 
@@ -91,6 +114,7 @@
       </div>
 
       <div class="dash-actions">
+        <a class="dash-action" id="office-action" href="members-admin.html" style="display:none" hidden><b>All accounts</b><span>Roles, blocks and sign-in history</span></a>
         <a class="dash-action" href="board.html"><b>Review queue</b><span>Approve, return with notes or publish</span></a>
         <a class="dash-action" href="board.html"><b>Published stories</b><span>Share, correct, mark sponsored</span></a>
         <a class="dash-action" href="desk.html"><b>Write a story</b><span>Draft and submit for review</span></a>
@@ -116,6 +140,7 @@
   var BADGE = { draft: "draft", submitted: "in review", approved: "approved", published: "published", returned: "returned" };
   var days = [];
   var lastRows = [];
+  var officePending = 0;
 
   function esc(s) { return RMS.esc(s); }
 
@@ -296,6 +321,173 @@
     }).join("");
   }
 
+  function renderKpis(rows) {
+    var cards = statCards(rows);
+    if (me && me.role === "admin") {
+      cards.unshift({
+        n: officePending,
+        label: "In the office",
+        note: officePending ? "registrations waiting on you" : "inbox is clear"
+      });
+    }
+    document.getElementById("kpis").innerHTML = cards.map(function (k) {
+      return '<div class="dash-kpi"><b>' + k.n + "</b><span>" + esc(k.label) + "</span><small>" + esc(k.note) + "</small></div>";
+    }).join("");
+  }
+
+  function renderAlsoWaiting() {
+    var el = document.getElementById("also-waiting");
+    if (!el) return;
+    var review = lastRows.filter(function (x) { return x.status === "submitted"; }).length;
+    var ready = lastRows.filter(function (x) { return x.status === "approved"; }).length;
+    var parts = [];
+    if (review) parts.push(review + (review === 1 ? " story" : " stories") + " in review");
+    if (ready) parts.push(ready + " approved and ready to publish");
+    el.hidden = !parts.length;
+    el.innerHTML = parts.length
+      ? "Also waiting on you: " + parts.join(" · ") + ' — <a href="board.html">open the board</a>.'
+      : "";
+  }
+
+  function officeItemHtml(x) {
+    var writer = x.role === "applicant" || x.role === "journalist";
+    var badge = writer ? "writer applicant" : "reader";
+    var pillCls = writer ? "submitted" : "draft";
+    var bits = [];
+    if (x.about) {
+      var about = x.about.length > 220 ? x.about.slice(0, 220) + "…" : x.about;
+      bits.push('<p class="dash-meta">' + esc(about) + "</p>");
+    }
+    var links = [];
+    if (x.portfolio_url) {
+      links.push('<a href="' + esc(x.portfolio_url) + '" target="_blank" rel="noopener">published work</a>');
+    }
+    if (x.press_card_path) {
+      links.push('<button type="button" class="office-card-link" data-card="' + esc(x.press_card_path) + '">Open press card</button>');
+    } else if (writer) {
+      links.push("<b>No press card on file</b>");
+    }
+    if (links.length) bits.push('<p class="dash-meta">' + links.join(" · ") + "</p>");
+    var roleSel = writer
+      ? '<select data-role aria-label="Approve as"><option value="journalist">Journalist</option><option value="reader">Reader (no writing)</option><option value="editor">Editorial board</option></select>'
+      : '<select data-role aria-label="Approve as"><option value="reader">Reader</option></select>';
+    return '<div class="dash-item office-item" data-id="' + esc(x.id) + '" data-writer="' + (writer ? "1" : "0") + '">' +
+      '<div class="office-head"><span class="dash-pill ' + pillCls + '">' + esc(badge) + "</span>" +
+      '<span class="dash-meta">' + esc(daysAgo(x.created_at)) + (x.beat ? " · " + esc(x.beat) : "") + "</span></div>" +
+      '<b class="office-name">' + esc(x.full_name || "No name given") + "</b>" +
+      '<p class="dash-meta">' + esc(x.email) + "</p>" + bits.join("") +
+      '<div class="office-actions">' + roleSel +
+      '<button type="button" class="btn" data-act="approve">Approve</button>' +
+      '<button type="button" class="btn alt" data-act="decline">Decline</button>' +
+      '<span class="office-err dash-meta" role="status"></span></div></div>';
+  }
+
+  async function openCard(btn) {
+    var path = btn.getAttribute("data-card");
+    var item = btn.closest(".office-item");
+    var err = item && item.querySelector(".office-err");
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Opening…";
+    var r = await sb.storage.from("press-cards").createSignedUrl(path, 3600);
+    btn.disabled = false;
+    btn.textContent = label;
+    if (r.error) {
+      if (err) err.textContent = "Could not open the press card: " + r.error.message;
+      return;
+    }
+    window.open(r.data.signedUrl, "_blank", "noopener");
+  }
+
+  async function loadOffice() {
+    if (!me || me.role !== "admin") return;
+    var block = document.getElementById("office");
+    var note = document.getElementById("office-note");
+    var list = document.getElementById("office-list");
+    block.hidden = false;
+    note.hidden = true;
+
+    var selects = [
+      "id,email,full_name,role,account_status,about,beat,portfolio_url,press_card_path,created_at,decided_at,decided_by",
+      "id,email,full_name,role,account_status,about,press_card_path,created_at,decided_at,decided_by",
+      "id,email,full_name,role,account_status,created_at,decided_at,decided_by"
+    ];
+    var r;
+    for (var i = 0; i < selects.length; i++) {
+      r = await sb.from("profiles").select(selects[i])
+        .order("created_at", { ascending: true }).limit(300);
+      if (!r.error) break;
+    }
+    if (r.error) {
+      officePending = 0;
+      note.hidden = false;
+      note.textContent = /account_status/.test(r.error.message || "")
+        ? "The office inbox needs the approvals migration. Run supabase/migration-12-office-approvals.sql in the Supabase SQL editor, then refresh this page."
+        : "Could not load registrations: " + r.error.message;
+      list.innerHTML = '<p class="dash-empty">The inbox is unavailable until the migration is run.</p>';
+      return;
+    }
+
+    var rows = r.data || [];
+    var pendingRows = rows.filter(function (x) { return x.account_status === "pending"; });
+    var decided = rows.filter(function (x) {
+      return x.account_status && x.account_status !== "pending" && x.decided_by && x.decided_at;
+    }).sort(function (a, b) { return new Date(b.decided_at) - new Date(a.decided_at); });
+
+    officePending = pendingRows.length;
+    document.getElementById("office-count").textContent = pendingRows.length;
+    var openBtn = document.getElementById("open-office");
+    openBtn.textContent = pendingRows.length
+      ? "Registrations waiting (" + pendingRows.length + ")"
+      : "The office is clear";
+
+    list.innerHTML = pendingRows.length
+      ? pendingRows.map(officeItemHtml).join("")
+      : '<p class="dash-empty">Nobody is waiting. Every registration has been decided.</p>';
+
+    var dw = document.getElementById("office-decided-wrap");
+    if (decided.length) {
+      dw.hidden = false;
+      document.getElementById("decided-count").textContent = decided.length;
+      document.getElementById("office-decided").innerHTML = decided.slice(0, 5).map(function (x) {
+        var ok = x.account_status === "approved";
+        return '<div class="dash-item"><span class="dash-pill ' + (ok ? "approved" : "returned") + '">' +
+          (ok ? "approved" : "declined") + "</span>" +
+          "<h4>" + esc(x.full_name || x.email) + "</h4>" +
+          '<p class="dash-meta">' + esc(x.email) + " · " + esc(x.role) + " · " + esc(daysAgo(x.decided_at)) + "</p></div>";
+      }).join("");
+    } else {
+      dw.hidden = true;
+    }
+
+    if (lastRows.length) renderKpis(lastRows);
+    renderAlsoWaiting();
+  }
+
+  document.getElementById("office-list").addEventListener("click", async function (e) {
+    var cardBtn = e.target.closest("[data-card]");
+    if (cardBtn) { openCard(cardBtn); return; }
+    var actBtn = e.target.closest("[data-act]");
+    if (!actBtn) return;
+    var item = actBtn.closest(".office-item");
+    var id = item.getAttribute("data-id");
+    var writer = item.getAttribute("data-writer") === "1";
+    var sel = item.querySelector("[data-role]");
+    var newRole = (sel && sel.value) || (writer ? "journalist" : "reader");
+    var err = item.querySelector(".office-err");
+    var act = actBtn.getAttribute("data-act");
+    if (act === "decline" && !confirm("Decline this registration? They will be signed out and cannot read the site.")) return;
+    actBtn.disabled = true;
+    err.textContent = act === "approve" ? "Approving…" : "Declining…";
+    var r = await sb.rpc("decide_account", { p_target: id, p_decision: act, p_role: newRole });
+    actBtn.disabled = false;
+    if (r.error) {
+      err.textContent = r.error.message;
+      return;
+    }
+    await loadOffice();
+  });
+
   async function load() {
     var box = document.getElementById("dash");
     var who = document.getElementById("who");
@@ -317,9 +509,7 @@
     lastRows = rows;
     box.hidden = false;
 
-    document.getElementById("kpis").innerHTML = statCards(rows).map(function (k) {
-      return '<div class="dash-kpi"><b>' + k.n + "</b><span>" + esc(k.label) + "</span><small>" + esc(k.note) + "</small></div>";
-    }).join("");
+    renderKpis(rows);
 
     var submitted = rows.filter(function (x) { return x.status === "submitted"; })
       .sort(function (a, b) { return new Date(a.updated_at) - new Date(b.updated_at); });
@@ -353,7 +543,8 @@
         }).join("")
       : '<p class="dash-empty">Nothing has moved yet.</p>';
 
-    who.textContent = (me && me.full_name ? me.full_name : "Command centre") + " · command centre";
+    renderAlsoWaiting();
+    who.textContent = (me && me.full_name ? me.full_name : "The Office") + " · The Office";
   }
 
   var me = null;
@@ -364,7 +555,13 @@
       if (lastRows.length) drawRhythm(lastRows);
     }, 200);
   });
-  document.getElementById("refresh").addEventListener("click", load);
+  document.getElementById("refresh").addEventListener("click", function () {
+    if (me && me.role === "admin") loadOffice();
+    load();
+  });
+  document.getElementById("open-office").addEventListener("click", function () {
+    document.getElementById("office").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   document.getElementById("logout").addEventListener("click", function (e) {
     e.preventDefault();
     RMS.logout();
@@ -387,13 +584,20 @@
     if (me.role === "admin") {
       document.getElementById("members-link").style.display = "";
       document.getElementById("portfolio-link").style.display = "";
+      var officeAction = document.getElementById("office-action");
+      officeAction.hidden = false;
+      officeAction.style.display = "";
+      document.getElementById("open-office").style.display = "";
+      await loadOffice();
     }
     var h = new Date().getHours();
     var greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
     var name = (me.full_name || "").split(" ")[0];
     document.getElementById("greeting").textContent = greet + (name ? ", " + name : "") + ".";
-    document.getElementById("hero-note").textContent =
-      RMS.todayLabel(new Date().toISOString()) + " · everything waiting on a decision, ready to publish, and published this week.";
+    document.getElementById("hero-note").textContent = RMS.todayLabel(new Date().toISOString()) +
+      (me.role === "admin"
+        ? " · every registration, story and decision waits for you before anything moves."
+        : " · the office decides registrations; stories and fees are yours to move.");
     load();
   })();
 })();

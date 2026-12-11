@@ -72,20 +72,37 @@
       var s = r.data && r.data.session;
       if (!s) return deny();
 
-      var pr = await sb.from("profiles").select("role").eq("id", s.user.id).maybeSingle();
+      var pr = await sb.from("profiles").select("role, account_status").eq("id", s.user.id).maybeSingle();
+      if (pr.error && /account_status/.test(pr.error.message || "")) {
+        // The office migration has not been run yet; every account counts as approved.
+        pr = await sb.from("profiles").select("role").eq("id", s.user.id).maybeSingle();
+      }
       var role = pr.data && pr.data.role;
+      var approval = (pr.data && pr.data.account_status) || "approved";
 
       if (staffOnly) {
         if (!STAFF[role]) { go("index.html"); return; }
+        if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
         addAccountLink();
         logVisit(sb, s.user.id);
         return show();
       }
 
       if (STAFF[role]) {
+        if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
         addAccountLink();
         logVisit(sb, s.user.id);
         return show();
+      }
+
+      if (approval === "declined") {
+        await sb.auth.signOut();
+        go("members.html?declined=1");
+        return;
+      }
+      if (approval === "pending") {
+        go("pending.html");
+        return;
       }
 
       var m = await sb.from("reader_memberships").select("status").eq("user_id", s.user.id).maybeSingle();
@@ -95,7 +112,7 @@
         go("members.html?blocked=1");
         return;
       }
-      // An account is all it takes: any signed-in non-staff visitor reads.
+      // An account is all it takes: any approved, signed-in non-staff visitor reads.
       if (!m.data) {
         await sb.from("reader_memberships").upsert(
           { user_id: s.user.id, source: "free" },

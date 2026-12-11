@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>Waiting for the editor | IronTeal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+  .office-steps { list-style: none; margin: 1rem 0 1.4rem; padding: 0; counter-reset: step; }
+  .office-steps li { counter-increment: step; display: flex; gap: .8rem; padding: .55rem 0; border-bottom: 1px solid var(--rule); font-size: .95rem; }
+  .office-steps li:last-child { border-bottom: 0; }
+  .office-steps li::before { content: counter(step); flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font: 700 .8rem/1 "Public Sans", sans-serif; background: var(--accent); color: var(--on-accent); }
+  .office-steps li.done::before { content: "✓"; background: #16a34a; }
+  .office-steps li.now::before { background: #d97706; }
+  .office-who { margin-top: 1.2rem; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="auth-top">
+  <a href="index.html" aria-label="IronTeal home">
+    <img src="logo-bird.svg" alt="" class="auth-bird">
+    <span class="name">Iron<span class="word-teal">Teal</span></span>
+  </a>
+</div>
+
+<main class="auth-main">
+  <p id="cfg-note" class="note" hidden></p>
+  <div class="auth-card">
+    <div class="auth-card-head" id="head">Waiting for the editor</div>
+    <div class="auth-body">
+      <p id="lede" class="muted" style="margin:0">Checking where your account stands…</p>
+
+      <ol id="steps" class="office-steps" hidden>
+        <li class="done" id="step-1">Your account was created.</li>
+        <li class="now" id="step-2">The editor reviews every registration personally. This one is in the office now.</li>
+        <li id="step-3">The whole site opens the moment the editor approves it.</li>
+      </ol>
+
+      <div id="card-box" hidden>
+        <p class="muted" style="margin:1.2rem 0 .6rem">No press card is on file yet. The editor needs a photo or PDF of your press card or accreditation before approving a writer.</p>
+        <form id="card-form" novalidate>
+          <label class="auth-field">Press card or accreditation (JPG, PNG or PDF under 5 MB)
+            <input type="file" name="card" accept="image/jpeg,image/png,application/pdf" required>
+          </label>
+          <button class="btn full" type="submit">Upload press card</button>
+          <p id="card-status" class="status" role="status"></p>
+        </form>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+
+      <button id="refresh" class="btn full" type="button">Check again</button>
+      <p class="office-who muted" id="who"></p>
+    </div>
+  </div>
+
+  <p class="auth-note">The editor reviews every registration and application personally — nothing opens automatically. The IronTeal <a href="policies.html">Privacy policy</a> applies.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="index.html">Read the news</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var note = document.getElementById("cfg-note");
+  if (!sb) { RMS.notConfigured(note); return; }
+
+  var head = document.getElementById("head");
+  var lede = document.getElementById("lede");
+  var steps = document.getElementById("steps");
+  var statusEl = document.getElementById("status");
+  var refreshBtn = document.getElementById("refresh");
+  var whoEl = document.getElementById("who");
+  var cardBox = document.getElementById("card-box");
+  var cardForm = document.getElementById("card-form");
+  var cardStatus = document.getElementById("card-status");
+
+  var me = null;
+  var role = "reader";
+  var timer = null;
+  var busy = false;
+
+  sb.auth.getSession().then(function (r) {
+    var s = r.data && r.data.session;
+    if (!s) {
+      location.replace("login.html?next=pending.html");
+      return;
+    }
+    me = s.user;
+    whoEl.textContent = "";
+    check(true);
+    timer = setInterval(function () { check(false); }, 20000);
+  });
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  async function fetchProfile() {
+    var pr = await sb.from("profiles")
+      .select("full_name,role,account_status,press_card_path")
+      .eq("id", me.id).maybeSingle();
+    if (!pr.error) return { pre: false, prof: pr.data || {} };
+    pr = await sb.from("profiles")
+      .select("full_name,role,press_card_path")
+      .eq("id", me.id).maybeSingle();
+    if (!pr.error) return { pre: true, prof: pr.data || {} };
+    pr = await sb.from("profiles")
+      .select("full_name,role")
+      .eq("id", me.id).maybeSingle();
+    return { pre: true, prof: pr.data || {} };
+  }
+
+  async function check(first) {
+    if (busy) return;
+    busy = true;
+    var res = await fetchProfile();
+    busy = false;
+    var prof = res.prof;
+
+    if (!prof.role) {
+      head.textContent = "Setting up your account";
+      lede.textContent = "This can take a moment right after signup. The page checks again by itself.";
+      steps.hidden = true;
+      cardBox.hidden = true;
+      statusEl.textContent = "Waiting for your profile to finish…";
+      return;
+    }
+
+    role = prof.role;
+    var state = res.pre ? "approved" : (prof.account_status || "approved");
+
+    if (state === "approved" || role === "admin") {
+      stop();
+      location.replace("index.html");
+      return;
+    }
+
+    if (state === "declined") {
+      stop();
+      head.textContent = "Application not approved";
+      lede.textContent = "The editor reviewed this account and did not approve it. If you think this is a mistake, write to kelvinkamauk2@gmail.com from the address you registered with.";
+      steps.hidden = true;
+      cardBox.hidden = true;
+      refreshBtn.hidden = true;
+      statusEl.textContent = "";
+      var out = document.createElement("button");
+      out.className = "btn full";
+      out.type = "button";
+      out.textContent = "Log out";
+      out.addEventListener("click", function () { RMS.logout(); });
+      statusEl.after(out);
+      return;
+    }
+
+    // Pending: the editor's office is looking at this account.
+    var writer = role === "applicant" || role === "journalist";
+    head.textContent = "Waiting for the editor";
+    if (writer) {
+      lede.textContent = "Your writer application is in the editor's office. The editor reviews your press card, your background and your pitch personally before the desk opens.";
+    } else {
+      lede.textContent = "Your account is in the editor's office. IronTeal reviews every registration personally — the whole site opens the moment this one is approved.";
+    }
+    steps.hidden = false;
+
+    var cardPath = prof.press_card_path || "";
+    if (cardPath) try { localStorage.removeItem("ironteal-card-pending"); } catch (e) {}
+
+    if (role === "applicant" && !cardPath) {
+      steps.children[1].textContent = "The editor checks your press card and decides. In the office now.";
+      cardBox.hidden = false;
+    } else {
+      cardBox.hidden = true;
+      if (writer) {
+        steps.children[1].textContent = "The editor checks your press card and your application. In the office now.";
+      }
+    }
+    if (role === "editor" || role === "journalist") {
+      steps.children[2].textContent = "Your dashboard opens the moment the editor approves it.";
+    }
+    statusEl.textContent = "";
+    refreshBtn.hidden = false;
+    refreshBtn.textContent = "Check again";
+    whoEl.textContent = "Signed in as " + (me.email || "member") + " · Log out";
+    whoEl.onclick = function () { RMS.logout(); };
+    whoEl.style.cursor = "pointer";
+  }
+
+  refreshBtn.addEventListener("click", function () {
+    refreshBtn.textContent = "Checking…";
+    check(false).then(function () {
+      if (refreshBtn.textContent === "Checking…") refreshBtn.textContent = "Check again";
+    });
+  });
+
+  cardForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var fd = new FormData(cardForm);
+    var card = fd.get("card");
+    if (!card || !card.size) { cardStatus.textContent = "Choose a file first."; return; }
+    if (!/^(image\/jpeg|image\/png|application\/pdf)$/.test(card.type)) {
+      cardStatus.textContent = "The press card must be a JPG, PNG or PDF file.";
+      return;
+    }
+    if (card.size > 5 * 1024 * 1024) {
+      cardStatus.textContent = "The file must be under 5 MB.";
+      return;
+    }
+    cardStatus.textContent = "Uploading…";
+    var ext = ((card.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+    var path = me.id + "/press-" + Date.now() + "." + ext;
+    var up = await sb.storage.from("press-cards").upload(path, card, { cacheControl: "3600", upsert: false });
+    if (up.error) {
+      cardStatus.textContent = "Could not upload the file: " + up.error.message;
+      return;
+    }
+    var patch = await sb.from("profiles").update({ press_card_path: path }).eq("id", me.id);
+    if (patch.error) {
+      cardStatus.textContent = "The file uploaded, but the profile could not be updated. Tell the editor and try again.";
+      return;
+    }
+    try { localStorage.removeItem("ironteal-card-pending"); } catch (e2) {}
+    cardStatus.textContent = "Press card received. The editor will see it in the office.";
+    cardForm.reset();
+    cardBox.hidden = true;
+  });
+})();
+</script>
+<script src="consent.js" defer></script>
+</body>
+</html>

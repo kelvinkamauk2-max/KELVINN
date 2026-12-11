@@ -16,7 +16,7 @@
 <div class="wrap">
   <div class="bar"><span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom desk</span><nav aria-label="Newsroom"><a href="newsroom.html">← Newsroom</a><a href="login.html">Log in</a></nav></div>
   <h1 class="page-title">Join the newsroom</h1>
-  <p class="sub">Apply to publish with IronTeal. Approved contributors pay a USD 25 publishing fee per story and get a public author page. You will need a press card or accreditation from a media body in your country — the editorial board checks it before approving you. See <a href="write.html">the contributor program</a>.</p>
+  <p class="sub">Apply to publish with IronTeal. Every application lands in the editor's office and is reviewed personally before anything opens. Approved contributors pay a USD 25 publishing fee per story and get a public author page. You will need a press card or accreditation from a media body in your country — the editor checks it before approving you. See <a href="write.html">the contributor program</a>.</p>
 </div>
 
 <main>
@@ -54,12 +54,12 @@
       </label>
       <label>Press card or accreditation <span class="muted">(required — JPG, PNG or PDF under 5 MB)</span>
         <input type="file" name="press_card" accept="image/jpeg,image/png,application/pdf" required>
-        <span class="muted">A current press card, or an accreditation card/letter from a media governing body in your country. The board checks it before approving you as a journalist.</span>
+        <span class="muted">A current press card, or an accreditation card/letter from a media governing body in your country. The editor checks it before approving you as a journalist.</span>
       </label>
       <p class="muted">Applying is free. Publishing a story the board accepts costs a flat USD 25 fee, paid before it goes live.</p>
       <div id="turnstile" class="turnstile" hidden></div>
       <div class="row2">
-        <button class="btn" type="submit">Create my account</button>
+        <button class="btn" type="submit">Apply to the newsroom</button>
       </div>
       <p id="join-status" class="status" role="status"></p>
     </form>
@@ -83,7 +83,7 @@
   if (!sb) { RMS.notConfigured(note); form.hidden = true; return; }
   Captcha.render("turnstile");
 
-  RMS.session().then(function (s) { if (s) location.href = "index.html"; });
+  RMS.session().then(function (s) { if (s) location.href = "pending.html"; });
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -147,7 +147,7 @@
     }
     if (!r.data.session) {
       localStorage.setItem("ironteal-card-pending", "1");
-      statusEl.textContent = "Check your email to confirm the address. The editorial board reviews your application, and your desk opens once you are approved.";
+      statusEl.textContent = "Check your email to confirm the address. Your application is waiting in the editor's office, and the desk opens once it is approved.";
       form.reset();
       Captcha.reset("turnstile");
       return;
@@ -169,7 +169,7 @@
       }
     }
     if (!cardPath) localStorage.setItem("ironteal-card-pending", "1");
-    location.href = "index.html";
+    location.href = "pending.html";
   });
 })();
 </script>
