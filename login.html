@@ -41,24 +41,16 @@
       <div id="turnstile" class="turnstile" hidden></div>
       <button class="btn full" type="submit">Submit</button>
       <p id="login-status" class="status" role="status"></p>
-      <button type="button" class="auth-link" id="forgot">Forgotten your password?</button>
+      <p class="muted" style="text-align:center;margin:.4rem 0 0;font-size:.85rem">Lost your password? Resets are issued by the editor — write to <a href="mailto:kelvinkamauk2@gmail.com">kelvinkamauk2@gmail.com</a>.</p>
     </form>
-
-    <div id="reset-box" class="auth-body" hidden>
-      <p class="muted" style="margin:0">Enter the email your account uses and we'll send a reset link.</p>
-      <label class="auth-field">Email address
-        <input type="email" id="reset-email" autocomplete="email">
-      </label>
-      <div id="turnstile-reset" class="turnstile" hidden></div>
-      <button class="btn full" type="button" id="reset-send">Send reset link</button>
-      <p id="reset-status" class="status" role="status"></p>
-      <button type="button" class="auth-link" id="reset-back">← Back to log in</button>
-    </div>
 
     <div id="newpass-box" class="auth-body" hidden>
       <p class="muted" style="margin:0">Choose a new password for your account.</p>
       <label class="auth-field">New password
         <input type="password" id="newpass" autocomplete="new-password">
+      </label>
+      <label class="auth-field">Confirm new password
+        <input type="password" id="newpass-confirm" autocomplete="new-password">
       </label>
       <button class="btn full" type="button" id="newpass-save">Save new password</button>
       <p id="newpass-status" class="status" role="status"></p>
@@ -87,11 +79,9 @@
   var head = document.getElementById("card-head");
   var loginForm = document.getElementById("login-form");
   var loginStatus = document.getElementById("login-status");
-  var resetBox = document.getElementById("reset-box");
-  var resetEmail = document.getElementById("reset-email");
-  var resetStatus = document.getElementById("reset-status");
   var newpassBox = document.getElementById("newpass-box");
   var newpass = document.getElementById("newpass");
+  var newpassConfirm = document.getElementById("newpass-confirm");
   var newpassStatus = document.getElementById("newpass-status");
 
   if (!sb) {
@@ -136,10 +126,8 @@
 
   function showMode(mode) {
     loginForm.hidden = mode !== "login";
-    resetBox.hidden = mode !== "reset";
     newpassBox.hidden = mode !== "newpass";
-    head.textContent = mode === "reset" ? "Reset password" : mode === "newpass" ? "New password" : "Log in";
-    if (mode === "reset") Captcha.render("turnstile-reset");
+    head.textContent = mode === "newpass" ? "New password" : "Log in";
   }
 
   var pwInput = document.getElementById("login-password");
@@ -216,36 +204,6 @@
   var errDesc = qs.get("error_description") || hashQs.get("error_description");
   if (errDesc) loginStatus.textContent = "Sign-in failed: " + errDesc.slice(0, 200);
 
-  document.getElementById("forgot").addEventListener("click", function () {
-    var typed = loginForm.querySelector('input[name="email"]').value.trim();
-    if (typed && !resetEmail.value) resetEmail.value = typed;
-    showMode("reset");
-    resetEmail.focus();
-  });
-
-  document.getElementById("reset-back").addEventListener("click", function () {
-    showMode("login");
-  });
-
-  document.getElementById("reset-send").addEventListener("click", async function () {
-    var email = resetEmail.value.trim();
-    if (!email) { resetStatus.textContent = "Enter your email address first."; return; }
-    var cap = Captcha.token("turnstile-reset");
-    if (Captcha.enabled() && !cap) {
-      resetStatus.textContent = "Please complete the human check, then try again.";
-      return;
-    }
-    resetStatus.textContent = "Sending…";
-    var r = await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname,
-      captchaToken: cap || undefined
-    });
-    if (r.error) Captcha.reset("turnstile-reset");
-    resetStatus.textContent = r.error
-      ? "Could not send the reset link: " + r.error.message
-      : "Check your inbox — the reset link opens this page.";
-  });
-
   sb.auth.onAuthStateChange(function (event) {
     if (event === "PASSWORD_RECOVERY") showMode("newpass");
   });
@@ -253,6 +211,10 @@
 
   document.getElementById("newpass-save").addEventListener("click", async function () {
     if (newpass.value.length < 6) { newpassStatus.textContent = "Use at least 6 characters."; return; }
+    if (newpass.value !== newpassConfirm.value) {
+      newpassStatus.textContent = "The two passwords do not match.";
+      return;
+    }
     newpassStatus.textContent = "Saving…";
     var r = await sb.auth.updateUser({ password: newpass.value });
     if (r.error) { newpassStatus.textContent = "Could not save the password: " + r.error.message; return; }

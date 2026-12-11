@@ -34,6 +34,9 @@
       <label class="auth-field">Password
         <input type="password" name="password" autocomplete="new-password" minlength="6" required>
       </label>
+      <label class="auth-field">Confirm password
+        <input type="password" name="confirm_password" autocomplete="new-password" minlength="6" required>
+      </label>
       <div id="turnstile" class="turnstile" hidden></div>
       <button class="btn full" type="submit">Create account and subscribe</button>
       <p id="join-status" class="status" role="status"></p>
@@ -106,9 +109,14 @@
     var fd = new FormData(form);
     var email = String(fd.get("email") || "").trim();
     var password = String(fd.get("password") || "");
+    var confirm = String(fd.get("confirm_password") || "");
     var name = String(fd.get("full_name") || "").trim();
     if (!email || password.length < 6) {
       status.textContent = "Enter your name, a valid email and a password of at least 6 characters.";
+      return;
+    }
+    if (password !== confirm) {
+      status.textContent = "The two passwords do not match.";
       return;
     }
     var cap = Captcha.token("turnstile");

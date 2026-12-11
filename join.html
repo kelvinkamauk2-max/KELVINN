@@ -33,6 +33,9 @@
         <input type="password" name="password" autocomplete="new-password" minlength="8" required>
         <span class="muted">At least 8 characters.</span>
       </label>
+      <label>Confirm password
+        <input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+      </label>
       <label>Main beat
         <select name="beat">
           <option>World</option><option>Business</option><option>Technology</option>
@@ -79,17 +82,26 @@
   if (!sb) { RMS.notConfigured(note); form.hidden = true; return; }
   Captcha.render("turnstile");
 
-  RMS.session().then(function (s) { if (s) location.href = "desk.html"; });
+  RMS.session().then(function (s) { if (s) location.href = "index.html"; });
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     statusEl.textContent = "Creating your account…";
     var fd = new FormData(form);
     var email = String(fd.get("email") || "").trim();
+    var password = String(fd.get("password") || "");
     var about = String(fd.get("about") || "").trim();
     var beat = String(fd.get("beat") || "World");
     var pitch = String(fd.get("pitch") || "").trim();
     var portfolio = String(fd.get("portfolio_url") || "").trim();
+    if (password.length < 8) {
+      statusEl.textContent = "Use a password of at least 8 characters.";
+      return;
+    }
+    if (password !== String(fd.get("confirm_password") || "")) {
+      statusEl.textContent = "The two passwords do not match.";
+      return;
+    }
     if (portfolio && !/^https?:\/\//i.test(portfolio)) {
       statusEl.textContent = "The portfolio link must start with https://";
       return;
@@ -114,7 +126,7 @@
     }
     var r = await sb.auth.signUp({
       email: email,
-      password: String(fd.get("password") || ""),
+      password: password,
       options: {
         captchaToken: cap || undefined,
         data: {
