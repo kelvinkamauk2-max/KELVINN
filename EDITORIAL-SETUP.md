@@ -103,9 +103,10 @@ automatically on its first page load. The daily email is a bonus they can
 unsubscribe from at any time.
 
 A **News just in** strip sits under the masthead on the front page, the signup
-page and the newsroom: it shows the newest published headline with its age and
-refreshes from the database every 45 seconds, so a story published by the daily
-run or the schedule appears without anyone reloading the page.
+page and the newsroom: it mixes the newest published story with the day's top
+headlines from around the world, each with its thumbnail, and refreshes from
+the database every 45 seconds, so a story published by the daily run or the
+schedule appears without anyone reloading the page.
 
 Known limit: GitHub Pages is static hosting, so `gate.js` is a browser-side
 lock. It keeps casual visitors out and the database lock keeps story text out,

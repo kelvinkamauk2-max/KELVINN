@@ -18,7 +18,7 @@ var NEWS_URL = "https://raw.githubusercontent.com/kelvinkamauk2-max/KELVINN/main
 var DONATE = {
   // PayPal donate link. Change the business address if your account uses
   // another email, or replace the whole link with https://paypal.me/yourname
-  paypal: "https://www.paypal.com/donate/?business=kelvinkamauk2%40gmail.com&currency_code=USD&item_name=Support%20IronTeal",
+  paypal: "https://www.paypal.com/donate/?business=kelvinkamauke2%40gmail.com&currency_code=USD&item_name=Support%20IronTeal",
   mpesa: {
     name: "kelvin kamau",
     phone: "0740018924",

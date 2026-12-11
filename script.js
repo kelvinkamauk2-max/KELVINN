@@ -187,6 +187,13 @@ function storyBlock(s) {
 
 function newsBlock(s) {
   var art = el("article", "item");
+  var thumb = el(s.link ? "a" : "div", "thumb");
+  if (s.link) { thumb.href = s.link; thumb.target = "_blank"; thumb.rel = "noopener"; }
+  var img = document.createElement("img");
+  img.src = safeUrl(s.cover_url) || thumbFor(s);
+  img.alt = ""; img.width = 1200; img.height = 800; img.loading = "lazy";
+  thumb.appendChild(img);
+  art.appendChild(thumb);
   if (s.category) art.appendChild(el("p", "kicker", s.category));
   var h = el("h3");
   if (s.link) {
