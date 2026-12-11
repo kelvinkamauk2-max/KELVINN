@@ -369,7 +369,8 @@ Traffic numbers without cookies or personal data, using
 `newsroom-console/` (a sibling folder of this site, not published) is a
 staff-only desktop console: table editing for stories, people, subscribers and
 fees, a publish-due button, a subscriber CSV export and a test-email form.
-It runs only on your own computer at `http://127.0.0.1:5000`.
+It runs only on your own computer, on a local address the app prints (usually
+`http://127.0.0.1:8088`; it skips ports another program is using).
 
 1. Create a Python virtual environment and install requirements:
    `cd newsroom-console`, `python -m venv .venv`,
@@ -379,8 +380,10 @@ It runs only on your own computer at `http://127.0.0.1:5000`.
    replace the leading `postgresql://` if your client insists),
    `SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally
    `RESEND_API_KEY` + `NEWSLETTER_FROM` for the test-email form.
-3. Run `.venv/Scripts/python app.py`, then open `http://127.0.0.1:5000` and
-   log in with the admin email and password. The console reads the live schema,
+3. On Windows just double-click `Run-Console.bat`; it sets up the environment,
+   installs the packages and opens the browser. Or run
+   `.venv/Scripts/python app.py` and open the address it prints. The console
+   reads the live schema,
    so it keeps working before and after migrations 7–10; its dashboard lists
    any migrations still to run.
 4. `.env` holds database and API credentials. It is gitignored — never commit
