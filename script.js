@@ -261,8 +261,34 @@ function renderTrends(items) {
   box.hidden = false;
 }
 
-var archiveLoaded = false;
-function loadRecentArchive() {
+function renderTicker(items) {
+  var box = document.getElementById("hero-ticker");
+  var track = document.getElementById("tick-track");
+  if (!box || !track) return;
+  var seen = {}, picked = [];
+  sortItems(items || []).forEach(function (x) {
+    var h = String(x.headline || "").trim();
+    if (!h || seen[h]) return;
+    seen[h] = 1;
+    if (picked.length < 8) picked.push(x);
+  });
+  if (picked.length < 3) return;
+  track.textContent = "";
+  for (var copy = 0; copy < 2; copy++) {
+    var group = el("div", "tick-group");
+    if (copy) group.setAttribute("aria-hidden", "true");
+    picked.forEach(function (x) {
+      var item = el("span", "tick-item", String(x.headline).trim());
+      var outlet = String(x.outlet || "").trim();
+      if (outlet) item.appendChild(el("em", "", outlet));
+      group.appendChild(item);
+    });
+    track.appendChild(group);
+  }
+  box.hidden = false;
+}
+
+var archiveLoaded = false;function loadRecentArchive() {
   if (archiveLoaded || typeof fetch !== "function") return Promise.resolve();
   archiveLoaded = true;
   var base = NEWS_URL.replace(/news\.json$/, "archive/");
@@ -765,6 +791,7 @@ function loadArchive() {
     POOL = all;
     showAll(all, feed !== null);
     renderTrends(all);
+    renderTicker(all);
 
     if (status && sheetItems === null) {
       status.textContent = "Couldn't load the Google Sheet, so only saved stories and daily headlines are shown.";

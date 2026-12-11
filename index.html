@@ -29,12 +29,26 @@
 <a class="skip" href="#work">Skip to my reporting</a>
 
 <header class="masthead">
+  <svg class="globe" viewBox="0 0 900 900" aria-hidden="true" focusable="false">
+    <circle cx="450" cy="450" r="380"/>
+    <circle cx="450" cy="450" r="306" stroke-dasharray="2 11"/>
+    <ellipse cx="450" cy="450" rx="380" ry="132"/>
+    <ellipse cx="450" cy="450" rx="380" ry="262"/>
+    <ellipse cx="450" cy="450" rx="262" ry="380"/>
+    <ellipse cx="450" cy="450" rx="132" ry="380"/>
+    <ellipse cx="450" cy="450" rx="58" ry="380"/>
+    <line x1="70" y1="450" x2="830" y2="450"/>
+  </svg>
   <div class="topbar">
-    <div class="wrap topbar-in"><span id="today"></span><span>Global edition</span><span id="account-links" hidden><a id="login-link" href="#">Log in</a><span id="account-sep"> · </span><a id="signup-link" href="#">Sign up</a></span></div>
+    <div class="wrap topbar-in"><span id="today"></span><span class="edition">Global edition</span><span id="account-links" hidden><a id="login-link" href="#">Log in</a><span id="account-sep"> · </span><a id="signup-link" href="#">Sign up</a></span></div>
   </div>
   <div class="wrap brand">
-    <p class="role">Independent freelance newsroom · Media Council of Kenya accredited</p>
-    <h1 class="wordmark"><img class="logo" src="logo.svg" alt="" width="72" height="72"><span>Iron<span class="word-teal">Teal</span></span></h1>
+    <p class="role"><span>Independent freelance newsroom</span><span class="dot" aria-hidden="true"></span><span>Media Council of Kenya accredited</span></p>
+    <h1 class="wordmark">
+      <span class="mark-badge"><img class="logo" src="logo.svg" alt="" width="112" height="112"></span>
+      <span class="word">Iron<span class="word-teal">Teal</span></span>
+    </h1>
+    <p class="brandline">The world, in focus.</p>
     <p class="lead">Reporting on county government, public health, security, tourism, football, technology, music and the arts, and writing for businesses worldwide.</p>
     <div class="btns">
       <a class="btn" href="#work">Read my reporting</a>
@@ -42,6 +56,15 @@
       <a class="btn alt" href="#subscribe" id="hero-subscribe" hidden>Subscribe</a>
       <a class="btn alt" href="#support" id="hero-donate" hidden>Donate</a>
     </div>
+    <ul class="hero-facts" aria-label="At a glance">
+      <li>Accredited in Kenya</li>
+      <li>Seven beats covered</li>
+      <li>Contributors worldwide</li>
+    </ul>
+  </div>
+  <div class="ticker" id="hero-ticker" hidden aria-label="Latest headlines">
+    <span class="tick-label">Latest</span>
+    <div class="tick-window"><div class="tick-track" id="tick-track"></div></div>
   </div>
   <nav class="mainnav" aria-label="Page sections">
     <div class="wrap">
