@@ -16,7 +16,7 @@
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Your account</span>
     <nav aria-label="Account">
-      <a href="index.html">Members' edition</a>
+      <a href="index.html">Read the news</a>
       <a href="dashboard.html" id="staff-link" style="display:none">Dashboard</a>
       <a href="#" id="logout">Log out</a>
     </nav>
@@ -61,7 +61,7 @@
 </section>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="index.html">Members' edition</a></div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="index.html">Read the news</a></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -82,7 +82,7 @@
     admin: "Editor-in-chief (admin)",
     editor: "Editorial board",
     journalist: "Journalist",
-    reader: "Reader member",
+    reader: "Reader",
     applicant: "Writer applicant"
   };
 
@@ -113,7 +113,7 @@
     if (STAFF[role]) {
       document.getElementById("acc-access").textContent = "Editorial staff — full access";
     } else if (m.data && m.data.status === "active") {
-      document.getElementById("acc-access").textContent = "Free member since " + RMS.todayLabel(m.data.created_at);
+      document.getElementById("acc-access").textContent = "Free reader since " + RMS.todayLabel(m.data.created_at);
     } else {
       document.getElementById("acc-access").textContent = "Active";
     }

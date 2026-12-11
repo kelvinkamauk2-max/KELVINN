@@ -22,9 +22,9 @@
 <main class="auth-main">
   <p id="cfg-note" class="note" hidden></p>
   <div class="auth-card">
-    <div class="auth-card-head">Members' edition</div>
+    <div class="auth-card-head">Read the news free</div>
     <form id="join-form" class="auth-body" novalidate>
-      <p class="muted" style="margin:0">IronTeal is read by members. Create a free account and subscribe to the daily email to unlock every page. The newsroom, editorial desk and admin tools stay private to the editorial board.</p>
+      <p class="muted" style="margin:0">IronTeal is open to everyone — but you need an account to read it. Create a free account and every page unlocks. The newsroom, editorial desk and admin tools stay private to the editorial board.</p>
       <label class="auth-field">Your name
         <input type="text" name="full_name" autocomplete="name" required maxlength="80">
       </label>
@@ -38,13 +38,13 @@
         <input type="password" name="confirm_password" autocomplete="new-password" minlength="6" required>
       </label>
       <div id="turnstile" class="turnstile" hidden></div>
-      <button class="btn full" type="submit">Create account and subscribe</button>
+      <button class="btn full" type="submit">Create my free account</button>
       <p id="join-status" class="status" role="status"></p>
     </form>
   </div>
 
-  <a class="auth-register" href="login.html" id="login-link">Already a member? Log in</a>
-  <p class="auth-note">Free forever. One email a day, unsubscribe in one click. The IronTeal <a href="policies.html">Privacy policy</a> applies. Writing for IronTeal is a separate <a href="join.html">application</a>.</p>
+  <a class="auth-register" href="login.html" id="login-link">Already have an account? Log in</a>
+  <p class="auth-note">The account is free forever. You also get the free daily email — unsubscribe in one click. The IronTeal <a href="policies.html">Privacy policy</a> applies. Writing for IronTeal is a separate <a href="join.html">application</a>.</p>
 </main>
 
 <footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="policies.html#cookies">Cookie preferences</a></div></footer>
@@ -71,21 +71,9 @@
   if (!sb) { RMS.notConfigured(note); form.hidden = true; return; }
   Captcha.render("turnstile");
 
-  sb.auth.getSession().then(async function (r) {
+  sb.auth.getSession().then(function (r) {
     var s = r.data && r.data.session;
-    if (!s) return;
-    var pr = await sb.from("profiles").select("role").eq("id", s.user.id).maybeSingle();
-    var role = pr.data && pr.data.role;
-    if (role === "admin" || role === "editor" || role === "journalist") {
-      location.replace(dest);
-      return;
-    }
-    var m = await sb.from("reader_memberships").select("status").eq("user_id", s.user.id).maybeSingle();
-    location.replace(
-      m.data && m.data.status === "active"
-        ? dest
-        : "subscribe.html?next=" + encodeURIComponent(dest)
-    );
+    if (s) location.replace(dest);
   });
 
   async function subscribe() {

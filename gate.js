@@ -95,9 +95,15 @@
         go("members.html?blocked=1");
         return;
       }
-      if (status !== "active") {
-        go("subscribe.html?next=" + next());
-        return;
+      // An account is all it takes: any signed-in non-staff visitor reads.
+      if (!m.data) {
+        await sb.from("reader_memberships").upsert(
+          { user_id: s.user.id, source: "free" },
+          { onConflict: "user_id", ignoreDuplicates: true }
+        );
+        if (s.user.email) {
+          await sb.from("newsletter_subscribers").insert({ email: s.user.email, source: "member" });
+        }
       }
 
       hideStaffLinks();

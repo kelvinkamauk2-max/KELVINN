@@ -74,4 +74,4 @@ var TESTIMONIALS = [];
 var SOCIAL = { x: "", linkedin: "", facebook: "", instagram: "", youtube: "", tiktok: "" };
 
 // 8) Newsroom accounts. These power the Log in / Sign up links on the site.
-var ACCOUNTS = { login: "login.html", signup: "join.html" };
+var ACCOUNTS = { login: "login.html", signup: "members.html" };

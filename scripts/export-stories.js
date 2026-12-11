@@ -209,7 +209,7 @@ async function main() {
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>\n" : "") +
       '<p class="byline">By <a href="../contributor.html?id=' + s.author_id + '">' + esc(authorName) +
       "</a> · " + dateLabel(s.published_at) + "</p>\n" +
-      '<div class="paywall"><p>This story is part of the IronTeal members\' edition.</p>' +
+      '<div class="paywall"><p>IronTeal is free — create an account to read this story.</p>' +
       '<p><a class="btn" href="../story.html?id=' + encodeURIComponent(s.id) + '">Read the full story</a></p></div>\n' +
       updatesHtml(ups) +
       '<p class="muted" style="margin-top:2rem"><a href="../published.html">← More published stories</a></p>\n' +

@@ -66,15 +66,15 @@ You will end up with:
    `stories.scheduled_at` (publish later) and the `social_posts` queue behind
    the board's Social tab. Without it the Schedule and Social controls show a
    hint instead of failing silently.
-13. Finally `supabase/migration-11-members.sql`. It turns IronTeal into a
-   members-only edition: a new `reader` role, the free `reader_memberships`
-   table, the `login_events` sign-in log, and a locked `stories` table where
-   only active members and editorial staff can read published stories. It also
-   creates `published_briefs` (headline metadata, never body text) so the daily
+13. Finally `supabase/migration-11-members.sql`. It puts IronTeal behind a
+   free account: a new `reader` role, the free `reader_memberships` table, the
+   `login_events` sign-in log, and a locked `stories` table where only signed-in
+   readers and editorial staff can read published stories. It also creates
+   `published_briefs` (headline metadata, never body text) so the daily
    newsletter, thumbnails, social posts and static teaser pages keep working
    with the public key.
 
-### Make the site private (members-only)
+### Put the news behind a free account
 
 After running `migration-11-members.sql`:
 
@@ -85,23 +85,24 @@ After running `migration-11-members.sql`:
 3. Log out, log back in. You land on `dashboard.html` (admin). Open
    **Members** in the dashboard navigation — that is `members-admin.html`.
 4. There you can see every account, every sign-in record, block or unblock a
-   membership, change someone's role, and send a password-reset email on their
-   behalf. Members can also request their own reset with “Forgotten your
+   reader, change someone's role, and send a password-reset email on their
+   behalf. Readers can also request their own reset with “Forgotten your
    password?” on the login page; both routes end on the same screen, where the
-   new password is typed twice. Once signed in, every member has an **Account**
+   new password is typed twice. Once signed in, every reader has an **Account**
    link (top right) to `account.html`, where they see their access details and
    can change their password by entering the current one first.
 
-How access flows for a normal reader: `members.html` (create account) →
-confirm email → log in → free subscription switches on automatically → site
-unlocks. A logged-in account without the subscription is sent to
-`subscribe.html` until they press **Activate free access**.
+How access flows for a reader: `members.html` (create account) → confirm email
+→ log in → the whole site opens. There is no separate subscription step — the
+account itself is the key, and any account that has never visited is unlocked
+automatically on its first page load. The daily email is a bonus they can
+unsubscribe from at any time.
 
 Known limit: GitHub Pages is static hosting, so `gate.js` is a browser-side
 lock. It keeps casual visitors out and the database lock keeps story text out,
 but anyone who downloads a page's raw HTML can read that page's own markup.
 Story bodies are no longer written into static files — `story.html` fetches
-them from Supabase only for signed-in members.
+them from Supabase only for signed-in accounts.
 
 ## 3. Paste your two public settings
 
