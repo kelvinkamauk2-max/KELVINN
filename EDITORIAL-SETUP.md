@@ -90,7 +90,11 @@ After running `migration-11-members.sql`:
    password?” on the login page; both routes end on the same screen, where the
    new password is typed twice. Once signed in, every reader has an **Account**
    link (top right) to `account.html`, where they see their access details and
-   can change their password by entering the current one first.
+   can change their password by entering the current one first. The admin also
+   gets a private **My portfolio** page (`portfolio.html`, linked from the
+   dashboard, the account page and admin shortcuts) that gathers every
+   newsroom tool, the admin's own published stories, reader and sign-in totals,
+   the social queue and the fee ledger — editors and readers never see it.
 
 How access flows for a reader: `members.html` (create account) → confirm email
 → log in → the whole site opens. There is no separate subscription step — the

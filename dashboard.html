@@ -19,6 +19,7 @@
       <a href="newsroom.html">Newsroom</a>
       <a href="board.html">Board</a>
       <a href="desk.html">My desk</a>
+      <a href="portfolio.html" id="portfolio-link" style="display:none">My portfolio</a>
       <a href="members-admin.html" id="members-link" style="display:none">Members</a>
       <a href="#" id="logout">Log out</a>
     </nav>
@@ -382,7 +383,10 @@
       document.getElementById("gate").hidden = false;
       return;
     }
-    if (me.role === "admin") document.getElementById("members-link").style.display = "";
+    if (me.role === "admin") {
+      document.getElementById("members-link").style.display = "";
+      document.getElementById("portfolio-link").style.display = "";
+    }
     var h = new Date().getHours();
     var greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
     var name = (me.full_name || "").split(" ")[0];

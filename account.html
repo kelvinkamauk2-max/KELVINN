@@ -18,6 +18,7 @@
     <nav aria-label="Account">
       <a href="index.html">Read the news</a>
       <a href="dashboard.html" id="staff-link" style="display:none">Dashboard</a>
+      <a href="portfolio.html" id="portfolio-link" style="display:none">My portfolio</a>
       <a href="#" id="logout">Log out</a>
     </nav>
   </div>
@@ -101,6 +102,7 @@
     document.getElementById("acc-name").textContent = prof.full_name || "—";
     var role = prof.role || "reader";
     if (STAFF[role]) document.getElementById("staff-link").style.display = "";
+    if (role === "admin") document.getElementById("portfolio-link").style.display = "";
 
     var m = await sb.from("reader_memberships").select("status,created_at").eq("user_id", me.id).maybeSingle();
     if (m.data && m.data.status === "blocked") {

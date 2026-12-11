@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>My portfolio · admin | IronTeal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .admin-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));margin:1.2rem 0}
+  .kpi{border:1px solid var(--rule);padding:.9rem 1.1rem;background:var(--panel)}
+  .kpi b{display:block;font-size:1.8rem;line-height:1.1}
+  .kpi span{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .kpi small{display:block;margin-top:.2rem;color:var(--muted);font-size:.74rem}
+  .mtable{width:100%;border-collapse:collapse;font-size:.9rem}
+  .mtable th,.mtable td{border-bottom:1px solid var(--rule);padding:.5rem .45rem;text-align:left;vertical-align:top}
+  .mtable th{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .scroll{overflow-x:auto}
+  .who-card{display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0}
+  .who-card img{width:4.2rem;height:4.2rem;border-radius:50%}
+  .who-card p{margin:.15rem 0}
+  .dash-hero .sub{color:#C9D1DB;margin:0 0 1.2rem;max-width:46rem}
+  .dash-hero .muted{color:#9BB7B3}
+  .dash-hero .who-card a{color:#5EEAD4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Portfolio · admin only</span>
+    <nav aria-label="Portfolio">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="board.html">Board</a>
+      <a href="members-admin.html">Members</a>
+      <a href="admin.html">Admin</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <p id="cfg-note" class="note" hidden></p>
+    <div id="deny" class="note" hidden>This portfolio is for the admin account only. <a href="dashboard.html">Go to the command centre instead</a>.</div>
+
+    <div id="page" hidden>
+      <div class="dash-hero">
+        <p class="kicker">Editor-in-chief · private portfolio</p>
+        <h1 id="name">My portfolio</h1>
+        <p id="bio" class="sub">Everything I write, publish and run on IronTeal, in one place.</p>
+        <div class="who-card">
+          <img src="logo-bird.svg" alt="">
+          <div>
+            <p><strong id="beat-line">Independent freelance journalist</strong></p>
+            <p class="muted" id="contact-line"></p>
+          </div>
+        </div>
+        <div class="btns">
+          <a class="btn" href="index.html">Public portfolio</a>
+          <a class="btn alt" href="desk.html">Write a story</a>
+          <a class="btn alt" href="newsroom.html">Newsroom</a>
+          <button class="btn alt" type="button" id="refresh">Refresh</button>
+        </div>
+      </div>
+
+      <div class="admin-grid" id="kpis" aria-label="My totals"></div>
+
+      <div class="dash-grid">
+        <div>
+          <div class="dash-block">
+            <h2>My published stories <span id="mine-count"></span></h2>
+            <div id="mine-list"></div>
+          </div>
+
+          <div class="dash-block">
+            <h2>Recent sign-ins <span><a href="members-admin.html">All accounts</a></span></h2>
+            <div class="scroll"><table class="mtable" id="signins"></table></div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="dash-block">
+            <h2>Social queue <span><a href="board.html">Open</a></span></h2>
+            <div id="social-list"></div>
+          </div>
+
+          <div class="dash-block">
+            <h2>Fees and payouts <span><a href="board.html">Ledger</a></span></h2>
+            <div id="fees-list"></div>
+          </div>
+        </aside>
+      </div>
+
+      <h2>Everything on IronTeal</h2>
+      <p class="sub">Every page and tool I run, with what it is for.</p>
+      <div class="dash-actions">
+        <a class="dash-action" href="index.html"><b>Public portfolio</b><span>My reporting, archive, beats, services and contact</span></a>
+        <a class="dash-action" href="newsroom.html"><b>Newsroom</b><span>Today's headlines from the global desk</span></a>
+        <a class="dash-action" href="published.html"><b>Published stories</b><span>Every IronTeal story, as readers see it</span></a>
+        <a class="dash-action" href="desk.html"><b>My desk</b><span>Draft, edit and submit a story</span></a>
+        <a class="dash-action" href="board.html"><b>Editorial board</b><span>Review queue, publishing, fees and the social queue</span></a>
+        <a class="dash-action" href="dashboard.html"><b>Command centre</b><span>Pipeline, rhythm and coverage by beat</span></a>
+        <a class="dash-action" href="members-admin.html"><b>Members and sign-ins</b><span>Every account, block or unblock, reset a password</span></a>
+        <a class="dash-action" href="admin.html"><b>Admin shortcuts</b><span>Daily-update status and the tools I use</span></a>
+        <a class="dash-action" href="newsletter/index.html"><b>Newsletter archive</b><span>Every daily edition, as emailed</span></a>
+        <a class="dash-action" href="account.html"><b>My account</b><span>Email, access details and password change</span></a>
+        <a class="dash-action" href="policies.html"><b>Policies</b><span>Privacy, corrections and terms</span></a>
+        <a class="dash-action" href="join.html"><b>Contributor programme</b><span>What writers see when they apply</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">Private admin page · never linked from the members' site</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-staff="1"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var cfg = document.getElementById("cfg-note");
+  if (!sb) { RMS.notConfigured(cfg); return; }
+
+  var me = null;
+
+  function esc(s) { return RMS.esc(s); }
+  function when(iso) {
+    if (!iso) return "";
+    return RMS.todayLabel(iso) + " · " +
+      new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  function money(cents) { return "USD " + (cents / 100).toFixed(2); }
+  function kpi(n, label, note) {
+    return '<div class="kpi"><b>' + esc(n) + "</b><span>" + esc(label) + "</span><small>" + esc(note) + "</small></div>";
+  }
+
+  async function loadStories() {
+    var richCols = "id,title,category,status,author_id,author_name,published_at,updated_at,scheduled_at,fee_cents,fee_paid";
+    var r = await sb.from("stories").select(richCols).order("updated_at", { ascending: false }).limit(500);
+    if (!r.error) return { rows: r.data || [], ledger: true };
+    r = await sb.from("stories")
+      .select("id,title,category,status,author_id,author_name,published_at,updated_at")
+      .order("updated_at", { ascending: false })
+      .limit(500);
+    if (!r.error) return { rows: r.data || [], ledger: false };
+    return { rows: [], ledger: false, error: r.error };
+  }
+
+  function summary(rows) {
+    var published = rows.filter(function (x) { return x.status === "published"; });
+    var submitted = rows.filter(function (x) { return x.status === "submitted"; });
+    var scheduled = rows.filter(function (x) { return x.status === "approved" && x.scheduled_at; });
+    var mine = published.filter(function (x) { return x.author_id === me.id; })
+      .sort(function (a, b) { return new Date(b.published_at || b.updated_at) - new Date(a.published_at || a.updated_at); });
+    var due = 0, collected = 0;
+    rows.forEach(function (x) {
+      var fee = x.fee_cents || 0;
+      if (!fee) return;
+      if (x.fee_paid) collected += fee;
+      else if (x.status === "approved" || x.status === "published") due += fee;
+    });
+    return { published: published.length, submitted: submitted.length, scheduled: scheduled.length, mine: mine, due: due, collected: collected };
+  }
+
+  function renderMine(mine) {
+    document.getElementById("mine-count").textContent = mine.length + (mine.length === 1 ? " story" : " stories");
+    document.getElementById("mine-list").innerHTML = mine.length
+      ? mine.slice(0, 10).map(function (x) {
+          return '<div class="dash-item"><span class="dash-meta">' + esc(x.category) + " · " +
+            RMS.todayLabel(x.published_at || x.updated_at) + "</span>" +
+            '<h4><a href="story.html?id=' + esc(x.id) + '">' + esc(x.title) + "</a></h4></div>";
+        }).join("") +
+        '<p class="dash-meta" style="margin-top:.8rem"><a href="published.html">All published stories →</a></p>'
+      : '<p class="dash-empty">Nothing under my byline yet. <a href="desk.html">Write the first story</a>.</p>';
+  }
+
+  async function readerKpis() {
+    var out = [];
+
+    var m = await sb.from("reader_memberships").select("user_id,status");
+    if (!m.error) {
+      var rows = m.data || [];
+      var active = rows.filter(function (x) { return x.status === "active"; }).length;
+      out.push(kpi(rows.length, "Reader accounts", active + " active"));
+    } else {
+      out.push(kpi("—", "Reader accounts", "could not load"));
+    }
+
+    var ev = await sb.from("login_events").select("user_id,page,created_at").order("created_at", { ascending: false }).limit(500);
+    var events = ev.error ? [] : (ev.data || []);
+    var week = events.filter(function (e) { return Date.parse(e.created_at) >= Date.now() - 7 * 86400000; }).length;
+    out.push(kpi(events.length ? week : "—", "Sign-ins, 7 days", events.length ? "newest 500 kept" : "no log yet"));
+
+    if (events.length) {
+      var pm = await sb.from("profiles").select("id,email").limit(500);
+      var emails = {};
+      if (!pm.error) (pm.data || []).forEach(function (p) { emails[p.id] = p.email || ""; });
+      document.getElementById("signins").innerHTML =
+        "<thead><tr><th>Who</th><th>Page</th><th>When</th></tr></thead><tbody>" +
+        events.slice(0, 6).map(function (e) {
+          return "<tr><td>" + esc(emails[e.user_id] || "member") + "</td><td>" + esc(e.page || "/") +
+            "</td><td>" + esc(when(e.created_at)) + "</td></tr>";
+        }).join("") + "</tbody>";
+    } else {
+      document.getElementById("signins").innerHTML = '<tbody><tr><td class="muted">No sign-ins recorded yet.</td></tr></tbody>';
+    }
+
+    var sq = await sb.from("social_posts").select("id", { count: "exact", head: true }).eq("status", "queued");
+    out.push(kpi(sq.error ? "—" : (sq.count || 0), "Social queued", sq.error ? "queue not set up" : "sends automatically"));
+
+    var soc = await sb.from("social_posts")
+      .select("channel,status,body,scheduled_at,sent_at")
+      .order("scheduled_at", { ascending: false })
+      .limit(4);
+    document.getElementById("social-list").innerHTML = (!soc.error && soc.data && soc.data.length)
+      ? soc.data.map(function (p) {
+          var text = String(p.body || "").replace(/\s+/g, " ").slice(0, 90);
+          return '<div class="dash-item"><span class="dash-meta">' + esc(p.channel) + " · " + esc(p.status) +
+            " · " + (p.status === "sent" ? "sent " + RMS.todayLabel(p.sent_at) : "due " + RMS.todayLabel(p.scheduled_at)) + "</span>" +
+            "<h4>" + esc(text) + (text.length >= 90 ? "…" : "") + "</h4></div>";
+        }).join("")
+      : '<p class="dash-empty">' + (soc.error ? "The social queue needs migration 10." : "Nothing queued right now.") + "</p>";
+
+    return out;
+  }
+
+  function renderFees(due, collected, ledger) {
+    document.getElementById("fees-list").innerHTML = ledger
+      ? '<div class="dash-item"><span class="dash-meta">Contributor fees</span>' +
+        "<h4>" + esc(money(due)) + " outstanding · " + esc(money(collected)) + " collected</h4></div>"
+      : '<p class="dash-empty">The fee ledger needs migration 9. <a href="board.html">Open the board</a>.</p>';
+  }
+
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+  document.getElementById("refresh").addEventListener("click", function () { location.reload(); });
+
+  (async function () {
+    var s = await RMS.requireUser();
+    if (!s) return;
+    var prof = await RMS.profile(s.user.id);
+    if (!prof || prof.role !== "admin") {
+      document.getElementById("deny").hidden = false;
+      return;
+    }
+    me = s.user;
+    document.getElementById("page").hidden = false;
+    document.title = (prof.full_name || "My portfolio") + " | IronTeal";
+
+    document.getElementById("name").textContent = prof.full_name ? prof.full_name : "My portfolio";
+    if (prof.about) document.getElementById("bio").textContent = prof.about;
+    if (prof.beat) document.getElementById("beat-line").textContent = prof.beat + " · Editor-in-chief";
+    var mail = prof.email || s.user.email;
+    document.getElementById("contact-line").innerHTML =
+      "Admin account" + (mail ? ' · <a href="mailto:' + esc(mail) + '">' + esc(mail) + "</a>" : "") +
+      ' · <a href="account.html">Account settings</a>';
+
+    var res = await loadStories();
+    if (res.error) {
+      document.getElementById("mine-list").innerHTML = '<p class="dash-empty">Could not load stories: ' + esc(res.error.message) + "</p>";
+    }
+    var sum = summary(res.rows);
+    renderMine(sum.mine);
+
+    var kpis = [
+      kpi(sum.published, "Published", "all time"),
+      kpi(sum.submitted, "In review", sum.submitted ? "waiting on a decision" : "queue clear"),
+      kpi(sum.scheduled, "Scheduled", "approved, going live later"),
+      kpi(sum.mine.length, "Under my byline", "published stories")
+    ].concat(await readerKpis());
+
+    if (res.ledger) kpis.push(kpi(money(sum.due), "Fees due", sum.collected ? money(sum.collected) + " collected" : "none collected yet"));
+    else kpis.push(kpi("—", "Fees due", "needs migration 9"));
+    renderFees(sum.due, sum.collected, res.ledger);
+
+    document.getElementById("kpis").innerHTML = kpis.join("");
+  })();
+})();
+</script>
+<script src="consent.js" defer></script>
+</body>
+</html>
