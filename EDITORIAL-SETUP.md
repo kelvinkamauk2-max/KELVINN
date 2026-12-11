@@ -88,7 +88,9 @@ After running `migration-11-members.sql`:
    membership, change someone's role, and send a password-reset email on their
    behalf. Members can also request their own reset with “Forgotten your
    password?” on the login page; both routes end on the same screen, where the
-   new password is typed twice.
+   new password is typed twice. Once signed in, every member has an **Account**
+   link (top right) to `account.html`, where they see their access details and
+   can change their password by entering the current one first.
 
 How access flows for a normal reader: `members.html` (create account) →
 confirm email → log in → free subscription switches on automatically → site
