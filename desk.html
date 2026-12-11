@@ -33,7 +33,7 @@
     <div id="applicant-box" hidden>
       <div class="note">
         <p><strong>Your application is with the editorial board.</strong></p>
-        <p>You can log in anytime. When the board approves your account, this page turns into your writing desk and you can submit stories for review. Approved contributors earn USD 25 for every published story — see the <a href="write.html">contributor program</a>.</p>
+        <p>You can log in anytime. When the board approves your account, this page turns into your writing desk and you can submit stories for review. Accredited contributors pay a USD 25 publishing fee per story — see the <a href="write.html">contributor program</a>.</p>
       </div>
       <div class="note">
         <p><strong>Press card verification.</strong> Applicants must upload a current press card, or an accreditation card or letter from a media governing body in their country. The board checks it before approving writing access.</p>
@@ -76,14 +76,14 @@
         <p id="form-status" class="status" role="status"></p>
       </form>
 
-      <div id="earnings" class="earnings" hidden>
+      <div id="fees" class="earnings" hidden>
         <div class="earn-grid">
-          <div><strong id="earn-published">0</strong><span>stories published</span></div>
-          <div><strong id="earn-due">$0</strong><span>earned so far</span></div>
-          <div><strong id="earn-paid">$0</strong><span>paid to you</span></div>
-          <div><strong id="earn-balance">$0</strong><span>pending payout</span></div>
+          <div><strong>USD 25</strong><span>publishing fee per story</span></div>
+          <div><strong id="fee-published">0</strong><span>stories published</span></div>
+          <div><strong id="fee-paid">$0</strong><span>fees paid</span></div>
+          <div><strong id="fee-outstanding">$0</strong><span>fees due</span></div>
         </div>
-        <p class="muted" style="margin:.9rem 0 0;font-size:.85rem">USD 25 per published story · balances are settled monthly by the editorial board.</p>
+        <p class="muted" style="margin:.9rem 0 0;font-size:.85rem">Pay the editorial board by M-Pesa or PayPal when a story is approved. The board marks the fee received and publishes the story.</p>
       </div>
 
       <h2>My stories</h2>
@@ -192,27 +192,51 @@
     cardStatusText(path);
   });
 
-  async function loadEarnings() {
-    var st = await sb.from("stories").select("fee_cents").eq("author_id", userId).eq("status", "published");
-    var po = await sb.from("payouts").select("amount_cents").eq("author_id", userId);
-    if (st.error || po.error) return;
-    var due = (st.data || []).reduce(function (a, x) { return a + (x.fee_cents || 0); }, 0);
-    var paid = (po.data || []).reduce(function (a, x) { return a + (x.amount_cents || 0); }, 0);
-    document.getElementById("earn-published").textContent = (st.data || []).length;
-    document.getElementById("earn-due").textContent = usd(due);
-    document.getElementById("earn-paid").textContent = usd(paid);
-    document.getElementById("earn-balance").textContent = usd(Math.max(due - paid, 0));
-    document.getElementById("earnings").hidden = false;
+  async function loadFees() {
+    var r = await sb.from("stories")
+      .select("status,fee_cents,fee_paid")
+      .eq("author_id", userId)
+      .in("status", ["approved", "published"]);
+    if (r.error) {
+      r = await sb.from("stories")
+        .select("status,fee_cents")
+        .eq("author_id", userId)
+        .in("status", ["approved", "published"]);
+      if (r.error) return;
+    }
+    var published = 0, due = 0, paid = 0;
+    (r.data || []).forEach(function (x) {
+      var fee = x.fee_cents || 0;
+      due += fee;
+      if (x.status === "published") published += 1;
+      if (x.fee_paid) paid += fee;
+    });
+    document.getElementById("fee-published").textContent = published;
+    document.getElementById("fee-paid").textContent = usd(paid);
+    document.getElementById("fee-outstanding").textContent = usd(Math.max(due - paid, 0));
+    document.getElementById("fees").hidden = false;
   }
 
   async function loadStories() {
     var r = await sb.from("stories")
-      .select("id,title,dek,category,status,editor_note,updated_at,published_at,cover_url")
+      .select("id,title,dek,category,status,editor_note,updated_at,published_at,cover_url,fee_cents,fee_paid")
       .eq("author_id", userId)
       .order("updated_at", { ascending: false });
+    if (r.error && /fee_/.test(r.error.message)) {
+      r = await sb.from("stories")
+        .select("id,title,dek,category,status,editor_note,updated_at,published_at,cover_url")
+        .eq("author_id", userId)
+        .order("updated_at", { ascending: false });
+    }
     if (r.error) { listEl.innerHTML = '<p class="muted">Could not load stories: ' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { listEl.innerHTML = '<p class="muted">Nothing yet. Your drafts and submissions appear here.</p>'; return; }
     listEl.innerHTML = r.data.map(function (x) {
+      var feeTag = "";
+      if (x.fee_paid !== undefined && (x.status === "approved" || x.status === "published")) {
+        feeTag = x.fee_paid
+          ? ' · <span class="fee-ok">fee paid</span>'
+          : ' · <span class="fee-due">fee ' + usd(x.fee_cents || 0) + " due</span>";
+      }
       var actions = "";
       if (x.status === "draft" || x.status === "returned") {
         actions += ' <button class="btn alt" data-edit="' + x.id + '">Edit</button>';
@@ -226,7 +250,7 @@
         ? '<p class="note"><strong>Editor note:</strong> ' + esc(x.editor_note) + "</p>" : "";
       return '<div class="storycard">' +
         (x.cover_url ? '<img class="thumb" src="' + esc(x.cover_url) + '" alt="">' : "") +
-        '<span class="badge">' + esc(x.status) + "</span> <span class=\"muted\">" + esc(x.category) + " · " + RMS.todayLabel(x.updated_at) + "</span>" +
+        '<span class="badge">' + esc(x.status) + "</span> <span class=\"muted\">" + esc(x.category) + " · " + RMS.todayLabel(x.updated_at) + feeTag + "</span>" +
         "<h3>" + esc(x.title) + "</h3>" +
         (x.dek ? "<p class=\"muted\">" + esc(x.dek) + "</p>" : "") +
         note +
@@ -257,7 +281,7 @@
     resetForm();
     statusEl.textContent = message;
     loadStories();
-    loadEarnings();
+    loadFees();
   }
 
   form.addEventListener("submit", function (e) {
@@ -314,7 +338,7 @@
     if (prof && (prof.role === "journalist" || prof.role === "editor" || prof.role === "admin")) {
       document.getElementById("writer-box").hidden = false;
       loadStories();
-      loadEarnings();
+      loadFees();
     } else {
       document.getElementById("applicant-box").hidden = false;
       cardStatusText((prof && prof.press_card_path) || "");

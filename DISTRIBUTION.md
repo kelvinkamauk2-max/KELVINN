@@ -14,12 +14,12 @@ channels stall or you have 2–3 published contributors to show.
 | Channel | Where | How |
 |---|---|---|
 | IJNet (ICFJ) | https://ijnet.org/en/pitch-to-ijnet (Pitch to IJNet link in the site header) | Pitch the program as a short story/opportunity. Their pages sometimes return errors — retry later or use the contact route on ijnet.org |
-| GIJN jobs board | https://gijn.org/jobs/ — email **jobs@gijn.org** | Free listing. Their board leans investigative/training — lead with the beats and that it is a paid freelance opportunity |
+| GIJN jobs board | https://gijn.org/jobs/ — email **jobs@gijn.org** | Free listing. Their board leans investigative/training — lead with the beats and that it is a publishing opportunity for accredited journalists |
 | Reddit | r/journalism and r/freelanceWriters weekly jobs threads | Read each sub's self-promotion rules before posting; use the weekly thread, not a new post |
 | Facebook | Groups "Freelance Journalists", "Journalism Jobs"; message the GIJN Africa page | Post the listing; ask admins if cross-posting is allowed |
 | Aggregators | i79media.com and opportunitiesforafricans.com (use their contact form) | Ask to be included in their next journalism-opportunities roundup |
 
-## 2. Paid boards (later — check price at checkout before paying)
+## 2. Paid boards (only if free channels stall)
 
 | Channel | Where | How |
 |---|---|---|
@@ -32,66 +32,61 @@ channels stall or you have 2–3 published contributors to show.
 
 ### 25-word version (tweets, group posts)
 
-> IronTeal is open to freelance journalists worldwide. USD 25 per published
-> story, your byline, your copyright. Free to apply:
-> https://kelvinkamauk2-max.github.io/KELVINN/write.html
+> IronTeal is open to accredited journalists worldwide. Publish under your
+> byline, keep copyright, get a public author page. Flat USD 25 fee per accepted
+> story: https://kelvinkamauk2-max.github.io/KELVINN/write.html
 
 ### 60-word listing version (boards, roundups)
 
-> Paid freelance contributor opportunity — IronTeal, a global newsroom.
-> We commission reported stories in World, Business, Technology, Football,
-> Music and Arts. Every published story pays USD 25 flat; writers keep
-> copyright and get a byline plus a public author page with their archive.
-> Free to apply, editorial decisions within days. Details and application:
+> Publishing opportunity for accredited journalists — IronTeal, a global
+> newsroom. We commission reported stories in World, Business, Technology,
+> Football, Health, Music and Arts. Contributors keep copyright and get a byline
+> plus a public author page with their archive. Applications are free; a flat
+> USD 25 publishing fee applies per accepted story. Details:
 > https://kelvinkamauk2-max.github.io/KELVINN/write.html — kelvinkamauk2@gmail.com
 
 ### Email to jobs@gijn.org
 
-Subject: Free listing request — paid freelance contributor program (global)
+Subject: Free listing request — publishing opportunity for accredited journalists (global)
 
 > Hello,
 >
 > Please consider this free listing for the GIJN jobs board.
 >
 > IronTeal (https://kelvinkamauk2-max.github.io/KELVINN/) is inviting
-> freelance journalists worldwide to pitch reported stories in World,
-> Business, Technology, Football, Music and Arts.
+> accredited journalists worldwide to pitch reported stories in World,
+> Business, Technology, Football, Health, Music and Arts.
 >
-> - Fee: USD 25 for every published story, paid monthly.
-> - Writers keep copyright and receive a byline plus a public author page.
+> - Publishing fee: USD 25 per story the editorial board accepts (M-Pesa or PayPal).
+> - Contributors keep copyright and receive a byline plus a public author page.
 > - Free to apply; editorial decisions within days.
 >
 > Full details: https://kelvinkamauk2-max.github.io/KELVINN/write.html
 > Contact: kelvinkamauk2@gmail.com
->
-> Thank you,
-> Kelvin Kamau — IronTeal
 
-### IJNet pitch (Pitch to IJNet form / email)
-
-Subject: Pitch — a small newsroom paying freelancers per published story
+### IJNet pitch
 
 > IJNet editors,
 >
-> I run IronTeal, a small independent newsroom that pays freelance
-> journalists USD 25 for every published story, with bylines retained and a
-> public author page for each writer. Applications are free and open
-> worldwide.
+> I run IronTeal, a small independent newsroom that publishes reporting from
+> accredited journalists worldwide, with bylines retained and a public author
+> page for each writer. Applications are free and open worldwide; publishing an
+> accepted story carries a flat USD 25 fee.
 >
 > I'd like to suggest it for IJNet's opportunities coverage (or a short
-> first-person piece on running a pay-per-published-story model as an
-> independent outlet). Happy to provide any details or an interview.
+> write-up about new publishing platforms for freelancers).
 >
-> https://kelvinkamauk2-max.github.io/KELVINN/write.html
+> Details: https://kelvinkamauk2-max.github.io/KELVINN/write.html
+> [Your name]
 > kelvinkamauk2@gmail.com
 
 ### LinkedIn post
 
-> I'm opening IronTeal's contributor program to journalists worldwide.
-> Pitch a reported story in World, Business, Technology, Football, Music or
-> Arts. If the editorial board publishes it, you're paid USD 25 flat, you
-> keep the copyright, and you get a public author page with your archive.
-> Applying is free and decisions come within days.
+> I'm opening IronTeal's contributor program to accredited journalists
+> worldwide. Pitch a reported story in World, Business, Technology, Football,
+> Health, Music or Arts. If the editorial board accepts it, you keep the
+> copyright, get a byline and a public author page with your archive, and pay a
+> flat USD 25 publishing fee. Applying is free and decisions come within days.
 > Details: https://kelvinkamauk2-max.github.io/KELVINN/write.html
 
 ## 4. One-week schedule
@@ -119,8 +114,8 @@ Subject: Pitch — a small newsroom paying freelancers per published story
 ## Rules that keep listings from being removed
 
 - One link, one email, one rate — boards reject listings that look vague.
-- Call it "paid freelance contributor opportunity", not "job", where the
-  board allows that wording.
+- Describe it as a "publishing opportunity for accredited journalists", never
+  as a paid job or commission.
 - Never cross-post the same text in the same group twice within a month.
 - Reply to every applicant within 72 hours; the board page already gives you
   the approve/return tools.

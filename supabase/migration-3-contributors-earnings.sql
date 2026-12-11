@@ -1,5 +1,7 @@
 -- Migration 3: contributor applications and the earnings ledger.
 -- Run once in Supabase -> SQL Editor -> New query -> Run, after migration 2.
+-- Note: migration 9 replaces the writer-payout model with publishing fees paid
+-- to IronTeal; the payouts table is kept only for history.
 
 -- ---------------------------------------------------------------- applications
 alter table public.profiles add column if not exists beat text not null default '';

@@ -36,7 +36,7 @@
         <button class="btn" id="tab-queue" type="button">Review queue</button>
         <button class="btn alt" id="tab-people" type="button">People</button>
         <button class="btn alt" id="tab-published" type="button">Published</button>
-        <button class="btn alt" id="tab-earnings" type="button">Earnings</button>
+        <button class="btn alt" id="tab-fees" type="button">Fees</button>
       </div>
       <p id="board-status" class="status" role="status"></p>
 
@@ -57,14 +57,15 @@
         <div id="published-list" class="storylist"></div>
       </div>
 
-      <div id="pane-earnings" hidden>
-        <h2>Earnings</h2>
-        <p class="muted">Every published story earns its writer USD 25. Record a payment
-          when you settle a balance — writers see the same numbers in their desk.</p>
-        <p id="earnings-summary" class="status" role="status"></p>
-        <div id="earnings-list" class="storylist"></div>
-        <h2>Recent payments</h2>
-        <div id="payments-list" class="storylist"></div>
+      <div id="pane-fees" hidden>
+        <h2>Publishing fees</h2>
+        <p class="muted">Accredited contributors pay USD 25 per published story. Record the
+          fee when it arrives (M-Pesa, PayPal or bank transfer) — the story is marked paid
+          and the writer sees the same status in their desk.</p>
+        <p id="fees-summary" class="status" role="status"></p>
+        <div id="fees-list" class="storylist"></div>
+        <h2>Recent receipts</h2>
+        <div id="receipts-list" class="storylist"></div>
       </div>
     </div>
   </div>
@@ -87,9 +88,9 @@
   var queueEl = document.getElementById("queue-list");
   var peopleEl = document.getElementById("people-list");
   var publishedEl = document.getElementById("published-list");
-  var earningsEl = document.getElementById("earnings-list");
-  var paymentsEl = document.getElementById("payments-list");
-  var earningsSummaryEl = document.getElementById("earnings-summary");
+  var feesEl = document.getElementById("fees-list");
+  var receiptsEl = document.getElementById("receipts-list");
+  var feesSummaryEl = document.getElementById("fees-summary");
 
   function esc(s) { return RMS.esc(s); }
   function bodyHtml(text) {
@@ -107,14 +108,14 @@
   }
 
   function relabel(active) {
-    var names = { queue: "tab-queue", people: "tab-people", published: "tab-published", earnings: "tab-earnings" };
+    var names = { queue: "tab-queue", people: "tab-people", published: "tab-published", fees: "tab-fees" };
     Object.keys(names).forEach(function (k) {
       document.getElementById(names[k]).className = "btn" + (k === active ? "" : " alt");
     });
   }
 
   function show(pane) {
-    ["queue", "people", "published", "earnings"].forEach(function (p) {
+    ["queue", "people", "published", "fees"].forEach(function (p) {
       document.getElementById("pane-" + p).hidden = p !== pane;
     });
   }
@@ -122,13 +123,19 @@
   document.getElementById("tab-queue").addEventListener("click", function () { relabel("queue"); show("queue"); loadQueue(); });
   document.getElementById("tab-people").addEventListener("click", function () { relabel("people"); show("people"); loadPeople(); });
   document.getElementById("tab-published").addEventListener("click", function () { relabel("published"); show("published"); loadPublished(); });
-  document.getElementById("tab-earnings").addEventListener("click", function () { relabel("earnings"); show("earnings"); loadEarnings(); });
+  document.getElementById("tab-fees").addEventListener("click", function () { relabel("fees"); show("fees"); loadFees(); });
 
   async function loadQueue() {
     var r = await sb.from("stories")
-      .select("id,title,dek,author_name,category,status,editor_note,updated_at,body,cover_url")
+      .select("id,title,dek,author_id,author_name,category,status,editor_note,updated_at,body,cover_url,fee_cents,fee_paid")
       .in("status", ["submitted", "approved"])
       .order("updated_at", { ascending: true });
+    if (r.error && /fee_paid/.test(r.error.message)) {
+      r = await sb.from("stories")
+        .select("id,title,dek,author_id,author_name,category,status,editor_note,updated_at,body,cover_url,fee_cents")
+        .in("status", ["submitted", "approved"])
+        .order("updated_at", { ascending: true });
+    }
     if (r.error) { queueEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { queueEl.innerHTML = '<p class="muted">Nothing waiting. The queue is clear.</p>'; return; }
     queueEl.innerHTML = r.data.map(function (x) {
@@ -145,6 +152,10 @@
         "</p>" +
         '<p class="muted"><label><input type="checkbox" data-sponsor-check="' + x.id + '"> Paid placement (prints a Sponsored label)</label></p>' +
         '<input type="text" data-sponsor-name="' + x.id + '" placeholder="Sponsor name (optional)" maxlength="120" hidden style="max-width:22rem">' +
+        '<p class="muted"><label><input type="checkbox" data-fee-check="' + x.id + '" data-fee-paid="' + (x.fee_paid ? "1" : "0") +
+        '"' + (x.fee_paid ? " checked disabled" : "") + '> Publishing fee received (' + usdCents(x.fee_cents || 0) +
+        (x.fee_paid ? ", already recorded" : "") + ')</label> ' +
+        (x.fee_paid ? "" : '<select data-fee-method="' + x.id + '" hidden><option>M-Pesa</option><option>PayPal</option><option>Bank transfer</option><option>Other</option></select>') + "</p>" +
         "</div>";
     }).join("");
   }
@@ -199,17 +210,30 @@
   }
 
   async function loadPublished() {
-    var cols = "id,title,author_name,category,published_at,cover_url,sponsored,sponsor_name";
+    var cols = "id,title,author_name,category,published_at,cover_url,sponsored,sponsor_name,fee_cents,fee_paid,fee_method";
     var r = await sb.from("stories")
       .select(cols)
       .eq("status", "published")
       .order("published_at", { ascending: false });
     if (r.error && /sponsored/.test(r.error.message)) {
-      cols = "id,title,author_name,category,published_at,cover_url";
+      cols = "id,title,author_name,category,published_at,cover_url,fee_cents,fee_paid,fee_method";
       r = await sb.from("stories")
         .select(cols)
         .eq("status", "published")
         .order("published_at", { ascending: false });
+    }
+    if (r.error && /fee_/.test(r.error.message)) {
+      cols = "id,title,author_name,category,published_at,cover_url,sponsored,sponsor_name";
+      r = await sb.from("stories")
+        .select(cols)
+        .eq("status", "published")
+        .order("published_at", { ascending: false });
+      if (r.error && /sponsored/.test(r.error.message)) {
+        r = await sb.from("stories")
+          .select("id,title,author_name,category,published_at,cover_url")
+          .eq("status", "published")
+          .order("published_at", { ascending: false });
+      }
     }
     if (r.error) { publishedEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { publishedEl.innerHTML = '<p class="muted">No published stories yet.</p>'; return; }
@@ -226,22 +250,36 @@
         (byStory[u.story_id] = byStory[u.story_id] || []).push(u);
       });
     }
+    var feesMissing = r.data.length && r.data[0].fee_paid === undefined;
     publishedEl.innerHTML =
       (notesMissing ? '<p class="note">Correction notes need supabase/migration-8-corrections.sql. Run it once in the SQL Editor.</p>' : "") +
+      (feesMissing ? '<p class="note">Publishing fees need supabase/migration-9-publishing-fees.sql. Run it once in the SQL Editor.</p>' : "") +
       r.data.map(function (x) {
       var pageUrl = location.href.replace(/board\.html.*$/, "") + "story.html?id=" + x.id;
       var shareText = encodeURIComponent(x.title + " — IronTeal");
       var shareUrl = encodeURIComponent(pageUrl);
       var notes = byStory[x.id] || [];
       var latest = notes[0];
+      var feeChip = "";
+      var feeAction = "";
+      if (x.fee_paid !== undefined) {
+        if (x.fee_paid) {
+          feeChip = ' <span class="badge">Fee paid' + (x.fee_method && x.fee_method !== "Legacy" ? " · " + esc(x.fee_method) : "") + "</span>";
+        } else if ((x.fee_cents || 0) > 0) {
+          feeChip = ' <span class="fee-due">Fee ' + usdCents(x.fee_cents) + " outstanding</span>";
+          feeAction = '<button class="btn" data-record-fee="' + x.id + '">Record fee received</button> ';
+        }
+      }
       return '<div class="storycard">' + badge("published") +
         (x.sponsored ? ' <span class="sponsor-label">Sponsored' + (x.sponsor_name ? " · " + esc(x.sponsor_name) : "") + "</span>" : "") +
+        feeChip +
         ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.published_at) + "</span>" +
         '<h3><a href="story.html?id=' + x.id + '">' + esc(x.title) + "</a></h3>" +
         (latest ? '<p class="note"><strong>' + kindLabel(latest.kind) + " · " + RMS.todayLabel(latest.created_at) + "</strong> — " + esc(latest.note) +
           (notes.length > 1 ? ' <span class="muted">(' + notes.length + " notes)</span>" : "") + "</p>" : "") +
         '<p><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '">Telegram</a> ' +
         '<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '">WhatsApp</a> ' +
+        feeAction +
         '<button class="btn alt" data-unpublish="' + x.id + '">Unpublish</button> ' +
         '<button class="btn alt" data-sponsor-toggle="' + x.id + '" data-sponsored="' + (x.sponsored ? "1" : "0") + '">' +
         (x.sponsored ? "Unmark sponsored" : "Mark sponsored") + "</button> " +
@@ -250,58 +288,73 @@
     }).join("");
   }
 
-  async function loadEarnings() {
-    earningsSummaryEl.textContent = "Loading the ledger…";
-    earningsEl.innerHTML = "";
-    paymentsEl.innerHTML = "";
-    var st = await sb.from("stories").select("author_id,fee_cents").eq("status", "published");
-    var po = await sb.from("payouts").select("author_id,amount_cents");
-    var pr = await sb.from("profiles").select("id,full_name,email,role").in("role", ["journalist", "editor", "admin"]);
-    var recent = await sb.from("payouts").select("author_id,amount_cents,paid_at,note").order("paid_at", { ascending: false }).limit(8);
-    var err = st.error || po.error || pr.error || recent.error;
-    if (err) {
-      earningsSummaryEl.textContent = "";
-      earningsEl.innerHTML = '<p class="muted">Could not load the ledger: ' + esc(err.message) +
-        ". If a table or column is missing, run supabase/migration-3-contributors-earnings.sql once.</p>";
+  async function loadFees() {
+    feesSummaryEl.textContent = "Loading the fee ledger…";
+    feesEl.innerHTML = "";
+    receiptsEl.innerHTML = "";
+    var st = await sb.from("stories")
+      .select("id,title,author_id,author_name,status,fee_cents,fee_paid,fee_paid_at,fee_method")
+      .in("status", ["approved", "published"])
+      .order("updated_at", { ascending: false });
+    if (st.error) {
+      feesSummaryEl.textContent = "";
+      feesEl.innerHTML = '<p class="muted">' + (/fee_paid|fee_method|fee_paid_at/i.test(st.error.message)
+        ? "Publishing fees need supabase/migration-9-publishing-fees.sql. Run it once in the SQL Editor."
+        : "Could not load the ledger: " + esc(st.error.message)) + "</p>";
       return;
     }
-    var due = {}, paid = {}, counts = {}, names = {};
+    var recent = await sb.from("fee_payments")
+      .select("story_id,amount_cents,method,paid_at,note")
+      .order("paid_at", { ascending: false })
+      .limit(10);
+
+    var byAuthor = {};
     st.data.forEach(function (x) {
-      due[x.author_id] = (due[x.author_id] || 0) + (x.fee_cents || 0);
-      counts[x.author_id] = (counts[x.author_id] || 0) + 1;
+      var a = byAuthor[x.author_id] = byAuthor[x.author_id] ||
+        { name: x.author_name || "writer", due: 0, received: 0, accepted: 0, published: 0, outstanding: [] };
+      var fee = x.fee_cents || 0;
+      a.due += fee;
+      a.accepted += 1;
+      if (x.status === "published") a.published += 1;
+      if (x.fee_paid) a.received += fee;
+      else if (fee > 0) a.outstanding.push(x);
     });
-    po.data.forEach(function (x) { paid[x.author_id] = (paid[x.author_id] || 0) + (x.amount_cents || 0); });
-    pr.data.forEach(function (p) { names[p.id] = p.full_name || p.email; });
 
-    var rows = pr.data.map(function (p) {
-      var d = due[p.id] || 0, q = paid[p.id] || 0;
-      return { p: p, due: d, paid: q, balance: Math.max(d - q, 0), count: counts[p.id] || 0 };
-    }).filter(function (x) { return x.due || x.paid; })
-      .sort(function (a, b) { return b.balance - a.balance; });
+    var rows = Object.keys(byAuthor).map(function (k) {
+      var a = byAuthor[k];
+      a.outstanding_total = a.outstanding.reduce(function (n, x) { return n + (x.fee_cents || 0); }, 0);
+      return a;
+    }).sort(function (a, b) { return b.outstanding_total - a.outstanding_total; });
 
-    var totalPending = rows.reduce(function (a, x) { return a + x.balance; }, 0);
-    earningsSummaryEl.textContent = rows.length
-      ? usdCents(totalPending) + " pending across " + rows.length + " contributor" + (rows.length === 1 ? "" : "s") + "."
-      : "No published stories yet, so no fees have accrued.";
+    var collected = rows.reduce(function (n, x) { return n + x.received; }, 0);
+    var outstanding = rows.reduce(function (n, x) { return n + x.outstanding_total; }, 0);
+    feesSummaryEl.textContent = rows.length
+      ? usdCents(collected) + " collected · " + usdCents(outstanding) + " outstanding across " +
+        rows.length + " contributor" + (rows.length === 1 ? "" : "s") + "."
+      : "No accepted stories yet, so no fees are due.";
 
-    earningsEl.innerHTML = rows.map(function (x) {
-      var canPay = me && me.role === "admin" && x.balance > 0;
-      return '<div class="storycard">' + badge(x.p.role) +
-        ' <span class="muted">' + esc(x.p.email) + "</span>" +
-        "<h3>" + esc(x.p.full_name || "Unnamed account") + "</h3>" +
-        '<p class="muted">' + x.count + " published · earned " + usdCents(x.due) + " · paid " + usdCents(x.paid) + "</p>" +
-        '<p><strong>' + usdCents(x.balance) + " pending</strong></p>" +
-        (canPay ? '<p><button class="btn" data-pay="' + x.p.id + '" data-balance="' + x.balance +
-          '" data-name="' + esc(x.p.full_name || x.p.email) + '">Record payment</button></p>' : "") +
+    feesEl.innerHTML = rows.map(function (x) {
+      var pending = x.outstanding.map(function (s) {
+        return '<p class="muted">' + esc(s.title) + " · " + usdCents(s.fee_cents) +
+          (s.status === "published" ? " · published" : " · accepted, not yet published") + " " +
+          '<button class="btn" data-record-fee="' + s.id + '">Record fee received</button></p>';
+      }).join("");
+      return '<div class="storycard">' +
+        "<h3>" + esc(x.name) + "</h3>" +
+        '<p class="muted">' + x.published + " published · " + x.accepted + " accepted · fees due " +
+        usdCents(x.due) + " · received " + usdCents(x.received) + "</p>" +
+        '<p><strong>' + usdCents(x.outstanding_total) + " outstanding</strong></p>" +
+        (pending || '<p class="muted">All fees received.</p>') +
         "</div>";
     }).join("");
 
-    paymentsEl.innerHTML = recent.data.length
-      ? '<div class="note"><p><strong>Last payments</strong></p><p class="muted">' +
+    receiptsEl.innerHTML = !recent.error && recent.data.length
+      ? '<div class="note"><p><strong>Last receipts</strong></p><p class="muted">' +
         recent.data.map(function (x) {
-          return RMS.todayLabel(x.paid_at) + " · " + esc(names[x.author_id] || "writer") + " · " + usdCents(x.amount_cents);
+          return RMS.todayLabel(x.paid_at) + " · " + esc(x.method) + " · " + usdCents(x.amount_cents) +
+            (x.note ? " · " + esc(x.note) : "");
         }).join("<br>") + "</p></div>"
-      : '<p class="muted">No payments recorded yet.</p>';
+      : '<p class="muted">No fees recorded yet.</p>';
   }
 
   async function setStatus(id, patch, message) {
@@ -310,11 +363,17 @@
     if (r.error) {
       statusEl.textContent = "Failed: " + r.error.message +
         (/sponsor/i.test(r.error.message) ? " Run supabase/migration-7-sponsored.sql once." : "");
-      return;
+      return false;
     }
     statusEl.textContent = message;
     loadQueue();
     loadPublished();
+    return true;
+  }
+
+  function feeHint(message) {
+    return /record_fee_payment|fee_payments|schema cache|Could not find the function/i.test(message)
+      ? " Run supabase/migration-9-publishing-fees.sql once." : "";
   }
 
   document.body.addEventListener("click", async function (e) {
@@ -325,7 +384,7 @@
     var unpub = t.getAttribute("data-unpublish");
     var role = t.getAttribute("data-role");
     var user = t.getAttribute("data-user");
-    var pay = t.getAttribute("data-pay");
+    var recordFee = t.getAttribute("data-record-fee");
     var cardAttr = t.getAttribute("data-card");
     var sponsorToggle = t.getAttribute("data-sponsor-toggle");
     var addUpdate = t.getAttribute("data-add-update");
@@ -335,14 +394,32 @@
       var card = t.closest(".storycard");
       var check = card && card.querySelector("[data-sponsor-check]");
       var nameInput = card && card.querySelector("[data-sponsor-name]");
+      var feeCheck = card && card.querySelector("[data-fee-check]");
+      var feeMethod = card && card.querySelector("[data-fee-method]");
       var isSponsored = !!(check && check.checked);
       var sponsorName = isSponsored && nameInput ? nameInput.value.trim() : "";
-      setStatus(pub, {
+      var feeAlreadyPaid = !!(feeCheck && feeCheck.getAttribute("data-fee-paid") === "1");
+      var feeReceived = !!(feeCheck && feeCheck.checked && !feeAlreadyPaid);
+      if (!feeAlreadyPaid && !feeReceived && !confirm("Publishing fee not marked as received. Publish anyway and leave the fee outstanding?")) return;
+      var published = await setStatus(pub, {
         status: "published",
         published_at: new Date().toISOString(),
         sponsored: isSponsored,
         sponsor_name: sponsorName || null
       }, isSponsored ? "Published with a Sponsored label." : "Published to the newsroom.");
+      if (published && feeReceived) {
+        var rf = await sb.rpc("record_fee_payment", {
+          target_story: pub,
+          pay_method: (feeMethod && feeMethod.value) || "Other",
+          pay_note: "Fee received at publication"
+        });
+        if (rf.error) {
+          statusEl.textContent = "Published, but the fee was not recorded: " + rf.error.message + feeHint(rf.error.message);
+          return;
+        }
+        statusEl.textContent = "Published and publishing fee recorded.";
+        loadFees();
+      }
     }
     if (ret) {
       var note = prompt("Note for the writer (they will see this):");
@@ -391,27 +468,37 @@
       if (su.error) { statusEl.textContent = "Could not open the press card: " + su.error.message; return; }
       window.open(su.data.signedUrl, "_blank", "noopener");
     }
-    if (pay) {
-      var balance = parseInt(t.getAttribute("data-balance"), 10) || 0;
-      var name = t.getAttribute("data-name") || "this writer";
-      var v = prompt("Amount paid to " + name + " in USD. Pending balance: " + usdCents(balance) + ".");
-      if (v === null) return;
-      var amount = Math.round(parseFloat(v) * 100);
-      if (!isFinite(amount) || amount <= 0) { statusEl.textContent = "Enter a positive amount."; return; }
-      var rp = await sb.from("payouts").insert({ author_id: pay, amount_cents: amount, note: "Payout recorded from the board" }).select("id").single();
-      if (rp.error) { statusEl.textContent = "Could not record the payment: " + rp.error.message; return; }
-      statusEl.textContent = "Payment of " + usdCents(amount) + " recorded for " + name + ".";
-      loadEarnings();
+    if (recordFee) {
+      var method = prompt("How was the publishing fee paid? Type M-Pesa, PayPal, bank transfer or other:");
+      if (method === null) return;
+      method = method.trim();
+      if (!method) { statusEl.textContent = "Enter a payment method."; return; }
+      var rf = await sb.rpc("record_fee_payment", {
+        target_story: recordFee,
+        pay_method: method,
+        pay_note: "Recorded from the board"
+      });
+      if (rf.error) { statusEl.textContent = "Could not record the fee: " + rf.error.message + feeHint(rf.error.message); return; }
+      statusEl.textContent = "Publishing fee recorded as received.";
+      loadFees();
+      loadPublished();
     }
   });
 
   document.body.addEventListener("change", function (e) {
-    var id = e.target.getAttribute && e.target.getAttribute("data-sponsor-check");
-    if (!id) return;
-    var input = document.querySelector('[data-sponsor-name="' + id + '"]');
-    if (!input) return;
-    input.hidden = !e.target.checked;
-    if (!e.target.checked) input.value = "";
+    var sponsorId = e.target.getAttribute && e.target.getAttribute("data-sponsor-check");
+    if (sponsorId) {
+      var input = document.querySelector('[data-sponsor-name="' + sponsorId + '"]');
+      if (input) {
+        input.hidden = !e.target.checked;
+        if (!e.target.checked) input.value = "";
+      }
+    }
+    var feeId = e.target.getAttribute && e.target.getAttribute("data-fee-check");
+    if (feeId) {
+      var sel = document.querySelector('[data-fee-method="' + feeId + '"]');
+      if (sel) sel.hidden = !e.target.checked;
+    }
   });
 
   document.getElementById("logout").addEventListener("click", function (e) {

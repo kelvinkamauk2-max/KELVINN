@@ -319,6 +319,12 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 /* ---------- Advertising ---------- */
 .ad-slot{display:flex;align-items:center;justify-content:center;min-height:92px;margin:1.6rem 0;border:1px dashed var(--rule);border-radius:.6rem;background:var(--panel);color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
 .sponsor-label{display:inline-block;margin:0 0 .4rem;padding:.15rem .5rem;border:1px solid var(--rule);border-radius:.3rem;color:var(--muted);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.fee-due{display:inline-block;padding:.15rem .5rem;border:1px solid #B45309;border-radius:.3rem;color:#B45309;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;vertical-align:.15em}
+.fee-ok{display:inline-block;padding:.15rem .5rem;border:1px solid var(--accent);border-radius:.3rem;color:var(--accent-text);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;vertical-align:.15em}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .fee-due{border-color:#FBBF24;color:#FBBF24}
+}
+:root[data-theme="dark"] .fee-due{border-color:#FBBF24;color:#FBBF24}
 
 /* ---------- Corrections and updates ---------- */
 .corrections{margin:2.2rem 0 0;padding:1rem 1.2rem;border-left:.22rem solid var(--accent);background:var(--panel);border-radius:.2rem}

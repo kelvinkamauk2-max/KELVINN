@@ -32,8 +32,9 @@ You will end up with:
    cover images (storage bucket + upload rules) and lets the public see the
    profiles of writers and editors so author pages work. Run it once.
 5. Repeat once more with `supabase/migration-3-contributors-earnings.sql`.
-   This adds beats, pitches and portfolio links to applications, a USD fee on
-   every story and the `payouts` ledger behind the desk and board Earnings tab.
+   This adds beats, pitches and portfolio links to applications, a fee column
+   on every story and the legacy `payouts` ledger. Migration 9 replaces the
+   payout model with publishing fees.
 6. And once more with `supabase/migration-4-press-cards.sql`. This adds the
    private `press-cards` bucket, lets applicants upload and replace their own
    card, lets editors/admins view it, and blocks approving an applicant as a
@@ -50,9 +51,13 @@ You will end up with:
 9. And `supabase/migration-7-sponsored.sql`. It adds the `sponsored` flag and
    optional `sponsor_name` on stories so paid placements can carry a
    "Sponsored" label everywhere the story appears.
-10. Finally `supabase/migration-8-corrections.sql`. It creates the
+10. And `supabase/migration-8-corrections.sql`. It creates the
    `story_updates` table behind the dated corrections and updates notes
    editors can attach to published stories.
+11. Finally `supabase/migration-9-publishing-fees.sql`. It adds the fee-paid
+   state on stories and the `fee_payments` receipt ledger behind the board's
+   Fees tab, marks older published stories as settled, and stops writers from
+   zeroing the fee or marking their own story paid.
 
 ## 3. Paste your two public settings
 
@@ -115,20 +120,29 @@ headlines from NewsAPI.org using the official `newsapi-python` client:
 The free NewsAPI plan allows 100 requests a day and reports articles with a
 24-hour delay; this job uses 7 requests per run.
 
-## 6. Contributor payouts
+## 6. Publishing fees
 
+- Accredited contributors pay IronTeal to publish: a flat **USD 25** per
+  accepted story (`stories.fee_cents`, 2500 cents). The fee is owed to the
+  newsroom, not paid to the writer.
 - The contributor program is described publicly at `write.html`; applicants
   sign up at `join.html` with a beat, bio, pitch and portfolio link.
-- Every published story carries a fee of **USD 25** (`stories.fee_cents`,
-  2500 cents). To change the rate for new stories, adjust the default in
-  `migration-3-contributors-earnings.sql` before running it, or run
-  `alter table public.stories alter column fee_cents set default <cents>;`.
-- Writers see stories published, total earned, paid and pending in their
-  `desk.html`.
-- After paying someone (M-Pesa or bank transfer), open **board.html →
-  Earnings**, click **Record payment** and enter the USD amount. That writes a
-  row to `payouts`; the writer's desk updates immediately. The ledger is the
-  record of what has been settled — it does not move money by itself.
+- Approve a story as usual. When the fee arrives by M-Pesa, PayPal or bank
+  transfer, open **board.html → Review queue**, tick **Publishing fee
+  received**, pick the method and click **Publish**. The story goes live as
+  paid. Publishing without the tick asks for confirmation and leaves the fee
+  outstanding, visible in **board.html → Fees**.
+- To record a fee later, use **Record fee received** in the board's Fees tab or
+  on the story in the Published tab. That calls `record_fee_payment`, writes a
+  `fee_payments` row and marks the story paid in one step.
+- Writers see stories published, fees paid and fees due in `desk.html`.
+  They cannot change the fee amount or mark their own story paid.
+- The old `payouts` table is retired and kept only for history.
+- To change the rate, run
+  `alter table public.stories alter column fee_cents set default <cents>;`
+  and update the `new.fee_cents := 2500;` line in
+  `migration-9-publishing-fees.sql` (or re-run that function) plus the prices
+  on `write.html`, `join.html`, the outreach kits and `og/write-card.html`.
 
 ## 7. Email confirmation (optional)
 
