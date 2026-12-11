@@ -14,6 +14,8 @@ You will end up with:
   decide who becomes a journalist or editor.
 - `story.html` – the public reader for published stories.
 - `published.html` – every published story in one searchable, filterable feed.
+- `masthead.html` – who runs the newsroom, how it is funded, and the editorial
+  standards readers can hold you to.
 
 ## 1. Create the free Supabase project
 
@@ -60,6 +62,10 @@ You will end up with:
    state on stories and the `fee_payments` receipt ledger behind the board's
    Fees tab, marks older published stories as settled, and stops writers from
    zeroing the fee or marking their own story paid.
+12. And `supabase/migration-10-scheduling-social.sql`. It adds
+   `stories.scheduled_at` (publish later) and the `social_posts` queue behind
+   the board's Social tab. Without it the Schedule and Social controls show a
+   hint instead of failing silently.
 
 ## 3. Paste your two public settings
 
@@ -175,15 +181,16 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
   AI-written editor's brief; without it a neutral fallback line is used.
   Run it locally with `python scripts/build-newsletter.py` (needs
   `pip install jinja2 openai httpx`).
-- **Email subscribers.** The digest page and `published.html` carry a
-  "Get this digest by email" form that saves addresses to
+- **Email subscribers.** The homepage, the digest page and `published.html`
+  carry a "Get this digest by email" form; all of them save addresses to
   `newsletter_subscribers` (needs the migration-6 SQL from step 2). The daily
   job then runs `scripts/send-newsletter.py`, which emails the digest through
   [Resend](https://resend.com) to every subscriber with a personal
-  unsubscribe link. Set three repository secrets to switch it on:
-  `SUPABASE_SERVICE_KEY` (Supabase → Settings → API → `service_role` key —
-  a secret here, never in any file), `RESEND_API_KEY`, and
-  `NEWSLETTER_FROM` (e.g. `IronTeal Daily <digest@yourdomain.com>`; Resend
+  unsubscribe link. **Step-by-step activation, including testing with your own
+  email before you own a domain: `NEWSLETTER-SETUP.md`.** In short: set three
+  repository secrets — `SUPABASE_SERVICE_KEY` (Supabase → Settings → API →
+  `service_role` key — a secret here, never in any file), `RESEND_API_KEY`,
+  and `NEWSLETTER_FROM` (e.g. `IronTeal Daily <digest@yourdomain.com>`; Resend
   only delivers once that sender is verified in your Resend account).
   Without all three the step prints a note and sends nothing. `newsletter/last-send.json`
   records the day so repeated runs do not double-send; `--force` overrides.
@@ -307,7 +314,82 @@ password form keeps working. To switch it on:
    the signup form: approve them in the board's People tab once their press
    card is on file.
 
-## 13. Deployment notes
+## 13. Scheduled publishing
+
+Approved stories can go live at a chosen time instead of only when you click
+Publish.
+
+1. Run `supabase/migration-10-scheduling-social.sql` once (step 2 above).
+2. In **board.html → Review queue**, an approved story shows **Schedule
+   publish**. Pick a date and local time, click **Save schedule**; **Clear**
+   removes it. The card shows the scheduled time.
+3. `.github/workflows/scheduled.yml` runs every 15 minutes. It calls
+   `scripts/publish-scheduled.py`, which publishes approved stories whose
+   `scheduled_at` has passed (using `SUPABASE_SERVICE_KEY`), and
+   `scripts/post-social.py` (next section).
+4. GitHub's cron is best-effort: a slot can start a few minutes late, so treat
+   the time as "about then", not to the second. You can always publish by hand
+   from the board.
+5. To run it once immediately: **Actions → Publish scheduled stories → Run
+   workflow**. Without the service key secret the job prints a note and skips,
+   so nothing breaks.
+
+## 14. Social queue (Telegram auto-posting, others by hand)
+
+The board's **Social** tab drafts a post once and tracks it to send.
+
+1. **Telegram** items marked `queued` and due are posted automatically by
+   `scripts/post-social.py` every 15 minutes, using the `TELEGRAM_BOT_TOKEN` and
+   `TELEGRAM_CHAT_ID` secrets from section 10. Each attempt updates the row to
+   `sent` (with time), or `failed` with the error; **Retry** puts it back in the
+   queue.
+2. **X, Facebook, WhatsApp, LinkedIn** are not posted automatically. The board
+   shows a share button per channel that opens the network's own composer with
+   the text and story link pre-filled; you post under your own account, then
+   click **Mark sent**.
+3. Link an item to a published story (dropdown) to attach
+   `story.html?id=…` automatically, or leave it custom.
+4. Leave **Post at** empty to queue immediately. Only admins can delete items;
+   editors and admins can add and update.
+
+## 15. Privacy-friendly analytics (optional, free)
+
+Traffic numbers without cookies or personal data, using
+[GoatCounter](https://www.goatcounter.com).
+
+1. Sign up and create a site; pick a code such as `ironteal`.
+2. Open `analytics.js` and set `var GOATCOUNTER_CODE = "ironteal";`.
+3. Commit and push. Every public page already loads the script; views appear
+   in your GoatCounter dashboard within a minute.
+4. Leave the code empty to load nothing. The script also refuses codes with
+   unusual characters, so a typo cannot inject markup.
+
+## 16. Local newsroom console (Flask, optional)
+
+`newsroom-console/` (a sibling folder of this site, not published) is a
+staff-only desktop console: table editing for stories, people, subscribers and
+fees, a publish-due button, a subscriber CSV export and a test-email form.
+It runs only on your own computer at `http://127.0.0.1:5000`.
+
+1. Create a Python virtual environment and install requirements:
+   `cd newsroom-console`, `python -m venv .venv`,
+   `.venv/Scripts/python -m pip install -r requirements.txt`.
+2. Copy `.env.example` to `.env` and fill it: `DATABASE_URL` (Supabase →
+   **Project Settings → Database → Connection string → Session pooler**;
+   replace the leading `postgresql://` if your client insists),
+   `SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally
+   `RESEND_API_KEY` + `NEWSLETTER_FROM` for the test-email form.
+3. Run `.venv/Scripts/python app.py`, then open `http://127.0.0.1:5000` and
+   log in with the admin email and password. The console reads the live schema,
+   so it keeps working before and after migrations 7–10; its dashboard lists
+   any migrations still to run.
+4. `.env` holds database and API credentials. It is gitignored — never commit
+   it, never paste its contents into chat.
+5. Offline check: `.venv/Scripts/python smoke_test.py` builds a temporary
+   SQLite copy, exercises login, CSRF, every view, publish-due and the email
+   form, then removes it. All checks should print PASS.
+
+## 17. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.
 - Keep `supabase-config.js` filled in your repository. The URL and anon key

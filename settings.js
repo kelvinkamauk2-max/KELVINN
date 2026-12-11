@@ -26,12 +26,11 @@ var DONATE = {
   }
 };
 
-// 4) Subscribe.
+// 4) Subscribe. The homepage saves emails to the same Supabase subscriber
+//    list the newsletter page and the daily send use, so there is one audience.
 var SUBSCRIBE = {
-  link: "",
-  action: "https://assets.mailerlite.com/jsonp/2826079/forms/205184317072082831/subscribe",
-  field: "fields[email]",
-  extra: { "ml-submit": "1" }
+  mode: "supabase",
+  link: "newsletter/index.html"
 };
 
 // 6) Business details. All optional. Empty parts stay hidden on the site.

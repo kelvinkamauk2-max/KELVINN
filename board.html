@@ -38,6 +38,7 @@
         <button class="btn alt" id="tab-people" type="button">People</button>
         <button class="btn alt" id="tab-published" type="button">Published</button>
         <button class="btn alt" id="tab-fees" type="button">Fees</button>
+        <button class="btn alt" id="tab-social" type="button">Social</button>
       </div>
       <p id="board-status" class="status" role="status"></p>
 
@@ -68,6 +69,32 @@
         <h2>Recent receipts</h2>
         <div id="receipts-list" class="storylist"></div>
       </div>
+
+      <div id="pane-social" hidden>
+        <h2>Social queue</h2>
+        <p class="muted">Write the post once. Due Telegram items send automatically every 15 minutes
+          when the bot secrets are set; other channels get share buttons for posting by hand.</p>
+        <form id="social-form" class="form" novalidate>
+          <label>Story <span class="muted">(optional — links the post to a published story)</span>
+            <select id="social-story"><option value="">No story — custom post</option></select>
+          </label>
+          <label>Channel
+            <select id="social-channel">
+              <option>Telegram</option><option>X</option><option>Facebook</option>
+              <option>WhatsApp</option><option>LinkedIn</option><option>Other</option>
+            </select>
+          </label>
+          <label>Post text
+            <textarea id="social-body" maxlength="2000" required placeholder="What should readers see?"></textarea>
+          </label>
+          <label>Post at <span class="muted">(leave empty to queue now)</span>
+            <input type="datetime-local" id="social-when">
+          </label>
+          <div class="row2"><button class="btn" type="submit">Add to queue</button></div>
+          <p id="social-status" class="status" role="status"></p>
+        </form>
+        <div id="social-list" class="storylist"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -92,6 +119,13 @@
   var feesEl = document.getElementById("fees-list");
   var receiptsEl = document.getElementById("receipts-list");
   var feesSummaryEl = document.getElementById("fees-summary");
+  var socialEl = document.getElementById("social-list");
+  var socialStatusEl = document.getElementById("social-status");
+  var socialForm = document.getElementById("social-form");
+  var socialStoryEl = document.getElementById("social-story");
+  var socialChannelEl = document.getElementById("social-channel");
+  var socialBodyEl = document.getElementById("social-body");
+  var socialWhenEl = document.getElementById("social-when");
 
   function esc(s) { return RMS.esc(s); }
   function bodyHtml(text) {
@@ -104,19 +138,38 @@
 
   function badge(status) { return '<span class="badge">' + esc(status) + "</span>"; }
 
+  function dtLocal(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+      "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function storyUrl(id) {
+    return location.protocol + "//" + location.host + location.pathname.replace(/[^/]*$/, "") +
+      "story.html?id=" + encodeURIComponent(id);
+  }
+
+  function socialHint(message) {
+    return /social_posts|schema cache|does not exist/i.test(message)
+      ? " Run supabase/migration-10-scheduling-social.sql once." : "";
+  }
+
   function kindLabel(k) {
     return k === "update" ? "Update" : k === "clarification" ? "Clarification" : "Correction";
   }
 
   function relabel(active) {
-    var names = { queue: "tab-queue", people: "tab-people", published: "tab-published", fees: "tab-fees" };
+    var names = { queue: "tab-queue", people: "tab-people", published: "tab-published", fees: "tab-fees", social: "tab-social" };
     Object.keys(names).forEach(function (k) {
       document.getElementById(names[k]).className = "btn" + (k === active ? "" : " alt");
     });
   }
 
   function show(pane) {
-    ["queue", "people", "published", "fees"].forEach(function (p) {
+    ["queue", "people", "published", "fees", "social"].forEach(function (p) {
       document.getElementById("pane-" + p).hidden = p !== pane;
     });
   }
@@ -125,27 +178,45 @@
   document.getElementById("tab-people").addEventListener("click", function () { relabel("people"); show("people"); loadPeople(); });
   document.getElementById("tab-published").addEventListener("click", function () { relabel("published"); show("published"); loadPublished(); });
   document.getElementById("tab-fees").addEventListener("click", function () { relabel("fees"); show("fees"); loadFees(); });
+  document.getElementById("tab-social").addEventListener("click", function () { relabel("social"); show("social"); loadSocial(); });
 
   async function loadQueue() {
-    var r = await sb.from("stories")
-      .select("id,title,dek,author_id,author_name,category,status,editor_note,updated_at,body,cover_url,fee_cents,fee_paid")
-      .in("status", ["submitted", "approved"])
-      .order("updated_at", { ascending: true });
-    if (r.error && /fee_paid/.test(r.error.message)) {
+    var base = "id,title,dek,author_id,author_name,category,status,editor_note,updated_at,body,cover_url";
+    var attempts = [
+      base + ",fee_cents,fee_paid,scheduled_at",
+      base + ",fee_cents,fee_paid",
+      base + ",fee_cents",
+      base
+    ];
+    var r;
+    for (var ai = 0; ai < attempts.length; ai++) {
       r = await sb.from("stories")
-        .select("id,title,dek,author_id,author_name,category,status,editor_note,updated_at,body,cover_url,fee_cents")
+        .select(attempts[ai])
         .in("status", ["submitted", "approved"])
         .order("updated_at", { ascending: true });
+      if (!r.error) break;
     }
     if (r.error) { queueEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { queueEl.innerHTML = '<p class="muted">Nothing waiting. The queue is clear.</p>'; return; }
     queueEl.innerHTML = r.data.map(function (x) {
+      var scheduleLine = "";
+      if (x.status === "approved") {
+        scheduleLine = '<p class="muted"><label>Schedule publish ' +
+          '<input type="datetime-local" data-schedule-at="' + x.id + '" value="' + esc(dtLocal(x.scheduled_at)) + '"></label> ' +
+          '<button class="btn alt" data-schedule="' + x.id + '">Save schedule</button>' +
+          (x.scheduled_at ? ' <button class="btn alt" data-unschedule="' + x.id + '">Clear</button>' : "") +
+          '</p>' +
+          (x.scheduled_at ? '<p class="status">Scheduled for ' + esc(RMS.todayLabel(x.scheduled_at)) + " at " +
+            esc(new Date(x.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) +
+            " — the 15-minute job publishes it.</p>" : "");
+      }
       return '<div class="storycard" data-id="' + x.id + '">' +
         (x.cover_url ? '<img class="thumb" src="' + esc(x.cover_url) + '" alt="">' : "") +
         badge(x.status) + ' <span class="muted">' + esc(x.category) + " · " + esc(x.author_name) + " · " + RMS.todayLabel(x.updated_at) + "</span>" +
         "<h3>" + esc(x.title) + "</h3>" +
         (x.dek ? '<p class="muted">' + esc(x.dek) + "</p>" : "") +
         '<div class="storybody">' + bodyHtml(x.body) + "</div>" +
+        scheduleLine +
         "<p>" +
         '<button class="btn" data-approve="' + x.id + '">Approve</button> ' +
         '<button class="btn alt" data-return="' + x.id + '">Return with note</button> ' +
@@ -358,12 +429,97 @@
       : '<p class="muted">No fees recorded yet.</p>';
   }
 
+  function shareLinks(p) {
+    var enc = encodeURIComponent;
+    var text = String(p.body || "");
+    var url = String(p.link || "");
+    var full = url ? text + "\n" + url : text;
+    return [
+      '<a class="btn alt" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' +
+        enc(text) + (url ? "&url=" + enc(url) : "") + '">X</a>',
+      '<a class="btn alt" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' +
+        enc(url || location.href) + '&quote=' + enc(text) + '">Facebook</a>',
+      '<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=' + enc(full) + '">WhatsApp</a>',
+      '<a class="btn alt" target="_blank" rel="noopener" href="https://t.me/share/url?url=' +
+        enc(url || location.href) + '&text=' + enc(text) + '">Telegram</a>',
+      '<a class="btn alt" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=' +
+        enc(url || location.href) + '">LinkedIn</a>'
+    ].join(" ");
+  }
+
+  async function loadSocial() {
+    var stories = await sb.from("stories").select("id,title")
+      .eq("status", "published").order("published_at", { ascending: false }).limit(50);
+    if (!stories.error) {
+      socialStoryEl.innerHTML = '<option value="">No story — custom post</option>' +
+        stories.data.map(function (s) {
+          return '<option value="' + s.id + '">' + esc(s.title) + "</option>";
+        }).join("");
+    }
+    var r = await sb.from("social_posts").select("*")
+      .order("scheduled_at", { ascending: true }).limit(60);
+    if (r.error) {
+      socialEl.innerHTML = '<p class="muted">' + esc(r.error.message) + socialHint(r.error.message) + "</p>";
+      return;
+    }
+    if (!r.data.length) { socialEl.innerHTML = '<p class="muted">The queue is empty. Add the first post above.</p>'; return; }
+    socialEl.innerHTML = r.data.map(function (p) {
+      var when = RMS.todayLabel(p.scheduled_at) + " " +
+        esc(new Date(p.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      var auto = p.status === "queued" && p.channel === "Telegram"
+        ? ' <span class="muted">· sends automatically within 15 minutes</span>' : "";
+      return '<div class="storycard" data-social-id="' + p.id + '">' +
+        badge(p.status) + ' <span class="muted">' + esc(p.channel) + " · " + when + auto + "</span>" +
+        '<p style="white-space:pre-wrap">' + esc(p.body) + "</p>" +
+        (p.link ? '<p class="muted"><a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.link) + "</a></p>" : "") +
+        (p.last_error ? '<p class="status">Last error: ' + esc(p.last_error) + "</p>" : "") +
+        (p.status === "sent" && p.sent_at ? '<p class="muted">Sent ' + RMS.todayLabel(p.sent_at) + "</p>" : "") +
+        "<p>" + shareLinks(p) + " " +
+        (p.status !== "sent" ? '<button class="btn" data-social-sent="' + p.id + '">Mark sent</button> ' : "") +
+        (p.status === "failed" ? '<button class="btn" data-social-retry="' + p.id + '">Retry</button> ' : "") +
+        '<button class="btn alt" data-social-del="' + p.id + '">Delete</button></p>' +
+        "</div>";
+    }).join("");
+  }
+
+  socialForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var body = socialBodyEl.value.trim();
+    if (!body) { socialStatusEl.textContent = "Write the post text first."; return; }
+    var storyId = socialStoryEl.value || null;
+    var row = {
+      story_id: storyId,
+      channel: socialChannelEl.value,
+      body: body,
+      link: storyId ? storyUrl(storyId) : "",
+      status: "queued"
+    };
+    if (socialWhenEl.value) {
+      var d = new Date(socialWhenEl.value);
+      if (isNaN(d.getTime())) { socialStatusEl.textContent = "That date and time is not valid."; return; }
+      row.scheduled_at = d.toISOString();
+    }
+    socialStatusEl.textContent = "Adding…";
+    var r = await sb.from("social_posts").insert(row).select("id").single();
+    if (r.error) {
+      socialStatusEl.textContent = "Could not add the post: " + r.error.message + socialHint(r.error.message);
+      return;
+    }
+    socialForm.reset();
+    socialChannelEl.value = "Telegram";
+    socialStatusEl.textContent = row.scheduled_at
+      ? "Queued for " + new Date(row.scheduled_at).toLocaleString() + "."
+      : "Queued — Telegram items send within 15 minutes.";
+    loadSocial();
+  });
+
   async function setStatus(id, patch, message) {
     statusEl.textContent = "Working…";
     var r = await sb.from("stories").update(patch).eq("id", id).select("id").single();
     if (r.error) {
       statusEl.textContent = "Failed: " + r.error.message +
-        (/sponsor/i.test(r.error.message) ? " Run supabase/migration-7-sponsored.sql once." : "");
+        (/sponsor/i.test(r.error.message) ? " Run supabase/migration-7-sponsored.sql once." : "") +
+        (/scheduled_at/i.test(r.error.message) ? " Run supabase/migration-10-scheduling-social.sql once." : "");
       return false;
     }
     statusEl.textContent = message;
@@ -389,6 +545,47 @@
     var cardAttr = t.getAttribute("data-card");
     var sponsorToggle = t.getAttribute("data-sponsor-toggle");
     var addUpdate = t.getAttribute("data-add-update");
+    var schedule = t.getAttribute("data-schedule");
+    var unschedule = t.getAttribute("data-unschedule");
+    var socialSent = t.getAttribute("data-social-sent");
+    var socialRetry = t.getAttribute("data-social-retry");
+    var socialDel = t.getAttribute("data-social-del");
+
+    if (schedule) {
+      var input = document.querySelector('[data-schedule-at="' + schedule + '"]');
+      var value = input ? input.value : "";
+      if (!value) { statusEl.textContent = "Pick a date and time first, or use Clear."; return; }
+      var when = new Date(value);
+      if (isNaN(when.getTime())) { statusEl.textContent = "That date and time is not valid."; return; }
+      await setStatus(schedule, { scheduled_at: when.toISOString() },
+        "Scheduled for " + when.toLocaleString() + ".");
+    }
+    if (unschedule) {
+      await setStatus(unschedule, { scheduled_at: null }, "Schedule cleared.");
+    }
+    if (socialSent) {
+      var ss = await sb.from("social_posts")
+        .update({ status: "sent", sent_at: new Date().toISOString(), last_error: "" })
+        .eq("id", socialSent).select("id").single();
+      if (ss.error) { statusEl.textContent = "Could not mark it sent: " + ss.error.message; return; }
+      statusEl.textContent = "Marked as sent.";
+      loadSocial();
+    }
+    if (socialRetry) {
+      var sr = await sb.from("social_posts")
+        .update({ status: "queued", last_error: "" })
+        .eq("id", socialRetry).select("id").single();
+      if (sr.error) { statusEl.textContent = "Could not retry: " + sr.error.message; return; }
+      statusEl.textContent = "Back in the queue. Telegram items send within 15 minutes.";
+      loadSocial();
+    }
+    if (socialDel) {
+      if (!confirm("Delete this queued post? This cannot be undone.")) return;
+      var sd = await sb.from("social_posts").delete().eq("id", socialDel);
+      if (sd.error) { statusEl.textContent = "Could not delete: " + sd.error.message; return; }
+      statusEl.textContent = "Post deleted.";
+      loadSocial();
+    }
 
     if (approve) setStatus(approve, { status: "approved", editor_note: "" }, "Approved. It is now ready to publish.");
     if (pub) {

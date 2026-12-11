@@ -104,7 +104,7 @@ const BAR =
 
 const FOOTER =
   '<footer class="site-footer"><div class="wrap">© 2026 IronTeal · ' +
-  '<a href="../published.html">Published</a> · <a href="../policies.html">Policies</a></div></footer>\n';
+  '<a href="../published.html">Published</a> · <a href="../masthead.html">Masthead</a> · <a href="../policies.html">Policies</a></div></footer>\n';
 
 async function api(base, key, pathAndQuery, transform) {
   const headers = { apikey: key, Authorization: "Bearer " + key };
@@ -280,7 +280,7 @@ async function main() {
 
   const today = new Date().toISOString().slice(0, 10);
   const staticPages = [
-    "", "newsroom.html", "published.html", "write.html", "join.html", "policies.html",
+    "", "newsroom.html", "published.html", "write.html", "join.html", "policies.html", "masthead.html",
     "advertise.html", "newsletter/"
   ];
   const articlesDir = path.join(ROOT, "articles");

@@ -599,6 +599,58 @@ function renderSubscribe() {
   var link = safeUrl(SUBSCRIBE.link);
   if (!action && !link) return;
 
+  var supabaseMode = SUBSCRIBE.mode === "supabase" && window.SUPABASE_URL && window.SUPABASE_ANON_KEY;
+  if (supabaseMode) {
+    var sbForm = el("form", "sub-form");
+    var sbInput = el("input", "email");
+    sbInput.type = "email"; sbInput.name = "email"; sbInput.required = true;
+    sbInput.placeholder = "Your email address";
+    sbInput.setAttribute("aria-label", "Your email address");
+    var sbBtn = el("button", "btn", "Subscribe");
+    sbBtn.type = "submit";
+    var sbNote = el("p", "sub-thanks", "");
+    sbNote.setAttribute("role", "status");
+    sbNote.hidden = true;
+    sbForm.appendChild(sbInput); sbForm.appendChild(sbBtn);
+    sbForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = sbInput.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        sbNote.textContent = "That email address doesn't look right.";
+        sbNote.hidden = false;
+        return;
+      }
+      sbBtn.disabled = true;
+      sbNote.hidden = false;
+      sbNote.textContent = "Subscribing…";
+      fetch(String(window.SUPABASE_URL).replace(/\/+$/, "") + "/rest/v1/newsletter_subscribers", {
+        method: "POST",
+        headers: {
+          apikey: window.SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + window.SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ email: email, source: "website" })
+      }).then(function (r) {
+        sbBtn.disabled = false;
+        if (r.ok) {
+          sbForm.reset();
+          sbNote.textContent = "Thanks — you're on the list. The next daily digest will reach your inbox.";
+        } else if (r.status === 409) {
+          sbNote.textContent = "You're already subscribed — no action needed.";
+        } else {
+          sbNote.textContent = "Could not subscribe right now. Please try again later.";
+        }
+      }).catch(function () {
+        sbBtn.disabled = false;
+        sbNote.textContent = "Could not subscribe right now. Please try again later.";
+      });
+    });
+    box.appendChild(sbForm);
+    box.appendChild(sbNote);
+  }
+
   if (action) {
     var form = el("form", "sub-form");
     form.method = "post"; form.action = action; form.target = "sub-frame";
@@ -626,7 +678,8 @@ function renderSubscribe() {
     box.appendChild(frame);
   }
   if (link) {
-    var a = el("a", action ? "alt-link" : "btn", action ? "Or sign up on the full page" : "Subscribe");
+    var a = el("a", (action || supabaseMode) ? "alt-link" : "btn",
+      (action || supabaseMode) ? "Or open the full newsletter page" : "Subscribe");
     a.href = link; a.target = "_blank"; a.rel = "noopener";
     box.appendChild(a);
   }
