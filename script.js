@@ -429,15 +429,31 @@ function renderDonate() {
   if (!box || !section) return;
   var cards = [];
 
+  function tokens(html) {
+    var t = el("p", "pay-tokens");
+    t.innerHTML = html;
+    return t;
+  }
+
   var pp = safeUrl(DONATE.paypal);
   if (pp) {
     var c1 = el("div", "pay");
     c1.appendChild(el("h3", "", "PayPal"));
-    c1.appendChild(el("p", "", "Pay by card or PayPal balance, from anywhere."));
+    c1.appendChild(tokens('<span class="pay-token pp">PayPal</span>'));
+    c1.appendChild(el("p", "", "Pay with your PayPal balance or a linked bank account, from anywhere."));
     var a = el("a", "btn", "Tip with PayPal");
     a.href = pp; a.target = "_blank"; a.rel = "noopener";
     c1.appendChild(a);
     cards.push(c1);
+
+    var c2 = el("div", "pay");
+    c2.appendChild(el("h3", "", "Visa and Mastercard"));
+    c2.appendChild(tokens('<span class="pay-token visa">VISA</span><span class="pay-token mc">Mastercard</span>'));
+    c2.appendChild(el("p", "", "Card donations go through PayPal's secure checkout. Your card number never touches this site."));
+    var b = el("a", "btn", "Donate by card");
+    b.href = pp; b.target = "_blank"; b.rel = "noopener";
+    c2.appendChild(b);
+    cards.push(c2);
   }
 
   var m = DONATE.mpesa || {};

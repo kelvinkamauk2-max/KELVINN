@@ -160,6 +160,19 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
 .pay dd{margin:0;font-weight:500;word-break:break-word;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .copy{font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;background:transparent;color:var(--accent-text);border:1px solid var(--rule);border-radius:.2rem;padding:.1rem .7rem}
 .copy:hover{border-color:var(--accent)}
+.pay .pay-tokens{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .9rem}
+.pay-token{display:inline-flex;align-items:center;justify-content:center;min-height:1.5rem;padding:.12rem .55rem;border:1px solid currentColor;border-radius:.25rem;background:var(--bg);font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1}
+.pay-token.pp{color:#003087}
+.pay-token.visa{color:#1A1F71;font-style:italic;font-size:.78rem;letter-spacing:.04em}
+.pay-token.mc{color:#EB001B;letter-spacing:.02em;font-size:.7rem}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .pay-token.pp{color:#8FB4FF}
+  :root:not([data-theme="light"]) .pay-token.visa{color:#AEB8FF}
+  :root:not([data-theme="light"]) .pay-token.mc{color:#FF7A7A}
+}
+:root[data-theme="dark"] .pay-token.pp{color:#8FB4FF}
+:root[data-theme="dark"] .pay-token.visa{color:#AEB8FF}
+:root[data-theme="dark"] .pay-token.mc{color:#FF7A7A}
 
 /* ---------- Services, sponsors, about, quotes ---------- */
 .pay p.price{font-weight:800;color:var(--ink);margin:0 0 1rem}
