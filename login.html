@@ -155,7 +155,9 @@
   async function route(user, dest) {
     try {
       var pr = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
-      if (!(pr.data && STAFF[pr.data.role])) return dest;
+      var role = pr.data && pr.data.role;
+      // The founder's admin account signs in with the password alone; staff still pass the code check.
+      if (!STAFF[role] || role === "admin") return dest;
       var a = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       var d = a.data || {};
       if (d.nextLevel === "aal2" && d.currentLevel !== "aal2") {

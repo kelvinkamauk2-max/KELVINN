@@ -200,7 +200,7 @@
         if (allowedRoles.indexOf(role) === -1) { go(homeFor(role, approval)); return; }
         if (STAFF[role]) {
           if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
-          if (await needsMfa(sb)) { toMfa(); return; }
+          if (role !== "admin" && await needsMfa(sb)) { toMfa(); return; }
         } else if (role === "reader") {
           if (approval === "declined") {
             await sb.auth.signOut();
@@ -231,7 +231,7 @@
 
       if (mode === "admin") {
         if (role !== "admin") { go(homeFor(role, approval)); return; }
-        if (await needsMfa(sb)) { toMfa(); return; }
+        if (role !== "admin" && await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
         addAccountLink(role);
         logVisit(sb, s.user.id);
@@ -241,7 +241,7 @@
       if (mode === "staff") {
         if (!STAFF[role]) { go(homeFor(role, approval)); return; }
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
-        if (await needsMfa(sb)) { toMfa(); return; }
+        if (role !== "admin" && await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
         addAccountLink(role);
         logVisit(sb, s.user.id);
@@ -250,7 +250,7 @@
 
       if (STAFF[role]) {
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
-        if (await needsMfa(sb)) { toMfa(); return; }
+        if (role !== "admin" && await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
         addAccountLink(role);
         logVisit(sb, s.user.id);
