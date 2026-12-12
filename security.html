@@ -69,7 +69,7 @@
         <p id="status" class="status" role="status"></p>
       </div>
     </div>
-    <p class="auth-note">Keep the authenticator app on a device you carry. If you lose it, the project owner can remove the factor in Supabase → Authentication → Users, and you can set it up again here. Codes change every 30 seconds.</p>
+    <p class="auth-note">Keep the authenticator app on a device you carry. If you lose it, the project owner can delete its row in Supabase → SQL Editor (<code>auth.mfa_factors</code>) and you can set it up again here. Codes change every 30 seconds.</p>
   </div>
 </section>
 </main>
@@ -141,9 +141,12 @@
     for (var i = 0; i < d.unverified.length; i++) {
       await sb.auth.mfa.unenroll({ factorId: d.unverified[i].id });
     }
+    var stamp = new Date().toLocaleString("en-GB", {
+      day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
     var e = await sb.auth.mfa.enroll({
       factorType: "totp",
-      friendlyName: "Authenticator " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+      friendlyName: "Authenticator " + stamp
     });
     activateBtn.disabled = false;
     if (e.error) { status.textContent = "Could not start setup: " + e.error.message; return; }
