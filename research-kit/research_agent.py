@@ -404,10 +404,14 @@ def llm_config():
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not key:
         return None
+    # GitHub injects empty strings for unset secrets, so blank must mean "default".
+    base = (os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
+    if not re.match(r"^https?://", base):
+        base = "https://api.openai.com/v1"
     return {
         "key": key,
-        "base": os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
-        "model": os.environ.get("OPENAI_MODEL") or "gpt-4o-mini",
+        "base": base,
+        "model": (os.environ.get("OPENAI_MODEL") or "").strip() or "gpt-4o-mini",
     }
 
 
