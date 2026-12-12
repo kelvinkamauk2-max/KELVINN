@@ -116,12 +116,12 @@
     people.forEach(function (x) {
       if (x.role === "admin" || x.role === "editor" || x.role === "journalist") staff++;
       if (mem[x.id] && mem[x.id].status === "active") active++;
-      if (hasStatus && x.account_status === "pending") waiting++;
+      if (hasStatus && x.account_status === "pending" && x.role !== "reader") waiting++;
     });
 
     document.getElementById("kpis").innerHTML =
       '<div class="kpi"><b>' + people.length + '</b><span>Accounts</span></div>' +
-      (hasStatus ? '<div class="kpi"><b>' + waiting + '</b><span>Waiting for approval</span></div>' : "") +
+      (hasStatus ? '<div class="kpi"><b>' + waiting + '</b><span>Applications waiting</span></div>' : "") +
       '<div class="kpi"><b>' + active + '</b><span>Active members</span></div>' +
       '<div class="kpi"><b>' + staff + '</b><span>Editorial staff</span></div>' +
       '<div class="kpi"><b>' + (ev.data || []).length + '</b><span>Sign-ins shown</span></div>';

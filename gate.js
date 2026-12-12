@@ -100,7 +100,8 @@
         go("members.html?declined=1");
         return;
       }
-      if (approval === "pending") {
+      // Readers read straight away; only writer applications wait for the editor.
+      if (approval === "pending" && role !== "reader") {
         go("pending.html");
         return;
       }

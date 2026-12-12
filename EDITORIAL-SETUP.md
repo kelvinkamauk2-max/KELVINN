@@ -79,16 +79,20 @@ You will end up with:
     Every profile gets an `account_status` (`pending`, `approved`, `declined`),
     the admin-only `decide_account` function (approve as reader, journalist or
     editor, or decline), and reading access that requires approval. Accounts
-    that already exist are marked approved so current readers keep working;
-    every signup after this one waits for you. `set_role` also marks an account
-    approved, so approving someone from the board's People tab still works.
+    that already exist are marked approved so current readers keep working.
+    `set_role` also marks an account approved, so approving someone from the
+    board's People tab still works.
     Until this migration is run, the site keeps the old behaviour: the
     registration queue shows a "run the migration" note and accounts open on
     signup.
+15. Then `supabase/migration-13-open-readers.sql`. This opens reading to
+    everyone instantly: reader accounts are approved and joined as members the
+    moment they sign up, and only writer applications still wait for you.
+    Reader rows created while approvals were on are approved in the same run.
 
-### The command centre: every registration waits for you
+### The command centre: writer applications wait for you
 
-After running `migration-12-office-approvals.sql`:
+After running `migration-12-office-approvals.sql` and `migration-13-open-readers.sql`:
 
 1. Open `members.html` on the live site and create an account with the email
    you want to use as editor.
@@ -97,11 +101,11 @@ After running `migration-12-office-approvals.sql`:
    (add `, account_status = 'approved'` in the same statement if this is a
    brand-new project; existing rows are grandfathered automatically).
 3. Log out, log back in. You land on `dashboard.html`, and the first block is
-   **Registrations**: every pending account with name, email, role,
-   beat, bio, portfolio link and press card. Approve as reader, journalist or
+   **Writer applications**: every pending writer application with name, email,
+   role, beat, bio, portfolio link and press card. Approve as journalist or
    editorial board, or decline. A writer cannot be approved as journalist until
    a press card is on file. Every decision is recorded with its date and your
-   account.
+   account. Reader accounts never appear here — they open immediately.
 
 5. **Members** in the dashboard navigation is `members-admin.html`: every
    account with its approval status, every sign-in record, block or unblock,
@@ -118,11 +122,12 @@ After running `migration-12-office-approvals.sql`:
    newsroom tool, the admin's own published stories, reader and sign-in totals,
    the social queue and the fee ledger — editors and readers never see it.
 
-A new reader signs up at `members.html` → lands on `pending.html`, the waiting
-room. They can check status; writers can upload their press card there. Nothing
-on the site opens until you approve them. A declined account is signed out and
-told to write to you if it was a mistake. Writers apply at `join.html` and
-appear in the same inbox with their card attached.
+A new reader signs up at `members.html` and is reading immediately — no
+waiting room. Writers apply at `join.html` and land on `pending.html`, where
+they can upload their press card; they appear in the command centre's inbox
+with the card attached. Nothing on the writing side opens until you approve
+them. A declined account is signed out and told to write to you if it was a
+mistake.
 
 A **News just in** ticker sits under the masthead on the front page, the signup
 page and the newsroom: it scrolls the newest published story together with the
@@ -166,11 +171,11 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 ## 5. How the workflow runs
 
-1. A reader signs up at `members.html` → role **reader**, status **pending**.
-2. The editor opens **dashboard.html → Registrations** and approves them as
-   a reader. A writer applies at `join.html` with a press card and appears in
-   the same inbox; approve as journalist (press card required), reader or
-   editor, or decline.
+1. A reader signs up at `members.html` → role **reader**, approved at once,
+   reading immediately.
+2. A writer applies at `join.html` with a press card → status **pending**. The
+   editor opens **dashboard.html → Writer applications** and approves as
+   journalist (press card required) or editor, or declines.
 3. The journalist writes in `desk.html` → **Save draft**, then **Submit for
    review**.
 4. An editor opens **board.html → Review queue** and can **Approve**, **Return
@@ -388,9 +393,9 @@ password form keeps working. To switch it on:
    `https://kelvinkamauk2-max.github.io/KELVINN/login.html` under
    **Redirect URLs** (add `http://localhost:8000/login.html` if you test
    locally with `python -m http.server`).
-5. People who sign in with Google get a **pending** account, exactly like the
-   signup form: they wait in the command centre until you approve them as reader,
-   journalist or editor (journalist needs a press card on file).
+5. People who sign in with Google become readers with instant access, the same
+   as the signup form. Writer applications still use `join.html` and wait in the
+   command centre until you approve them (journalist needs a press card on file).
 
 ## 13. Scheduled publishing
 
@@ -488,10 +493,11 @@ It runs only on your own computer, on a local address the app prints (usually
   never confirmed (see step 6).
 - **Board page says editors/admin only** – your profile is still `applicant`.
   Run the SQL in step 4, then log out and back in.
-- **The site keeps opening `pending.html`** – the account is still waiting for
-  approval. Sign in as the admin, open the dashboard's registration queue and
-  approve it. If the migration has not been run, the queue shows a note and
-  accounts open immediately (old behaviour).
+- **The site keeps opening `pending.html`** – the account is a writer
+  application still waiting for a decision. Sign in as the admin, open the
+  dashboard's writer applications queue and approve it. Reader accounts never
+  wait. If the approval migrations have not been run, the queue shows a note
+  and every account opens immediately.
 - **"This applicant has not uploaded a press card yet"** – approve them from
   the command centre once the card appears, or approve as reader/editor instead.
 - **Story not found on story.html** – the story is not published yet. Drafts

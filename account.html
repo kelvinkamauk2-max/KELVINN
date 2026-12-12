@@ -123,7 +123,7 @@
       document.getElementById("acc-access").textContent = "Not approved by the editor";
       document.getElementById("acc-news").textContent = "Off";
       who.textContent = "This registration was not approved. Write to kelvinkamauk2@gmail.com if you think this is a mistake.";
-    } else if (state === "pending" && role !== "admin") {
+    } else if (state === "pending" && role !== "admin" && role !== "reader") {
       document.getElementById("acc-access").textContent = "Waiting for the editor — your registration is in the command centre";
       document.getElementById("acc-news").textContent = STAFF[role] ? "Not required" : "Starts after approval";
       who.textContent = "Signed in as " + (me.email || "member") + " · " + label + " · waiting for the editor's decision.";

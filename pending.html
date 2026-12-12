@@ -38,8 +38,8 @@
 
       <ol id="steps" class="office-steps" hidden>
         <li class="done" id="step-1">Your account was created.</li>
-        <li class="now" id="step-2">The editor reviews every registration personally. This one is in the command centre now.</li>
-        <li id="step-3">The whole site opens the moment the editor approves it.</li>
+        <li class="now" id="step-2">Your writer application is with the editor in the command centre now.</li>
+        <li id="step-3">The desk opens the moment it is approved.</li>
       </ol>
 
       <div id="card-box" hidden>
@@ -60,7 +60,7 @@
     </div>
   </div>
 
-  <p class="auth-note">The editor reviews every registration and application personally — nothing opens automatically. The IronTeal <a href="policies.html">Privacy policy</a> applies.</p>
+  <p class="auth-note">The editor reviews every writer application personally — nothing opens on the writing side automatically. The IronTeal <a href="policies.html">Privacy policy</a> applies.</p>
 </main>
 
 <footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="index.html">Read the news</a></div></footer>
@@ -157,6 +157,13 @@
       out.textContent = "Log out";
       out.addEventListener("click", function () { RMS.logout(); });
       statusEl.after(out);
+      return;
+    }
+
+    // Reader accounts never wait, even if an older record still says pending.
+    if (role === "reader") {
+      stop();
+      location.replace("index.html");
       return;
     }
 

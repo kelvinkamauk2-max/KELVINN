@@ -47,9 +47,9 @@
       <div class="dash-hero">
         <p class="kicker">Editorial command centre</p>
         <h1 id="greeting">Your newsroom, at a glance.</h1>
-        <p id="hero-note">Every registration, story and decision waits for the editor before anything moves.</p>
+        <p id="hero-note">Writer applications wait for your decision; readers open the site immediately.</p>
         <div class="btns">
-          <button class="btn" type="button" id="open-office" style="display:none">Registrations waiting</button>
+          <button class="btn" type="button" id="open-office" style="display:none">Applications waiting</button>
           <a class="btn" href="board.html">Open review queue</a>
           <a class="btn alt" href="desk.html">Write a story</a>
           <button class="btn alt" type="button" id="refresh">Refresh data</button>
@@ -57,8 +57,8 @@
       </div>
 
       <div class="dash-block" id="office" hidden>
-        <h2>Registrations <span id="office-count">0</span></h2>
-        <p class="dash-caption">Every registration — reader accounts and writer applications — lands here. Nothing opens until you approve it.</p>
+        <h2>Writer applications <span id="office-count">0</span></h2>
+        <p class="dash-caption">Applications from people who want to report for IronTeal land here. Reader accounts open themselves — they never wait for you.</p>
         <p id="office-note" class="note" hidden></p>
         <div id="office-list"></div>
         <p id="also-waiting" class="dash-caption" hidden></p>
@@ -326,8 +326,8 @@
     if (me && me.role === "admin") {
       cards.unshift({
         n: officePending,
-        label: "Waiting for approval",
-        note: officePending ? "registrations waiting on you" : "nothing waiting"
+        label: "Writer applications",
+        note: officePending ? "applications waiting on you" : "nothing waiting"
       });
     }
     document.getElementById("kpis").innerHTML = cards.map(function (k) {
@@ -422,14 +422,16 @@
       officePending = 0;
       note.hidden = false;
       note.textContent = /account_status/.test(r.error.message || "")
-        ? "Registrations need the approvals migration. Run supabase/migration-12-office-approvals.sql in the Supabase SQL editor, then refresh this page."
-        : "Could not load registrations: " + r.error.message;
+        ? "Writer applications need the approval migrations. Run supabase/migration-12-office-approvals.sql, then supabase/migration-13-open-readers.sql, in the Supabase SQL editor, then refresh this page."
+        : "Could not load applications: " + r.error.message;
       list.innerHTML = '<p class="dash-empty">The inbox is unavailable until the migration is run.</p>';
       return;
     }
 
     var rows = r.data || [];
-    var pendingRows = rows.filter(function (x) { return x.account_status === "pending"; });
+    var pendingRows = rows.filter(function (x) {
+      return x.account_status === "pending" && x.role !== "reader";
+    });
     var decided = rows.filter(function (x) {
       return x.account_status && x.account_status !== "pending" && x.decided_by && x.decided_at;
     }).sort(function (a, b) { return new Date(b.decided_at) - new Date(a.decided_at); });
@@ -438,12 +440,12 @@
     document.getElementById("office-count").textContent = pendingRows.length;
     var openBtn = document.getElementById("open-office");
     openBtn.textContent = pendingRows.length
-      ? "Registrations waiting (" + pendingRows.length + ")"
-      : "No registrations waiting";
+      ? "Applications waiting (" + pendingRows.length + ")"
+      : "No applications waiting";
 
     list.innerHTML = pendingRows.length
       ? pendingRows.map(officeItemHtml).join("")
-      : '<p class="dash-empty">Nobody is waiting. Every registration has been decided.</p>';
+      : '<p class="dash-empty">No writer applications are waiting.</p>';
 
     var dw = document.getElementById("office-decided-wrap");
     if (decided.length) {
@@ -596,8 +598,8 @@
     document.getElementById("greeting").textContent = greet + (name ? ", " + name : "") + ".";
     document.getElementById("hero-note").textContent = RMS.todayLabel(new Date().toISOString()) +
       (me.role === "admin"
-        ? " · every registration, story and decision waits for you before anything moves."
-        : " · the command centre decides registrations; stories and fees are yours to move.");
+        ? " · writer applications and story decisions wait for you; readers open the site themselves."
+        : " · the command centre decides writer applications; readers and stories are yours to move.");
     load();
   })();
 })();
