@@ -1,9 +1,12 @@
-// Newsroom page: a front page built from the daily headlines. It only reads news.json and stores nothing.
+// Newsroom page: a front page built from the daily headlines, with instant search,
+// topic chips, outlet/time filters and sorting. It only reads news.json and stores nothing.
 (function () {
   var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"];
   var STOP = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
     "could would there which while before between against under onto still first other some most only back year years new news said make made take takes today week").split(" ");
   var items = [];
+  var state = { q: "", cat: "All", outlet: "", when: "", sort: "newest" };
+  var chipEls = {};
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -102,7 +105,7 @@
     box.hidden = false;
   }
 
-  function render() {
+  function renderFront() {
     if (!items.length) {
       $("status").textContent = "No headlines yet. They appear after the daily update has run.";
       return;
@@ -143,31 +146,208 @@
     top.forEach(function (w) {
       var b = el("button", "trend", w);
       b.type = "button";
-      b.addEventListener("click", function () { $("search-input").value = w; search(w); });
+      b.addEventListener("click", function () {
+        $("search-input").value = w;
+        state.q = w;
+        if (render()) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       list.appendChild(b);
     });
     box.hidden = false;
   }
 
-  function search(q) {
-    q = String(q || "").trim().toLowerCase();
-    $("search-clear").hidden = !q;
-    if (q.length < 2) {
-      $("front").hidden = false; $("results").hidden = true; $("search-status").textContent = "";
-      return;
+  // ----- explore filters -----
+  function matches(x) {
+    if (!state.q) return true;
+    return [x.headline, x.summary, x.outlet, x.category].join(" ").toLowerCase().indexOf(state.q.toLowerCase()) > -1;
+  }
+  function inRange(x) {
+    if (!state.when) return true;
+    var t = Date.parse(x.date);
+    if (isNaN(t)) return true;
+    return t >= Date.now() - Number(state.when) * 86400000;
+  }
+  function baseFiltered() {
+    return items.filter(function (x) {
+      return matches(x) && inRange(x) && (!state.outlet || x.outlet === state.outlet);
+    });
+  }
+  function visibleRows() {
+    var rows = baseFiltered();
+    if (state.cat !== "All") rows = rows.filter(function (x) { return x.category === state.cat; });
+    rows = rows.slice();
+    if (state.sort === "oldest") rows.reverse();
+    else if (state.sort === "az") rows.sort(function (a, b) { return a.headline.localeCompare(b.headline); });
+    return rows;
+  }
+  function hasFilters() {
+    return Boolean(state.q) || state.cat !== "All" || Boolean(state.outlet) || Boolean(state.when) || state.sort !== "newest";
+  }
+
+  function buildChips() {
+    var box = $("chips");
+    if (!box) return;
+    ["All"].concat(CATS).forEach(function (c) {
+      var b = el("button", "chip");
+      b.type = "button";
+      b.setAttribute("aria-pressed", c === state.cat ? "true" : "false");
+      b.appendChild(document.createTextNode(c));
+      b.appendChild(el("span", "chipn", "0"));
+      b.addEventListener("click", function () {
+        state.cat = c;
+        render();
+        if (hasFilters()) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      chipEls[c] = b;
+      box.appendChild(b);
+    });
+  }
+
+  function paintChips() {
+    if (!Object.keys(chipEls).length) buildChips();
+    var base = baseFiltered();
+    ["All"].concat(CATS).forEach(function (c) {
+      var b = chipEls[c];
+      if (!b) return;
+      var n = c === "All" ? base.length : base.filter(function (x) { return x.category === c; }).length;
+      b.setAttribute("aria-pressed", c === state.cat ? "true" : "false");
+      var span = b.querySelector(".chipn");
+      if (span) span.textContent = String(n);
+    });
+  }
+
+  function paintMeta(total) {
+    var meta = $("results-meta");
+    if (!meta) return;
+    meta.textContent = "";
+    var strong = el("strong", "", total + (total === 1 ? " headline" : " headlines"));
+    meta.appendChild(strong);
+    var bits = [];
+    if (state.cat !== "All") bits.push(state.cat);
+    if (state.outlet) bits.push(state.outlet);
+    if (state.when) bits.push("past " + state.when + (state.when === "1" ? " day" : " days"));
+    if (state.q) bits.push("matching “" + state.q + "”");
+    if (state.sort === "oldest") bits.push("oldest first");
+    if (state.sort === "az") bits.push("A–Z");
+    if (bits.length) meta.appendChild(document.createTextNode(" · " + bits.join(" · ")));
+    if (hasFilters()) {
+      var c = el("button", "clearall", "Clear all");
+      c.type = "button";
+      c.addEventListener("click", resetFilters);
+      meta.appendChild(c);
     }
-    var hits = items.filter(function (x) {
-      return [x.headline, x.summary, x.outlet, x.category].join(" ").toLowerCase().indexOf(q) > -1;
-    }).slice(0, 60);
-    $("front").hidden = true; $("results").hidden = false;
-    $("search-status").textContent = hits.length + " result" + (hits.length === 1 ? "" : "s") + " for “" + q + "”";
-    fill($("results-list"), hits, "", true, "No headlines match “" + q + "”.");
+  }
+
+  function resetFilters() {
+    state.q = "";
+    state.cat = "All";
+    state.outlet = "";
+    state.when = "";
+    state.sort = "newest";
+    $("search-input").value = "";
+    $("filter-outlet").value = "";
+    $("filter-when").value = "";
+    $("filter-sort").value = "newest";
+    render();
+  }
+
+  function render() {
+    paintChips();
+    var active = hasFilters();
+    $("front").hidden = active;
+    $("results").hidden = !active;
+    $("search-clear").hidden = !state.q;
+    if (active) {
+      var rows = visibleRows();
+      fill($("results-list"), rows.slice(0, 60), "", true, "No headlines match those filters.");
+      $("results-title").textContent = state.q ? "Search results" : "Browse headlines";
+      paintMeta(rows.length);
+    }
+    saveUrl();
+    return active;
+  }
+
+  function saveUrl() {
+    try {
+      var p = new URLSearchParams();
+      if (state.q) p.set("q", state.q);
+      if (state.cat !== "All") p.set("cat", state.cat);
+      if (state.outlet) p.set("outlet", state.outlet);
+      if (state.when) p.set("when", state.when);
+      if (state.sort !== "newest") p.set("sort", state.sort);
+      var qs = p.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    } catch (e) {}
+  }
+
+  function restoreState() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var q = (p.get("q") || "").trim();
+    if (q) state.q = q;
+    var c = p.get("cat");
+    if (c && CATS.indexOf(c) > -1) state.cat = c;
+    var o = p.get("outlet");
+    if (o) state.outlet = o;
+    var w = p.get("when");
+    if (w === "1" || w === "3" || w === "7") state.when = w;
+    var s = p.get("sort");
+    if (s === "oldest" || s === "az") state.sort = s;
+    $("search-input").value = state.q;
+    $("search-clear").hidden = !state.q;
+  }
+
+  function populateOutlets() {
+    var sel = $("filter-outlet");
+    var seen = {};
+    items.forEach(function (x) { if (x.outlet) seen[x.outlet] = 1; });
+    Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (o) {
+      var opt = document.createElement("option");
+      opt.value = o;
+      opt.textContent = o;
+      sel.appendChild(opt);
+    });
+    if (state.outlet && !seen[state.outlet]) state.outlet = "";
+    sel.value = state.outlet;
+    $("filter-when").value = state.when;
+    $("filter-sort").value = state.sort;
   }
 
   // ----- start -----
   $("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  $("search-form").addEventListener("submit", function (e) { e.preventDefault(); search($("search-input").value); });
-  $("search-clear").addEventListener("click", function () { $("search-input").value = ""; search(""); });
+  restoreState();
+
+  var timer;
+  $("search-input").addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      state.q = $("search-input").value.trim();
+      render();
+    }, 180);
+  });
+  $("search-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearTimeout(timer);
+    state.q = $("search-input").value.trim();
+    if (render()) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("search-clear").addEventListener("click", function () {
+    $("search-input").value = "";
+    state.q = "";
+    render();
+  });
+  $("filter-outlet").addEventListener("change", function () { state.outlet = this.value; render(); });
+  $("filter-when").addEventListener("change", function () { state.when = this.value; render(); });
+  $("filter-sort").addEventListener("change", function () {
+    state.sort = this.value;
+    if (render()) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      $("search-input").focus();
+    }
+  });
 
   var url = typeof NEWS_URL !== "undefined" ? NEWS_URL : "news.json";
   getJSON(url).catch(function () { return getJSON("news.json"); }).then(function (d) {
@@ -182,6 +362,8 @@
     if (!isNaN(when.getTime())) {
       $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (UTC).";
     }
+    populateOutlets();
+    renderFront();
     render();
   }).catch(function () {
     $("status").textContent = "Couldn't load the headlines. Please try again in a few minutes.";

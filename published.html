@@ -41,12 +41,23 @@
 <section>
   <div class="wrap">
     <p id="cfg-note" class="note" hidden></p>
-    <form id="search-form" class="searchbar" role="search" hidden>
-      <input type="search" id="search-input" placeholder="Search published stories" aria-label="Search published stories">
-      <button class="btn" type="submit">Search</button>
-      <button class="btn alt" type="button" id="search-clear" hidden>Clear</button>
-    </form>
-    <div class="chips" id="chips" hidden></div>
+    <div class="toolbar" id="toolbar" hidden>
+      <form id="search-form" class="searchbar" role="search">
+        <input type="search" id="search-input" placeholder="Search by headline, topic or author" aria-label="Search published stories">
+        <button class="btn" type="submit">Search</button>
+        <button class="btn alt" type="button" id="search-clear" hidden>Clear</button>
+      </form>
+      <div class="chips" id="chips" aria-label="Filter by topic"></div>
+      <div class="filters">
+        <label class="field"><span>Author</span><select id="filter-author"><option value="">All authors</option></select></label>
+        <label class="field"><span>Sort</span><select id="filter-sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="az">Title A–Z</option>
+        </select></label>
+      </div>
+    </div>
+    <p class="filter-meta" id="meta" hidden><span id="count"></span><button type="button" class="clearall" id="clear-all" hidden>Clear all filters</button></p>
     <p id="status" class="status" role="status"></p>
     <div id="list" class="grid3"></div>
   </div>
@@ -78,71 +89,203 @@
   if (!sb) { RMS.notConfigured(note); return; }
 
   var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"];
+  var state = { q: "", cat: "All", author: "", sort: "newest" };
+  var chipEls = {};
+  var all = [];
+
+  var toolbar = document.getElementById("toolbar");
   var form = document.getElementById("search-form");
   var input = document.getElementById("search-input");
   var clearBtn = document.getElementById("search-clear");
   var chipsEl = document.getElementById("chips");
   var statusEl = document.getElementById("status");
   var listEl = document.getElementById("list");
-  var all = [];
-  var cat = "All";
-  var query = "";
+  var metaEl = document.getElementById("meta");
+  var countEl = document.getElementById("count");
+  var clearAllBtn = document.getElementById("clear-all");
+  var authorSel = document.getElementById("filter-author");
+  var sortSel = document.getElementById("filter-sort");
 
   function esc(s) { return RMS.esc(s); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
   function sponsoredLabel(s) {
     if (!s.sponsored) return "";
     return '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>";
   }
 
-  ["All"].concat(CATS).forEach(function (c) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip";
-    b.textContent = c;
-    b.setAttribute("aria-pressed", c === cat ? "true" : "false");
-    b.addEventListener("click", function () {
-      cat = c;
-      [].forEach.call(chipsEl.children, function (el) {
-        el.setAttribute("aria-pressed", el === b ? "true" : "false");
-      });
-      render();
+  function matches(s) {
+    if (!state.q) return true;
+    var q = state.q.toLowerCase();
+    return [s.title, s.dek, s.author_name, s.category].join(" ").toLowerCase().indexOf(q) > -1;
+  }
+  function baseFiltered() {
+    return all.filter(function (s) {
+      return matches(s) && (!state.author || s.author_name === state.author);
     });
-    chipsEl.appendChild(b);
-  });
-
-  function render() {
-    var q = query.toLowerCase();
-    var rows = all.filter(function (s) {
-      if (cat !== "All" && s.category !== cat) return false;
-      if (!q) return true;
-      return (s.title + " " + (s.dek || "") + " " + s.author_name).toLowerCase().indexOf(q) !== -1;
-    });
-    statusEl.textContent = rows.length
-      ? rows.length + (rows.length === 1 ? " published story" : " published stories")
-      : (all.length ? "Nothing matches that search." : "No stories have been published yet. They appear here as soon as the editorial board publishes them.");
-    listEl.innerHTML = rows.map(function (s) {
-      return '<div class="storycard">' +
-        (s.cover_url ? '<img class="thumb" src="' + esc(s.cover_url) + '" alt="">' : "") +
-        sponsoredLabel(s) +
-        '<p class="kicker">' + esc(s.category) + "</p>" +
-        '<h3><a href="story.html?id=' + s.id + '">' + esc(s.title) + "</a></h3>" +
-        (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
-        '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></div>";
-    }).join("");
+  }
+  function visibleRows() {
+    var rows = baseFiltered();
+    if (state.cat !== "All") rows = rows.filter(function (s) { return s.category === state.cat; });
+    rows = rows.slice();
+    if (state.sort === "oldest") rows.reverse();
+    else if (state.sort === "az") rows.sort(function (a, b) { return String(a.title).localeCompare(String(b.title)); });
+    return rows;
+  }
+  function hasFilters() {
+    return Boolean(state.q) || state.cat !== "All" || Boolean(state.author) || state.sort !== "newest";
   }
 
+  function buildChips() {
+    ["All"].concat(CATS).forEach(function (c) {
+      var b = el("button", "chip");
+      b.type = "button";
+      b.setAttribute("aria-pressed", c === state.cat ? "true" : "false");
+      b.appendChild(document.createTextNode(c));
+      b.appendChild(el("span", "chipn", "0"));
+      b.addEventListener("click", function () {
+        state.cat = c;
+        render();
+      });
+      chipEls[c] = b;
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function paintChips() {
+    var base = baseFiltered();
+    ["All"].concat(CATS).forEach(function (c) {
+      var b = chipEls[c];
+      if (!b) return;
+      var n = c === "All" ? base.length : base.filter(function (s) { return s.category === c; }).length;
+      b.setAttribute("aria-pressed", c === state.cat ? "true" : "false");
+      var span = b.querySelector(".chipn");
+      if (span) span.textContent = String(n);
+    });
+  }
+
+  function cardHtml(s) {
+    return '<article class="storycard">' +
+      (s.cover_url ? '<img class="thumb" loading="lazy" src="' + esc(s.cover_url) + '" alt="">' : "") +
+      sponsoredLabel(s) +
+      '<p class="kicker">' + esc(s.category) + "</p>" +
+      '<h3><a href="story.html?id=' + s.id + '">' + esc(s.title) + "</a></h3>" +
+      (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
+      '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></article>";
+  }
+
+  function paintMeta(total) {
+    countEl.textContent = "Showing " + total + " of " + all.length + (all.length === 1 ? " story" : " stories");
+    var bits = [];
+    if (state.q) bits.push("matching “" + state.q + "”");
+    if (state.cat !== "All") bits.push(state.cat);
+    if (state.author) bits.push("by " + state.author);
+    if (state.sort === "oldest") bits.push("oldest first");
+    if (state.sort === "az") bits.push("A–Z");
+    countEl.textContent += bits.length ? " · " + bits.join(" · ") : "";
+    metaEl.hidden = false;
+    clearAllBtn.hidden = !hasFilters();
+  }
+
+  function render() {
+    paintChips();
+    var rows = visibleRows();
+    statusEl.textContent = all.length
+      ? (rows.length ? "" : "Nothing matches those filters.")
+      : "No stories have been published yet. They appear here as soon as the editorial board publishes them.";
+    listEl.innerHTML = rows.map(cardHtml).join("");
+    clearBtn.hidden = !state.q;
+    if (all.length) paintMeta(rows.length);
+    else metaEl.hidden = true;
+    saveUrl();
+  }
+
+  function resetFilters() {
+    state.q = "";
+    state.cat = "All";
+    state.author = "";
+    state.sort = "newest";
+    input.value = "";
+    authorSel.value = "";
+    sortSel.value = "newest";
+    render();
+  }
+
+  function saveUrl() {
+    try {
+      var p = new URLSearchParams();
+      if (state.q) p.set("q", state.q);
+      if (state.cat !== "All") p.set("cat", state.cat);
+      if (state.author) p.set("author", state.author);
+      if (state.sort !== "newest") p.set("sort", state.sort);
+      var qs = p.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    } catch (e) {}
+  }
+
+  function restoreState() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var q = (p.get("q") || "").trim();
+    if (q) state.q = q;
+    var c = p.get("cat");
+    if (c && CATS.indexOf(c) > -1) state.cat = c;
+    var a = p.get("author");
+    if (a) state.author = a;
+    var s = p.get("sort");
+    if (s === "oldest" || s === "az") state.sort = s;
+    input.value = state.q;
+    clearBtn.hidden = !state.q;
+    sortSel.value = state.sort;
+  }
+
+  function populateAuthors() {
+    var seen = {};
+    all.forEach(function (s) { if (s.author_name) seen[s.author_name] = 1; });
+    Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (a) {
+      var opt = document.createElement("option");
+      opt.value = a;
+      opt.textContent = a;
+      authorSel.appendChild(opt);
+    });
+    if (state.author && !seen[state.author]) state.author = "";
+    authorSel.value = state.author;
+  }
+
+  var timer;
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      state.q = input.value.trim();
+      render();
+    }, 180);
+  });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    query = input.value.trim();
-    clearBtn.hidden = !query;
+    clearTimeout(timer);
+    state.q = input.value.trim();
     render();
   });
   clearBtn.addEventListener("click", function () {
     input.value = "";
-    query = "";
-    clearBtn.hidden = true;
+    state.q = "";
     render();
   });
+  clearAllBtn.addEventListener("click", resetFilters);
+  authorSel.addEventListener("change", function () { state.author = this.value; render(); });
+  sortSel.addEventListener("change", function () { state.sort = this.value; render(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+
+  restoreState();
 
   (async function () {
     var cols = "id,title,dek,category,author_name,author_id,published_at,cover_url,sponsored,sponsor_name";
@@ -155,8 +298,9 @@
     }
     if (r.error) { statusEl.textContent = "Could not load stories: " + r.error.message; return; }
     all = r.data || [];
-    form.hidden = false;
-    chipsEl.hidden = false;
+    toolbar.hidden = false;
+    buildChips();
+    populateAuthors();
     render();
   })();
 })();

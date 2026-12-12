@@ -56,14 +56,30 @@
 <section>
   <div class="wrap">
     <p id="updated" class="status"></p>
-    <form id="search-form" class="searchbar" role="search">
-      <input type="search" id="search-input" placeholder="Search today's headlines, for example Arsenal or malaria" aria-label="Search headlines">
-      <button class="btn" type="submit">Search</button>
-      <button class="btn alt" type="button" id="search-clear" hidden>Clear</button>
-    </form>
+    <div class="toolbar" role="search">
+      <form id="search-form" class="searchbar">
+        <input type="search" id="search-input" placeholder="Search today's headlines, for example Arsenal or malaria" aria-label="Search headlines">
+        <button class="btn" type="submit">Search</button>
+        <button class="btn alt" type="button" id="search-clear" hidden>Clear</button>
+      </form>
+      <div class="chips" id="chips" aria-label="Filter by topic"></div>
+      <div class="filters">
+        <label class="field"><span>Outlet</span><select id="filter-outlet"><option value="">All outlets</option></select></label>
+        <label class="field"><span>Time</span><select id="filter-when">
+          <option value="">Any time</option>
+          <option value="1">Past 24 hours</option>
+          <option value="3">Past 3 days</option>
+          <option value="7">Past 7 days</option>
+        </select></label>
+        <label class="field"><span>Sort</span><select id="filter-sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="az">Headline A–Z</option>
+        </select></label>
+      </div>
+    </div>
     <p class="trending" id="trending" hidden><strong>Trending now:</strong> <span id="trending-list"></span></p>
     <p id="status" class="status" role="status"></p>
-    <p id="search-status" class="status" role="status"></p>
   </div>
 </section>
 
@@ -112,7 +128,10 @@
 
 <section id="results" hidden>
   <div class="wrap">
-    <h2>Search results</h2>
+    <div class="results-head">
+      <h2 id="results-title">Browse headlines</h2>
+      <p class="filter-meta" id="results-meta"></p>
+    </div>
     <div id="results-list" class="grid3"></div>
   </div>
 </section>
