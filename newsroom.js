@@ -72,6 +72,36 @@
     return picks;
   }
 
+  // The masthead strip: the same "Latest" ticker readers see on the portfolio page.
+  function ticker(list) {
+    var box = $("hero-ticker"), track = $("tick-track");
+    if (!box || !track) return;
+    var seen = {}, picked = [];
+    list.forEach(function (x) {
+      var h = String(x.headline || "").trim();
+      if (!h || seen[h]) return;
+      seen[h] = 1;
+      if (picked.length < 8) picked.push(x);
+    });
+    if (picked.length < 3) return;
+    track.textContent = "";
+    for (var copy = 0; copy < 2; copy++) {
+      var group = el("div", "tick-group");
+      if (copy) group.setAttribute("aria-hidden", "true");
+      picked.forEach(function (x) {
+        var a = el("a", "tick-item", x.headline);
+        a.href = x.link;
+        a.title = x.headline + (x.outlet ? " — " + x.outlet : "");
+        a.target = "_blank";
+        a.rel = "noopener";
+        if (x.outlet) a.appendChild(el("em", "", x.outlet));
+        group.appendChild(a);
+      });
+      track.appendChild(group);
+    }
+    box.hidden = false;
+  }
+
   function render() {
     if (!items.length) {
       $("status").textContent = "No headlines yet. They appear after the daily update has run.";
@@ -147,6 +177,7 @@
                via: String((x && x.via) || ""), n: i };
     }).filter(function (x) { return x.headline && x.link; })
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : a.n - b.n; });
+    ticker(items);
     var when = new Date(d && d.updated);
     if (!isNaN(when.getTime())) {
       $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (UTC).";
