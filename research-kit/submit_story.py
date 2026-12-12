@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Submit the newest research article to the newsroom board as a draft for review.
+"""Submit a research draft to the newsroom board as a story for review.
 
-Run from inside research-kit/ (the daily GitHub Action does):
+daily_desk.py calls submit_file() once per beat; by hand:
     python submit_story.py --site-dir ..
-    python submit_story.py --site-dir .. --category Technology
+    python submit_story.py --site-dir .. --file articles/2026-12-12-x.md --category Health
 
-It reads the newest Markdown draft in articles/, converts it to the newsroom's
-plain-paragraph body format, and inserts a story with status "submitted".
-Nothing becomes public until the editor presses Publish in Board -> Queue.
+It converts the Markdown draft to the newsroom's plain-paragraph body format
+and inserts a story with status "submitted". Nothing becomes public until the
+editor presses Publish in Board -> Queue.
 
 Credentials: SUPABASE_SERVICE_KEY (repository secret) and the project URL from
 supabase-config.js (or SUPABASE_URL). Without the key the script logs a note and
@@ -94,57 +94,44 @@ def request(base, key, path_and_query, method="GET", payload=None):
         return 0, str(e.reason)
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--site-dir", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    ap.add_argument("--category", default="Technology")
-    args = ap.parse_args()
-    site_dir = os.path.abspath(args.site_dir)
-
+def credentials(site_dir):
     url = os.environ.get("SUPABASE_URL", "") or read_setting(site_dir, "SUPABASE_URL")
     key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
-    if not url or not key:
-        print("Research desk: SUPABASE_SERVICE_KEY is not set; the draft was not submitted.")
-        print("Add it under GitHub -> Settings -> Secrets and variables -> Actions, then re-run.")
-        return 0
+    return url, key
 
-    src = newest_article()
-    if not src:
-        print("Research desk: no article draft found in research-kit/articles/.")
-        return 0
+
+def admin_id(url, key):
+    st, res = request(url, key, "profiles?select=id&role=eq.admin&limit=1")
+    if st == 0 or st >= 400:
+        return ""
+    return res[0]["id"] if isinstance(res, list) and res else ""
+
+
+def submit_file(url, key, author_id, src, category):
+    """Insert one draft as a submitted story. Returns (ok, message)."""
     with open(src, encoding="utf-8") as f:
         title, dek, body_md = parse_article(f.read())
     if not title:
-        print("Research desk: the newest draft has no '# Headline'; not submitted.")
-        return 0
+        return False, "Research desk: %s has no '# Headline'; not submitted." % os.path.basename(src)
     body = md_to_plain(body_md)
     if len(body) < 200:
-        print("Research desk: the draft body is too short to submit (%d characters)." % len(body))
-        return 0
+        return False, "Research desk: %s is too short to submit (%d characters)." % (
+            os.path.basename(src), len(body))
 
     quoted = urllib.parse.quote(title, safe="")
     st, res = request(url, key, "stories?select=id&title=eq." + quoted + "&limit=1")
     if st == 0:
-        print("Research desk: could not reach Supabase (%s)." % res)
-        return 0
+        return False, "Research desk: could not reach Supabase (%s)." % res
     if st >= 400:
-        print("Research desk: Supabase refused the duplicate check (%s): %s" % (st, str(res)[:200]))
-        return 0
+        return False, "Research desk: Supabase refused the duplicate check (%s): %s" % (st, str(res)[:200])
     if res:
-        print("Research desk: '%s' is already in the newsroom; nothing to submit." % title)
-        return 0
-
-    st, res = request(url, key, "profiles?select=id&role=eq.admin&limit=1")
-    author_id = res[0]["id"] if isinstance(res, list) and res else ""
-    if not author_id:
-        print("Research desk: no admin profile found, so there is no byline to attach. Make sure the admin account exists.")
-        return 0
+        return False, "Research desk: '%s' is already in the newsroom; nothing to submit." % title
 
     payload = {
         "title": title,
         "dek": dek,
         "body": body,
-        "category": args.category,
+        "category": category,
         "author_id": author_id,
         "author_name": read_author(),
         "status": "submitted",
@@ -158,9 +145,37 @@ def main():
             payload.pop(k, None)
         st, res = request(url, key, "stories", "POST", payload)
     if st in (200, 201, 204):
-        print("Research desk: submitted '%s' to the board queue for review." % title)
+        return True, "Research desk: submitted '%s' [%s] to the board queue for review." % (title, category)
+    return False, "Research desk: submission of '%s' failed (%s): %s" % (title, st, str(res)[:300])
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--site-dir", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ap.add_argument("--category", default="Technology")
+    ap.add_argument("--file", help="draft to submit (default: newest in articles/)")
+    args = ap.parse_args()
+    site_dir = os.path.abspath(args.site_dir)
+
+    url, key = credentials(site_dir)
+    if not url or not key:
+        print("Research desk: SUPABASE_SERVICE_KEY is not set; the draft was not submitted.")
+        print("Add it under GitHub -> Settings -> Secrets and variables -> Actions, then re-run.")
         return 0
-    print("Research desk: submission failed (%s): %s" % (st, str(res)[:300]))
+
+    src = os.path.abspath(args.file) if args.file else newest_article()
+    if not src or not os.path.isfile(src):
+        print("Research desk: no article draft found%s." %
+              (" at " + src if args.file else " in research-kit/articles/"))
+        return 0
+
+    author = admin_id(url, key)
+    if not author:
+        print("Research desk: no admin profile found, so there is no byline to attach. Make sure the admin account exists.")
+        return 0
+
+    ok, msg = submit_file(url, key, author, src, args.category)
+    print(msg)
     return 0
 
 

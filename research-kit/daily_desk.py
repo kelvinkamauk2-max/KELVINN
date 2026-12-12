@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Write one article per beat from today's global headlines.
+
+Runs right after fetch-news.js in the daily GitHub Action. It reads the
+freshly refreshed news.json, picks the newest unused headline for each beat
+(World, Business, Technology, Health by default), researches and drafts it
+with auto_writer, then submits every draft to the newsroom board as
+"submitted". Nothing is public until the editor presses Publish.
+
+    python daily_desk.py --site-dir ..
+    python daily_desk.py --beats "World,Business,Technology,Health,Football"
+
+Without SUPABASE_SERVICE_KEY the drafts are still written to articles/ (and
+committed), they just are not queued.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+from datetime import date, timedelta
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import auto_writer  # noqa: E402
+import research_agent as ra  # noqa: E402
+import submit_story as ss  # noqa: E402
+
+# Must match the stories_category_check constraint in Supabase.
+CATEGORIES = {"World", "Business", "Technology", "Football", "Music", "Arts", "Health"}
+DEFAULT_BEATS = "World,Business,Technology,Health"
+SEEN_FILE = "desk_seen.json"
+SEEN_DAYS = 30
+SUMMARY_MAX = 240
+# Live blogs and rolling guides go stale within hours; they cannot anchor an article.
+SKIP_HEADLINE = re.compile(r"(?:^|\W)live(?:\W|$)|live updates|as it happened", re.I)
+
+
+def load_items(site_dir):
+    path = os.path.join(site_dir, "news.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        print("Daily desk: could not read news.json (%s); nothing to write." % e)
+        return []
+    return [i for i in (data.get("items") or []) if isinstance(i, dict)]
+
+
+def load_seen():
+    try:
+        with open(os.path.join(HERE, SEEN_FILE), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_seen(seen):
+    cutoff = (date.today() - timedelta(days=SEEN_DAYS)).isoformat()
+    pruned = {k: v for k, v in seen.items() if isinstance(v, str) and v >= cutoff}
+    with open(os.path.join(HERE, SEEN_FILE), "w", encoding="utf-8") as f:
+        json.dump(pruned, f, indent=2, sort_keys=True)
+        f.write("\n")
+
+
+def candidates(items, beat, seen, cutoff):
+    picked, headlines = [], set()
+    for it in items:
+        headline = " ".join(str(it.get("headline") or "").split())
+        if not headline or it.get("category") != beat:
+            continue
+        if headline in seen or headline in headlines or SKIP_HEADLINE.search(headline):
+            continue
+        if str(it.get("outlet") or "").strip().lower() == "ironteal":
+            continue
+        if str(it.get("link") or "").startswith("articles/"):
+            continue
+        if str(it.get("date") or "") < cutoff:
+            continue
+        headlines.add(headline)
+        picked.append(dict(it, headline=headline))
+    picked.sort(key=lambda x: (x.get("date", ""), len(x.get("summary") or "")), reverse=True)
+    return picked
+
+
+def angle_for(item):
+    summary = " ".join(str(item.get("summary") or "").split())
+    if len(summary) > SUMMARY_MAX:
+        summary = summary[:SUMMARY_MAX].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+    outlet = str(item.get("outlet") or "").strip()
+    context = ("Reported by %s: %s " % (outlet, summary)) if summary else ""
+    return (context + "Explain the background, the numbers behind it, "
+            "and what happens next for a global audience.").strip()
+
+
+def build_opts(args, topic, angle):
+    return argparse.Namespace(
+        topic=topic,
+        angle=angle,
+        out=args.out,
+        queries=args.queries,
+        results=args.results,
+        pages=args.pages,
+        delay=args.delay,
+        timeout=args.timeout,
+    )
+
+
+def submit(url, key, author_id, path, beat):
+    try:
+        return ss.submit_file(url, key, author_id, path, beat)
+    except Exception as e:
+        return False, "Research desk: could not submit the draft: %s" % e
+
+
+def run(args):
+    ra.configure_stdio()
+    ra.load_env()
+
+    site_dir = os.path.abspath(args.site_dir)
+    beats = [b.strip() for b in args.beats.split(",") if b.strip()]
+    unknown = [b for b in beats if b not in CATEGORIES]
+    if unknown:
+        raise SystemExit("Unknown beat(s): %s. Choose from %s." %
+                         (", ".join(unknown), ", ".join(sorted(CATEGORIES))))
+
+    items = load_items(site_dir)
+    if not items:
+        return 0
+    seen = load_seen()
+    cutoff = (date.today() - timedelta(days=max(0, args.max_age_days))).isoformat()
+
+    cfg = ra.llm_config() if hasattr(ra, "llm_config") else None
+    author = auto_writer.load_author()
+    print("Daily desk: %d headlines, beats: %s" % (len(items), ", ".join(beats)))
+    print("Synthesis: %s" % (cfg["model"] if cfg else "extractive fallback (OPENAI_API_KEY missing or unusable)"))
+
+    url, key = ss.credentials(site_dir)
+    author_id = ss.admin_id(url, key) if url and key else ""
+    if not url or not key:
+        print("Daily desk: SUPABASE_SERVICE_KEY is not set; drafts will be written but not queued.")
+    elif not author_id:
+        print("Daily desk: no admin profile found; drafts will be written but not queued.")
+
+    written = queued = 0
+    pending = []
+    for beat in beats:
+        pool = candidates(items, beat, seen, cutoff)
+        if not pool:
+            print("%s: no fresh unused headline today; skipping." % beat)
+            continue
+        produced = False
+        for item in pool[: max(1, args.attempts)]:
+            angle = angle_for(item)
+            print("\n%s: %s" % (beat, item["headline"]))
+            try:
+                path = auto_writer.produce_one(build_opts(args, item["headline"], angle), cfg, author)
+            except Exception as e:
+                print("  write failed: %s" % e)
+                path = None
+            if not path:
+                print("  no usable draft; trying the next headline.")
+                continue
+            written += 1
+            seen[item["headline"]] = date.today().isoformat()
+            save_seen(seen)
+            produced = True
+            if author_id:
+                ok, msg = submit(url, key, author_id, path, beat)
+                print("  " + msg)
+                if ok:
+                    queued += 1
+                else:
+                    pending.append((path, beat))
+            break
+        if not produced:
+            print("%s: headlines had no readable sources today; skipping." % beat)
+
+    for path, beat in pending:
+        print("\nRetrying submission of %s ..." % os.path.basename(path))
+        ok, msg = submit(url, key, author_id, path, beat)
+        print("  " + msg)
+        if ok:
+            queued += 1
+
+    print("\nDaily desk: %d draft(s) written, %d queued for review." % (written, queued))
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--site-dir", default=os.path.dirname(HERE))
+    ap.add_argument("--beats", default=DEFAULT_BEATS)
+    ap.add_argument("--queries", type=int, default=4, help="search queries per article (default 4)")
+    ap.add_argument("--results", type=int, default=5, help="results per query (default 5)")
+    ap.add_argument("--pages", type=int, default=8, help="pages to read per article (default 8)")
+    ap.add_argument("--out", default="articles", help="article output folder (default articles)")
+    ap.add_argument("--delay", type=float, default=0.7)
+    ap.add_argument("--timeout", type=int, default=20)
+    ap.add_argument("--max-age-days", type=int, default=2, help="only use headlines up to N days old (default 2)")
+    ap.add_argument("--attempts", type=int, default=2, help="headlines to try per beat (default 2)")
+    return run(ap.parse_args())
+
+
+if __name__ == "__main__":
+    sys.exit(main())

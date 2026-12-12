@@ -2,7 +2,7 @@ name: Update news daily
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # 05:00 UTC every day = 08:00 in Nairobi
+    - cron: "0 4 * * *"   # 04:00 UTC = 07:00 in Nairobi; drafts are queued before 08:00
   workflow_dispatch:       # lets you run it by hand from the Actions tab
 
 permissions:
@@ -28,20 +28,15 @@ jobs:
         run: |
           python -m pip install --quiet newsapi-python
           python scripts/fetch-newsapi.py
-      - name: Write today's original article
+      - name: Write one researched article per beat from today's headlines
         working-directory: research-kit
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
-        run: python auto_writer.py --count 1
-      - name: Send today's article to the board for review
-        continue-on-error: true
-        working-directory: research-kit
-        env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python submit_story.py --site-dir "$GITHUB_WORKSPACE"
+        run: python daily_desk.py --site-dir "$GITHUB_WORKSPACE"
       - name: Build branded social thumbnails
         continue-on-error: true
         run: |
