@@ -187,6 +187,9 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
    the story — live and in the archived copy — with its date; the original
    text is not silently rewritten. Admins can delete a mistaken note in the
    Supabase Table Editor.
+7. The daily research job also drops one article into the same review queue
+   (submitted, byline **IronTeal**). Nothing about it is public until you
+   publish it — see section 17.
 
 Admins can promote journalists to **editor** (they can then review and
 publish). Only admins can change roles. Approving anyone from the board's
@@ -493,7 +496,34 @@ useful half of a Flask `pyotp` setup, with no server. Readers are unaffected.
 5. No SQL migration or dashboard toggle is needed; the factors live in Supabase
    Auth. The per-project attempt limits are under **Authentication → Rate Limits**.
 
-## 17. Deployment notes
+## 17. Daily research article review (board queue)
+
+The 05:00 UTC run no longer publishes its article by itself. After
+`auto_writer.py` writes the day's draft, `research-kit/submit_story.py` inserts
+it into the `stories` table with status **submitted**, byline **IronTeal**, and
+an internal note ("Written overnight by the IronTeal research desk…"). It is
+then treated exactly like a journalist's submission.
+
+1. Activate it once: in GitHub → **Settings → Secrets and variables → Actions
+   → New repository secret**, add `SUPABASE_SERVICE_KEY` with the project's
+   **service_role** key (Supabase → **Project Settings → API**). The digest
+   email uses the same secret. Never put the key in a file or paste it in chat.
+2. To test today, open the repo's **Actions → Update news daily → Run
+   workflow**. Without the secret the step logs a note and skips, so the rest
+   of the daily run is unaffected.
+3. Review: sign in as the editor → **Dashboard → Board → Queue**. The article
+   shows its full body. Use **Publish** to put it live (or leave it — nothing
+   is public until then).
+4. On publish it appears at once in **published.html**, the newsroom's "From
+   our newsroom" strip and `story.html?id=...`. The static teaser page,
+   contributor page and sitemap entry are written by the next daily run.
+5. Re-runs do not duplicate: the submit step skips any article whose title is
+   already in `stories`.
+
+The drafts themselves stay in `research-kit/articles/` for the record; they are
+no longer merged into `news.json` automatically.
+
+## 18. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.
 - Keep `supabase-config.js` filled in your repository. The URL and anon key

@@ -36,9 +36,12 @@ jobs:
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
         run: python auto_writer.py --count 1
-      - name: Render the article and merge it into the newsroom
+      - name: Send today's article to the board for review
+        continue-on-error: true
         working-directory: research-kit
-        run: python publish_site.py --site-dir "$GITHUB_WORKSPACE"
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python submit_story.py --site-dir "$GITHUB_WORKSPACE"
       - name: Build branded social thumbnails
         continue-on-error: true
         run: |
