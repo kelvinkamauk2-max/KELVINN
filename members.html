@@ -14,7 +14,7 @@
 </head>
 <body>
 <div class="auth-top">
-  <a href="index.html" aria-label="IronTeal home">
+  <a href="newsroom.html" aria-label="IronTeal home">
     <img src="logo-bird.svg" alt="" class="auth-bird">
     <span class="name">Iron<span class="word-teal">Teal</span></span>
   </a>
@@ -59,7 +59,9 @@
 (function () {
   var qs = new URLSearchParams(location.search);
   var nextParam = qs.get("next") || "";
-  var dest = /^\/(?!\/)/.test(nextParam) ? nextParam : "index.html";
+  var dest = "reader.html";
+  if (nextParam && /^[\w.-]+\.html$/.test(nextParam)) dest = nextParam;
+  else if (nextParam && /^\/(?!\/)/.test(nextParam)) dest = nextParam;
 
   var note = document.getElementById("cfg-note");
   var form = document.getElementById("join-form");
@@ -76,7 +78,7 @@
 
   sb.auth.getSession().then(function (r) {
     var s = r.data && r.data.session;
-    if (s) location.replace("index.html");
+    if (s) location.replace("reader.html");
   });
 
   form.addEventListener("submit", async function (e) {
@@ -114,7 +116,7 @@
       return;
     }
     if (r.data && r.data.session) {
-      location.href = "index.html";
+      location.href = dest;
       return;
     }
     status.textContent = "Check your inbox and confirm your email, then log in. Your reading access is ready immediately — no approval step.";

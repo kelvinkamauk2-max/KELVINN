@@ -108,7 +108,7 @@
 
   var qs = new URLSearchParams(location.search);
   var explicitNext = qs.get("next");
-  var next = "index.html";
+  var next = "reader.html";
   if (explicitNext && /^[\w.-]+\.html$/.test(explicitNext)) next = explicitNext;
   else if (explicitNext && /^\/(?!\/)/.test(explicitNext)) next = explicitNext;
 
@@ -129,7 +129,7 @@
       }
       if (approval === "pending" && role !== "admin" && role !== "reader") return "pending.html";
 
-      if (!explicitNext && (role === "editor" || role === "admin")) dest = "dashboard.html";
+      if (!explicitNext) dest = staff ? "dashboard.html" : "reader.html";
       if (!staff) {
         var m = await sb.from("reader_memberships").select("status").eq("user_id", user.id).maybeSingle();
         if (m.data && m.data.status === "blocked") {

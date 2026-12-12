@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071A18">
+<title>For you | IronTeal</title>
+<meta name="description" content="Your personalized IronTeal brief: the beats you follow, the latest headlines and new reporting from the newsroom.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · For you</span>
+    <nav aria-label="Reader">
+      <a href="newsroom.html">Newsroom</a>
+      <a href="published.html">Published</a>
+      <a href="newsletter/">Newsletter</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+  <h1 class="page-title">For you</h1>
+  <p class="sub" id="welcome">Your beats, in one brief. Choose what you follow and this page rebuilds around it.</p>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <div class="toolbar" id="interests" hidden>
+      <p class="hint"><strong>Your interests.</strong> Tap the beats you want in your brief. They save to your account.</p>
+      <div class="chips" id="interest-chips" aria-label="Choose your beats"></div>
+      <p class="status" id="save-status" role="status"></p>
+    </div>
+    <h2>Today's brief</h2>
+    <p class="sub" id="brief-sub">The latest headlines from the beats you follow.</p>
+    <p id="news-status" class="status" role="status"></p>
+    <div id="news-list" class="grid3"></div>
+    <p><a class="more-link" href="newsroom.html">All headlines, search and filters →</a></p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <h2>From the IronTeal newsroom</h2>
+    <p class="sub">Original reporting in the beats you follow.</p>
+    <div id="story-list" class="grid3"></div>
+    <p><a class="more-link" href="published.html">All published stories →</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="masthead.html">Masthead</a> · <a href="policies.html">Policies</a> · <a href="account.html">Your account</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"];
+  var STAFF = { journalist: 1, editor: 1, admin: 1 };
+  var sb = RMS.init();
+  var newsStatus = document.getElementById("news-status");
+  if (!sb) { RMS.notConfigured(newsStatus); return; }
+
+  var newsItems = [], stories = [];
+  var interests = [], uid = "", dbReady = false;
+  var chipsEl = document.getElementById("interest-chips");
+  var saveEl = document.getElementById("save-status");
+  var briefSub = document.getElementById("brief-sub");
+
+  function esc(s) { return RMS.esc(s); }
+  function safeUrl(u) { u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
+  function dayLabel(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+    if (!m) return "";
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    if (dt.getTime() === t) return "Today";
+    if (dt.getTime() === t - 86400000) return "Yesterday";
+    return dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  }
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem("ironteal-interests") || "[]"); } catch (e) { return []; }
+  }
+  function saveLocal() {
+    try { localStorage.setItem("ironteal-interests", JSON.stringify(interests)); } catch (e) {}
+  }
+
+  function briefLine() {
+    briefSub.textContent = "The latest headlines from: " + interests.join(", ") + ".";
+  }
+
+  function paintChips() {
+    var buttons = chipsEl.querySelectorAll(".chip");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", interests.indexOf(buttons[i].textContent) > -1 ? "true" : "false");
+    }
+  }
+
+  function toggle(c) {
+    var at = interests.indexOf(c);
+    if (at > -1) {
+      if (interests.length === 1) {
+        saveEl.textContent = "Keep at least one beat selected.";
+        return;
+      }
+      interests.splice(at, 1);
+    } else {
+      interests.push(c);
+    }
+    saveEl.textContent = "";
+    paintChips();
+    briefLine();
+    renderNews();
+    renderStories();
+    persist();
+  }
+
+  function persist() {
+    saveLocal();
+    if (!dbReady || !uid) return;
+    sb.from("reader_memberships").update({ interests: interests }).eq("user_id", uid).then(function (r) {
+      if (r && r.error) {
+        if (/interests|column|schema/i.test(r.error.message || "")) dbReady = false;
+        saveEl.textContent = "Saved on this device.";
+        return;
+      }
+      saveEl.textContent = "Saved to your account.";
+      setTimeout(function () {
+        if (saveEl.textContent === "Saved to your account.") saveEl.textContent = "";
+      }, 2500);
+    }, function () {
+      saveEl.textContent = "Saved on this device.";
+    });
+  }
+
+  function buildChips() {
+    CATS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = c;
+      b.setAttribute("aria-pressed", interests.indexOf(c) > -1 ? "true" : "false");
+      b.addEventListener("click", function () { toggle(c); });
+      chipsEl.appendChild(b);
+    });
+    document.getElementById("interests").hidden = false;
+  }
+
+  function newsCard(x) {
+    var a = document.createElement("article");
+    a.className = "item";
+    var k = document.createElement("p");
+    k.className = "kicker";
+    k.textContent = x.category;
+    a.appendChild(k);
+    var h = document.createElement("h3");
+    var l = document.createElement("a");
+    l.href = x.link;
+    l.target = "_blank";
+    l.rel = "noopener";
+    l.textContent = x.headline;
+    h.appendChild(l);
+    a.appendChild(h);
+    var meta = document.createElement("p");
+    meta.className = "meta";
+    meta.textContent = [x.outlet, dayLabel(x.date)].filter(Boolean).join(" · ");
+    a.appendChild(meta);
+    if (x.summary) {
+      var sum = document.createElement("p");
+      sum.className = "sum";
+      sum.textContent = x.summary;
+      a.appendChild(sum);
+    }
+    return a;
+  }
+
+  function renderNews() {
+    var list = document.getElementById("news-list");
+    var rows = newsItems.filter(function (x) { return interests.indexOf(x.category) > -1; }).slice(0, 12);
+    list.textContent = "";
+    if (!rows.length) {
+      var p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "No headlines in your beats right now. They refresh after the daily update.";
+      list.appendChild(p);
+      return;
+    }
+    rows.forEach(function (x) { list.appendChild(newsCard(x)); });
+  }
+
+  function storyCard(s) {
+    var card = document.createElement("article");
+    card.className = "storycard";
+    var img = document.createElement("img");
+    img.className = "thumb";
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = "thumbs/" + s.id + ".png";
+    img.addEventListener("error", function () {
+      if (s.cover_url && img.getAttribute("src") !== s.cover_url) img.src = s.cover_url;
+      else img.remove();
+    });
+    card.appendChild(img);
+    var k = document.createElement("p");
+    k.className = "kicker";
+    k.textContent = s.category || "";
+    card.appendChild(k);
+    var h = document.createElement("h3");
+    var a = document.createElement("a");
+    a.href = "story.html?id=" + encodeURIComponent(s.id);
+    a.textContent = s.title || "Untitled";
+    h.appendChild(a);
+    card.appendChild(h);
+    if (s.dek) {
+      var d = document.createElement("p");
+      d.className = "muted";
+      d.textContent = s.dek;
+      card.appendChild(d);
+    }
+    var by = document.createElement("p");
+    by.className = "muted";
+    by.appendChild(document.createTextNode("By " + (s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at)));
+    card.appendChild(by);
+    return card;
+  }
+
+  function renderStories() {
+    var list = document.getElementById("story-list");
+    var rows = stories.filter(function (s) { return interests.indexOf(s.category) > -1; });
+    if (!rows.length) rows = stories.slice();
+    rows = rows.slice(0, 6);
+    list.textContent = "";
+    if (!rows.length) {
+      var p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Nothing published yet. Your brief appears here after the first story goes live.";
+      list.appendChild(p);
+      return;
+    }
+    rows.forEach(function (s) { list.appendChild(storyCard(s)); });
+  }
+
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+
+  (async function () {
+    var s = await RMS.session();
+    if (!s) {
+      location.replace("members.html?next=" + encodeURIComponent("reader.html"));
+      return;
+    }
+    uid = s.user.id;
+
+    interests = loadLocal().filter(function (c) { return CATS.indexOf(c) > -1; });
+
+    try {
+      var m = await sb.from("reader_memberships").select("interests").eq("user_id", uid).maybeSingle();
+      if (m.error) {
+        dbReady = !/interests|column|schema/i.test(m.error.message || "");
+      } else {
+        dbReady = true;
+        if (m.data && Array.isArray(m.data.interests) && m.data.interests.length) {
+          interests = m.data.interests.filter(function (c) { return CATS.indexOf(c) > -1; });
+        }
+      }
+    } catch (e) {
+      dbReady = false;
+    }
+    if (!interests.length) interests = CATS.slice();
+
+    try {
+      var pr = await sb.from("profiles").select("full_name,role").eq("id", uid).maybeSingle();
+      var p = pr.data || {};
+      if (p.full_name) {
+        var first = String(p.full_name).trim().split(/\s+/)[0];
+        document.getElementById("welcome").textContent =
+          "Hi " + first + " — your beats, in one brief. Choose what you follow and this page rebuilds around it.";
+      }
+      var nav = document.querySelector(".bar nav");
+      if (nav) {
+        var extra = document.createElement("a");
+        if (p.role === "admin") {
+          extra.href = "portfolio.html";
+          extra.textContent = "My portfolio";
+        } else if (STAFF[p.role]) {
+          extra.href = "dashboard.html";
+          extra.textContent = "Dashboard";
+        }
+        if (extra.textContent) nav.appendChild(extra);
+      }
+    } catch (e) {}
+
+    buildChips();
+    briefLine();
+
+    try {
+      var r = await fetch("news.json?cb=" + Date.now());
+      var d = await r.json();
+      newsItems = (d && Array.isArray(d.items) ? d.items : []).map(function (x, i) {
+        return {
+          headline: String((x && x.headline) || ""),
+          link: safeUrl(x && x.link),
+          outlet: String((x && x.outlet) || ""),
+          category: String((x && x.category) || ""),
+          date: String((x && x.date) || ""),
+          summary: String((x && x.summary) || ""),
+          n: i
+        };
+      }).filter(function (x) { return x.headline && x.link; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : a.n - b.n; });
+      renderNews();
+    } catch (e) {
+      newsStatus.textContent = "Today's wire headlines could not load. They return after the next daily update.";
+    }
+
+    try {
+      var cols = "id,title,dek,category,author_name,published_at,cover_url";
+      var r2 = await sb.from("stories").select(cols).eq("status", "published")
+        .order("published_at", { ascending: false }).limit(24);
+      if (!r2.error) {
+        stories = r2.data || [];
+        renderStories();
+      }
+    } catch (e) {}
+  })();
+})();
+</script>
+<script src="consent.js" defer></script>
+<script src="analytics.js" defer></script>
+</body>
+</html>
