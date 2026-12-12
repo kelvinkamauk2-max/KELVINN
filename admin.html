@@ -38,6 +38,14 @@
   </div>
 </section>
 
+<section class="panel">
+  <div class="wrap">
+    <h2>Advertising orders</h2>
+    <p class="sub">Bookings sent from the Advertise page. Confirm the brief, mark paid, then live. Only this admin account can read them.</p>
+    <div id="orders"><p class="muted">Loading orders…</p></div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <h2>Reminders</h2>
@@ -55,9 +63,111 @@
 
 <div class="wrap"><footer>Admin page · not linked from the public site</footer></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="gate.js" data-role="admin"></script>
+<script src="rms.js"></script>
 <script src="settings.js"></script>
 <script src="admin.js" defer></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var box = document.getElementById("orders");
+  if (!sb) { box.textContent = "Supabase is not configured."; return; }
+
+  function usd(c) { return "USD " + (Number(c || 0) / 100).toFixed(0); }
+  function payLink(o) {
+    var base = (window.DONATE && DONATE.paypal) || "";
+    if (!base) return "";
+    try {
+      var u = new URL(base);
+      u.searchParams.set("amount", (Number(o.amount_cents || 0) / 100).toFixed(2));
+      u.searchParams.set("item_name", (o.package + " — " + o.business).slice(0, 120));
+      return u.toString();
+    } catch (e) { return ""; }
+  }
+  function el(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+
+  async function setStatus(id, st) {
+    var upd = { status: st };
+    if (st === "paid") upd.paid_at = new Date().toISOString();
+    var r = await sb.from("ad_orders").update(upd).eq("id", id);
+    if (r.error) { alert("Could not update: " + r.error.message); return; }
+    load();
+  }
+
+  function card(o) {
+    var c = el("div", "", "storycard");
+    var head = el("p", "", "kicker");
+    head.textContent = o.status.toUpperCase() + " · " + usd(o.amount_cents);
+    c.appendChild(head);
+    var h = el("h3", o.business);
+    c.appendChild(h);
+    var line = el("p", "", "muted");
+    line.textContent = o.package + " · ordered " + new Date(o.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) +
+      (o.start_date ? " · start " + o.start_date : "");
+    c.appendChild(line);
+    var contact = el("p", "", "muted");
+    var mail = el("a", o.email);
+    mail.href = "mailto:" + o.email + "?subject=" + encodeURIComponent("IronTeal advertising — " + o.business);
+    contact.append((o.contact_name ? o.contact_name + " · " : ""), mail);
+    c.appendChild(contact);
+    if (o.message) c.appendChild(el("p", o.message));
+    if (/^https?:\/\//i.test(o.link_url || "")) {
+      var lp = el("p", "", "muted");
+      var la = el("a", o.link_url);
+      la.href = o.link_url;
+      la.target = "_blank";
+      la.rel = "noopener";
+      lp.appendChild(la);
+      c.appendChild(lp);
+    }
+    var row = el("p", "");
+    ["quoted", "paid", "live", "done", "cancelled"].forEach(function (st) {
+      if (st === o.status) return;
+      var b = el("button", st, "btn-xs");
+      b.type = "button";
+      b.style.marginRight = ".4rem";
+      b.addEventListener("click", function () { setStatus(o.id, st); });
+      row.appendChild(b);
+    });
+    var pay = payLink(o);
+    if (pay && o.status !== "paid") {
+      var pa = el("a", "payment link", "btn-xs");
+      pa.href = pay;
+      pa.target = "_blank";
+      pa.rel = "noopener";
+      pa.style.marginRight = ".4rem";
+      row.appendChild(pa);
+    }
+    c.appendChild(row);
+    return c;
+  }
+
+  async function load() {
+    var r = await sb.from("ad_orders").select("*").order("created_at", { ascending: false }).limit(100);
+    if (r.error) {
+      box.textContent = /ad_orders|relation|schema/i.test(r.error.message || "")
+        ? "Run supabase/migration-15-ad-orders.sql in the SQL Editor to switch ordering on."
+        : "Could not load orders: " + r.error.message;
+      return;
+    }
+    box.textContent = "";
+    var rows = r.data || [];
+    if (!rows.length) { box.appendChild(el("p", "No orders yet.", "muted")); return; }
+    rows.forEach(function (o) { box.appendChild(card(o)); });
+  }
+
+  RMS.session().then(function (s) {
+    if (!s) { box.textContent = "Sign in as admin to load orders."; return; }
+    load();
+  });
+})();
+</script>
 </body>
 </html>

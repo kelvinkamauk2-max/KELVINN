@@ -25,9 +25,9 @@
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Partnerships</span>
     <nav aria-label="Partnerships">
-      <a href="newsroom.html">← Newsroom</a>
-      <a href="published.html">Published</a>
-      <a href="newsletter/">Newsletter</a>
+      <a href="subscribe.html">Newsletter</a>
+      <a href="join.html">Write for us</a>
+      <a href="help.html">Help</a>
     </nav>
   </div>
 </div>
@@ -41,8 +41,8 @@
       readers who follow world affairs, business, technology, sport, health and culture —
       in the newsroom and in the daily email digest.</p>
     <div class="btns">
-      <a class="btn" href="mailto:kelvinkamauk2@gmail.com?subject=Advertising%20enquiry">Request availability</a>
-      <a class="btn alt" href="published.html">See what we publish</a>
+      <a class="btn" href="#book">Book a placement</a>
+      <a class="btn alt" href="subscribe.html">Get the free daily email</a>
     </div>
   </div>
 </section>
@@ -80,11 +80,11 @@
   <div class="wrap">
     <h2>How it works</h2>
     <ol class="steps">
-      <li><strong>Tell us the goal.</strong> Email the address below with the placement
-        you want, dates and any copy or creative you already have.</li>
-      <li><strong>Approve the slot.</strong> We confirm availability and the exact wording
-        or creative within two working days, and send payment details.</li>
-      <li><strong>Go live.</strong> Payment is upfront. The placement is labelled
+      <li><strong>Tell us the goal.</strong> Fill in the booking form below with the placement,
+        dates and any copy or creative you already have.</li>
+      <li><strong>Pay to secure the date.</strong> PayPal or M-Pesa, upfront. We then confirm
+        the exact wording or creative within two working days.</li>
+      <li><strong>Go live.</strong> The placement is labelled
         <span class="badge">Sponsored</span> (or “Partner content”) wherever it appears,
         for as long as it runs.</li>
     </ol>
@@ -94,11 +94,150 @@
       declined. Questions about a campaign: <a href="mailto:kelvinkamauk2@gmail.com?subject=Advertising%20enquiry">kelvinkamauk2@gmail.com</a>.</p>
   </div>
 </section>
+
+<section class="panel" id="book">
+  <div class="wrap">
+    <h2>Book a placement</h2>
+    <p class="sub">Send the details, then pay by PayPal or M-Pesa. We confirm the exact wording within two working days; payment secures the date.</p>
+    <form id="ad-form" class="auth-body" novalidate style="max-width:36rem">
+      <label class="auth-field">Business or brand name
+        <input type="text" name="business" required maxlength="120">
+      </label>
+      <label class="auth-field">Your name
+        <input type="text" name="contact_name" autocomplete="name" maxlength="80">
+      </label>
+      <label class="auth-field">Email address
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label class="auth-field">Placement
+        <select name="package">
+          <option value="15000">Sponsored story — USD 150</option>
+          <option value="6000">Newsletter sponsor block — USD 60 per edition</option>
+          <option value="4000">Display, one week — USD 40</option>
+        </select>
+      </label>
+      <label class="auth-field">Preferred start date (optional)
+        <input type="date" name="start_date">
+      </label>
+      <label class="auth-field">What are you promoting? (optional)
+        <textarea name="message" maxlength="1200" placeholder="Your brief, key points, any wording you already have."></textarea>
+      </label>
+      <label class="auth-field">Website or landing link (optional)
+        <input type="url" name="link_url" maxlength="300" placeholder="https://">
+      </label>
+      <div style="position:absolute;left:-9999px" aria-hidden="true">
+        <label class="auth-field">Company website
+          <input type="text" name="website" tabindex="-1" autocomplete="off">
+        </label>
+      </div>
+      <button class="btn full" type="submit" id="ad-submit">Send order</button>
+      <p id="ad-status" class="status" role="status"></p>
+    </form>
+    <div id="ad-done" hidden>
+      <p><strong>Order received — reference <span id="ad-ref"></span>.</strong> Keep it for your records.</p>
+      <p>To secure the slot, pay <strong>USD <span id="ad-amount"></span></strong>:</p>
+      <p><a class="btn" id="ad-paypal" target="_blank" rel="noopener">Pay with PayPal</a></p>
+      <p class="muted" id="ad-mpesa"></p>
+      <p class="muted">Send the payment confirmation and your reference to
+        <a href="mailto:kelvinkamauk2@gmail.com?subject=Advertising%20payment">kelvinkamauk2@gmail.com</a>.
+        We confirm the placement and the exact wording within two working days.</p>
+      <button type="button" class="auth-link" id="ad-again">Place another order</button>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="newsroom.html">Newsroom</a> · <a href="published.html">Published</a> · <a href="write.html">Write for us</a> · <a href="masthead.html">Masthead</a> · <a href="policies.html">Policies</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="gate.js"></script>
+<script src="rms.js"></script>
+<script src="settings.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var form = document.getElementById("ad-form");
+  var statusEl = document.getElementById("ad-status");
+  var done = document.getElementById("ad-done");
+  if (!sb) { form.hidden = true; statusEl.textContent = "Online ordering is not switched on yet. Email kelvinkamauk2@gmail.com with the placement you want and we will reply with payment details."; return; }
+
+  function payUrl(amountCents, label) {
+    var base = (window.DONATE && DONATE.paypal) || "";
+    if (!base) return "";
+    try {
+      var u = new URL(base);
+      u.searchParams.set("amount", (amountCents / 100).toFixed(2));
+      u.searchParams.set("item_name", label.slice(0, 120));
+      return u.toString();
+    } catch (e) { return ""; }
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var fd = new FormData(form);
+    if (String(fd.get("website") || "").trim()) return;
+    var business = String(fd.get("business") || "").trim();
+    var email = String(fd.get("email") || "").trim();
+    var amount = Number(fd.get("package")) || 0;
+    var pkgEl = form.querySelector('select[name="package"]');
+    var pkg = pkgEl.options[pkgEl.selectedIndex].textContent;
+    var date = String(fd.get("start_date") || "").trim();
+    if (!business || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      statusEl.textContent = "Add your business name and a valid email address.";
+      return;
+    }
+    var submit = document.getElementById("ad-submit");
+    submit.disabled = true;
+    statusEl.textContent = "Sending your order…";
+    var r = await sb.from("ad_orders").insert({
+      business: business,
+      contact_name: String(fd.get("contact_name") || "").trim(),
+      email: email,
+      package: pkg,
+      amount_cents: amount,
+      start_date: date || null,
+      message: String(fd.get("message") || "").trim(),
+      link_url: String(fd.get("link_url") || "").trim(),
+      status: "new"
+    });
+    submit.disabled = false;
+    if (r.error) {
+      statusEl.textContent = /ad_orders|relation|schema/i.test(r.error.message || "")
+        ? "Ordering is not switched on yet. Email kelvinkamauk2@gmail.com and we will take it from there."
+        : "Could not send the order: " + r.error.message;
+      return;
+    }
+    var d = new Date();
+    var ref = "IT" +
+      String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" +
+      Math.random().toString(36).slice(2, 6).toUpperCase();
+    document.getElementById("ad-ref").textContent = ref;
+    document.getElementById("ad-amount").textContent = (amount / 100).toFixed(0);
+    var pay = payUrl(amount, pkg + " — IronTeal ad order " + ref);
+    var payBtn = document.getElementById("ad-paypal");
+    if (pay) payBtn.href = pay; else payBtn.hidden = true;
+    var mpesa = window.DONATE && DONATE.mpesa;
+    var mpesaEl = document.getElementById("ad-mpesa");
+    if (mpesa && (mpesa.till || mpesa.paybill || mpesa.phone)) {
+      mpesaEl.textContent = "Or M-Pesa: " + (mpesa.name ? mpesa.name + ", " : "") +
+        (mpesa.till ? "Till " + mpesa.till : mpesa.paybill ? "Paybill " + mpesa.paybill + (mpesa.account ? " · account " + mpesa.account : "") : mpesa.phone) +
+        ". Then email the confirmation code and reference " + ref + ".";
+    } else {
+      mpesaEl.hidden = true;
+    }
+    form.hidden = true;
+    done.hidden = false;
+    statusEl.textContent = "";
+    document.getElementById("ad-done").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  document.getElementById("ad-again").addEventListener("click", function () {
+    form.reset();
+    done.hidden = true;
+    form.hidden = false;
+    form.querySelector('input[name="business"]').focus();
+  });
+})();
+</script>
 <script src="consent.js" defer></script>
 <script src="analytics.js" defer></script>
 </body>
