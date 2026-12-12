@@ -38,6 +38,7 @@
     <h2>Today's brief</h2>
     <p class="sub" id="brief-sub">The latest headlines from the beats you follow.</p>
     <p id="news-status" class="status" role="status"></p>
+    <div id="sponsor-slot" class="sponsor-strip" hidden></div>
     <div id="news-list" class="grid3"></div>
   </div>
 </section>
@@ -326,6 +327,45 @@
       if (!r2.error) {
         stories = r2.data || [];
         renderStories();
+      }
+    } catch (e) {}
+
+    try {
+      var ad = await sb.from("ad_orders").select("business,package,message,link_url")
+        .eq("status", "live").order("created_at", { ascending: false }).limit(2);
+      if (!ad.error && ad.data && ad.data.length) {
+        var slot = document.getElementById("sponsor-slot");
+        ad.data.forEach(function (a) {
+          var card = document.createElement("article");
+          card.className = "item";
+          var k = document.createElement("p");
+          k.className = "kicker";
+          k.textContent = "Sponsored · Partner content";
+          card.appendChild(k);
+          var h = document.createElement("h3");
+          h.textContent = a.business || "Partner";
+          card.appendChild(h);
+          if (a.message) {
+            var m = document.createElement("p");
+            m.className = "sum";
+            m.textContent = a.message;
+            card.appendChild(m);
+          }
+          var u = safeUrl(a.link_url);
+          if (u) {
+            var meta = document.createElement("p");
+            meta.className = "meta";
+            var link = document.createElement("a");
+            link.href = u;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = "Visit " + (a.business || "site") + " →";
+            meta.appendChild(link);
+            card.appendChild(meta);
+          }
+          slot.appendChild(card);
+        });
+        slot.hidden = false;
       }
     } catch (e) {}
   })();

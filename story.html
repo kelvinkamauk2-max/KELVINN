@@ -223,8 +223,7 @@
     return (!r.error && r.data) || [];
   }
 
-  async function loadExtras(sb, s, id) {
-    var box = document.getElementById("extras");
+  async function loadExtras(sb, s, id) {    var box = document.getElementById("extras");
     if (!box) return;
     var related = [], profile = null, mine = [];
     try {
@@ -253,6 +252,37 @@
       related.forEach(function (x) { grid.appendChild(storyCard(x)); });
       box.appendChild(grid);
     }
+  }
+
+  async function loadSponsor(sb) {
+    var box = document.getElementById("sponsor-note");
+    if (!box) return;
+    try {
+      var r = await sb.from("ad_orders").select("business,message,link_url")
+        .eq("status", "live").order("created_at", { ascending: false }).limit(1);
+      var a = r.data && r.data[0];
+      if (r.error || !a) return;
+      var kicker = document.createElement("p");
+      kicker.className = "sponsor-label";
+      kicker.textContent = "Partner content · " + (a.business || "Sponsored");
+      box.appendChild(kicker);
+      if (a.message) {
+        var m = document.createElement("p");
+        m.className = "muted";
+        m.textContent = a.message;
+        box.appendChild(m);
+      }
+      if (/^https?:\/\//i.test(a.link_url || "")) {
+        var p = document.createElement("p");
+        var link = document.createElement("a");
+        link.href = a.link_url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "Learn more →";
+        p.appendChild(link);
+        box.appendChild(p);
+      }
+    } catch (e) {}
   }
 
   var sb = RMS.init();
@@ -368,10 +398,12 @@
           }).join("") + "</div>"
         : "") +
       '<div id="extras"></div>' +
+      '<div id="sponsor-note"></div>' +
       '<p class="muted" style="margin-top:2rem"><a href="reader.html">← More news for you</a></p>');
     setupProgress();
     setupCopy();
     loadExtras(sb, s, id);
+    loadSponsor(sb);
   })();
 })();
 </script>
