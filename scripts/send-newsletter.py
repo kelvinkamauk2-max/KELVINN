@@ -51,11 +51,46 @@ def fetch_subscribers(url, service_key):
     return r.json() or []
 
 
+def fetch_interests(url, service_key):
+    """Email -> chosen beats for readers who picked interests (migration 14)."""
+    try:
+        import httpx
+
+        r = httpx.get(
+            url.rstrip("/") + "/rest/v1/reader_memberships",
+            params={"select": "email,interests", "limit": "2000"},
+            headers={"apikey": service_key, "Authorization": "Bearer " + service_key},
+            timeout=25,
+            trust_env=False,
+        )
+        if r.status_code >= 400:
+            print("send-newsletter: reader interests unavailable; sending general digest")
+            return {}
+        out = {}
+        for row in r.json() or []:
+            email = (row.get("email") or "").strip().lower()
+            beats = [b for b in (row.get("interests") or []) if isinstance(b, str)]
+            if email and beats:
+                out[email] = beats
+        return out
+    except Exception as exc:
+        print("send-newsletter: reader interests unavailable:", exc)
+        return {}
+
+
+def beats_first(picked, beats, limit=10):
+    if not beats:
+        return picked[:limit]
+    wanted = [i for i in picked if (i.get("category") or "") in beats]
+    rest = [i for i in picked if (i.get("category") or "") not in beats]
+    return (wanted + rest)[:limit]
+
+
 def esc(s):
     return html.escape(str(s or ""))
 
 
-def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=None):
+def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=None, beats=None):
     rows = []
     if sponsor:
         rows.append(
@@ -114,10 +149,13 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
         'text-transform:uppercase;font-weight:bold">' + esc(edition_date) + " · World edition</p>"
         '<p style="margin:0 0 10px;font-size:16px;border-left:3px solid #0D9488;padding-left:12px">'
         + esc(intro) + "</p>"
+        + ('<p style="margin:0 0 18px;color:#666;font-size:12px">Selected for your beats: '
+           + esc(", ".join(beats)) + "</p>" if beats else "")
         + "".join(rows) +
         '<p style="margin:30px 0 0;padding-top:14px;border-top:1px solid #e3e3e3;color:#888;font-size:12px">'
         "IronTeal · Independent journalism · "
         '<a href="' + BASE_URL + '/members.html" style="color:#0F766E">Get a free account</a> · '
+        '<a href="' + BASE_URL + '/reader.html" style="color:#0F766E">Choose your beats</a> · '
         '<a href="' + BASE_URL + '/join.html" style="color:#0F766E">Write for us</a> · '
         '<a href="' + BASE_URL + '/advertise.html" style="color:#0F766E">Advertise</a><br>'
         'You subscribed to the IronTeal daily digest. '
@@ -126,8 +164,10 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
     )
 
 
-def digest_text(edition_date, intro, picked, stories, unsubscribe_url, sponsor=None):
+def digest_text(edition_date, intro, picked, stories, unsubscribe_url, sponsor=None, beats=None):
     lines = ["IRONTEAL DAILY — " + edition_date, "", intro, ""]
+    if beats:
+        lines += ["Selected for your beats: " + ", ".join(beats), ""]
     if sponsor:
         lines.append("SPONSORED — " + sponsor["business"])
         if sponsor.get("message"):
@@ -144,7 +184,8 @@ def digest_text(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
         lines.append("TODAY'S HEADLINES")
         for i in picked[:10]:
             lines += [str(i.get("headline")) + " (" + str(i.get("outlet")) + ")", str(i.get("link")), ""]
-    lines += ["—", "Unsubscribe: " + unsubscribe_url]
+    lines += ["—", "Choose your beats: " + BASE_URL + "/reader.html",
+              "Unsubscribe: " + unsubscribe_url]
     return "\n".join(lines)
 
 
@@ -223,14 +264,19 @@ def main():
     } for s in raw_stories]
     intro = nl.fallback_intro(picked, stories)
     sponsor = nl.fetch_sponsor(url, anon)
+    beats_map = fetch_interests(url, service_key)
     subject = "IronTeal Daily — " + date.today().strftime("%d %B %Y")
     edition = date.today().strftime("%d %B %Y")
 
-    sent, failed = 0, 0
+    sent, failed, personal = 0, 0, 0
     for sub in subscribers[:MAX_SENDS]:
         unsub = f"{BASE_URL}/unsubscribe.html?id={sub['id']}&t={sub['token']}"
-        body_html = digest_html(edition, intro, picked, stories, unsub, sponsor)
-        body_text = digest_text(edition, intro, picked, stories, unsub, sponsor)
+        beats = beats_map.get((sub.get("email") or "").strip().lower()) or []
+        issue = beats_first(picked, beats)
+        if beats:
+            personal += 1
+        body_html = digest_html(edition, intro, issue, stories, unsub, sponsor, beats)
+        body_text = digest_text(edition, intro, issue, stories, unsub, sponsor, beats)
         try:
             send_resend(api_key, from_addr, sub["email"], subject, body_html, body_text)
             sent += 1
@@ -242,7 +288,8 @@ def main():
     state_path.write_text(json.dumps(
         {"date": today, "sent": sent, "failed": failed, "total": len(subscribers)}, indent=1),
         encoding="utf-8")
-    print(f"send-newsletter: {sent} sent, {failed} failed, {len(subscribers)} subscribers")
+    print(f"send-newsletter: {sent} sent, {failed} failed, {len(subscribers)} subscribers "
+          f"({personal} personalised by beats)")
     return 0
 
 

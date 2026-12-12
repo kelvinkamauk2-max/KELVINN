@@ -25,6 +25,15 @@
 <article class="wrap article" id="story">
   <p id="story-status" class="status" role="status">Loading the story…</p>
 </article>
+<section class="wrap" style="max-width:44rem;margin:2.2rem auto 0">
+  <h2>Get the daily brief by email</h2>
+  <p class="sub">The IronTeal Daily, one email each morning with the day's headlines and new newsroom reporting. Free.</p>
+  <form class="searchbar" data-subscribe data-source="story" novalidate>
+    <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+    <button class="btn" type="submit">Subscribe</button>
+  </form>
+  <p class="status" data-sub-status role="status"></p>
+</section>
 </main>
 
 <footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="masthead.html">Masthead</a> · <a href="policies.html">Policies</a></div></footer>
@@ -430,6 +439,7 @@
   })();
 })();
 </script>
+<script src="subscribe.js" defer></script>
 <script src="consent.js" defer></script>
 <script src="analytics.js" defer></script>
 </body>

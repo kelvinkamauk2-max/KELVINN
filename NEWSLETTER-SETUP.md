@@ -7,10 +7,13 @@ enough to prove the whole chain works before you buy a domain.
 
 What you will end up with:
 
-- Visitors subscribe from the homepage, `newsletter/` or `published.html`; all
-  three write to the same private `newsletter_subscribers` table.
+- Visitors subscribe from `newsletter.html`, the homepage, `newsletter/`,
+  `reader.html` or any story page; all of them write to the same private
+  `newsletter_subscribers` table through one shared `subscribe.js` box.
 - Every daily run of **Update news daily** renders IronTeal Daily and emails it
   to every subscriber through Resend, each with a one-click unsubscribe link.
+- Subscribers who picked beats on `reader.html` get those beats moved to the
+  top of the headline list; everyone else gets the general edition.
 - `newsletter/last-send.json` records the date, so a second manual run the same
   day sends nothing (`--force` overrides).
 
@@ -88,3 +91,6 @@ email. To email everybody:
   (needs `pip install httpx`).
 - The same renderer powers `newsletter/index.html`; to preview the page alone
   run `python scripts/build-newsletter.py`.
+- Personalisation reads `reader_memberships.interests` (migration 14) with the
+  service key. If that migration has not been run, the query is skipped and
+  every subscriber gets the general digest — nothing fails.

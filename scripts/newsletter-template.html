@@ -100,11 +100,11 @@
 
   <section class="sub" aria-labelledby="sub-head">
     <h2 id="sub-head">Get this digest by email</h2>
-    <form id="sub-form" novalidate>
-      <input type="email" id="sub-email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+    <form data-subscribe data-source="newsletter" novalidate>
+      <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
       <button type="submit">Subscribe</button>
     </form>
-    <p id="sub-status" class="substatus" role="status"></p>
+    <p class="substatus" data-sub-status role="status"></p>
   </section>
 
   <p class="foot">You are reading the IronTeal daily digest, assembled automatically from the day's headlines. <a href="../reader.html">Read today's brief</a> · <a href="../write.html">Write for us</a> · <a href="../advertise.html">Advertise</a> · <a href="../masthead.html">Masthead</a>.</p>
@@ -112,40 +112,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../supabase-config.js"></script>
 <script src="../gate.js"></script>
-<script>
-(function () {
-  var form = document.getElementById("sub-form");
-  var input = document.getElementById("sub-email");
-  var note = document.getElementById("sub-status");
-  function cfg() {
-    return window.SUPABASE_URL && window.SUPABASE_ANON_KEY
-      ? { url: window.SUPABASE_URL, key: window.SUPABASE_ANON_KEY } : null;
-  }
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = input.value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      note.textContent = "That email address doesn't look right.";
-      return;
-    }
-    var c = cfg();
-    if (!c || !window.supabase) { note.textContent = "Subscriptions are not available right now."; return; }
-    var sb = window.supabase.createClient(c.url, c.key);
-    form.querySelector("button").disabled = true;
-    sb.from("newsletter_subscribers").insert({ email: email, source: "newsletter" }).then(function (r) {
-      form.querySelector("button").disabled = false;
-      if (!r.error) {
-        form.reset();
-        note.textContent = "You're on the list. The next daily digest will reach your inbox.";
-        return;
-      }
-      note.textContent = r.error.code === "23505"
-        ? "You're already subscribed — no action needed."
-        : "Could not subscribe right now. Please try again later.";
-    });
-  });
-})();
-</script>
+<script src="../subscribe.js" defer></script>
 <script src="../consent.js" defer></script>
 <script src="../analytics.js" defer></script>
 </body>

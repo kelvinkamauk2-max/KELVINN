@@ -54,6 +54,18 @@
 
 <section class="panel">
   <div class="wrap">
+    <h2>Get this brief by email</h2>
+    <p class="sub">The IronTeal Daily, one email each morning with the beats you follow. Free.</p>
+    <form class="searchbar" data-subscribe data-source="reader" novalidate>
+      <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+      <button class="btn" type="submit">Subscribe</button>
+    </form>
+    <p class="status" data-sub-status role="status"></p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
     <h2>From the IronTeal newsroom</h2>
     <p class="sub">Original reporting in the beats you follow.</p>
     <div id="story-list" class="grid3"></div>
@@ -403,6 +415,7 @@
   })();
 })();
 </script>
+<script src="subscribe.js" defer></script>
 <script src="consent.js" defer></script>
 <script src="analytics.js" defer></script>
 </body>
