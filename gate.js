@@ -201,6 +201,27 @@
         if (STAFF[role]) {
           if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
           if (await needsMfa(sb)) { toMfa(); return; }
+        } else if (role === "reader") {
+          if (approval === "declined") {
+            await sb.auth.signOut();
+            go("members.html?declined=1");
+            return;
+          }
+          var rm = await sb.from("reader_memberships").select("status").eq("user_id", s.user.id).maybeSingle();
+          if (rm.data && rm.data.status === "blocked") {
+            await sb.auth.signOut();
+            go("members.html?blocked=1");
+            return;
+          }
+          if (!rm.data) {
+            await sb.from("reader_memberships").upsert(
+              { user_id: s.user.id, source: "free" },
+              { onConflict: "user_id", ignoreDuplicates: true }
+            );
+            if (s.user.email) {
+              await sb.from("newsletter_subscribers").insert({ email: s.user.email, source: "member" });
+            }
+          }
         }
         decorateNav(role);
         addAccountLink(role);

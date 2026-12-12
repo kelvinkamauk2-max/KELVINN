@@ -59,7 +59,7 @@
 (function () {
   var qs = new URLSearchParams(location.search);
   var nextParam = qs.get("next") || "";
-  var dest = "reader.html";
+  var dest = "index.html";
   if (nextParam && /^[\w.-]+\.html$/.test(nextParam)) dest = nextParam;
   else if (nextParam && /^\/(?!\/)/.test(nextParam)) dest = nextParam;
 
@@ -78,7 +78,7 @@
 
   sb.auth.getSession().then(function (r) {
     var s = r.data && r.data.session;
-    if (s) location.replace("reader.html");
+    if (s) location.replace("index.html");
   });
 
   form.addEventListener("submit", async function (e) {

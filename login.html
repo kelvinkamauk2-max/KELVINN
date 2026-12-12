@@ -129,7 +129,7 @@
       }
       if (approval === "pending" && role !== "admin" && role !== "reader") return "pending.html";
 
-      if (!explicitNext) dest = staff ? "dashboard.html" : "reader.html";
+      if (!explicitNext) dest = staff ? "dashboard.html" : "index.html";
       if (!staff) {
         var m = await sb.from("reader_memberships").select("status").eq("user_id", user.id).maybeSingle();
         if (m.data && m.data.status === "blocked") {
