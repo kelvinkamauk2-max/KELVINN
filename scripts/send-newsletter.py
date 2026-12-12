@@ -106,7 +106,7 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
         '<!DOCTYPE html><html><body style="margin:0;background:#f6f8f7;padding:24px 12px">'
         '<div style="max-width:600px;margin:0 auto;background:#fff;border-top:4px solid #0D9488;'
         'padding:28px 26px;font-family:Arial,Helvetica,sans-serif;color:#111;line-height:1.55">'
-        '<a href="' + BASE_URL + '/newsroom.html" style="font-family:Georgia,serif;font-size:26px;'
+        '<a href="' + BASE_URL + '/" style="font-family:Georgia,serif;font-size:26px;'
         'font-weight:bold;color:#111;text-decoration:none">Iron<span style="color:#0D9488">Teal</span></a>'
         '<span style="display:inline-block;margin-left:8px;color:#0D9488;font-size:11px;'
         'letter-spacing:.2em;font-weight:bold">DAILY</span>'
@@ -117,8 +117,9 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
         + "".join(rows) +
         '<p style="margin:30px 0 0;padding-top:14px;border-top:1px solid #e3e3e3;color:#888;font-size:12px">'
         "IronTeal · Independent journalism · "
-        '<a href="' + BASE_URL + '/published.html" style="color:#0F766E">Published stories</a> · '
-        '<a href="' + BASE_URL + '/write.html" style="color:#0F766E">Write for us</a><br>'
+        '<a href="' + BASE_URL + '/members.html" style="color:#0F766E">Get a free account</a> · '
+        '<a href="' + BASE_URL + '/join.html" style="color:#0F766E">Write for us</a> · '
+        '<a href="' + BASE_URL + '/advertise.html" style="color:#0F766E">Advertise</a><br>'
         'You subscribed to the IronTeal daily digest. '
         '<a href="' + esc(unsubscribe_url) + '" style="color:#0F766E">Unsubscribe</a>.</p>'
         "</div></body></html>"
