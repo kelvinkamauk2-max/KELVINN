@@ -67,7 +67,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add news.json archive articles research-kit stories contributors newsletter thumbs sitemap.xml feed.xml
+          git add news.json archive articles research-kit stories contributors newsletter thumbs sitemap.xml
           git diff --staged --quiet || (git commit -m "Update news and research desk" && git push)
       - name: Distribute new stories to Telegram and WhatsApp
         continue-on-error: true

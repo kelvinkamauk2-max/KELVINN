@@ -243,8 +243,8 @@ Otherwise leave it on – it is a good spam filter for a public signup page.
   read them without any setup.
 - The daily Action also runs `scripts/export-stories.js`, which writes a
   crawlable copy of every published story to `stories/<id>.html` and every
-  author page to `contributors/<id>.html`, rebuilds `sitemap.xml` and
-  regenerates `feed.xml` (RSS 2.0, latest 30 stories) for feed readers.
+  author page to `contributors/<id>.html`, and rebuilds `sitemap.xml`. The
+  public RSS feed is retired — no feed file is published.
   A story published today becomes crawlable at the next daily run — or run
   it now: Actions → **Update news daily** → **Run workflow**, or locally
   `node scripts/export-stories.js`.
