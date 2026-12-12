@@ -476,6 +476,23 @@ It runs only on your own computer, on a local address the app prints (usually
    SQLite copy, exercises login, CSRF, every view, publish-due and the email
    form, then removes it. All checks should print PASS.
 
+## 16b. Staff two-factor sign-in (TOTP)
+
+Staff accounts (journalist, editor, admin) can add an authenticator app — the
+useful half of a Flask `pyotp` setup, with no server. Readers are unaffected.
+
+1. Sign in as staff and open **Dashboard → Security** (or `security.html`).
+2. Click **Set up authenticator**, scan the QR code in Google Authenticator,
+   Microsoft Authenticator or 1Password (or type the key shown), then enter the
+   6-digit code to switch it on.
+3. From then on every new sign-in asks for a code: after the password (or Google
+   sign-in) the site opens `mfa.html`, and any staff page you reach without a
+   verified code sends you there too.
+4. Lost the phone? In Supabase → **Authentication → Users**, open your account
+   and remove the TOTP factor, then sign in with the password and enrol again.
+5. No SQL migration or dashboard toggle is needed; the factors live in Supabase
+   Auth. The per-project attempt limits are under **Authentication → Rate Limits**.
+
 ## 17. Deployment notes
 
 - GitHub Pages serves these pages as-is; there is nothing to build.

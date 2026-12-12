@@ -150,6 +150,21 @@
     return dest;
   }
 
+  var STAFF = { journalist: 1, editor: 1, admin: 1 };
+  // Staff with an authenticator app must pass the 6-digit check before they land anywhere.
+  async function route(user, dest) {
+    try {
+      var pr = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (!(pr.data && STAFF[pr.data.role])) return dest;
+      var a = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      var d = a.data || {};
+      if (d.nextLevel === "aal2" && d.currentLevel !== "aal2") {
+        return "mfa.html?next=" + encodeURIComponent(dest);
+      }
+    } catch (err) {}
+    return dest;
+  }
+
   function showMode(mode) {
     loginForm.hidden = mode !== "login";
     resetBox.hidden = mode !== "reset";
@@ -194,7 +209,7 @@
         user_agent: (navigator.userAgent || "").slice(0, 300)
       });
     } catch (err) {}
-    location.href = await landing(r.data.user);
+    location.href = await route(r.data.user, await landing(r.data.user));
   });
 
   var googleBtn = document.getElementById("google");
@@ -282,7 +297,7 @@
   (async function () {
     if (location.hash.indexOf("type=recovery") > -1 || errDesc) return;
     var s = await RMS.session();
-    if (s) location.replace(await landing(s.user));
+    if (s) location.replace(await route(s.user, await landing(s.user)));
   })();
 })();
 </script>

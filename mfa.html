@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>Two-step check | IronTeal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="auth-top">
+  <a href="newsroom.html" aria-label="IronTeal Newsroom home">
+    <img src="logo-bird.svg" alt="" class="auth-bird">
+    <span class="name">Iron<span class="word-teal">Teal</span></span>
+  </a>
+</div>
+
+<main class="auth-main">
+  <p id="cfg-note" class="note" hidden></p>
+  <div class="auth-card">
+    <div class="auth-card-head">Two-step check</div>
+    <form id="mfa-form" class="auth-body" novalidate>
+      <p class="muted" style="margin:0">Your staff account is protected with an authenticator app. Enter the current 6-digit code to finish signing in.</p>
+      <label class="auth-field" id="factor-wrap" hidden>Authenticator
+        <select id="factor"></select>
+      </label>
+      <label class="auth-field" for="code">6-digit code
+        <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required>
+      </label>
+      <button class="btn full" type="submit" id="verify-btn">Verify and continue</button>
+      <p id="status" class="status" role="status"></p>
+    </form>
+  </div>
+  <button type="button" class="auth-link" id="other" style="display:block;margin:1rem auto 0;text-align:center">Use a different account</button>
+  <p class="auth-note">This step appears once per new sign-in for accounts with two-factor turned on. Lost your authenticator? The project owner can remove the factor in Supabase → Authentication → Users, then you sign in again and re-enrol. See <a href="policies.html">Policies</a>.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="newsroom.html">Newsroom</a> · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var note = document.getElementById("cfg-note");
+  var form = document.getElementById("mfa-form");
+  var status = document.getElementById("status");
+  var codeInput = document.getElementById("code");
+  var verifyBtn = document.getElementById("verify-btn");
+  var factorSelect = document.getElementById("factor");
+  var factorWrap = document.getElementById("factor-wrap");
+
+  if (!sb) {
+    RMS.notConfigured(note);
+    form.hidden = true;
+    return;
+  }
+
+  var qs = new URLSearchParams(location.search);
+  var explicitNext = qs.get("next");
+  var next = "index.html";
+  if (explicitNext && /^[\w.-]+\.html$/.test(explicitNext)) next = explicitNext;
+  else if (explicitNext && /^\/(?!\/)/.test(explicitNext)) next = explicitNext;
+  if (/^mfa\.html/.test(next)) next = "index.html";
+
+  async function level() {
+    try {
+      var r = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      return r.data || {};
+    } catch (err) { return {}; }
+  }
+
+  async function verifiedFactors() {
+    try {
+      var r = await sb.auth.mfa.listFactors();
+      var totp = (r.data && r.data.totp) || [];
+      return totp.filter(function (f) { return f.status === "verified"; });
+    } catch (err) { return []; }
+  }
+
+  (async function () {
+    var s = await RMS.session();
+    if (!s) { location.replace("login.html?next=" + encodeURIComponent(next)); return; }
+
+    var a = await level();
+    if (a.currentLevel === "aal2") { location.replace(next); return; }
+
+    var factors = await verifiedFactors();
+    if (!factors.length) { location.replace(next); return; }
+
+    factors.forEach(function (f) {
+      var o = document.createElement("option");
+      o.value = f.id;
+      o.textContent = f.friendly_name || "Authenticator";
+      factorSelect.appendChild(o);
+    });
+    factorWrap.hidden = factors.length < 2;
+    codeInput.focus();
+  })();
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var code = codeInput.value.replace(/\D/g, "");
+    if (code.length !== 6) {
+      status.textContent = "Enter the 6-digit code from your authenticator app.";
+      return;
+    }
+    verifyBtn.disabled = true;
+    status.textContent = "Checking the code…";
+    var ch = await sb.auth.mfa.challenge({ factorId: factorSelect.value });
+    if (ch.error) {
+      verifyBtn.disabled = false;
+      status.textContent = "Could not start the check: " + ch.error.message;
+      return;
+    }
+    var v = await sb.auth.mfa.verify({
+      factorId: factorSelect.value,
+      challengeId: ch.data.id,
+      code: code
+    });
+    if (v.error) {
+      verifyBtn.disabled = false;
+      codeInput.value = "";
+      codeInput.focus();
+      status.textContent = v.error.message && /invalid|expired/i.test(v.error.message)
+        ? "That code is not right or has expired. Wait for the next one and try again."
+        : "Could not verify the code: " + v.error.message;
+      return;
+    }
+    location.replace(next);
+  });
+
+  document.getElementById("other").addEventListener("click", async function () {
+    await sb.auth.signOut();
+    location.replace("login.html?next=" + encodeURIComponent(next));
+  });
+})();
+</script>
+<script src="consent.js" defer></script>
+</body>
+</html>

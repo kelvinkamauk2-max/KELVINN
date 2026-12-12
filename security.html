@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>Two-factor security | IronTeal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .mfa-qr{display:block;width:190px;height:190px;margin:0 auto;padding:.45rem;border:1px solid var(--rule);background:#fff;border-radius:.3rem}
+  .factor-list{list-style:none;margin:.4rem 0 1rem;padding:0;display:grid;gap:.6rem}
+  .factor-list li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;border:1px solid var(--rule);padding:.55rem .7rem;font-size:.9rem}
+  .factor-list .mini{font:inherit;font-size:.78rem;padding:.3rem .55rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+  .factor-list .mini:hover{border-color:var(--accent);color:var(--accent-text)}
+  #secret{word-break:break-all;font-size:.85rem}
+</style>
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Two-factor security</span>
+    <nav aria-label="Security">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="desk.html">My desk</a>
+      <a href="account.html">Account</a>
+      <a href="newsroom.html">Newsroom</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+  <h1 class="page-title">Two-factor security</h1>
+  <p class="sub">Add an authenticator app to your staff account. After that, every new sign-in asks for a 6-digit code as well as your password — so a stolen password alone is not enough.</p>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <div class="auth-card" style="max-width:34rem">
+      <div class="auth-card-head">Authenticator app</div>
+      <div class="auth-body">
+        <p id="state" class="muted" style="margin:0">Checking your settings…</p>
+
+        <div id="on" hidden>
+          <p style="margin:0">Two-factor is <strong>on</strong>. New sign-ins ask for a code from:</p>
+          <ul id="factors" class="factor-list"></ul>
+          <button class="auth-link" type="button" id="enroll-more">Add another authenticator</button>
+        </div>
+
+        <div id="off" hidden>
+          <p style="margin:0">Two-factor is <strong>off</strong>. Set up an authenticator app now — it takes about a minute.</p>
+          <button class="btn full" type="button" id="enroll">Set up authenticator</button>
+        </div>
+
+        <div id="enroll-box" hidden>
+          <p style="margin:0">Scan this QR code with Google Authenticator, Microsoft Authenticator or 1Password.</p>
+          <img id="qr" class="mfa-qr" alt="QR code to add to your authenticator app">
+          <p class="muted" style="margin:0">Can't scan? Type this key into the app: <code id="secret"></code></p>
+          <label class="auth-field" for="code">6-digit code from the app
+            <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+          </label>
+          <button class="btn full" type="button" id="activate">Turn on two-factor</button>
+          <button class="auth-link" type="button" id="cancel">Cancel</button>
+        </div>
+
+        <p id="status" class="status" role="status"></p>
+      </div>
+    </div>
+    <p class="auth-note">Keep the authenticator app on a device you carry. If you lose it, the project owner can remove the factor in Supabase → Authentication → Users, and you can set it up again here. Codes change every 30 seconds.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer" style="margin-top:2.5rem"><div class="wrap">Staff security page · not linked from the public site</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-staff="1"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  if (!sb) return;
+  var state = document.getElementById("state");
+  var on = document.getElementById("on");
+  var off = document.getElementById("off");
+  var box = document.getElementById("enroll-box");
+  var factorsEl = document.getElementById("factors");
+  var qr = document.getElementById("qr");
+  var secretEl = document.getElementById("secret");
+  var codeEl = document.getElementById("code");
+  var status = document.getElementById("status");
+  var activateBtn = document.getElementById("activate");
+  var pendingId = null;
+
+  async function verifiedList() {
+    var r = await sb.auth.mfa.listFactors();
+    var totp = (r.data && r.data.totp) || [];
+    return {
+      verified: totp.filter(function (f) { return f.status === "verified"; }),
+      unverified: totp.filter(function (f) { return f.status !== "verified"; })
+    };
+  }
+
+  function setState(text) {
+    state.textContent = text;
+  }
+
+  async function refresh() {
+    var d = await verifiedList();
+    factorsEl.textContent = "";
+    d.verified.forEach(function (f) {
+      var li = document.createElement("li");
+      var name = document.createElement("span");
+      name.textContent = (f.friendly_name || "Authenticator") +
+        (f.created_at ? " · added " + new Date(f.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+      var b = document.createElement("button");
+      b.className = "mini";
+      b.type = "button";
+      b.textContent = "Remove";
+      b.dataset.remove = f.id;
+      b.dataset.name = f.friendly_name || "Authenticator";
+      li.appendChild(name);
+      li.appendChild(b);
+      factorsEl.appendChild(li);
+    });
+    var has = d.verified.length > 0;
+    on.hidden = !has;
+    off.hidden = has;
+    box.hidden = true;
+    setState(has ? "" : "No authenticator is connected yet.");
+  }
+
+  async function startEnroll() {
+    status.textContent = "";
+    activateBtn.disabled = true;
+    var d = await verifiedList();
+    for (var i = 0; i < d.unverified.length; i++) {
+      await sb.auth.mfa.unenroll({ factorId: d.unverified[i].id });
+    }
+    var e = await sb.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Authenticator " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    });
+    activateBtn.disabled = false;
+    if (e.error) { status.textContent = "Could not start setup: " + e.error.message; return; }
+    pendingId = e.data.id;
+    qr.src = e.data.totp.qr_code;
+    secretEl.textContent = e.data.totp.secret;
+    codeEl.value = "";
+    on.hidden = true;
+    off.hidden = true;
+    box.hidden = false;
+    setState("Almost there: scan the code, then confirm with the 6-digit number the app shows.");
+    codeEl.focus();
+  }
+
+  async function activate() {
+    if (!pendingId) return;
+    var code = codeEl.value.replace(/\D/g, "");
+    if (code.length !== 6) {
+      status.textContent = "Enter the 6-digit code from the app.";
+      return;
+    }
+    activateBtn.disabled = true;
+    status.textContent = "Checking the code…";
+    var ch = await sb.auth.mfa.challenge({ factorId: pendingId });
+    if (ch.error) {
+      activateBtn.disabled = false;
+      status.textContent = "Could not start the check: " + ch.error.message;
+      return;
+    }
+    var v = await sb.auth.mfa.verify({ factorId: pendingId, challengeId: ch.data.id, code: code });
+    activateBtn.disabled = false;
+    if (v.error) {
+      status.textContent = /invalid|expired/i.test(v.error.message || "")
+        ? "That code is not right or has expired. Wait for the next one and try again."
+        : "Could not verify the code: " + v.error.message;
+      return;
+    }
+    pendingId = null;
+    status.textContent = "Two-factor is on. Next time you sign in, the site will ask for a code.";
+    await refresh();
+  }
+
+  document.getElementById("enroll").addEventListener("click", startEnroll);
+  document.getElementById("enroll-more").addEventListener("click", startEnroll);
+  document.getElementById("activate").addEventListener("click", activate);
+  document.getElementById("cancel").addEventListener("click", function () {
+    if (pendingId) sb.auth.mfa.unenroll({ factorId: pendingId }).then(function () {
+      pendingId = null;
+      refresh();
+    });
+    else refresh();
+  });
+  codeEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); activate(); } });
+
+  factorsEl.addEventListener("click", async function (e) {
+    var b = e.target.closest("button[data-remove]");
+    if (!b) return;
+    if (!confirm("Remove this authenticator? Signing in will no longer ask for a code from it.")) return;
+    status.textContent = "Removing…";
+    var r = await sb.auth.mfa.unenroll({ factorId: b.dataset.remove });
+    if (r.error) { status.textContent = "Could not remove it: " + r.error.message; return; }
+    status.textContent = "Authenticator removed.";
+    refresh();
+  });
+
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+
+  RMS.requireUser().then(function (s) { if (s) refresh(); });
+})();
+</script>
+<script src="consent.js" defer></script>
+</body>
+</html>

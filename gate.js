@@ -40,14 +40,33 @@
     for (var i = 0; i < links.length; i++) links[i].parentNode.removeChild(links[i]);
   }
 
-  function addAccountLink() {
+  function addAccountLink(role) {
     var navs = document.querySelectorAll(".bar nav, .topbar nav");
     for (var i = 0; i < navs.length; i++) {
-      if (navs[i].querySelector('a[href$="account.html"]')) continue;
-      var a = document.createElement("a");
-      a.href = BASE + "account.html";
-      a.textContent = "Account";
-      navs[i].appendChild(a);
+      if (!navs[i].querySelector('a[href$="account.html"]')) {
+        var a = document.createElement("a");
+        a.href = BASE + "account.html";
+        a.textContent = "Account";
+        navs[i].appendChild(a);
+      }
+      if (STAFF[role] && !/security\.html$/.test(location.pathname) &&
+          !navs[i].querySelector('a[href$="security.html"]')) {
+        var sec = document.createElement("a");
+        sec.href = BASE + "security.html";
+        sec.textContent = "Security";
+        navs[i].appendChild(sec);
+      }
+    }
+  }
+
+  // Staff who turned on an authenticator must pass the code check before any staff page opens.
+  async function needsMfa(sb) {
+    try {
+      var r = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      var d = r.data || {};
+      return d.nextLevel === "aal2" && d.currentLevel !== "aal2";
+    } catch (e) {
+      return false;
     }
   }
 
@@ -83,14 +102,16 @@
       if (staffOnly) {
         if (!STAFF[role]) { go("index.html"); return; }
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
-        addAccountLink();
+        if (await needsMfa(sb)) { go("mfa.html?next=" + next()); return; }
+        addAccountLink(role);
         logVisit(sb, s.user.id);
         return show();
       }
 
       if (STAFF[role]) {
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
-        addAccountLink();
+        if (await needsMfa(sb)) { go("mfa.html?next=" + next()); return; }
+        addAccountLink(role);
         logVisit(sb, s.user.id);
         return show();
       }
@@ -125,7 +146,7 @@
       }
 
       hideStaffLinks();
-      addAccountLink();
+      addAccountLink(role);
       logVisit(sb, s.user.id);
       show();
     } catch (e) {
