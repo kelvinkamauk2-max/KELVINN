@@ -1,11 +1,16 @@
 // Members-only gate. Include after supabase-config.js on protected pages.
 // <script src="gate.js"></script> for members;
-// data-staff="1" for staff pages; data-role="admin" for admin-only pages.
+// data-staff="1" for staff pages; data-role="admin" for admin-only pages;
+// data-roles="admin,journalist,editor,applicant" to name the allowed roles.
 (function () {
   var script = document.currentScript;
   var BASE = script && script.src ? script.src.replace(/gate\.js.*$/, "") : "";
   var mode = "member";
-  if (script && script.getAttribute("data-role") === "admin") mode = "admin";
+  var allowedRoles = null;
+  if (script && script.getAttribute("data-roles")) {
+    mode = "roles";
+    allowedRoles = script.getAttribute("data-roles").split(",").map(function (r) { return r.trim(); });
+  } else if (script && script.getAttribute("data-role") === "admin") mode = "admin";
   else if (script && script.getAttribute("data-staff")) mode = "staff";
   var STAFF = { journalist: 1, editor: 1, admin: 1 };
   var READER_HOME = "reader.html";
@@ -75,41 +80,14 @@
     else nav.appendChild(a);
   }
 
-  // Readers keep the reading pages; the editorial workspace and Kelvin's
-  // portfolio links disappear from their navigation.
+  // Readers keep the reading pages; the newsroom, archive, editorial tools and
+  // Kelvin's portfolio links disappear from their navigation. Staff keep the
+  // portfolio but lose the newsroom and archive, which are admin-only now.
   function decorateNav(role) {
     var isAdmin = role === "admin";
     var isStaff = !!STAFF[role];
+    var isReader = role === "reader";
 
-    if (!isStaff) {
-      var staffLinks = document.querySelectorAll(
-        'a[href$="desk.html"],a[href$="dashboard.html"],a[href$="board.html"],a[href$="admin.html"],a[href$="members-admin.html"]'
-      );
-      for (var i = 0; i < staffLinks.length; i++) staffLinks[i].parentNode.removeChild(staffLinks[i]);
-    }
-    if (!isAdmin) {
-      var portfolioLinks = document.querySelectorAll('a[href$="portfolio.html"]');
-      for (var p = 0; p < portfolioLinks.length; p++) portfolioLinks[p].parentNode.removeChild(portfolioLinks[p]);
-    }
-
-    // index.html is the admin's portfolio now; everyone else sees "For you".
-    var home = document.querySelectorAll('a[href="index.html"],a[href$="/index.html"]');
-    for (var h = 0; h < home.length; h++) {
-      var a = home[h];
-      if (isAdmin) continue;
-      if (/portfolio/i.test(a.textContent)) a.textContent = "For you";
-      a.href = BASE + READER_HOME;
-    }
-
-    if (!isAdmin) {
-      var navs = navRoots();
-      for (var n = 0; n < navs.length; n++) addNavLink(navs[n], READER_HOME, "For you", true);
-    }
-
-    // A signed-in reader should never be offered Log in / Sign up.
-    var auth = document.querySelectorAll(
-      '.bar a[href$="login.html"],.bar a[href$="join.html"],.topbar a[href$="login.html"],.topbar a[href$="join.html"],.topbar-in a[href$="login.html"],.topbar-in a[href$="join.html"],.site-footer a[href$="login.html"],.site-footer a[href$="join.html"]'
-    );
     function adjacentSep(node, dir) {
       var n = dir === "next" ? node.nextSibling : node.previousSibling;
       while (n && n.nodeType === 3 && !n.textContent.trim()) {
@@ -120,12 +98,52 @@
       if (n.nodeType === 1 && n.tagName === "SPAN" && /(^|\s)muted(\s|$)/.test(n.className) && n.textContent.trim() === "·") return n;
       return null;
     }
-    for (var x = auth.length - 1; x >= 0; x--) {
-      var el = auth[x];
+    function removeLink(el) {
       var sep = adjacentSep(el, "next") || adjacentSep(el, "prev");
       el.parentNode.removeChild(el);
-      if (sep) sep.parentNode.removeChild(sep);
+      if (sep && sep.parentNode) sep.parentNode.removeChild(sep);
     }
+    function removeAll(sel) {
+      var list = document.querySelectorAll(sel);
+      for (var i = list.length - 1; i >= 0; i--) removeLink(list[i]);
+    }
+
+    if (!isStaff) {
+      removeAll(
+        'a[href$="desk.html"],a[href$="dashboard.html"],a[href$="board.html"],a[href$="admin.html"],a[href$="members-admin.html"]'
+      );
+    }
+    if (!isAdmin) {
+      removeAll('a[href$="newsroom.html"],a[href$="published.html"]');
+      removeAll('a[href$="portfolio.html"]');
+    }
+
+    // Only readers are sent to "For you" instead of the portfolio.
+    if (isReader) {
+      var home = document.querySelectorAll('a[href="index.html"],a[href$="/index.html"]');
+      for (var h = 0; h < home.length; h++) {
+        var a = home[h];
+        if (/portfolio/i.test(a.textContent)) a.textContent = "For you";
+        a.href = BASE + READER_HOME;
+      }
+      var navs = navRoots();
+      for (var n = 0; n < navs.length; n++) addNavLink(navs[n], READER_HOME, "For you", true);
+    } else if (role === "journalist" || role === "editor" || role === "applicant") {
+      if (!/\/$/.test(location.pathname) && !/index\.html$/.test(location.pathname)) {
+        var pnavs = navRoots();
+        for (var pn = 0; pn < pnavs.length; pn++) addNavLink(pnavs[pn], "index.html", "Portfolio");
+      }
+    }
+
+    // The portfolio stores its Log in / Sign up pair in a script-shown box.
+    var accountBox = document.getElementById("account-links");
+    if (accountBox) accountBox.parentNode.removeChild(accountBox);
+
+    // A signed-in account should never be offered Log in / Sign up.
+    var auth = document.querySelectorAll(
+      '.bar a[href$="login.html"],.bar a[href$="join.html"],.topbar a[href$="login.html"],.topbar a[href$="join.html"],.topbar-in a[href$="login.html"],.topbar-in a[href$="join.html"],.site-footer a[href$="login.html"],.site-footer a[href$="join.html"]'
+    );
+    for (var x = auth.length - 1; x >= 0; x--) removeLink(auth[x]);
   }
 
   function addAccountLink(role) {
@@ -177,6 +195,18 @@
       }
       var role = pr.data && pr.data.role;
       var approval = (pr.data && pr.data.account_status) || "approved";
+
+      if (mode === "roles") {
+        if (allowedRoles.indexOf(role) === -1) { go(homeFor(role, approval)); return; }
+        if (STAFF[role]) {
+          if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
+          if (await needsMfa(sb)) { toMfa(); return; }
+        }
+        decorateNav(role);
+        addAccountLink(role);
+        logVisit(sb, s.user.id);
+        return show();
+      }
 
       if (mode === "admin") {
         if (role !== "admin") { go(homeFor(role, approval)); return; }
