@@ -44,6 +44,10 @@
     </form>
   </div>
 
+  <button type="button" class="auth-google" id="google">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.8.54-1.84.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.96 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.96a9 9 0 0 0 0 8.08l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z"/></svg>
+    Sign up with Google
+  </button>
   <a class="auth-register" href="login.html" id="login-link">Already have an account? Log in</a>
   <p class="auth-note">The account is free forever, and you also get the free daily email — unsubscribe in one click. Your reading access starts the moment you sign up. The IronTeal <a href="policies.html">Privacy policy</a> applies. Writing for IronTeal is a separate <a href="join.html">application</a>, reviewed by the editor.</p>
 </main>
@@ -76,9 +80,46 @@
   if (!sb) { RMS.notConfigured(note); form.hidden = true; return; }
   Captcha.render("turnstile");
 
+  var hashQs = new URLSearchParams(location.hash.replace(/^#/, ""));
+  var errDesc = qs.get("error_description") || hashQs.get("error_description");
+  if (errDesc) status.textContent = "Google sign-up failed: " + errDesc.slice(0, 200);
+
   sb.auth.getSession().then(function (r) {
     var s = r.data && r.data.session;
-    if (s) location.replace("index.html");
+    if (s) location.replace(dest);
+  });
+
+  var googleBtn = document.getElementById("google");
+  var googleEnabled = null;
+  googleBtn.addEventListener("click", async function () {
+    status.textContent = "";
+    if (googleEnabled === null) {
+      googleBtn.disabled = true;
+      try {
+        var sr = await fetch(String(window.SUPABASE_URL).replace(/\/+$/, "") + "/auth/v1/settings", {
+          headers: {
+            apikey: window.SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + window.SUPABASE_ANON_KEY
+          }
+        });
+        var sj = await sr.json();
+        googleEnabled = !!(sj && sj.external && sj.external.google);
+      } catch (err) {
+        googleEnabled = false;
+      }
+      googleBtn.disabled = false;
+    }
+    if (!googleEnabled) {
+      status.textContent = "Google sign-up is not switched on yet. Use the form above, or ask the editor to enable it.";
+      return;
+    }
+    var g = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: location.origin + location.pathname + (nextParam ? "?next=" + encodeURIComponent(dest) : "")
+      }
+    });
+    if (g.error) status.textContent = "Could not start Google sign-up: " + g.error.message;
   });
 
   form.addEventListener("submit", async function (e) {
