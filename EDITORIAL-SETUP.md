@@ -498,35 +498,40 @@ useful half of a Flask `pyotp` setup, with no server. Readers are unaffected.
 
 ## 17. Daily research articles (board queue)
 
-The daily job never publishes by itself. At **04:00 UTC (07:00 in Nairobi)**,
+The daily job never publishes by itself. At **03:30 UTC (06:30 in Nairobi)**,
 `research-kit/daily_desk.py` reads the freshly refreshed `news.json`, takes the
-freshest unused headline for each beat, researches it, writes an article, and
-inserts each draft into the `stories` table with status **submitted**, byline
-**IronTeal**, and an internal note ("Written overnight by the IronTeal research
-desk…"). The drafts are usually queued well before 08:00 and are treated
-exactly like a journalist's submission.
+freshest unused headline for every beat, researches it, writes a news article,
+and inserts each draft into the `stories` table with status **submitted**,
+byline **IronTeal**, and an internal note. The drafts are normally queued well
+before your 08:00 review.
 
-1. Default beats are **World, Business, Technology, Health** — four drafts a
-   day, each under its own category. To change them, edit the `--beats` value
-   in `.github/workflows/daily-news.yml` (allowed: World, Business, Technology,
-   Football, Music, Arts, Health). Fewer beats write fewer drafts.
-2. Activate it once: in GitHub → **Settings → Secrets and variables → Actions
+1. Default beats are **World, Business, Technology, Health, Football, Music and
+   Arts** — up to seven drafts a day, each under its own category. To cover
+   fewer, add `--beats "World,Business,Technology,Health"` to the daily desk
+   step in `.github/workflows/daily-news.yml` (or edit `DEFAULT_BEATS` in
+   `research-kit/daily_desk.py`).
+2. The queued story is formatted as a news article: headline, dek, paragraphs
+   and subheads. The writer's inline `[n]` citations and the research source
+   list are stripped from the story body and remain in the Markdown draft in
+   `research-kit/articles/`, which is what you check names and numbers against.
+3. Activate it once: in GitHub → **Settings → Secrets and variables → Actions
    → New repository secret**, add `SUPABASE_SERVICE_KEY` with the project's
    **service_role** key (Supabase → **Project Settings → API**). The digest
    email uses the same secret. Never put the key in a file or paste it in chat.
    Without it the drafts are still written and committed, just not queued.
-3. The writer needs working OpenAI billing: if the key has no credit the drafts
-   fall back to bullet-style extracts (the log says "falling back to
-   extractive"). Top up at platform.openai.com → Billing.
-4. To test today, open the repo's **Actions → Update news daily → Run
+4. The writer needs working OpenAI billing. If the key has no credit or hits
+   its quota, the fallback output is a bullet list, so those drafts are kept in
+   `articles/` but deliberately **not** queued; the log tells you to top up at
+   platform.openai.com → Billing.
+5. To test today, open the repo's **Actions → Update news daily → Run
    workflow**. Without the secret the desk logs a note and skips the queue.
-5. Review: sign in as the editor → **Dashboard → Board → Queue**. Each article
+6. Review: sign in as the editor → **Dashboard → Board → Queue**. Each article
    shows its full body with its beat. Use **Publish** to put it live, or
    **Return** with a note to send it back.
-6. On publish it appears at once in **published.html**, the newsroom's "From
+7. On publish it appears at once in **published.html**, the newsroom's "From
    our newsroom" strip and `story.html?id=...`. The static teaser page,
    contributor page and sitemap entry are written by the next daily run.
-7. Re-runs do not duplicate: the submitter skips any article whose title is
+8. Re-runs do not duplicate: the submitter skips any article whose title is
    already in `stories`, and `research-kit/desk_seen.json` stops the desk from
    reusing the same headline on later days.
 

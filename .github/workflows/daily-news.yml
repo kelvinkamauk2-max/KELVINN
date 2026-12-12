@@ -2,7 +2,7 @@ name: Update news daily
 
 on:
   schedule:
-    - cron: "0 4 * * *"   # 04:00 UTC = 07:00 in Nairobi; drafts are queued before 08:00
+    - cron: "30 3 * * *"  # 03:30 UTC = 06:30 in Nairobi; every beat is queued before 08:00
   workflow_dispatch:       # lets you run it by hand from the Actions tab
 
 permissions:

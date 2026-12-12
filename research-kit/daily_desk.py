@@ -29,12 +29,16 @@ import submit_story as ss  # noqa: E402
 
 # Must match the stories_category_check constraint in Supabase.
 CATEGORIES = {"World", "Business", "Technology", "Football", "Music", "Arts", "Health"}
-DEFAULT_BEATS = "World,Business,Technology,Health"
+DEFAULT_BEATS = "World,Business,Technology,Health,Football,Music,Arts"
 SEEN_FILE = "desk_seen.json"
 SEEN_DAYS = 30
 SUMMARY_MAX = 240
-# Live blogs and rolling guides go stale within hours; they cannot anchor an article.
-SKIP_HEADLINE = re.compile(r"(?:^|\W)live(?:\W|$)|live updates|as it happened", re.I)
+# Live blogs, rolling guides and listicles go stale within hours and cannot
+# anchor an article.
+SKIP_HEADLINE = re.compile(
+    r"(?:^|\W)live(?:\W|$)|live updates|as it happened|guide to|what'?s on|"
+    r"things to do|crossword|quiz|horoscope|weather|in pictures|photo gallery|"
+    r"podcast|newsletter", re.I)
 
 
 def load_items(site_dir):
@@ -115,6 +119,11 @@ def submit(url, key, author_id, path, beat):
         return False, "Research desk: could not submit the draft: %s" % e
 
 
+def is_extractive(md):
+    """auto_writer's keyless/quota fallback is a bullet list, not an article."""
+    return "\n## Highlights\n" in md and "_Extractive summary." in md
+
+
 def run(args):
     ra.configure_stdio()
     ra.load_env()
@@ -144,7 +153,7 @@ def run(args):
     elif not author_id:
         print("Daily desk: no admin profile found; drafts will be written but not queued.")
 
-    written = queued = 0
+    written = queued = extractive = 0
     pending = []
     for beat in beats:
         pool = candidates(items, beat, seen, cutoff)
@@ -167,6 +176,12 @@ def run(args):
             seen[item["headline"]] = date.today().isoformat()
             save_seen(seen)
             produced = True
+            with open(path, encoding="utf-8") as f:
+                raw = f.read()
+            if is_extractive(raw):
+                extractive += 1
+                print("  extractive draft (OpenAI unavailable); kept in articles/ but NOT queued.")
+                break
             if author_id:
                 ok, msg = submit(url, key, author_id, path, beat)
                 print("  " + msg)
@@ -185,7 +200,11 @@ def run(args):
         if ok:
             queued += 1
 
-    print("\nDaily desk: %d draft(s) written, %d queued for review." % (written, queued))
+    print("\nDaily desk: %d draft(s) written, %d queued for review%s." % (
+        written, queued, ", %d extractive draft(s) held back" % extractive if extractive else ""))
+    if extractive and not queued:
+        print("WARNING: OpenAI returned no prose today. Add billing credit at "
+              "platform.openai.com -> Billing, then run the workflow again.")
     return 0
 
 

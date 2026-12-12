@@ -6,8 +6,9 @@ daily_desk.py calls submit_file() once per beat; by hand:
     python submit_story.py --site-dir .. --file articles/2026-12-12-x.md --category Health
 
 It converts the Markdown draft to the newsroom's plain-paragraph body format
-and inserts a story with status "submitted". Nothing becomes public until the
-editor presses Publish in Board -> Queue.
+(without inline [n] markers or the research source list, which stay in the
+draft file) and inserts a story with status "submitted". Nothing becomes public
+until the editor presses Publish in Board -> Queue.
 
 Credentials: SUPABASE_SERVICE_KEY (repository secret) and the project URL from
 supabase-config.js (or SUPABASE_URL). Without the key the script logs a note and
@@ -25,8 +26,10 @@ import urllib.request
 from publish_site import newest_article, parse_article, read_author
 
 NOTE = (
-    "Written overnight by the IronTeal research desk from public sources. "
-    "Check every name, number and quote, edit if needed, then publish."
+    "AI-assisted draft from the IronTeal research desk. The numbered citations and "
+    "full source list were removed from this body and stay in the Markdown draft in "
+    "research-kit/articles/. Check every name, number and quote against it, edit if "
+    "needed, then publish."
 )
 
 
@@ -63,6 +66,18 @@ def md_to_plain(md):
     body = "\n".join(out)
     body = re.sub(r"\n{3,}", "\n\n", body).strip()
     return body
+
+
+def newsroom_body(md):
+    """Draft markdown -> readable article body.
+
+    The research Sources block and the inline [n] citation markers stay in the
+    audit copy in articles/; readers get clean prose.
+    """
+    text = re.split(r"\n\s*---\s*\n\s*###\s+Sources\s*\n", md, maxsplit=1)[0]
+    text = re.split(r"\n\s*###\s+Sources\s*\n", text, maxsplit=1)[0]
+    text = re.sub(r"[ \t]*\[\d+(?:\s*[,–—-]\s*\d+)*\]", "", text)
+    return md_to_plain(text)
 
 
 def read_setting(site_dir, name):
@@ -113,7 +128,7 @@ def submit_file(url, key, author_id, src, category):
         title, dek, body_md = parse_article(f.read())
     if not title:
         return False, "Research desk: %s has no '# Headline'; not submitted." % os.path.basename(src)
-    body = md_to_plain(body_md)
+    body = newsroom_body(body_md)
     if len(body) < 200:
         return False, "Research desk: %s is too short to submit (%d characters)." % (
             os.path.basename(src), len(body))
