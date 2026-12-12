@@ -396,6 +396,23 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 .share-row{margin:.4rem 0 1.2rem;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .share-row a{color:var(--accent-text);font-weight:700;text-decoration:none}
 .share-row a:hover{text-decoration:underline;text-underline-offset:.15em}
+.read-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.read-time{font-weight:600;white-space:nowrap}
+.share-row .copy-link{font:inherit;font-weight:700;letter-spacing:inherit;text-transform:inherit;color:var(--accent-text);background:none;border:0;padding:0;cursor:pointer}
+.share-row .copy-link:hover{text-decoration:underline;text-underline-offset:.15em}
+.share-row .copy-link.is-copied{color:var(--ink)}
+.author-card{display:flex;gap:1rem;align-items:flex-start;background:var(--panel);border:1px solid var(--rule);border-radius:.3rem;padding:1.1rem 1.2rem;margin:2.2rem 0 0}
+.author-card .avatar{width:3.4rem;height:3.4rem;font-size:1.05rem}
+.author-card h3{font-family:var(--serif);font-size:1.3rem;line-height:1.2;margin:.15rem 0 .3rem}
+.author-card h3 a{text-decoration:none}
+.author-card h3 a:hover{text-decoration:underline}
+.author-card p{margin:.25rem 0;max-width:48rem}
+.author-card .muted{font-size:.88rem;color:var(--muted)}
+.author-card a{color:var(--accent-text)}
+.related-head{font-family:var(--serif);font-size:1.65rem;line-height:1.15;margin:2.4rem 0 0}
+.related-grid{margin-top:1.1rem}
+@media (max-width:40rem){.author-card{flex-direction:column}}
 .auth-main{padding:0 1.5rem 3.5rem}
 .auth-card{max-width:27rem;margin:0 auto;border:1px solid var(--rule);background:var(--bg)}
 .auth-card-head{background:var(--accent);color:var(--on-accent);text-align:center;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:1rem;padding:.95rem 1rem}

@@ -13,6 +13,7 @@
 <script src="theme.js"></script>
 </head>
 <body>
+<div class="read-progress" aria-hidden="true"><span id="read-bar"></span></div>
 <div class="wrap">
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom</span>
@@ -45,6 +46,213 @@
       if (part.indexOf("## ") === 0) return "<h2>" + part.slice(3) + "</h2>";
       return "<p>" + part + "</p>";
     }).join("");
+  }
+
+  function readMinutes(text) {
+    var words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(words / 220));
+  }
+
+  function setupProgress() {
+    var bar = document.getElementById("read-bar");
+    var body = document.querySelector(".storybody");
+    if (!bar || !body) return;
+    function paint() {
+      var rect = body.getBoundingClientRect();
+      var total = body.offsetHeight - window.innerHeight;
+      var pct;
+      if (total <= 0) pct = rect.top < window.innerHeight ? 100 : 0;
+      else pct = (-rect.top / total) * 100;
+      bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    }
+    window.addEventListener("scroll", paint, { passive: true });
+    window.addEventListener("resize", paint);
+    paint();
+  }
+
+  function setupCopy() {
+    var btn = document.getElementById("copy-link");
+    if (!btn) return;
+    var label = btn.textContent;
+    function flash(text) {
+      btn.textContent = text;
+      btn.classList.add("is-copied");
+      setTimeout(function () {
+        btn.textContent = label;
+        btn.classList.remove("is-copied");
+      }, 2000);
+    }
+    btn.addEventListener("click", function () {
+      var url = location.href;
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = url;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "absolute";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); flash("Link copied"); }
+        catch (e) { window.prompt("Copy this link:", url); }
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { flash("Link copied"); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+
+  function initials(name) {
+    return String(name || "IT").split(/\s+/).slice(0, 2).map(function (w) {
+      return w.charAt(0).toUpperCase();
+    }).join("") || "IT";
+  }
+
+  function storyCard(x) {
+    var card = document.createElement("article");
+    card.className = "storycard";
+    var img = document.createElement("img");
+    img.className = "thumb";
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = "thumbs/" + x.id + ".png";
+    img.addEventListener("error", function () {
+      if (x.cover_url && img.getAttribute("src") !== x.cover_url) img.src = x.cover_url;
+      else img.remove();
+    });
+    card.appendChild(img);
+    var kicker = document.createElement("p");
+    kicker.className = "kicker";
+    kicker.textContent = x.category || "";
+    card.appendChild(kicker);
+    var h = document.createElement("h3");
+    var a = document.createElement("a");
+    a.href = "story.html?id=" + encodeURIComponent(x.id);
+    a.textContent = x.title || "Untitled";
+    h.appendChild(a);
+    card.appendChild(h);
+    if (x.dek) {
+      var d = document.createElement("p");
+      d.className = "muted";
+      d.textContent = x.dek;
+      card.appendChild(d);
+    }
+    if (x.published_at) {
+      var m = document.createElement("p");
+      m.className = "muted";
+      m.textContent = RMS.todayLabel(x.published_at);
+      card.appendChild(m);
+    }
+    return card;
+  }
+
+  function authorCard(profile, s, mine) {
+    var name = (profile && profile.full_name) || s.author_name || "IronTeal";
+    var aside = document.createElement("aside");
+    aside.className = "author-card";
+    var av = document.createElement("div");
+    av.className = "avatar";
+    av.setAttribute("aria-hidden", "true");
+    av.textContent = initials(name);
+    aside.appendChild(av);
+    var box = document.createElement("div");
+    var kicker = document.createElement("p");
+    kicker.className = "kicker";
+    kicker.textContent = "About the author";
+    box.appendChild(kicker);
+    var h = document.createElement("h3");
+    var a = document.createElement("a");
+    a.href = "contributor.html?id=" + encodeURIComponent(s.author_id);
+    a.textContent = name;
+    h.appendChild(a);
+    box.appendChild(h);
+    var roles = { journalist: "Journalist", editor: "Editorial board", admin: "Editorial board" };
+    var line = profile
+      ? [roles[profile.role] || "Contributor", profile.beat ? profile.beat + " beat" : "", "IronTeal"].filter(Boolean).join(" · ")
+      : "Contributor at IronTeal";
+    var meta = document.createElement("p");
+    meta.className = "muted";
+    meta.textContent = line;
+    box.appendChild(meta);
+    if (profile && profile.about) {
+      var bio = document.createElement("p");
+      bio.textContent = profile.about;
+      box.appendChild(bio);
+    }
+    if (mine.length) {
+      var more = document.createElement("p");
+      more.className = "muted";
+      more.appendChild(document.createTextNode("More by " + name + ": "));
+      mine.forEach(function (x, i) {
+        if (i) more.appendChild(document.createTextNode(" · "));
+        var l = document.createElement("a");
+        l.href = "story.html?id=" + encodeURIComponent(x.id);
+        l.textContent = x.title;
+        more.appendChild(l);
+      });
+      box.appendChild(more);
+    }
+    aside.appendChild(box);
+    return aside;
+  }
+
+  async function queryBriefs(sb, cols, withCategory, id) {
+    var q = sb.from("published_briefs").select(cols);
+    if (withCategory) q = q.eq("category", withCategory);
+    q = q.neq("id", id).order("published_at", { ascending: false }).limit(3);
+    var r = await q;
+    if (r.error) {
+      var q2 = sb.from("stories").select(cols).eq("status", "published");
+      if (withCategory) q2 = q2.eq("category", withCategory);
+      q2 = q2.neq("id", id).order("published_at", { ascending: false }).limit(3);
+      r = await q2;
+    }
+    return (!r.error && r.data) || [];
+  }
+
+  async function queryByAuthor(sb, id, authorId) {
+    var cols = "id,title,published_at";
+    var r = await sb.from("published_briefs").select(cols).eq("author_id", authorId)
+      .neq("id", id).order("published_at", { ascending: false }).limit(3);
+    if (r.error) {
+      r = await sb.from("stories").select(cols).eq("status", "published").eq("author_id", authorId)
+        .neq("id", id).order("published_at", { ascending: false }).limit(3);
+    }
+    return (!r.error && r.data) || [];
+  }
+
+  async function loadExtras(sb, s, id) {
+    var box = document.getElementById("extras");
+    if (!box) return;
+    var related = [], profile = null, mine = [];
+    try {
+      related = await queryBriefs(sb, "id,title,dek,category,cover_url,published_at,author_id", s.category, id);
+    } catch (e) {}
+    var fallback = false;
+    if (!related.length) {
+      try {
+        related = await queryBriefs(sb, "id,title,dek,category,cover_url,published_at,author_id", "", id);
+        fallback = related.length > 0;
+      } catch (e) {}
+    }
+    try {
+      var p = await sb.from("public_contributors").select("id,full_name,role,beat,about").eq("id", s.author_id).maybeSingle();
+      if (!p.error) profile = p.data;
+    } catch (e) {}
+    try { mine = await queryByAuthor(sb, id, s.author_id); } catch (e) {}
+    if (profile || s.author_name || mine.length) box.appendChild(authorCard(profile, s, mine));
+    if (related.length) {
+      var h = document.createElement("h2");
+      h.className = "related-head";
+      h.textContent = fallback ? "More from the newsroom" : "More from " + s.category;
+      box.appendChild(h);
+      var grid = document.createElement("div");
+      grid.className = "grid3 related-grid";
+      related.forEach(function (x) { grid.appendChild(storyCard(x)); });
+      box.appendChild(grid);
+    }
   }
 
   var sb = RMS.init();
@@ -143,10 +351,15 @@
       '<p class="kicker">' + esc(s.category) + "</p>" +
       "<h1>" + esc(s.title) + "</h1>" +
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>" : "") +
-      '<p class="byline">By ' + by + " · " + RMS.todayLabel(s.published_at) + "</p>" +
+      '<p class="byline">By ' + by + " · " + RMS.todayLabel(s.published_at) +
+        ' · <span class="read-time">' + readMinutes(s.body) + " min read</span></p>" +
       '<p class="share-row"><strong>Share:</strong> ' +
+        '<a href="https://twitter.com/intent/tweet?text=' + shareText + "&url=" + shareUrl + '" target="_blank" rel="noopener">X</a> · ' +
+        '<a href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '" target="_blank" rel="noopener">Facebook</a> · ' +
+        '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '" target="_blank" rel="noopener">LinkedIn</a> · ' +
         '<a href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '" target="_blank" rel="noopener">Telegram</a> · ' +
-        '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a></p>' +
+        '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
+        '<button type="button" class="copy-link" id="copy-link">Copy link</button></p>' +
       '<div class="storybody">' + bodyHtml(s.body) + "</div>" +
       (updates.length
         ? '<div class="corrections"><h2>Corrections and updates</h2>' +
@@ -154,7 +367,11 @@
             return '<p><strong>' + kindLabel(x.kind) + " · " + RMS.todayLabel(x.created_at) + "</strong> — " + esc(x.note) + "</p>";
           }).join("") + "</div>"
         : "") +
+      '<div id="extras"></div>' +
       '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
+    setupProgress();
+    setupCopy();
+    loadExtras(sb, s, id);
   })();
 })();
 </script>
