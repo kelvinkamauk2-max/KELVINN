@@ -21,7 +21,23 @@
     go("members.html?next=" + next());
   }
   function show() {
+    try { sessionStorage.removeItem("ironteal-mfa-hop"); } catch (e) {}
     document.documentElement.classList.remove("it-pending");
+  }
+
+  // A stale or half-removed authenticator can make a page and the code check
+  // send each other back and forth. After a few hops in a minute, open the
+  // check in "stuck" mode, which stops redirecting and explains recovery.
+  function toMfa() {
+    var key = "ironteal-mfa-hop";
+    var now = Date.now();
+    var hops = [];
+    try { hops = JSON.parse(sessionStorage.getItem(key) || "[]"); } catch (e) {}
+    if (!Array.isArray(hops)) hops = [];
+    hops = hops.filter(function (t) { return now - t < 60000; });
+    hops.push(now);
+    try { sessionStorage.setItem(key, JSON.stringify(hops)); } catch (e) {}
+    go(hops.length > 3 ? "mfa.html?stuck=1&next=" + next() : "mfa.html?next=" + next());
   }
 
   // Where a signed-in account belongs when it lacks the page's role.
@@ -164,7 +180,7 @@
 
       if (mode === "admin") {
         if (role !== "admin") { go(homeFor(role, approval)); return; }
-        if (await needsMfa(sb)) { go("mfa.html?next=" + next()); return; }
+        if (await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
         addAccountLink(role);
         logVisit(sb, s.user.id);
@@ -174,7 +190,7 @@
       if (mode === "staff") {
         if (!STAFF[role]) { go(homeFor(role, approval)); return; }
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
-        if (await needsMfa(sb)) { go("mfa.html?next=" + next()); return; }
+        if (await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
         addAccountLink(role);
         logVisit(sb, s.user.id);
@@ -183,7 +199,7 @@
 
       if (STAFF[role]) {
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
-        if (await needsMfa(sb)) { go("mfa.html?next=" + next()); return; }
+        if (await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
         addAccountLink(role);
         logVisit(sb, s.user.id);

@@ -25,6 +25,7 @@
   <div class="auth-card">
     <div class="auth-card-head">Two-step check</div>
     <form id="mfa-form" class="auth-body" novalidate>
+      <p id="stuck-note" class="note" hidden></p>
       <p class="muted" style="margin:0">Your staff account is protected with an authenticator app. Enter the current 6-digit code to finish signing in.</p>
       <label class="auth-field" id="factor-wrap" hidden>Authenticator
         <select id="factor"></select>
@@ -64,10 +65,16 @@
 
   var qs = new URLSearchParams(location.search);
   var explicitNext = qs.get("next");
+  var stuck = qs.get("stuck") === "1";
   var next = "index.html";
   if (explicitNext && /^[\w.-]+\.html$/.test(explicitNext)) next = explicitNext;
   else if (explicitNext && /^\/(?!\/)/.test(explicitNext)) next = explicitNext;
-  if (/^mfa\.html/.test(next)) next = "index.html";
+  if (/(^|\/)mfa\.html/.test(next)) next = "index.html";
+  var stuckNote = document.getElementById("stuck-note");
+  if (stuck) {
+    stuckNote.hidden = false;
+    stuckNote.textContent = "The site kept asking for a code, so it paused instead of looping. If you cannot get a code, choose “Use a different account” below. In Supabase open Authentication → Users → your email → Multi-factor authentication and remove the old authenticator; then sign in and set it up again under Security.";
+  }
 
   async function level() {
     try {
@@ -76,12 +83,23 @@
     } catch (err) { return {}; }
   }
 
+  // null means the factors could not be read; an empty list means none remain.
   async function verifiedFactors() {
     try {
       var r = await sb.auth.mfa.listFactors();
+      if (r.error) return null;
       var totp = (r.data && r.data.totp) || [];
       return totp.filter(function (f) { return f.status === "verified"; });
-    } catch (err) { return []; }
+    } catch (err) { return null; }
+  }
+
+  // Leave only the recovery note (and an optional continue link) in the card.
+  function keepOnly(extra) {
+    for (var i = 0; i < form.children.length; i++) {
+      var el = form.children[i];
+      if (el === stuckNote || el === extra) continue;
+      el.hidden = true;
+    }
   }
 
   (async function () {
@@ -89,10 +107,39 @@
     if (!s) { location.replace("login.html?next=" + encodeURIComponent(next)); return; }
 
     var a = await level();
+    if (a.currentLevel === "aal2" && stuck) {
+      stuckNote.hidden = false;
+      stuckNote.textContent = "This sign-in is already verified. Continue to the site.";
+      var cont = document.createElement("a");
+      cont.className = "btn full";
+      cont.href = next;
+      cont.textContent = "Continue to the site";
+      stuckNote.after(cont);
+      keepOnly(cont);
+      return;
+    }
     if (a.currentLevel === "aal2") { location.replace(next); return; }
 
     var factors = await verifiedFactors();
-    if (!factors.length) { location.replace(next); return; }
+    if (factors === null) {
+      stuckNote.hidden = false;
+      stuckNote.textContent = "Could not check your authenticator right now. Reload this page, or sign out and sign in again.";
+      keepOnly();
+      return;
+    }
+    if (!factors.length) {
+      if (stuck) {
+        stuckNote.textContent = "No authenticator is left on this account. Continue to the site, then turn two-factor on again under Security.";
+        var goLink = document.createElement("a");
+        goLink.className = "btn full";
+        goLink.href = next;
+        goLink.textContent = "Continue to the site";
+        stuckNote.after(goLink);
+        keepOnly(goLink);
+        return;
+      }
+      location.replace(next); return;
+    }
 
     factors.forEach(function (f) {
       var o = document.createElement("option");
