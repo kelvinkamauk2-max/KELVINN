@@ -278,7 +278,16 @@ function renderTicker(items) {
     var group = el("div", "tick-group");
     if (copy) group.setAttribute("aria-hidden", "true");
     picked.forEach(function (x) {
-      var item = el("span", "tick-item", String(x.headline).trim());
+      var link = String(x.link || "").trim();
+      var item;
+      if (link) {
+        item = el("a", "tick-item", String(x.headline).trim());
+        item.href = link;
+        item.title = String(x.headline).trim();
+        if (/^https?:/i.test(link)) { item.target = "_blank"; item.rel = "noopener"; }
+      } else {
+        item = el("span", "tick-item", String(x.headline).trim());
+      }
       var outlet = String(x.outlet || "").trim();
       if (outlet) item.appendChild(el("em", "", outlet));
       group.appendChild(item);

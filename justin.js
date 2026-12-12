@@ -111,41 +111,44 @@
   }
 
   function makeItem(it) {
-    var span = document.createElement("span");
-    span.className = "justin-item";
+    // The whole entry is one link, so clicking the topic, headline or time all work.
+    var a = document.createElement("a");
+    a.className = "justin-item";
+    a.href = it.href;
+    a.title = it.title + (it.outlet ? " — " + it.outlet : "");
+    if (/^https?:/i.test(it.href)) { a.target = "_blank"; a.rel = "noopener"; }
 
     var topic = document.createElement("span");
     topic.className = "justin-topic";
     topic.textContent = it.topics;
-    span.appendChild(topic);
+    a.appendChild(topic);
 
-    var a = document.createElement("a");
-    a.href = it.href;
-    a.textContent = it.title;
-    if (/^https?:/i.test(it.href)) { a.target = "_blank"; a.rel = "noopener"; }
-    span.appendChild(a);
+    var title = document.createElement("span");
+    title.className = "justin-title";
+    title.textContent = it.title;
+    a.appendChild(title);
 
     if (it.outlet) {
       var src = document.createElement("span");
       src.className = "justin-src";
       src.textContent = " · " + it.outlet;
-      span.appendChild(src);
+      a.appendChild(src);
     }
 
     if (it.time) {
       var t = document.createElement("span");
       t.className = "justin-time";
       t.textContent = ago(it.time);
-      span.appendChild(t);
+      a.appendChild(t);
     }
 
     if (it.key.indexOf("b:") === 0 && it.time && Date.now() - Date.parse(it.time) < NEW_MS) {
       var badge = document.createElement("span");
       badge.className = "justin-new";
       badge.textContent = "New";
-      span.appendChild(badge);
+      a.appendChild(badge);
     }
-    return span;
+    return a;
   }
 
   // Two identical sequences make the rightward scroll loop without a jump.
