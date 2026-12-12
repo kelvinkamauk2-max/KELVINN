@@ -55,8 +55,23 @@ def esc(s):
     return html.escape(str(s or ""))
 
 
-def digest_html(edition_date, intro, picked, stories, unsubscribe_url):
+def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=None):
     rows = []
+    if sponsor:
+        rows.append(
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+            'style="margin:22px 0;border:1px solid #e3e3e3;border-left:3px solid #0D9488;background:#f6f8f7">'
+            '<tr><td style="padding:14px 16px">'
+            '<p style="margin:0 0 6px"><span style="display:inline-block;padding:1px 6px;border:1px solid #ccc;'
+            'border-radius:3px;color:#666;font-size:10px;letter-spacing:.12em;text-transform:uppercase">Sponsored'
+            + " · " + esc(sponsor["business"]) + "</span></p>"
+            + ('<p style="margin:0 0 6px;font-size:14px">' + esc(sponsor["message"]) + "</p>"
+               if sponsor.get("message") else "")
+            + ('<p style="margin:0"><a href="' + esc(sponsor["link_url"]) + '" '
+               'style="color:#0F766E;font-weight:bold">Visit ' + esc(sponsor["business"]) + " →</a></p>"
+               if sponsor.get("link_url") else "")
+            + "</td></tr></table>"
+        )
     if stories:
         rows.append('<h2 style="font-family:Georgia,serif;font-size:18px;border-bottom:1px solid #e3e3e3;'
                     'padding-bottom:6px;margin:28px 0 14px">From our newsroom</h2>')
@@ -110,8 +125,15 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url):
     )
 
 
-def digest_text(edition_date, intro, picked, stories, unsubscribe_url):
+def digest_text(edition_date, intro, picked, stories, unsubscribe_url, sponsor=None):
     lines = ["IRONTEAL DAILY — " + edition_date, "", intro, ""]
+    if sponsor:
+        lines.append("SPONSORED — " + sponsor["business"])
+        if sponsor.get("message"):
+            lines.append(sponsor["message"])
+        if sponsor.get("link_url"):
+            lines.append(sponsor["link_url"])
+        lines.append("")
     if stories:
         lines.append("FROM OUR NEWSROOM")
         for s in stories:
@@ -199,14 +221,15 @@ def main():
         "sponsor_name": s.get("sponsor_name") or "",
     } for s in raw_stories]
     intro = nl.fallback_intro(picked, stories)
+    sponsor = nl.fetch_sponsor(url, anon)
     subject = "IronTeal Daily — " + date.today().strftime("%d %B %Y")
     edition = date.today().strftime("%d %B %Y")
 
     sent, failed = 0, 0
     for sub in subscribers[:MAX_SENDS]:
         unsub = f"{BASE_URL}/unsubscribe.html?id={sub['id']}&t={sub['token']}"
-        body_html = digest_html(edition, intro, picked, stories, unsub)
-        body_text = digest_text(edition, intro, picked, stories, unsub)
+        body_html = digest_html(edition, intro, picked, stories, unsub, sponsor)
+        body_text = digest_text(edition, intro, picked, stories, unsub, sponsor)
         try:
             send_resend(api_key, from_addr, sub["email"], subject, body_html, body_text)
             sent += 1

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071A18">
+<title>Search | IronTeal</title>
+<meta name="description" content="Search IronTeal: headlines from the wire and stories from the newsroom, in one place.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Search</span>
+    <nav aria-label="Reader">
+      <a href="reader.html">For you</a>
+      <a href="newsletter/">Newsletter</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+  <h1 class="page-title">Search IronTeal</h1>
+  <p class="sub">Every story from the newsroom and every headline on the wire. Search a topic, a name or an outlet.</p>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <form class="searchbar" id="search-form" role="search">
+      <input type="search" id="q" placeholder="Try “Kenya”, “technology”, a name or an outlet" autocomplete="off" aria-label="Search IronTeal">
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <p class="status" id="search-status" role="status">Loading the archive…</p>
+
+    <section>
+      <h2>Stories from the newsroom</h2>
+      <div id="story-results" class="grid3"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Headlines from the wire</h2>
+      <div id="headline-results" class="grid3"></div>
+    </section>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="reader.html">For you</a> · <a href="advertise.html">Advertise</a> · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js"></script>
+<script src="rms.js"></script>
+<script>
+(function () {
+  var sb = window.supabase && window.SUPABASE_URL
+    ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY) : null;
+  var statusEl = document.getElementById("search-status");
+  var qEl = document.getElementById("q");
+  var storyList = document.getElementById("story-results");
+  var headlineList = document.getElementById("headline-results");
+  if (!sb) { statusEl.textContent = "Search is not available right now."; return; }
+
+  var stories = [], headlines = [];
+
+  function safeUrl(u) { u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
+  function tokens(q) {
+    return String(q || "").toLowerCase().split(/[^a-z0-9]+/).filter(function (t) { return t.length > 1; });
+  }
+  function hits(hay, toks) {
+    var s = String(hay || "").toLowerCase();
+    for (var i = 0; i < toks.length; i++) { if (s.indexOf(toks[i]) < 0) return -1; }
+    var n = 0;
+    toks.forEach(function (t) { var i = 0; while ((i = s.indexOf(t, i)) > -1) { n++; i += t.length; } });
+    return n;
+  }
+
+  function savedIds() {
+    try { var a = JSON.parse(localStorage.getItem("ironteal-saved") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function toggleSaved(id) {
+    var a = savedIds(), i = a.indexOf(id);
+    if (i > -1) a.splice(i, 1); else a.push(id);
+    try { localStorage.setItem("ironteal-saved", JSON.stringify(a.slice(-100))); } catch (e) {}
+    return i < 0;
+  }
+
+  function storyCard(s) {
+    var card = document.createElement("article");
+    card.className = "storycard";
+    var img = document.createElement("img");
+    img.className = "thumb";
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = "thumbs/" + s.id + ".png";
+    img.addEventListener("error", function () {
+      if (s.cover_url && img.getAttribute("src") !== s.cover_url) img.src = s.cover_url;
+      else img.remove();
+    });
+    card.appendChild(img);
+    var k = document.createElement("p");
+    k.className = "kicker";
+    k.textContent = s.category || "";
+    card.appendChild(k);
+    var h = document.createElement("h3");
+    var a = document.createElement("a");
+    a.href = "story.html?id=" + encodeURIComponent(s.id);
+    a.textContent = s.title || "Untitled";
+    h.appendChild(a);
+    card.appendChild(h);
+    if (s.dek) {
+      var d = document.createElement("p");
+      d.className = "muted";
+      d.textContent = s.dek;
+      card.appendChild(d);
+    }
+    var by = document.createElement("p");
+    by.className = "muted";
+    by.textContent = "By " + (s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at);
+    card.appendChild(by);
+    var save = document.createElement("button");
+    save.type = "button";
+    save.className = "copy-link";
+    save.style.cssText = "font:inherit;font-size:.8rem;font-weight:700;color:var(--accent-text);background:none;border:0;padding:0;cursor:pointer";
+    function paint() { save.textContent = savedIds().indexOf(s.id) > -1 ? "Saved ✓" : "Save for later"; }
+    save.addEventListener("click", function () {
+      toggleSaved(s.id);
+      var on = savedIds().indexOf(s.id) > -1;
+      save.textContent = on ? "Saved ✓" : "Save for later";
+    });
+    paint();
+    card.appendChild(save);
+    return card;
+  }
+
+  function headlineCard(x) {
+    var a = document.createElement("article");
+    a.className = "item";
+    var k = document.createElement("p");
+    k.className = "kicker";
+    k.textContent = x.category || "News";
+    a.appendChild(k);
+    var h = document.createElement("h3");
+    var l = document.createElement("a");
+    l.href = x.link;
+    l.target = "_blank";
+    l.rel = "noopener";
+    l.textContent = x.headline;
+    h.appendChild(l);
+    a.appendChild(h);
+    var meta = document.createElement("p");
+    meta.className = "meta";
+    meta.textContent = [x.outlet, RMS.todayLabel(x.date)].filter(Boolean).join(" · ");
+    a.appendChild(meta);
+    if (x.summary) {
+      var sum = document.createElement("p");
+      sum.className = "sum";
+      sum.textContent = x.summary;
+      a.appendChild(sum);
+    }
+    return a;
+  }
+
+  function render() {
+    var q = qEl.value.trim();
+    var toks = tokens(q);
+    var scoreStories = stories.map(function (s) {
+      var hay = [s.title, s.dek, s.category, s.author_name].join(" ");
+      return { s: s, n: toks.length ? hits(hay, toks) : 0 };
+    }).filter(function (x) { return x.n >= 0; })
+      .sort(function (a, b) {
+        if (b.n !== a.n) return b.n - a.n;
+        return String(b.s.published_at || "") < String(a.s.published_at || "") ? -1 : 1;
+      }).slice(0, toks.length ? 18 : 9);
+
+    var scoreNews = headlines.map(function (x) {
+      var hay = [x.headline, x.summary, x.outlet, x.category].join(" ");
+      return { x: x, n: toks.length ? hits(hay, toks) : 0 };
+    }).filter(function (v) { return v.n >= 0; })
+      .sort(function (a, b) { return b.n - a.n; })
+      .slice(0, toks.length ? 24 : 12);
+
+    storyList.textContent = "";
+    headlineList.textContent = "";
+    if (!scoreStories.length) {
+      var p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = toks.length ? "No newsroom stories match that search." : "Nothing published yet.";
+      storyList.appendChild(p);
+    } else {
+      scoreStories.forEach(function (v) { storyList.appendChild(storyCard(v.s)); });
+    }
+    if (!scoreNews.length) {
+      var p2 = document.createElement("p");
+      p2.className = "empty";
+      p2.textContent = toks.length ? "No wire headlines match that search." : "Headlines refresh after the daily update.";
+      headlineList.appendChild(p2);
+    } else {
+      scoreNews.forEach(function (v) { headlineList.appendChild(headlineCard(v.x)); });
+    }
+    var total = scoreStories.length + scoreNews.length;
+    statusEl.textContent = toks.length
+      ? (total ? total + " result" + (total === 1 ? "" : "s") + " for “" + q + "”." : "No matches for “" + q + "”.")
+      : "";
+  }
+
+  var timer = null;
+  qEl.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(render, 180);
+  });
+  document.getElementById("search-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearTimeout(timer);
+    render();
+  });
+  document.getElementById("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    RMS.logout();
+  });
+
+  (async function () {
+    var s = await RMS.session();
+    if (!s) {
+      location.replace("members.html?next=" + encodeURIComponent("search.html"));
+      return;
+    }
+    try {
+      var r = await fetch("news.json?cb=" + Date.now());
+      var d = await r.json();
+      headlines = (d && Array.isArray(d.items) ? d.items : []).map(function (x, i) {
+        return {
+          headline: String((x && x.headline) || ""),
+          link: safeUrl(x && x.link),
+          outlet: String((x && x.outlet) || ""),
+          category: String((x && x.category) || ""),
+          date: String((x && x.date) || ""),
+          summary: String((x && x.summary) || ""),
+          n: i
+        };
+      }).filter(function (x) { return x.headline && x.link; });
+    } catch (e) {}
+    try {
+      var r2 = await sb.from("stories")
+        .select("id,title,dek,category,author_name,published_at,cover_url")
+        .eq("status", "published").order("published_at", { ascending: false }).limit(200);
+      if (!r2.error) stories = r2.data || [];
+    } catch (e) {}
+    statusEl.textContent = "";
+    if (!stories.length && !headlines.length) statusEl.textContent = "Nothing to search yet — the archive fills after the next daily update.";
+    render();
+  })();
+})();
+</script>
+<script src="consent.js" defer></script>
+<script src="analytics.js" defer></script>
+</body>
+</html>

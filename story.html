@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom</span>
-    <nav aria-label="Story"><a href="newsroom.html">← Newsroom</a><a href="desk.html">Desk</a></nav>
+    <nav aria-label="Story"><a href="newsroom.html">← Newsroom</a><a href="search.html">Search</a><a href="desk.html">Desk</a></nav>
   </div>
 </div>
 
@@ -101,6 +101,27 @@
       } else {
         fallback();
       }
+    });
+  }
+
+  function savedIds() {
+    try { var a = JSON.parse(localStorage.getItem("ironteal-saved") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+
+  function setupSave(id) {
+    var btn = document.getElementById("save-story");
+    if (!btn) return;
+    function paint(on) {
+      btn.textContent = on ? "Saved ✓" : "Save for later";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("is-copied", on);
+    }
+    paint(savedIds().indexOf(id) > -1);
+    btn.addEventListener("click", function () {
+      var a = savedIds(), i = a.indexOf(id);
+      if (i > -1) a.splice(i, 1); else a.push(id);
+      try { localStorage.setItem("ironteal-saved", JSON.stringify(a.slice(-100))); } catch (e) {}
+      paint(i < 0);
     });
   }
 
@@ -389,7 +410,8 @@
         '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '" target="_blank" rel="noopener">LinkedIn</a> · ' +
         '<a href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '" target="_blank" rel="noopener">Telegram</a> · ' +
         '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
-        '<button type="button" class="copy-link" id="copy-link">Copy link</button></p>' +
+        '<button type="button" class="copy-link" id="copy-link">Copy link</button> · ' +
+        '<button type="button" class="copy-link" id="save-story" aria-pressed="false">Save for later</button></p>' +
       '<div class="storybody">' + bodyHtml(s.body) + "</div>" +
       (updates.length
         ? '<div class="corrections"><h2>Corrections and updates</h2>' +
@@ -402,6 +424,7 @@
       '<p class="muted" style="margin-top:2rem"><a href="reader.html">← More news for you</a></p>');
     setupProgress();
     setupCopy();
+    setupSave(id);
     loadExtras(sb, s, id);
     loadSponsor(sb);
   })();

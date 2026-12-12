@@ -85,6 +85,44 @@ def fetch_published(url, key):
         return []
 
 
+def fetch_sponsor(url, key):
+    """Latest live newsletter sponsor booking, if one exists."""
+    if not url or not key:
+        return None
+    try:
+        import httpx
+
+        r = httpx.get(
+            url.rstrip("/") + "/rest/v1/ad_orders",
+            params={
+                "select": "business,package,message,link_url",
+                "status": "eq.live",
+                "order": "created_at.desc",
+                "limit": "8",
+            },
+            headers={"apikey": key, "Authorization": "Bearer " + key},
+            timeout=15,
+            trust_env=False,
+        )
+        if r.status_code >= 400:
+            return None
+        for row in r.json() or []:
+            if "newsletter" not in (row.get("package") or "").lower():
+                continue
+            business = (row.get("business") or "").strip()
+            if not business:
+                continue
+            link = (row.get("link_url") or "").strip()
+            return {
+                "business": business,
+                "message": (row.get("message") or "").strip(),
+                "link_url": link if link.lower().startswith(("http://", "https://")) else "",
+            }
+    except Exception as exc:  # table missing, network, parsing
+        print("newsletter sponsor unavailable:", exc)
+    return None
+
+
 def pick_headlines(items):
     ranked = sorted(items, key=lambda i: i.get("date") or "", reverse=True)
     counts, seen, picked = {}, set(), []
@@ -202,6 +240,7 @@ def main():
 
     url, key = read_supabase_config(site)
     published = fetch_published(url, key)
+    sponsor = fetch_sponsor(url, key)
     stories = [
         {
             "title": s.get("title") or "Untitled",
@@ -249,6 +288,7 @@ def main():
         groups=group_headlines(picked),
         count=len(picked),
         editions=editions,
+        sponsor=sponsor,
     )
 
     (out_dir / "index.html").write_text(html, encoding="utf-8")
@@ -256,7 +296,8 @@ def main():
     ensure_sitemap(site, out_dir)
 
     print(f"newsletter: {len(picked)} headlines, {len(stories)} newsroom stories, "
-          f"brief={'ai' if used_ai else 'fallback'} -> newsletter/index.html")
+          f"brief={'ai' if used_ai else 'fallback'}, sponsor={'yes' if sponsor else 'none'} "
+          f"-> newsletter/index.html")
     return 0
 
 

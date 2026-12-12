@@ -38,6 +38,9 @@
   .sub button{padding:.6rem 1.1rem;border:0;border-radius:.45rem;background:var(--accent);color:#04211e;font:inherit;font-weight:700;cursor:pointer}
   .sub button:hover{background:var(--accent-text);color:var(--bg)}
   .substatus{margin:.55rem 0 0;font-size:.85rem;color:var(--muted)}
+  .ad{margin:1.5rem 0 0;padding:1rem 1.1rem;border:1px solid var(--rule);border-left:.22rem solid var(--accent);background:var(--panel)}
+  .ad p{margin:.2rem 0}
+  .ad a{color:var(--accent-text)}
 </style>
 <style>html.it-pending body{visibility:hidden}</style>
 </head>
@@ -48,6 +51,14 @@
 </header>
 <main>
   <p class="brief">{{ intro }}</p>
+
+  {% if sponsor %}
+  <section class="ad">
+    <p class="slabel">Sponsored · {{ sponsor.business }}</p>
+    {% if sponsor.message %}<p>{{ sponsor.message }}</p>{% endif %}
+    {% if sponsor.link_url %}<p class="by"><a href="{{ sponsor.link_url }}" target="_blank" rel="noopener">Visit {{ sponsor.business }} →</a></p>{% endif %}
+  </section>
+  {% endif %}
 
   {% if stories %}
   <section>

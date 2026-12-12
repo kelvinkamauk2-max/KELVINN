@@ -19,6 +19,7 @@
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · For you</span>
     <nav aria-label="Reader">
+      <a href="search.html">Search</a>
       <a href="newsletter/">Newsletter</a>
       <a href="#" id="logout">Log out</a>
     </nav>
@@ -40,6 +41,14 @@
     <p id="news-status" class="status" role="status"></p>
     <div id="sponsor-slot" class="sponsor-strip" hidden></div>
     <div id="news-list" class="grid3"></div>
+  </div>
+</section>
+
+<section class="panel" id="saved-panel" hidden>
+  <div class="wrap">
+    <h2>Saved for later</h2>
+    <p class="sub">Stories you kept from any IronTeal page. Saved on this device.</p>
+    <div id="saved-list" class="grid3"></div>
   </div>
 </section>
 
@@ -245,6 +254,27 @@
     rows.forEach(function (s) { list.appendChild(storyCard(s)); });
   }
 
+  async function renderSaved() {
+    var ids = [];
+    try {
+      var a = JSON.parse(localStorage.getItem("ironteal-saved") || "[]");
+      ids = Array.isArray(a) ? a.filter(function (x) { return /^[0-9a-f-]{36}$/i.test(String(x)); }) : [];
+    } catch (e) {}
+    ids = ids.slice(-24);
+    if (!ids.length) return;
+    try {
+      var r = await sb.from("stories").select("id,title,dek,category,author_name,published_at,cover_url")
+        .eq("status", "published").in("id", ids);
+      if (r.error || !r.data || !r.data.length) return;
+      var order = {};
+      ids.forEach(function (x, i) { order[x] = i; });
+      var rows = r.data.slice().sort(function (a, b) { return (order[b.id] || 0) - (order[a.id] || 0); });
+      var list = document.getElementById("saved-list");
+      rows.forEach(function (s) { list.appendChild(storyCard(s)); });
+      document.getElementById("saved-panel").hidden = false;
+    } catch (e) {}
+  }
+
   document.getElementById("logout").addEventListener("click", function (e) {
     e.preventDefault();
     RMS.logout();
@@ -329,6 +359,8 @@
         renderStories();
       }
     } catch (e) {}
+
+    renderSaved();
 
     try {
       var ad = await sb.from("ad_orders").select("business,package,message,link_url")
