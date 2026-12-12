@@ -104,8 +104,14 @@ def http_post_json(url, payload, headers, timeout):
         headers={"Content-Type": "application/json", "Accept": "application/json", **headers},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="replace"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace").strip()
+        raise RuntimeError("HTTP %s %s: %s" % (e.code, e.reason, detail[:300])) from None
+    except urllib.error.URLError as e:
+        raise RuntimeError("connection failed: %s" % (e.reason,)) from None
 
 
 # ---------------------------------------------------------------- parsing
