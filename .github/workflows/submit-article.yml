@@ -1,0 +1,34 @@
+name: Submit an article to the newsroom
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Markdown draft path, e.g. research-kit/articles/2026-12-13-....md"
+        required: true
+      category:
+        description: "Beat: World, Business, Technology, Football, Music, Arts, Health"
+        required: true
+        default: World
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Submit draft to the board queue
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DRAFT_FILE: ${{ inputs.file }}
+          DRAFT_CATEGORY: ${{ inputs.category }}
+        run: |
+          python research-kit/submit_story.py \
+            --site-dir "$GITHUB_WORKSPACE" \
+            --file "$DRAFT_FILE" \
+            --category "$DRAFT_CATEGORY"
