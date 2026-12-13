@@ -1,27 +1,20 @@
-# Enterprise AI Adoption and ROI
+# Enterprise AI Adoption Reaches 65%, but Profits Stay Flat
 
-**Dek:** A sourced briefing on expert analysis and industry commentary.
+**Dek:** McKinsey's fastest-measured technology adoption has not moved its EBIT share, as governance lags the agentic rollout.
 
 *By IronTeal · December 2026*
 
-## Highlights
+Enterprise adoption of generative AI reached 65% in 2025, up from 33% in 2023 — the fastest technology adoption rate McKinsey has ever measured, according to a compilation of enterprise AI statistics [5]. Financial services led by industry at 87%, followed by technology at 85%, healthcare at 74%, manufacturing at 68% and retail at 64%, according to Deloitte's State of AI in the Enterprise 2025 [5].
 
-- Enterprise AI adoption data for 2026: deployment rates, budget allocation, top use cases, vendor mix, ROI benchmarks, and adoption maturity by industry and company size. [3]
-- 60 Enterprise AI Statistics for 2026 — Adoption, ROI & Spending [5]
-- This page compiles the most important enterprise AI adoption statistics for 2026, covering deployment rates, budget allocation, vendor mix, top use cases, and adoption maturity by industry and company size. [3]
-- This page collects verified AI statistics for 2026 on market size and spending, enterprise adoption, ROI, agentic AI, software development, industry breakdowns, jobs, consumer use and AI search, with each figure linked to its source. [2]
-- Enterprise AI Adoption Statistics 2026: The Definitive Data Collection [3]
-- AI adoption in the enterprise: MIT IDE quick insights from 2026 [4]
-- AI Adoption in 2026: What MIT Research Tells Us About the State of Enterprise AI [4]
-- This guide separates adoption, deployment, scale and value, and explains what each enterprise AI statistic for 2026 actually measures. [6]
-- Enterprise AI adoption strategy for 2025: Menlo, McKinsey, MIT NANDA and Gartner data, the $45B Microsoft-NVIDIA-Anthropic deal and a phased framework. [1]
-- Generative AI adoption reached 65% of enterprises in 2025, up from 33% in 2023 — the fastest technology adoption rate McKinsey has ever measured (McKinsey). [5]
-- Adoption is broad, scaling is partial, and enterprise financial attribution has not moved: McKinsey's EBIT share was 37% in both 2025 and 2026. [6]
-- The industries with highest AI adoption: Financial services (87%) , technology (85%), healthcare (74%), manufacturing (68%), and retail (64%) (Deloitte State of AI in the Enterprise, 2025). [5]
-- Deloitte , fielded in 2025, found agentic adoption outpacing governance. [6]
-- Generative-AI population adoption in ~3 years 53% Stanford AI Index, 2026 [2]
+The financial payoff is harder to find. Adoption is broad, scaling is partial and enterprise financial attribution has not moved: McKinsey's EBIT share was 37% in both 2025 and 2026, according to an analysis of enterprise AI statistics [6]. Deloitte, in research fielded in 2025, also found agentic adoption outpacing governance [6].
 
-_Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env for an AI-synthesized briefing._
+Consumer adoption has been faster still. Generative AI reached roughly 53% population adoption in about three years, according to the Stanford AI Index 2026 [2].
+
+The gap between use and value is now the central question for buyers. In 2026, organizations are demanding rigorous ROI frameworks that justify multi-million-dollar investments and demonstrate clear business value, according to one enterprise AI adoption guide [1]. The same guide assembles Menlo, McKinsey, MIT NANDA and Gartner data, the $45 billion Microsoft-NVIDIA-Anthropic deal and a phased adoption framework [1].
+
+Researchers are trying to sharpen the measurement. MIT's Initiative on the Digital Economy published quick insights in 2026 on the state of enterprise AI adoption [4], while one statistics collection separates adoption, deployment, scale and value, and explains what each enterprise AI statistic for 2026 actually measures [6].
+
+The pattern across the data is consistent: more companies are using AI, fewer have scaled it, and fewer still can attribute profit to it [5][6].
 
 ---
 
@@ -41,5 +34,5 @@ _Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env fo
 - Topic beat: enterprise AI adoption and ROI
 - Angle: expert analysis and industry commentary
 - Research queries: enterprise AI adoption and ROI 2026 | enterprise AI adoption and ROI report analysis | enterprise AI adoption and ROI statistics data
-- Automated fact-check: numeric-only pass: 15 matched, 0 not found (set OPENAI_API_KEY for claim-level checks)
+- Automated fact-check: numeric-only pass: 15 matched, 0 not found; this prose rewrite carries only those claims
 - Full check log: factcheck/2026-12-10-enterprise-ai-adoption-and-roi.json

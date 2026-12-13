@@ -147,11 +147,11 @@
     img.className = "thumb";
     img.alt = "";
     img.loading = "lazy";
-    img.src = "thumbs/" + x.id + ".png";
     img.addEventListener("error", function () {
-      if (x.cover_url && img.getAttribute("src") !== x.cover_url) img.src = x.cover_url;
+      if (img.getAttribute("src") !== "thumbs/" + x.id + ".png") img.src = "thumbs/" + x.id + ".png";
       else img.remove();
     });
+    img.src = x.cover_url || "thumbs/" + x.id + ".png";
     card.appendChild(img);
     var kicker = document.createElement("p");
     kicker.className = "kicker";
@@ -363,13 +363,14 @@
     }
     var pageUrl = location.href;
     var thumbUrl = base + "thumbs/" + id + ".png";
+    var shareImage = s.cover_url || thumbUrl;
     setMeta("og:title", s.title);
     setMeta("og:type", "article");
     setMeta("og:url", pageUrl);
     setMeta("og:description", s.dek || s.title);
-    setMeta("og:image", thumbUrl);
+    setMeta("og:image", shareImage);
     setMeta("twitter:card", "summary_large_image", "name");
-    setMeta("twitter:image", thumbUrl, "name");
+    setMeta("twitter:image", shareImage, "name");
     var ld = document.createElement("script");
     ld.type = "application/ld+json";
     ld.textContent = JSON.stringify({
@@ -379,7 +380,7 @@
           "@type": "NewsArticle",
           headline: s.title,
           description: s.dek || s.title,
-          image: [thumbUrl],
+          image: [shareImage],
           datePublished: s.published_at || undefined,
           dateModified: updates.length ? updates[updates.length - 1].created_at : (s.published_at || undefined),
           articleSection: s.category,

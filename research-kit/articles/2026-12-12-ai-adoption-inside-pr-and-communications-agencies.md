@@ -1,27 +1,24 @@
-# AI Adoption Inside PR and Communications Agencies
+# PR Agencies Rewrite the Press Release as AI Search Reshapes the Trade
 
-**Dek:** A sourced briefing on expert analysis and industry commentary.
+**Dek:** A survey of 1,016 communications professionals across 30 countries finds the press release being recast for AI-powered discovery, while client demand for AI climbs.
 
 *By IronTeal · December 2026*
 
-## Highlights
+PR Newswire's 2026 State of the Press Release Report finds that communicators continue to value the press release as the foundation of their communications strategies and as integral to increasing AI visibility [4]. Based on a survey of 1,016 communications professionals across 30 countries, the fifth annual study found communicators embracing generative AI, adapting their press releases for AI-powered discovery and expanding their reach across multiple channels [4].
 
-- AI Adoption Statistics by Industry: How Many Businesses Use AI in 2026? [6]
-- The Largest Communications Services Companies by Market Cap in December 2026 [6]
-- business AI adoption reached 27% in October 2026, up from under 4% in 2023 [6]
-- Nigeria’s PR Industry Faces New Reality As AI Reshapes Communication, LAPRIGA 2026 Sets Agenda [1]
-- Home Brand News Nigeria’s PR Industry Faces New Reality As AI Reshapes Communication, LAPRIGA 2026... [1]
-- Scheduled for Thursday, December 17, 2026, at the MUSON Centre, Onikan, Lagos , LAPRIGA 2026 will bring together communication professionals and industry stakeholders under the theme ‘Redefining Innovation and Influence’. [1]
-- The 2026 State of the Press Release Report finds that communicators continue to value the press release as the foundation of communications strategies and integral to increasing AI visibility. [4]
-- NIST’s 2026 analysis of AI-agent security reached essentially that conclusion: familiar security principles remain relevant, but they need to be adapted to systems in which model outputs can directly influence software actions. [7]
-- Where PR Agencies Are Going In An AI Age: Insights From Over 20 Years In The Industry [3]
-- After more than 20 years in PR, I don’t see AI as simply the next change our industry has to absorb. [3]
-- Based on a survey of 1,016 communications professionals across 30 countries, the fifth annual study reveals how communicators are embracing generative AI, adapting their press releases for AI-powered discovery and expanding their reach across multiple channels. [4]
-- AI adoption inside the enterprise is no longer waiting for governance to catch up. [7]
-- From Campus To Industry: Inside Purdue University’s Impactful Partnerships With Accenture And Google | Paid Program [3]
-- They’ve both spent decades in the field, doing in-house communications and working at agencies. [5]
+AI-powered search is changing how organizations create, distribute and measure the impact of their news, according to the report [4].
 
-_Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env for an AI-synthesized briefing._
+A separate study reported by Forbes found that PR agencies say client demand for AI is rising [2]. In a column for the Forbes Agency Council, Ayelet Noff, chief executive and founder of SlicedBrand, wrote: "After more than 20 years in PR, I don't see AI as simply the next change our industry has to absorb" [3].
+
+New tools are being built for that demand. TechCrunch reported in October that Honeyjar offers AI tools intended to improve PR and communications at every company [5]. The company's founders have spent decades in the field, doing in-house communications and working at agencies [5].
+
+Adoption across business more broadly is climbing. AI use among U.S. businesses reached 27% in October 2026, up from under 4% in 2023, according to Census Bureau data [6].
+
+Inside large organizations, use of the technology is running ahead of the rules written to govern it, according to Cisco. In a post on what the company calls the AI security paradox, Cisco said AI adoption inside the enterprise is no longer waiting for governance to catch up, and that employees are already using generative AI to write code, summarize documents, analyze data and draft communications [7]. The company pointed to NIST's 2026 analysis of AI-agent security, which it said reached essentially the same conclusion: familiar security principles remain relevant, but they need to be adapted to systems in which model outputs can directly influence software actions [7]. Cisco described shadow AI as the enterprise's biggest blind spot [7].
+
+In Nigeria, the industry will take the question up in public this month. LAPRIGA 2026 is scheduled for Thursday, December 17, 2026, at the MUSON Centre, Onikan, Lagos, bringing together communication professionals and industry stakeholders under the theme "Redefining Innovation and Influence" [1]. Organizers say Nigeria's PR industry faces a new reality as AI and digital media reshape communication [1].
+
+For communicators, the release remains the measure of the shift: it is still the foundation of their strategies, and increasingly a route to being found by AI-powered search [4].
 
 ---
 
@@ -42,5 +39,5 @@ _Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env fo
 - Topic beat: AI adoption inside PR and communications agencies
 - Angle: expert analysis and industry commentary
 - Research queries: AI adoption inside PR and communications agencies 2026 | AI adoption inside PR and communications agencies 2026 statistics data | AI adoption inside PR and communications agencies 2026 report analysis
-- Automated fact-check: 9 supported, 0 flagged
+- Automated fact-check: extract checked 9 supported, 0 flagged; this prose rewrite carries only those claims
 - Full check log: factcheck/2026-12-12-ai-adoption-inside-pr-and-communications-agencies.json

@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+"""Source real cover photos for stories, store them in covers/ and cover_url.
+
+Providers, tried in order (each needs a free API key unless noted):
+  1. Pexels        PEXELS_API_KEY            commercial-use, attribution welcome
+  2. Unsplash      UNSPLASH_ACCESS_KEY       free commercial license, attribution required
+  3. Openverse     none (anonymous)          CC0 / public domain / CC BY / CC BY-SA
+  4. Wikimedia     none                      Commons photos, last resort
+
+Writes:
+  covers/<key>.jpg    16:9 crop, max 1600x900
+  covers.json         per-key credit: provider, creator, license, source page
+  stories.cover_url   (only when SUPABASE_SERVICE_KEY is set and the column is empty)
+
+Run:
+  python scripts/fetch-covers.py                    # new research drafts + stories
+  python scripts/fetch-covers.py --max 40 --force   # refetch everything
+"""
+
+import argparse
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE_DIR = os.path.dirname(HERE)
+ARTICLES = os.path.join(SITE_DIR, "research-kit", "articles")
+COVERS_DIR = os.path.join(SITE_DIR, "covers")
+MANIFEST = os.path.join(SITE_DIR, "covers.json")
+DEFAULT_SITE = "https://kelvinkamauk2-max.github.io/KELVINN"
+
+UA = "IronTealBot/1.0 (+%s; cover photos)" % DEFAULT_SITE
+TIMEOUT = 25
+MAX_BYTES = 15 * 1024 * 1024
+
+CURATED = {
+    "2026-12-12-ai-adoption-inside-pr-and-communications-agencies": "press conference journalists",
+    "2026-12-12-ai-agents-in-business-workflows": "team working laptops office",
+    "2026-12-12-enterprise-ai-adoption-and-roi": "conference room table chairs",
+    "2026-12-11-marketing-technology-consolidation-and-agency-economics": "creative studio office",
+    "2026-12-11-ai-monetization-strategies-at-big-tech-companies": "people using smartphones",
+    "2026-12-10-tech-earnings-and-ai-capital-spending": "data center server racks",
+    "2026-12-10-enterprise-ai-adoption-and-roi": "team working laptops office",
+    "2026-12-10-ai-regulation-and-policy-affecting-technology-firms": "parliament building",
+    "2026-12-10-ai-monetization-strategies-at-big-tech-companies": "developer laptop screen",
+    "2026-12-10-ai-adoption-inside-pr-and-communications-agencies": "public relations event microphones",
+    "2026-12-10-ai-agents-in-business-workflows": "warehouse logistics workers",
+    "2026-12-10-media-and-publishing-economics-in-the-ai-era": "newspaper stack",
+}
+
+STOP = set(
+    """a an and are as at be but by for from has have how in into is it its
+    now of on or over the their this to up what when where which who why with
+    your you data report shows new says says""".split()
+)
+
+
+def get(url, headers=None, data=None, method=None):
+    req = urllib.request.Request(url, data=data, method=method, headers={
+        "User-Agent": UA, "Accept": "application/json, */*",
+        **(headers or {}),
+    })
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return r.read()
+
+
+def get_json(url, headers=None):
+    return json.loads(get(url, headers=headers).decode("utf-8"))
+
+
+def read_project_config():
+    try:
+        text = open(os.path.join(SITE_DIR, "supabase-config.js"), encoding="utf-8").read()
+    except OSError:
+        return "", ""
+    url = re.search(r'SUPABASE_URL\s*=\s*"([^"]+)"', text)
+    key = re.search(r'SUPABASE_ANON_KEY\s*=\s*"([^"]+)"', text)
+    return (url.group(1).rstrip("/") if url else "",
+            key.group(1) if key else "")
+
+
+def clean(text):
+    text = re.sub(r"<[^>]+>", "", str(text or ""))
+    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+
+
+def keywords(title):
+    words = [w.strip(".,:;!?\"'()") for w in re.split(r"\s+", title)]
+    keep = [w for w in words if w and w.lower() not in STOP and len(w) > 2]
+    return " ".join(keep[:5]) or title
+
+
+# --- providers -------------------------------------------------------------
+
+def pexels(query):
+    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not key:
+        return []
+    url = "https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
+        {"query": query, "orientation": "landscape", "per_page": 10, "size": "large"})
+    out = []
+    for p in get_json(url, {"Authorization": key}).get("photos", []):
+        src = p.get("src") or {}
+        out.append({
+            "url": src.get("large2x") or src.get("original") or src.get("large"),
+            "width": p.get("width"), "height": p.get("height"),
+            "creator": p.get("photographer") or "Pexels contributor",
+            "license": "Pexels License", "license_url": "https://www.pexels.com/license/",
+            "landing": p.get("url"), "provider": "Pexels", "alt": clean(p.get("alt")),
+        })
+    return out
+
+
+def unsplash(query):
+    key = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip()
+    if not key:
+        return []
+    url = "https://api.unsplash.com/search/photos?" + urllib.parse.urlencode(
+        {"query": query, "orientation": "landscape", "per_page": 10})
+    out = []
+    for p in get_json(url, {"Authorization": "Client-ID " + key}).get("results", []):
+        src = p.get("urls") or {}
+        out.append({
+            "url": src.get("full") or src.get("regular"),
+            "width": p.get("width"), "height": p.get("height"),
+            "creator": (p.get("user") or {}).get("name") or "Unsplash contributor",
+            "license": "Unsplash License", "license_url": "https://unsplash.com/license",
+            "landing": (p.get("links") or {}).get("html"), "provider": "Unsplash",
+            "alt": clean(p.get("alt_description")),
+        })
+    return out
+
+
+LICENSE_NAMES = {"cc0": "CC0", "pdm": "Public Domain", "by": "CC BY", "by-sa": "CC BY-SA"}
+
+
+def openverse(query):
+    url = "https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({
+        "q": query, "license": "cc0,pdm,by,by-sa", "image_type": "photo",
+        "orientation": "landscape", "page_size": 10,
+    })
+    out = []
+    for p in get_json(url).get("results", []):
+        lic = p.get("license") or "by"
+        name = LICENSE_NAMES.get(lic, lic.upper())
+        version = p.get("license_version") or ""
+        tags = " ".join(t.get("name", "") for t in (p.get("tags") or []))
+        out.append({
+            "url": p.get("url"),
+            "width": p.get("width"), "height": p.get("height"),
+            "creator": p.get("creator") or "Unknown",
+            "license": (name + " " + version).strip(),
+            "license_url": p.get("license_url") or "",
+            "landing": p.get("foreign_landing_url") or "",
+            "provider": (p.get("source") or "Openverse").title(),
+            "alt": clean(p.get("title")), "tags": tags,
+            "thumbnail": p.get("thumbnail"),
+        })
+    return out
+
+
+def wikimedia(query):
+    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
+        "action": "query", "format": "json", "generator": "search",
+        "gsrnamespace": 6, "gsrsearch": query + " filetype:bitmap", "gsrlimit": 6,
+        "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1600,
+    })
+    pages = (get_json(url).get("query") or {}).get("pages") or {}
+    out = []
+    for p in pages.values():
+        info = (p.get("imageinfo") or [{}])[0]
+        if info.get("mime") not in (None, "image/jpeg"):
+            continue
+        meta = info.get("extmetadata") or {}
+        def m(k):
+            return clean((meta.get(k) or {}).get("value"))
+        artist = m("Artist")
+        if len(artist) > 90:
+            first = re.split(r"(?<=\.)\s+", artist)[0]
+            artist = (first if len(first) > 3 else artist[:90]).strip()
+        out.append({
+            "url": info.get("thumburl") or info.get("url"),
+            "width": info.get("thumbwidth") or info.get("width"),
+            "height": info.get("thumbheight") or info.get("height"),
+            "creator": artist or "Wikimedia contributor",
+            "license": m("LicenseShortName") or "See source",
+            "license_url": m("LicenseUrl"),
+            "landing": info.get("descriptionurl") or "",
+            "provider": "Wikimedia Commons", "alt": clean(p.get("title", "").replace("File:", "")),
+        })
+    return out
+
+
+PROVIDERS = [("Pexels", pexels), ("Unsplash", unsplash),
+             ("Openverse", openverse), ("Wikimedia", wikimedia)]
+FALLBACK = ["office team meeting", "business meeting presentation", "newspaper newsroom"]
+
+
+# --- download --------------------------------------------------------------
+
+JUNK = ("logo", "map", "diagram", "seal", "coat of arms", "chart", "poster",
+        "flag", "screenshot", "clipart", "icon", "drawing", "engraving",
+        "manuscript", "book image", "book illustration", "cartoon")
+
+
+def score(c, query):
+    text = (c.get("alt", "") + " " + c.get("tags", "")).lower()
+    return sum(1 for w in query.lower().split() if w in text)
+
+
+def usable(c):
+    text = (c.get("alt", "") + " " + c.get("tags", "")).lower()
+    if any(j in text for j in JUNK):
+        return False
+    if "book images" in (c.get("creator") or "").lower():
+        return False
+    return landscape(c)
+
+
+def landscape(c):
+    w, h = c.get("width") or 0, c.get("height") or 0
+    return not (w and h) or w >= h * 1.2
+
+
+def fetch_image(url):
+    headers = {"Accept": "image/*"}
+    if "staticflickr" in url:
+        headers["Referer"] = "https://www.flickr.com/"
+    for attempt, wait in enumerate((0, 4, 9)):
+        time.sleep(wait)
+        try:
+            return get(url, headers=headers)[:MAX_BYTES]
+        except Exception as exc:
+            last = exc
+    raise last
+
+
+def save_cover(candidate, key):
+    if not candidate.get("url") or not usable(candidate):
+        return None
+    try:
+        raw = fetch_image(candidate["url"])
+    except Exception as exc:
+        thumb = candidate.get("thumbnail")
+        if not thumb:
+            print("    ! download failed: %s" % exc)
+            return "blocked"
+        try:
+            raw = get(thumb, headers={"Accept": "image/*"})[:MAX_BYTES]
+            candidate["low_res"] = True
+            print("    (using 600px proxy; original blocked)")
+        except Exception:
+            print("    ! download failed: %s" % exc)
+            return "blocked"
+    path = os.path.join(COVERS_DIR, key + ".jpg")
+    try:
+        from PIL import Image
+        import io
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+        w, h = img.size
+        if w < 560:
+            print("    ! too small (%dx%d)" % (w, h))
+            return None
+        if w < 900:
+            candidate["low_res"] = True
+        target = 16 / 9
+        if w / h > target:                      # crop sides
+            nw = int(h * target)
+            img = img.crop(((w - nw) // 2, 0, (w + nw) // 2, h))
+        else:                                   # crop top/bottom
+            nh = int(w / target)
+            img = img.crop((0, (h - nh) // 2, w, (h + nh) // 2))
+        img.thumbnail((1600, 900))
+        img.save(path, "JPEG", quality=86, optimize=True)
+    except ImportError:
+        if not (candidate["url"].lower().split("?")[0].endswith((".jpg", ".jpeg"))):
+            print("    ! pillow missing; skipping non-jpeg")
+            return None
+        with open(path, "wb") as f:
+            f.write(raw)
+    return path
+
+
+# --- targets ---------------------------------------------------------------
+
+def research_targets():
+    out = []
+    if not os.path.isdir(ARTICLES):
+        return out
+    for name in sorted(os.listdir(ARTICLES)):
+        if not name.endswith(".md"):
+            continue
+        key = name[:-3]
+        try:
+            text = open(os.path.join(ARTICLES, name), encoding="utf-8").read()
+        except OSError:
+            continue
+        m = re.search(r"^#\s+(.+)$", text, re.M)
+        title = m.group(1).strip() if m else key
+        out.append((key, title, CURATED.get(key) or keywords(title)))
+    return out
+
+
+CATEGORY_QUERIES = {
+    "Technology": "technology office computers",
+    "Business": "business meeting office",
+    "Arts": "art gallery exhibition",
+    "Politics": "parliament building",
+    "World": "world news press",
+    "Sports": "stadium sports crowd",
+    "Health": "hospital doctors",
+    "Science": "science laboratory",
+}
+
+
+def story_query(title, category):
+    low = (title or "").lower()
+    if "tourism" in low or "safari" in low:
+        return "Kenya safari"
+    if "press" in low or "communications" in low or " pr " in " " + low + " ":
+        return "press conference journalists"
+    return CATEGORY_QUERIES.get(category or "", keywords(title))
+
+
+def story_targets(url, anon):
+    if not (url and anon):
+        return []
+    try:
+        rows = get_json(
+            url + "/rest/v1/published_briefs?select=id,title,category,cover_url&order=published_at.desc&limit=40",
+            {"apikey": anon, "Authorization": "Bearer " + anon})
+    except Exception as exc:
+        print("  published_briefs unavailable (%s); covering research drafts only." % exc)
+        return []
+    return [("story-" + str(r["id"]), r.get("title") or "",
+             story_query(r.get("title"), r.get("category")))
+            for r in rows if isinstance(r, dict) and r.get("id") is not None]
+
+
+# --- main ------------------------------------------------------------------
+
+def load_manifest():
+    try:
+        with open(MANIFEST, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def main():
+    global SITE_DIR, ARTICLES, COVERS_DIR, MANIFEST
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--max", type=int, default=20, help="max new covers per run")
+    ap.add_argument("--force", action="store_true", help="refetch existing covers")
+    ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
+    ap.add_argument("--site-dir", default=SITE_DIR)
+    args = ap.parse_args()
+
+    SITE_DIR = os.path.abspath(args.site_dir)
+    ARTICLES = os.path.join(SITE_DIR, "research-kit", "articles")
+    COVERS_DIR = os.path.join(SITE_DIR, "covers")
+    MANIFEST = os.path.join(SITE_DIR, "covers.json")
+    os.makedirs(COVERS_DIR, exist_ok=True)
+
+    manifest = load_manifest()
+    site_url = os.environ.get("SITE_BASE_URL", DEFAULT_SITE).rstrip("/")
+    db_url, anon = read_project_config()
+    service = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+
+    targets = research_targets() + story_targets(db_url, anon)
+    only = {k.strip() for k in args.only.split(",") if k.strip()}
+
+    def needs(key):
+        if args.force or key not in manifest:
+            return True
+        if not os.path.exists(os.path.join(COVERS_DIR, key + ".jpg")):
+            return True
+        return bool(manifest[key].get("low_res"))   # retry low-res picks
+
+    todo = [(k, t, q) for k, t, q in targets
+            if (not only or k in only) and needs(k)]
+    used = {c.get("landing") for k, c in manifest.items()
+            if k not in only and c.get("landing")}
+    print("%d targets, %d need a cover." % (len(targets), len(todo)))
+
+    fetched = 0
+    for key, title, query in todo:
+        if fetched >= args.max:
+            print("Reached --max %d; stopping." % args.max)
+            break
+        print("- %s  [%s]" % (key, query))
+        chosen = None
+        for q in [query] + [f for f in FALLBACK if f != query]:
+            for name, fn in PROVIDERS:
+                try:
+                    candidates = fn(q)
+                except Exception as exc:
+                    print("    %s: %s" % (name, exc))
+                    continue
+                if candidates and max(score(c, q) for c in candidates) < max(1, len(q.split()) // 2):
+                    print("    %s: nothing relevant" % name)
+                    continue
+                for c in sorted(candidates, key=lambda x: score(x, q), reverse=True):
+                    if c.get("landing") and c["landing"] in used:
+                        continue
+                    result = save_cover(c, key)
+                    if result == "blocked":
+                        print("    (%s is refusing downloads; next provider)" % name)
+                        break
+                    if result:
+                        c["query"] = q
+                        c["fetched"] = date.today().isoformat()
+                        c["file"] = "covers/%s.jpg" % key
+                        c["alt"] = c.get("alt") or title
+                        manifest[key] = c
+                        if c.get("landing"):
+                            used.add(c["landing"])
+                        chosen = c
+                        break
+                if chosen:
+                    print("    %s: %s (%s)" % (name, c["creator"], c["license"]))
+                    break
+                time.sleep(0.4)
+            if chosen:
+                break
+            if q != query:
+                print("    still nothing for '%s'; next query" % q)
+        if not chosen:
+            print("    no suitable photo found; will retry next run.")
+        else:
+            fetched += 1
+        time.sleep(1)
+
+    with open(MANIFEST, "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(manifest.items())), f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print("covers.json now tracks %d covers." % len(manifest))
+
+    if service and db_url:
+        patched = 0
+        for key, cover in manifest.items():
+            if not key.startswith("story-"):
+                continue
+            sid = key[len("story-"):]
+            url = "%s/rest/v1/stories?id=eq.%s&cover_url=is.null" % (db_url, urllib.parse.quote(sid))
+            try:
+                get(url, {"apikey": service, "Authorization": "Bearer " + service,
+                          "Content-Type": "application/json", "Prefer": "return=minimal"},
+                    data=json.dumps({"cover_url": site_url + "/" + cover["file"]}).encode(),
+                    method="PATCH")
+                patched += 1
+            except Exception as exc:
+                print("  ! could not set cover_url for %s: %s" % (sid, exc))
+        print("Set cover_url on %d published stories." % patched)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

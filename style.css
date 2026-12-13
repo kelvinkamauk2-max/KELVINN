@@ -377,6 +377,8 @@ a.tick-item:hover{color:#fff;text-decoration:underline;text-underline-offset:.16
 /* ---------- Covers and contributor profiles ---------- */
 .thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:.25rem;margin:0 0 .8rem;background:var(--panel)}
 .hero{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:.3rem;margin:0 0 1.75rem;background:var(--panel)}
+.credit{font-size:.75rem;color:#7E9996;margin:-1.1rem 0 1.75rem}
+.cover-figure{margin:0}
 .cover-preview img{display:block;width:min(100%,22rem);aspect-ratio:16/9;object-fit:cover;border-radius:.25rem;border:1px solid var(--rule)}
 .profile-head{display:flex;gap:1.25rem;align-items:flex-start;margin:1rem 0 2.5rem;flex-wrap:wrap}
 .profile-head h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 .3rem}

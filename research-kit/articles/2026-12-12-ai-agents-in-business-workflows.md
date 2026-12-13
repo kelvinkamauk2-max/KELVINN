@@ -1,27 +1,20 @@
-# AI Agents in Business Workflows
+# Half of Enterprises Now Run AI Agents in Production, G2 Data Shows
 
-**Dek:** A sourced briefing on latest statistics and hard data.
+**Dek:** 51% had agents in production in 2026 and another 23% are scaling them, as Microsoft and Databricks add the semantic layers agents need.
 
 *By IronTeal · December 2026*
 
-## Highlights
+AI agents have moved from pilots to production faster than most enterprise software categories. G2 data summarized by Ringly.io reports that 51% of enterprises had agents in production in 2026, with another 23% actively scaling them [4]. Gartner expects 40% of enterprise applications to include task-specific agents by 2026, up from under 5% in 2025 [4].
 
-- Adoption is already strong: G2 data summarized by Ringly.io reports 51% of enterprises had agents in production in 2026. [4]
-- In May 2026, Microsoft introduced Dataverse Business Skills in public preview, enabling organizations to encode operational processes as instructions that AI agents can discover through the Dataverse MCP server. [7]
-- The shift is already happening at scale: 51% of enterprises had AI agents running in production in 2026, with another 23% actively scaling them, according to G2 data summarized by Ringly.io. [4]
-- Evidence: Vendor documentation ( Zapier Agents ), published pricing ( Zapier pricing ), and third-party reviews (G2); checked October 2026. [3]
-- Evidence: Vendor documentation ( Relevance AI Agents ), published pricing ( Relevance AI pricing ), and third-party reviews (G2); checked October 2026. [3]
-- Gartner expects 40% of enterprise applications to include task-specific agents by 2026, up from under 5% in 2025. [4]
-- 4.2.1 Accelerating Shift from Data Lakes to Semantic Data Fabrics [7]
-- The question for leaders in 2026 isn't whether to adopt AI agents but how to scale them strategically. [1]
-- Databricks reinforced this opportunity in April 2026 by making Unity Catalog Business Semantics generally available and joining the Open Semantic Interchange initiative. [7]
-- In 2026, 81% plan to tackle more complex use cases, including 39% developing agents for multi-step processes and 29% deploying them for cross-functional projects. [1]
-- More than half of organizations (57%) now deploy agents for multi-stage workflows, with 16% running cross-functional processes across multiple teams. [1]
-- Microsoft 365 Business Standard with Copilot: $23.50/user/mo. [3]
-- Use pilot data to choose whether to double down on a no‑code tool, move to an enterprise OS like Sana, or add integration engines like Workato or n8n. [2]
-- Unlike chatbots that only answer conversational queries, AI agents execute end-to-end business processes, including reading and writing data in core systems. [2]
+The work they are doing is getting more complex. More than half of organizations, 57%, now deploy agents for multi-stage workflows, with 16% running cross-functional processes across multiple teams [1]. In 2026, 81% plan to tackle more complex use cases, including 39% developing agents for multi-step processes and 29% deploying them for cross-functional projects [1]. The question for leaders in 2026 is not whether to adopt AI agents but how to scale them strategically [1].
 
-_Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env for an AI-synthesized briefing._
+Vendors are racing to supply the missing layer: business context. In May 2026, Microsoft introduced Dataverse Business Skills in public preview, enabling organizations to encode operational processes as instructions that AI agents can discover through the Dataverse MCP server [7]. Databricks reinforced the same opportunity in April 2026 by making Unity Catalog Business Semantics generally available and joining the Open Semantic Interchange initiative [7].
+
+Agents differ from the chatbots that preceded them in one important respect: unlike chatbots that only answer conversational queries, AI agents execute end-to-end business processes, including reading and writing data in core systems [2]. That makes the underlying data model, not the model provider, the harder integration problem [7].
+
+Costs are becoming concrete. Asana's roundup of business agents lists Microsoft 365 Business Standard with Copilot at $23.50 per user per month, based on vendor documentation, published pricing and third-party reviews checked in October 2026 [3].
+
+The advice from practitioners is to let pilot results choose the architecture: use pilot data to choose whether to double down on a no-code tool, move to an enterprise operating system like Sana, or add integration engines such as Workato or n8n [2].
 
 ---
 
@@ -42,5 +35,5 @@ _Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env fo
 - Topic beat: AI agents in business workflows
 - Angle: latest statistics and hard data
 - Research queries: AI agents in business workflows 2026 | AI agents in business workflows 2026 statistics data | AI agents in business workflows 2026 report analysis
-- Automated fact-check: 15 supported, 0 flagged
+- Automated fact-check: 15 supported, 0 flagged; this prose rewrite carries only those claims
 - Full check log: factcheck/2026-12-12-ai-agents-in-business-workflows.json

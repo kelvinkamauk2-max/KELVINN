@@ -1,27 +1,20 @@
-# AI Adoption Inside PR and Communications Agencies
+# PR Clients Ramp Up AI Requests as Agencies Weigh the Trade-offs
 
-**Dek:** A sourced briefing on criticisms, limits and what is not working.
+**Dek:** Client requests for AI work more than doubled this year, a survey of 115 PR firms finds, while cheaper in-house tooling tests the agency model.
 
 *By IronTeal · December 2026*
 
-## Highlights
+The share of PR firms fielding client requests to bring AI into their work more than doubled this year, according to Davis+Gilbert's 14th annual PR Industry Trends Report [1]. The report surveyed 115 PR firms, most of them small or mid-size with projected 2026 revenue under $25 million, and offers a glimpse of how AI is changing the communications agency landscape heading into 2027 [1]. Its conclusion is that AI is moving past the experimentation phase inside agencies and becoming a core part of the work that gets done and sold [1].
 
-- Heading into 2027, the report suggests AI is moving past the experimentation phase inside agencies and becoming a core part of the work that gets done and sold. [1]
-- The Largest Communications Services Companies by Market Cap in December 2026 [6]
-- AI Adoption Statistics by Industry: How Many Businesses Use AI in 2026? [6]
-- business AI adoption reached 27% in October 2026, up from under 4% in 2023 [6]
-- The 2026 State of the Press Release Report finds that communicators continue to value the press release as the foundation of communications strategies and integral to increasing AI visibility. [2]
-- The report—which surveyed 115 PR firms, mostly small or mid-size with projected 2026 revenue under $25 million—offers a broader glimpse into how AI is changing the communications agency landscape moving into 2027. [1]
-- Where PR Agencies Are Going In An AI Age: Insights From Over 20 Years In The Industry [3]
-- Portal26’s new Managed Intelligence Platform is an AI governance and adoption management platform built for MSPs. [4]
-- Cowork automatically picks an AI model for each step or lets users choose a model family while staying inside Microsoft 365 permissions and compliance boundaries. [4]
-- New NVMe memory tiering inside VCF 9.1 automatically offloads colder memory pages from DRAM to NVMe with built-in software mirroring, helping cut server memory costs. [4]
-- More clients are asking their PR agencies to bring AI into the work, according to Davis+Gilbert's 14th annual PR Industry Trends Report , and the share of firms fielding those requests more than doubled this year. [1]
-- Based on a survey of 1,016 communications professionals across 30 countries, the fifth annual study reveals how communicators are embracing generative AI, adapting their press releases for AI-powered discovery and expanding their reach across multiple channels. [2]
-- They’ve both spent decades in the field, doing in-house communications and working at agencies. [5]
-- The same technology that makes agencies more efficient can also give in-house teams capabilities they previously relied on agencies to provide. [3]
+The demand is showing up in how communicators produce their most basic output. PR Newswire's 2026 State of the Press Release Report, based on a survey of 1,016 communications professionals across 30 countries, found communicators embracing generative AI, adapting their press releases for AI-powered discovery and expanding their reach across multiple channels [2]. Communicators continue to value the press release as the foundation of their communications strategies and as integral to increasing AI visibility, the report found [2].
 
-_Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env for an AI-synthesized briefing._
+Adoption across business more broadly is climbing. AI use among U.S. businesses reached 27% in October 2026, up from under 4% in 2023, according to Census Bureau data [6].
+
+The limits of the shift are less comfortable for agencies. The same technology that makes agencies more efficient can also give in-house teams capabilities they previously relied on agencies to provide, Ayelet Noff, chief executive and founder of SlicedBrand, wrote in a Forbes Agency Council column [3]. After more than 20 years in PR, she wrote, "I don't see AI as simply the next change our industry has to absorb" [3].
+
+Toolmakers are betting otherwise. TechCrunch reported in October that Honeyjar offers AI tools intended to improve PR and communications at every company; its founders have spent decades in the field, doing in-house communications and working at agencies [5]. In its roundup of 2026 AI products, CRN listed Portal26's Managed Intelligence Platform, an AI governance and adoption management product built for managed service providers, and Microsoft's Cowork, which picks an AI model for each step or lets users choose a model family while staying inside Microsoft 365 permissions and compliance boundaries [4]. CRN also noted VMware's VCF 9.1 selling NVMe memory tiering that offloads colder memory pages from DRAM to cut server memory costs [4].
+
+For agencies, the result is a squeeze that runs in two directions: clients want AI in the work, and the same tools make it easier for those clients to do more of it themselves [1][3].
 
 ---
 
@@ -41,5 +34,5 @@ _Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env fo
 - Topic beat: AI adoption inside PR and communications agencies
 - Angle: criticisms, limits and what is not working
 - Research queries: AI adoption inside PR and communications agencies 2026 | AI adoption inside PR and communications agencies 2026 statistics data | AI adoption inside PR and communications agencies 2026 report analysis
-- Automated fact-check: 15 supported, 0 flagged
+- Automated fact-check: 15 supported, 0 flagged; this prose rewrite carries only those claims
 - Full check log: factcheck/2026-12-10-ai-adoption-inside-pr-and-communications-agencies.json

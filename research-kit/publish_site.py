@@ -16,11 +16,63 @@ from datetime import date as today_date, datetime, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 CATEGORY = "Technology"
 MERGE_DAYS = 14
+SITE_BASE = os.environ.get(
+    "SITE_BASE_URL", "https://kelvinkamauk2-max.github.io/KELVINN"
+).rstrip("/")
+
+
+def all_articles():
+    return sorted(glob.glob(os.path.join(HERE, "articles", "*.md")))
 
 
 def newest_article():
-    files = glob.glob(os.path.join(HERE, "articles", "*.md"))
+    files = all_articles()
     return max(files, key=os.path.getmtime) if files else None
+
+
+def load_covers(site_dir):
+    try:
+        with open(os.path.join(site_dir, "covers.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def cover_block(cover):
+    if not cover:
+        return "", ""
+    src = "../" + cover["file"]
+    alt = htmllib.escape(cover.get("alt") or "")
+    creator = htmllib.escape(cover.get("creator") or "", quote=False)
+    lic = htmllib.escape(cover.get("license") or "", quote=False)
+    parts = []
+    if cover.get("landing"):
+        parts.append(
+            '<a href="%s" rel="noopener">%s</a>'
+            % (htmllib.escape(cover["landing"]), creator or "Source")
+        )
+    else:
+        parts.append(creator)
+    if cover.get("license_url"):
+        parts.append('<a href="%s" rel="license noopener">%s</a>' % (
+            htmllib.escape(cover["license_url"]), lic))
+    elif lic:
+        parts.append(lic)
+    if cover.get("provider"):
+        parts.append(htmllib.escape(cover["provider"], quote=False))
+    figure = (
+        '<figure class="cover-figure"><img class="hero" src="%s" alt="%s">'
+        '<figcaption class="credit">Photo: %s</figcaption></figure>'
+        % (htmllib.escape(src), alt, " · ".join(parts))
+    )
+    social = (
+        '<meta property="og:image" content="%s/%s">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+        '<meta name="twitter:image" content="%s/%s">'
+        % (SITE_BASE, cover["file"], SITE_BASE, cover["file"])
+    )
+    return figure, social
 
 
 def read_author():
@@ -117,6 +169,7 @@ PAGE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title} | IronTeal</title>
 <meta name="description" content="{dek}">
+{social}
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,6 +184,7 @@ PAGE = """<!DOCTYPE html>
   <h1 class="page-title">{title}</h1>
   <p class="sub">{dek}</p>
   <p class="sub"><strong>By {author}</strong> · {date_long}</p>
+{cover}
 </div>
 <main>
 <section>
@@ -189,6 +243,49 @@ def merge_feed(site_dir, manifest):
     print("news.json now carries %d items (%d from the research desk)." % (len(out), len(recent)))
 
 
+def render_one(src, site_dir, covers):
+    with open(src, encoding="utf-8") as f:
+        text = f.read()
+    title, dek, body = parse_article(text)
+    if not title:
+        raise SystemExit("Could not find a '# Headline' in " + src)
+    base = os.path.splitext(os.path.basename(src))[0]
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})-(.+)$", base)
+    date = m.group(1) if m else today_date.today().isoformat()
+    date_long = datetime.strptime(date, "%Y-%m-%d").strftime("%d %B %Y").lstrip("0")
+    author = read_author()
+    cover = covers.get(base)
+    figure, social = cover_block(cover)
+
+    page = PAGE.format(
+        title=htmllib.escape(title),
+        dek=htmllib.escape(dek),
+        author=htmllib.escape(author),
+        date_long=date_long,
+        body=md_to_html(body),
+        cover=figure,
+        social=social,
+    )
+    out_dir = os.path.join(site_dir, "articles")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, base + ".html")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(page)
+    print("Rendered: %s" % out_path)
+
+    entry = {
+        "headline": title,
+        "link": "articles/%s.html" % base,
+        "outlet": author,
+        "category": CATEGORY,
+        "date": date,
+        "summary": dek,
+    }
+    if cover:
+        entry["image"] = cover["file"]
+    return entry
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
@@ -196,53 +293,27 @@ def main():
         default=os.path.dirname(HERE),
         help="website repo root (default: parent of research-kit)",
     )
+    ap.add_argument("--all", action="store_true", help="render every draft, not just the newest")
+    ap.add_argument("--no-feed", action="store_true", help="do not merge into news.json")
     args = ap.parse_args()
     site_dir = os.path.abspath(args.site_dir)
 
     manifest = load_manifest()
+    covers = load_covers(site_dir)
 
-    src = newest_article()
-    if src:
-        with open(src, encoding="utf-8") as f:
-            text = f.read()
-        title, dek, body = parse_article(text)
-        if not title:
-            raise SystemExit("Could not find a '# Headline' in " + src)
-        base = os.path.splitext(os.path.basename(src))[0]
-        m = re.match(r"^(\d{4}-\d{2}-\d{2})-(.+)$", base)
-        date = m.group(1) if m else today_date.today().isoformat()
-        date_long = datetime.strptime(date, "%Y-%m-%d").strftime("%d %B %Y").lstrip("0")
-        author = read_author()
-
-        page = PAGE.format(
-            title=htmllib.escape(title),
-            dek=htmllib.escape(dek),
-            author=htmllib.escape(author),
-            date_long=date_long,
-            body=md_to_html(body),
-        )
-        out_dir = os.path.join(site_dir, "articles")
-        os.makedirs(out_dir, exist_ok=True)
-        out_path = os.path.join(out_dir, base + ".html")
-        with open(out_path, "w", encoding="utf-8") as f:
-            f.write(page)
-        print("Rendered: %s" % out_path)
-
-        entry = {
-            "headline": title,
-            "link": "articles/%s.html" % base,
-            "outlet": author,
-            "category": CATEGORY,
-            "date": date,
-            "summary": dek,
-        }
+    sources = all_articles() if args.all else [newest_article()]
+    sources = [s for s in sources if s]
+    if not sources:
+        print("No article found in research-kit/articles/; merging existing entries only.")
+    for src in sources:
+        entry = render_one(src, site_dir, covers)
         manifest = [x for x in manifest if x.get("link") != entry["link"]]
         manifest.insert(0, entry)
+    if sources:
         save_manifest(manifest)
-    else:
-        print("No article found in research-kit/articles/; merging existing entries only.")
 
-    merge_feed(site_dir, manifest)
+    if not args.no_feed:
+        merge_feed(site_dir, manifest)
 
 
 if __name__ == "__main__":

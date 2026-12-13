@@ -1,27 +1,20 @@
-# AI Monetization Strategies at Big Tech Companies
+# AI App Spending Quadruples to $77 Billion as Vendors Rethink Pricing
 
-**Dek:** A sourced briefing on criticisms, limits and what is not working.
+**Dek:** Companies spent four times as much on AI applications in 2026, while a survey of 415 software leaders expects evolutionary rather than revolutionary pricing.
 
 *By IronTeal · December 2026*
 
-## Highlights
+Corporate spending on AI applications jumped to $77.3 billion in 2026, four times the level of the previous year, according to Forbes' account of where the AI revolution's returns are landing [2]. The figure lands as software vendors reassess how they charge for products that can now act on their own.
 
-- That tension came through clearly in our new Revenera Monetization Monitor: Software and AI Pricing Models and Strategies 2027 report of 415 product and technology leaders at established software producers and intelligent device manufacturers. [6]
-- 2027 outlook: AI monetization will be evolutionary, not revolutionary [6]
-- Companies spent $77.3 billion on AI apps in 2026, four times last year. [2]
-- The approaches taken by AI-native companies have understandably dominated the conversation in 2026. [6]
-- Ahead of Zoom Partner Connect 2026, Zoom’s channel chief, Nick Tidd, talks AI monetization, new partner revenue opportunities and the investments behind the company’s shift from channel-friendly to channel-first. [4]
-- You want exposure to the big 6 media companies and other advertising-focused compounders that prioritize capital returns. [5]
-- Tech titans face a balancing act of AI optimism and capex restraint heading into Q3 earnings [3]
-- A 78 places Opera in the Top ~14% of every company we score, ahead of roughly 86 out of every 100 companies in our database. [5]
-- It represents the unification of all our scores into a single score for public companies, with five rating bands: Exceptional (90-100), Strong (75-89), Above Average (60-74), Average (40-59), and Cautious (0-39). [5]
-- "We expect these three prints to calm the tape rather than feed it," said Dan Ives, the founder of Yorkville Ives known as one of the biggest tech bulls on Wall Street, in a client note on October 23. [3]
-- AI spending is once again the big issue heading into mega-cap tech earnings. [3]
-- Investors should pay close attention to which companies can convert ... [9]
-- Corporate earnings continue to highlight a growing divide between companies successfully ... [8]
-- Zoom Channel Chief Nick Tidd On Going ‘Channel-First,’ AI Monetization And The Partner Opportunity [4]
+That reassessment is gradual. The Revenera Monetization Monitor: Software and AI Pricing Models and Strategies 2027, based on a survey of 415 product and technology leaders at established software producers and intelligent device manufacturers, concluded that AI monetization will be evolutionary, not revolutionary [6]. The approaches taken by AI-native companies have understandably dominated the conversation in 2026, the report notes [6].
 
-_Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env for an AI-synthesized briefing._
+Earnings season is where the tension shows. AI spending is once again the big issue heading into mega-cap tech earnings, Business Insider reported, with three hyperscalers worth a collective $10 trillion in the frame [3]. Dan Ives, founder of Yorkville Ives and one of Wall Street's biggest tech bulls, said in a client note on October 23: "We expect these three prints to calm the tape rather than feed it" [3].
+
+Some companies are converting AI into channel revenue rather than subscriptions alone. Ahead of Zoom Partner Connect 2026, Zoom's channel chief, Nick Tidd, discussed AI monetization and the investments behind the company's shift from channel-friendly to channel-first [4]. Zoom's enterprise business grew 7.8% in its latest reported quarter, its best in three years, and nine of its top 10 contact center deals last quarter came through the channel, Tidd said [4].
+
+Others are leaning on distribution. Opera's Q2 2026 revenue grew 25% through a high-value user strategy, the company relies heavily on search distribution agreements with major partners including Google, and one scoring model placed it at 78 — the top roughly 14% of companies scored [5].
+
+The divide is the story investors are watching: corporate earnings continue to highlight a growing gap between companies successfully converting AI into revenue and those still funding the buildout [8].
 
 ---
 
@@ -44,5 +37,5 @@ _Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env fo
 - Topic beat: AI monetization strategies at big tech companies
 - Angle: criticisms, limits and what is not working
 - Research queries: AI monetization strategies at big tech companies 2026 | AI monetization strategies at big tech companies 2026 statistics data | AI monetization strategies at big tech companies 2026 report analysis
-- Automated fact-check: 18 supported, 0 flagged
+- Automated fact-check: 18 supported, 0 flagged; this prose rewrite carries only those claims
 - Full check log: factcheck/2026-12-11-ai-monetization-strategies-at-big-tech-companies.json

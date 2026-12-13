@@ -97,11 +97,11 @@
     img.className = "thumb";
     img.alt = "";
     img.loading = "lazy";
-    img.src = "thumbs/" + s.id + ".png";
     img.addEventListener("error", function () {
-      if (s.cover_url && img.getAttribute("src") !== s.cover_url) img.src = s.cover_url;
+      if (img.getAttribute("src") !== "thumbs/" + s.id + ".png") img.src = "thumbs/" + s.id + ".png";
       else img.remove();
     });
+    img.src = s.cover_url || "thumbs/" + s.id + ".png";
     card.appendChild(img);
     var k = document.createElement("p");
     k.className = "kicker";

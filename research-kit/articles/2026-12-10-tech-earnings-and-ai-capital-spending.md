@@ -1,27 +1,18 @@
-# Tech Earnings and AI Capital Spending
+# Big Tech Lines Up $725 Billion in AI Capex as Apple Pulls Back
 
-**Dek:** A sourced briefing on market and financial impact.
+**Dek:** The four hyperscalers plan another record year of data-center spending, while Apple cut capital expenditure 29% in fiscal 2026.
 
 *By IronTeal · December 2026*
 
-## Highlights
+Amazon, Microsoft, Meta and Google are planning to spend up to $725 billion on capital expenditures in 2026, investors learned during the companies' first-quarter earnings calls, Business Insider reported [5]. The four hyperscalers together now expect combined spending close to $700 billion, according to CNBC's account of the tech earnings season [4]. Statista's tally puts Big Tech's AI spending at $760 billion in 2026 [1].
 
-- AI Capex and Earnings: What the 2026 Spending Boom Tells Us About the Future of Tech [2]
-- What the 2026 Spending Boom Tells Us About the Future of Tech [2]
-- Projected AI capital expenditure of selected tech companies in 2026 (in billion U.S. [1]
-- Instagram Gen Z online shopping behavior Apparel market worldwide Coffee market worldwide Semiconductors Social media usage in the UK E-commerce worldwide Wearables Browse recent topics Consumer Trends 2026 Electric vehicles: A global overview B2B e-commerce: market analysis Consumers in the UK AI data centers Luxury goods: market analysis Semiconductors Pet ownership in the U.S. [1]
-- Apple reduced its property, plant and equipment investments — a measure of capital expenditures — by 29% in fiscal 2026 even as it increased research and development spending, according to earnings results released Monday . [7]
-- Capital expenditure of selected Big Tech companies worldwide from 3rd quarter 2020 to 1st quarter 2026 (in billion U.S. [1]
-- Goldman Sachs estimates that AI-related capital spending could total about $7.6 trillion from 2026 through 2031, across computing, data centers and power. [6]
-- Tech's megacaps announced major increases in capex for 2026, with the four hyperscalers now expecting combined spending of close to $700 billion. [4]
-- Amazon, Microsoft, Meta, and Google are now planning to spend up to $725 billion on capital expenditures in 2026, investors learned on Wednesday's first-quarter earnings calls. [5]
-- The AI capex story in 2026 has moved past the question of whether Big Tech will keep spending the numbers ($725 billion and climbing) make clear that it will. [2]
-- With the heart of tech earnings season wrapping up this week, Wall Street has a clearer picture of how the artificial intelligence race is poised to accelerate in 2026. [4]
-- Meta spent $19.8 billion on capital expenditures, up from $13.7 billion in Q1 of 2025. [5]
-- The company plans to "significantly increase" capital expenditures in 2027, though it did not provide a specific figure. [5]
-- Despite higher R&D spending, Apple reported $9 billion in property, plant and equipment expenses in fiscal 2026, down from $12.7 billion a year earlier. [7]
+The spending is not a one-year surge. Goldman Sachs estimates that AI-related capital spending could total about $7.6 trillion from 2026 through 2031, across computing, data centers and power [6]. The AI capex story in 2026 has moved past the question of whether Big Tech will keep spending; the numbers make clear that it will [2].
 
-_Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env for an AI-synthesized briefing._
+Individual companies show the scale. Meta spent $19.8 billion on capital expenditures in the first quarter, up from $13.7 billion in the same period of 2025, and plans to "significantly increase" capital expenditures in 2027 without providing a specific figure [5].
+
+Apple is the exception. The company reduced its property, plant and equipment investments — a measure of capital expenditures — by 29% in fiscal 2026 even as it increased research and development spending, according to earnings results reported by Yahoo Finance [7]. Apple reported $9 billion in property, plant and equipment expenses in fiscal 2026, down from $12.7 billion a year earlier [7].
+
+With the heart of tech earnings season wrapping up, Wall Street has a clearer picture of how the AI race is poised to accelerate in 2026, CNBC reported [4]. The divergence between the hyperscalers and Apple is now part of that picture [5][7].
 
 ---
 
@@ -42,5 +33,5 @@ _Extractive summary. Set OPENAI_API_KEY (and optionally OPENAI_MODEL) in .env fo
 - Topic beat: tech earnings and AI capital spending
 - Angle: market and financial impact
 - Research queries: tech earnings and AI capital spending 2026 | tech earnings and AI capital spending 2026 statistics data | tech earnings and AI capital spending 2026 report analysis
-- Automated fact-check: 14 supported, 0 flagged
+- Automated fact-check: 14 supported, 0 flagged; this prose rewrite carries only those claims
 - Full check log: factcheck/2026-12-10-tech-earnings-and-ai-capital-spending.json

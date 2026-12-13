@@ -169,7 +169,7 @@ async function main() {
           "@type": "NewsArticle",
           headline: s.title,
           description: description,
-          image: [thumbUrl || s.cover_url].filter(Boolean),
+          image: [(s.cover_url || thumbUrl)].filter(Boolean),
           datePublished: s.published_at || undefined,
           dateModified: (ups.length ? ups[ups.length - 1].created_at : s.published_at) || undefined,
           articleSection: s.category,
@@ -196,7 +196,7 @@ async function main() {
         title: s.title,
         description: description,
         canonical: canonical,
-        image: thumbUrl || s.cover_url || "",
+        image: s.cover_url || thumbUrl || "",
         ogType: "article",
         ld: ld
       }) +
