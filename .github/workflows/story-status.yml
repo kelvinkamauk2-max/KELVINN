@@ -1,0 +1,45 @@
+name: Check a story's status
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Exact or partial story title (case-sensitive substring is fine)"
+        required: true
+  push:
+    paths:
+      - ".github/workflows/story-status.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look up the story
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TITLE: ${{ inputs.title || 'EU Presses Xi' }}
+        run: |
+          if [ -z "$SERVICE_KEY" ]; then
+            echo "::error title=Missing secret::SUPABASE_SERVICE_KEY is not set."
+            exit 1
+          fi
+          URL=$(grep -o 'SUPABASE_URL *= *"[^"]*"' supabase-config.js | head -1 | sed 's/.*"\(.*\)"/\1/')
+          if [ -z "$URL" ]; then
+            echo "::error title=No project URL::Could not read SUPABASE_URL from supabase-config.js."
+            exit 1
+          fi
+          ENC=$(python3 -c "import os,urllib.parse;print(urllib.parse.quote('*'+os.environ['TITLE']+'*'))")
+          curl -s --max-time 30 \
+            -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
+            "$URL/rest/v1/stories?select=id,title,status,author_name,published_at,scheduled_at,cover_url,updated_at&title=ilike.$ENC&order=created_at.desc" \
+            | python3 -c "
+import json,sys
+rows=json.load(sys.stdin)
+if not rows:
+    print('No story matches the title.')
+for r in rows:
+    print(r['status'], '|', r['published_at'] or 'no publish date', '|', r['scheduled_at'] or 'not scheduled', '|', r['title'][:80], '|', r['id'])
+"
