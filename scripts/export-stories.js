@@ -285,7 +285,7 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ["newsletter.html", "policies.html"];
+  const staticPages = ["newsletter.html", "policies.html", "help.html", "advertise.html"];
 
   const urls = [];
   staticPages.forEach(function (p) {

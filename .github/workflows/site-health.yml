@@ -1,0 +1,44 @@
+name: Daily site health check
+
+on:
+  schedule:
+    - cron: "15 7 * * *"  # 07:15 UTC = 10:15 in Nairobi, after the daily update
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every public page and the freshness of the headline feed
+        run: |
+          base="https://kelvinkamauk2-max.github.io/KELVINN"
+          fail=0
+          for p in index.html newsroom.html published.html write.html join.html \
+                   help.html policies.html advertise.html masthead.html \
+                   members.html login.html search.html newsletter/ \
+                   rms.js gate.js script.js style.css news.json sitemap.xml \
+                   404.html logo.svg; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p")
+            echo "$code  $p"
+            if [ "$code" != "200" ]; then
+              echo "::error title=Broken page::$p returned HTTP $code"
+              fail=1
+            fi
+          done
+
+          today=$(date -u +%F)
+          updated=$(curl -s --max-time 20 "$base/news.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated','')[:10])")
+          echo "news.json last updated: ${updated:-unknown} (today is $today)"
+          if [ "$updated" != "$today" ]; then
+            echo "::error title=Headlines feed is stale::news.json was last updated ${updated:-never}; check the daily-news workflow."
+            fail=1
+          fi
+
+          if [ "$fail" != "0" ]; then
+            echo "::error title=Site health check failed::One or more public pages or the headline feed need attention."
+            exit 1
+          fi
+          echo "All public pages respond and the headline feed is from today."
