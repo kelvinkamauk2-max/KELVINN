@@ -1,0 +1,25 @@
+name: Fix missing cover URLs
+
+# The daily run normally attaches covers. If a story page still falls back to
+# the generic share card, this sets stories.cover_url from covers.json without
+# downloading anything new.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Patch cover_url from the manifest
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          python -m pip install --quiet httpx
+          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only

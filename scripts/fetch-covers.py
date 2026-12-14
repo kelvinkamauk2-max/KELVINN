@@ -361,6 +361,8 @@ def main():
     ap.add_argument("--max", type=int, default=20, help="max new covers per run")
     ap.add_argument("--force", action="store_true", help="refetch existing covers")
     ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
+    ap.add_argument("--patch-only", action="store_true",
+                    help="set missing cover_url values from covers.json without downloading new covers")
     ap.add_argument("--site-dir", default=SITE_DIR)
     args = ap.parse_args()
 
@@ -387,6 +389,8 @@ def main():
 
     todo = [(k, t, q) for k, t, q in targets
             if (not only or k in only) and needs(k)]
+    if args.patch_only:
+        todo = []
     used = {c.get("landing") for k, c in manifest.items()
             if k not in only and c.get("landing")}
     print("%d targets, %d need a cover." % (len(targets), len(todo)))
