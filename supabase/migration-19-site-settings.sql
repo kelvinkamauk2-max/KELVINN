@@ -38,5 +38,5 @@ grant select on public.site_settings to anon, authenticated;
 grant insert, update on public.site_settings to authenticated;
 
 insert into public.site_settings (id, paypal_email, mpesa_name, mpesa_phone)
-values (1, 'kelvinkamau12@gmail.com', 'kelvin kamau', '0740018924')
+values (1, 'kelvinkamauke2@gmail.com', 'kelvin kamau', '0740018924')
 on conflict (id) do nothing;
