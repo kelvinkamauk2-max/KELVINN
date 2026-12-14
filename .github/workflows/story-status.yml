@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       title:
-        description: "Exact or partial story title (case-sensitive substring is fine)"
+        description: "Story title (any case, partial is fine)"
         required: true
   push:
     paths:
@@ -35,11 +35,4 @@ jobs:
           curl -s --max-time 30 \
             -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
             "$URL/rest/v1/stories?select=id,title,status,author_name,published_at,scheduled_at,cover_url,updated_at&title=ilike.$ENC&order=created_at.desc" \
-            | python3 -c "
-import json,sys
-rows=json.load(sys.stdin)
-if not rows:
-    print('No story matches the title.')
-for r in rows:
-    print(r['status'], '|', r['published_at'] or 'no publish date', '|', r['scheduled_at'] or 'not scheduled', '|', r['title'][:80], '|', r['id'])
-"
+            | jq -r 'if length == 0 then "No story matches the title." else .[] | "\(.status) | published: \(.published_at // "no") | scheduled: \(.scheduled_at // "no") | \(.title) | \(.id)" end'
