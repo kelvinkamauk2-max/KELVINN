@@ -54,7 +54,7 @@ def main():
         base + "/chat/completions",
         data=json.dumps({
             "model": model,
-            "max_tokens": 8,
+            "max_tokens": 64,
             "messages": [{"role": "user", "content": "Reply with the single word: ready"}],
         }).encode("utf-8"),
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
