@@ -98,6 +98,6 @@ jobs:
         if: always()
         run: |
           if [ -f "$RUNNER_TEMP/desk.log" ] && grep -q "extractive draft" "$RUNNER_TEMP/desk.log"; then
-            echo "::error title=No prose articles were queued::The writing model is unavailable, so the desk saved bullet drafts and queued nothing. Fix: add credits at https://platform.openai.com/settings/organization/billing/, or point OPENAI_BASE_URL and OPENAI_MODEL (plus OPENAI_API_KEY) at a free OpenAI-compatible provider such as Google Gemini or Groq - steps in EDITORIAL-SETUP.md section 17 - then re-run."
+            echo "::error title=Some articles were held back::At least one beat fell back to a bullet draft (model unavailable or out of quota) and was not published; anything else that succeeded is already live. Read the desk log above for the cause. With Google Gemini the desk already retries and falls back from OPENAI_MODEL to gemini-flash-lite-latest automatically, so if it still ran out, the free daily quota is spent: it resets at 08:00 UTC (midnight Pacific), or switch provider / add credits (EDITORIAL-SETUP.md section 17), then re-run."
             exit 1
           fi

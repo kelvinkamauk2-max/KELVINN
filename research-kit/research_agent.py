@@ -431,10 +431,16 @@ def llm_config():
     base = (os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
     if not re.match(r"^https?://", base):
         base = "https://api.openai.com/v1"
+    model = (os.environ.get("OPENAI_MODEL") or "").strip() or "gpt-4o-mini"
+    # Gemini's free tier allows ~20 Flash requests/day but ~500 on Flash-Lite, so
+    # auxiliary calls (search queries, fact-check) and the quota fallback use Lite.
+    lite = "gemini-flash-lite-latest" if "generativelanguage.googleapis.com" in base and model != "gemini-flash-lite-latest" else ""
     return {
         "key": key,
         "base": base,
-        "model": (os.environ.get("OPENAI_MODEL") or "").strip() or "gpt-4o-mini",
+        "model": model,
+        "aux_model": (os.environ.get("OPENAI_AUX_MODEL") or "").strip() or lite or model,
+        "fallback": (os.environ.get("OPENAI_FALLBACK_MODEL") or "").strip() or lite,
     }
 
 
@@ -462,22 +468,48 @@ def _retry_delay(err, attempt):
     return (8, 20, 45)[min(attempt, 2)]
 
 
-def chat(cfg, messages, timeout=120):
+def _fallback_worthy(err):
+    """Quota exhaustion or a retired/missing model: another model can take over."""
+    detail = (err.detail or "").lower()
+    if err.status == 429:
+        return ("quota" in detail or "insufficient_quota" in detail
+                or "resource_exhausted" in detail or "rate limit" in detail)
+    if err.status in (400, 404):
+        return "model" in detail and ("no longer available" in detail or "not found" in detail
+                                      or "not supported" in detail)
+    return False
+
+
+def chat(cfg, messages, timeout=120, model=None, allow_fallback=True):
     url = cfg["base"] + "/chat/completions"
-    payload = {"model": cfg["model"], "messages": messages}
     headers = {"Authorization": "Bearer " + cfg["key"]}
-    for attempt in range(CHAT_ATTEMPTS):
+    model = model or cfg["model"]
+    while True:
+        payload = {"model": model, "messages": messages}
         try:
-            data = http_post_json(url, payload, headers, timeout)
-            break
+            for attempt in range(CHAT_ATTEMPTS):
+                try:
+                    data = http_post_json(url, payload, headers, timeout)
+                    break
+                except HttpCallError as e:
+                    delay = _retry_delay(e, attempt)
+                    if delay is None or attempt == CHAT_ATTEMPTS - 1:
+                        raise
+                    label = "HTTP %s" % e.status if e.status else "connection error"
+                    print("  model endpoint busy (%s); retrying in %ds (attempt %d of %d) ..." %
+                          (label, delay, attempt + 2, CHAT_ATTEMPTS), flush=True)
+                    time.sleep(delay)
         except HttpCallError as e:
-            delay = _retry_delay(e, attempt)
-            if delay is None or attempt == CHAT_ATTEMPTS - 1:
-                raise
-            label = "HTTP %s" % e.status if e.status else "connection error"
-            print("  model endpoint busy (%s); retrying in %ds (attempt %d of %d) ..." %
-                  (label, delay, attempt + 2, CHAT_ATTEMPTS), flush=True)
-            time.sleep(delay)
+            fb = cfg.get("fallback") or ""
+            if allow_fallback and fb and fb != model and _fallback_worthy(e):
+                print("  model %s is unavailable or out of quota; switching to %s ..." %
+                      (model, fb), flush=True)
+                if model == cfg.get("model"):
+                    cfg["model"] = fb
+                model = fb
+                continue
+            raise
+        break
     try:
         return (data["choices"][0]["message"]["content"] or "").strip()
     except (KeyError, IndexError, TypeError):
@@ -545,6 +577,7 @@ def generate_queries(prompt, n, cfg):
                     },
                 ],
                 timeout=60,
+                model=cfg.get("aux_model"),
             )
             m = re.search(r"\[[\s\S]*\]", out)
             if m:

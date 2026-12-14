@@ -541,6 +541,17 @@ in the same run, and flows into the digest and social distribution.
    `gemini-flash-latest` follows Google's current stable Flash model, so it
    keeps working when older model names are retired. Paste keys only into that
    GitHub secrets page, never into a file or chat.
+
+   Google's free tier is metered per model: Flash allows only about 20
+   requests a day, while Flash-Lite allows about 500. The desk therefore sends
+   only the article-writing call to `OPENAI_MODEL` (7 calls a day) and the
+   helper calls (search queries, fact-check) to a lighter model, and if Flash
+   runs out of quota it switches to that lighter model for the rest of the run.
+   With the Gemini endpoint those defaults are automatic
+   (`gemini-flash-lite-latest`); override them with the optional
+   `OPENAI_AUX_MODEL` and `OPENAI_FALLBACK_MODEL` secrets. Daily quotas reset
+   at midnight Pacific time (08:00 UTC), and any beat that still cannot be
+   written is held back as a bullet draft, never published.
    Other free OpenAI-compatible providers work the same way by changing those
    three secrets: **Groq** (`https://api.groq.com/openai/v1`, key from
    console.groq.com/keys, model `llama-3.3-70b-versatile`) or **OpenRouter**

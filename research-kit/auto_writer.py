@@ -224,7 +224,7 @@ def run_checker(cfg, topic, article, sources):
         .replace("<<ARTICLE>>", article)
         .replace("<<SOURCES>>", ra.source_block(sources))
     )
-    raw = ra.chat(cfg, [{"role": "user", "content": prompt}], timeout=300)
+    raw = ra.chat(cfg, [{"role": "user", "content": prompt}], timeout=300, model=cfg.get("aux_model"))
     m = re.search(r"\{[\s\S]*\}", raw)
     if not m:
         return raw, None
