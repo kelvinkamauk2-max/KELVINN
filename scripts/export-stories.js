@@ -285,11 +285,23 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ["newsletter.html", "policies.html", "help.html", "advertise.html"];
+  const staticPages = ["newsletter.html", "policies.html", "help.html", "advertise.html",
+    "published.html", "masthead.html"];
 
   const urls = [];
   staticPages.forEach(function (p) {
-    urls.push({ loc: SITE + "/" + p, lastmod: today, priority: "0.4" });
+    urls.push({ loc: SITE + "/" + p, lastmod: today,
+      priority: /^(published|masthead)/.test(p) ? "0.3" : "0.4" });
+  });
+  storyRows.forEach(function (s) {
+    urls.push({
+      loc: SITE + "/stories/" + s.id + ".html",
+      lastmod: (s.published_at || today).slice(0, 10),
+      priority: "0.8"
+    });
+  });
+  contribRows.forEach(function (p) {
+    urls.push({ loc: SITE + "/contributors/" + p.id + ".html", lastmod: today, priority: "0.5" });
   });
 
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +

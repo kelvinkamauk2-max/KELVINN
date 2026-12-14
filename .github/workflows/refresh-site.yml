@@ -1,0 +1,34 @@
+name: Refresh published story pages
+
+# The daily run exports story pages once, at 03:30 UTC. This keeps the public
+# copies current: a story published from the Board gets its static page and
+# sitemap entry within two hours instead of waiting for the next daily run.
+on:
+  schedule:
+    - cron: "20 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Rebuild story, contributor and sitemap pages
+        run: node scripts/export-stories.js
+      - name: Commit when something changed
+        run: |
+          git config user.name "ironteal-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add stories contributors sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No published-story changes."
+            exit 0
+          fi
+          git commit -m "Refresh published story pages"
+          git push

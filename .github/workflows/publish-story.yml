@@ -1,0 +1,49 @@
+name: Publish a story from the queue
+
+on:
+  workflow_dispatch:
+    inputs:
+      story_id:
+        description: "Story id (Board -> Queue shows it, or run 'Check a story's status')"
+        required: true
+      cover_url:
+        description: "Optional cover image URL to attach before publishing"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish with the service key
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          STORY_ID: ${{ inputs.story_id }}
+          COVER_URL: ${{ inputs.cover_url }}
+        run: |
+          if [ -z "$SERVICE_KEY" ]; then
+            echo "::error title=Missing secret::SUPABASE_SERVICE_KEY is not set."
+            exit 1
+          fi
+          URL=$(grep -o 'SUPABASE_URL *= *"[^"]*"' supabase-config.js | head -1 | sed 's/.*"\(.*\)"/\1/')
+          BODY=$(jq -n --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg cover "$COVER_URL" \
+            '{status:"published", published_at:$now} + (if $cover == "" then {} else {cover_url:$cover} end)')
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 30 \
+            -X PATCH -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
+            -H "Content-Type: application/json" -H "Prefer: return=representation" \
+            -d "$BODY" "$URL/rest/v1/stories?id=eq.$STORY_ID"
+
+      - name: Confirm the new state
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          STORY_ID: ${{ inputs.story_id }}
+        run: |
+          URL=$(grep -o 'SUPABASE_URL *= *"[^"]*"' supabase-config.js | head -1 | sed 's/.*"\(.*\)"/\1/')
+          curl -s --max-time 30 \
+            -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
+            "$URL/rest/v1/stories?select=id,title,status,published_at,cover_url&id=eq.$STORY_ID" \
+            | jq -r '.[] | "\(.status) | published: \(.published_at // "no") | cover: \(.cover_url // "none") | \(.title)"'
