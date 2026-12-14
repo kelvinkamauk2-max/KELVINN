@@ -36,7 +36,9 @@ jobs:
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python daily_desk.py --site-dir "$GITHUB_WORKSPACE"
+        run: |
+          set -o pipefail
+          python daily_desk.py --site-dir "$GITHUB_WORKSPACE" 2>&1 | tee "$RUNNER_TEMP/desk.log"
       - name: Build branded social thumbnails
         continue-on-error: true
         run: |
@@ -88,3 +90,10 @@ jobs:
         run: |
           [ -f distributed.json ] && git add distributed.json
           git diff --staged --quiet || (git commit -m "Record story distribution" && git push)
+      - name: Report an unavailable writing model
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/desk.log" ] && grep -q "extractive draft" "$RUNNER_TEMP/desk.log"; then
+            echo "::error title=No prose articles were queued::The writing model is unavailable, so the desk saved bullet drafts and queued nothing. Fix: add credits at https://platform.openai.com/settings/organization/billing/ (or set OPENAI_BASE_URL and OPENAI_MODEL secrets). The next run will then submit prose articles to the board queue."
+            exit 1
+          fi

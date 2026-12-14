@@ -182,16 +182,16 @@ def main():
     if not src or not os.path.isfile(src):
         print("Research desk: no article draft found%s." %
               (" at " + src if args.file else " in research-kit/articles/"))
-        return 0
+        return 1
 
     author = admin_id(url, key)
     if not author:
         print("Research desk: no admin profile found, so there is no byline to attach. Make sure the admin account exists.")
-        return 0
+        return 1
 
     ok, msg = submit_file(url, key, author, src, args.category)
     print(msg)
-    return 0
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
