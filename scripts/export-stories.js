@@ -286,13 +286,13 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ["newsletter.html", "policies.html", "help.html", "advertise.html",
-    "published.html", "masthead.html"];
+  const staticPages = ["home.html", "published.html", "newsletter.html", "policies.html",
+    "help.html", "advertise.html", "masthead.html"];
 
   const urls = [];
   staticPages.forEach(function (p) {
     urls.push({ loc: SITE + "/" + p, lastmod: today,
-      priority: /^(published|masthead)/.test(p) ? "0.3" : "0.4" });
+      priority: p === "home.html" ? "1.0" : /^(published|masthead)/.test(p) ? "0.3" : "0.4" });
   });
   storyRows.forEach(function (s) {
     urls.push({

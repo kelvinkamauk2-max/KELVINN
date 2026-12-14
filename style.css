@@ -65,6 +65,15 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
 .status:empty{display:none}
 .empty{color:var(--muted);margin:0;grid-column:1/-1}
 
+/* ---------- Front page headline list ---------- */
+.headlinelist{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.headlinelist li{border-bottom:1px solid var(--rule);padding:.85rem 0;counter-increment:hl}
+.headlinelist li::before{content:counter(hl,decimal-leading-zero);font-family:var(--sans);font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--accent-text);margin-right:.85rem}
+.headlinelist{counter-reset:hl}
+.headlinelist a{font-family:var(--serif);font-size:1.05rem;font-weight:600;text-decoration:none}
+.headlinelist a:hover{color:var(--accent-text);text-decoration:underline}
+.headlinelist .muted{font-size:.8rem;display:inline-block;margin-left:.35rem}
+
 /* ---------- Tabs (category filters) ---------- */
 .chips{display:flex;gap:.25rem 1.5rem;border-bottom:1px solid var(--rule);margin:0 0 1.75rem;overflow-x:auto}
 .chips:empty{display:none}

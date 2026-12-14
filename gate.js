@@ -23,7 +23,9 @@
     location.replace(BASE + page);
   }
   function deny() {
-    go("members.html?next=" + next());
+    // Signed-out visitors land on the public front page; the login it offers
+    // carries ?next so they come back to the page they asked for.
+    go("home.html?next=" + next());
   }
   function show() {
     try { sessionStorage.removeItem("ironteal-mfa-hop"); } catch (e) {}
