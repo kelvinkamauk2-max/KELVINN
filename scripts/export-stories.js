@@ -71,6 +71,7 @@ function head(o) {
     "<title>" + esc(o.title) + " | IronTeal</title>\n" +
     '<meta name="description" content="' + esc(o.description) + '">\n' +
     '<link rel="canonical" href="' + o.canonical + '">\n' +
+    '<link rel="alternate" type="application/rss+xml" title="IronTeal published stories" href="' + SITE + '/feed.xml">\n' +
     '<meta property="og:site_name" content="IronTeal">\n' +
     '<meta property="og:type" content="' + (o.ogType || "website") + '">\n' +
     '<meta property="og:url" content="' + o.canonical + '">\n' +
@@ -313,6 +314,30 @@ async function main() {
     }).join("\n") +
     "\n</urlset>\n";
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
+
+  const rssItem = function (s) {
+    const link = SITE + "/stories/" + s.id + ".html";
+    const pub = s.published_at && !isNaN(new Date(s.published_at))
+      ? new Date(s.published_at).toUTCString() : new Date().toUTCString();
+    return "    <item>\n" +
+      "      <title>" + esc(s.title) + "</title>\n" +
+      "      <link>" + link + "</link>\n" +
+      "      <guid isPermaLink=\"true\">" + link + "</guid>\n" +
+      "      <pubDate>" + pub + "</pubDate>\n" +
+      "      <category>" + esc(s.category) + "</category>\n" +
+      "      <description>" + esc(s.dek || s.title) + "</description>\n" +
+      "    </item>\n";
+  };
+  const feed = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<rss version="2.0"><channel>\n' +
+    "  <title>IronTeal</title>\n" +
+    "  <link>" + SITE + "/published.html</link>\n" +
+    "  <description>Independent journalism from IronTeal.</description>\n" +
+    "  <language>en</language>\n" +
+    "  <lastBuildDate>" + new Date().toUTCString() + "</lastBuildDate>\n" +
+    storyRows.map(rssItem).join("") +
+    "</channel></rss>\n";
+  fs.writeFileSync(path.join(ROOT, "feed.xml"), feed);
 
   console.log("Exported " + storyRows.length + " stories, " + contribRows.length +
     " contributor pages, " + urls.length + " sitemap urls.");
