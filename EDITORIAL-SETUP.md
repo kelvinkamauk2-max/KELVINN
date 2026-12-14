@@ -524,10 +524,31 @@ in the same run, and flows into the digest and social distribution.
    email uses the same secret. Never put the key in a file or paste it in chat.
    Without it the drafts are still written and committed, just not queued or
    published.
-4. The writer needs working OpenAI billing. If the key has no credit or hits
-   its quota, the fallback output is a bullet list, so those drafts are kept in
-   `articles/` but deliberately **not** published or queued; the log tells you
-   to top up at platform.openai.com → Billing and the workflow run turns red.
+4. The writer calls any OpenAI-compatible chat API, chosen by three GitHub
+   repository secrets: `OPENAI_API_KEY`, `OPENAI_BASE_URL` and `OPENAI_MODEL`.
+   If the model is unreachable or out of quota, the fallback output is a bullet
+   list, so those drafts are kept in `articles/` but deliberately **not**
+   published or queued; the workflow run turns red.
+
+   **Free option (no card): Google Gemini.** Sign in at
+   <https://aistudio.google.com/apikey> and press **Create API key** (the free
+   tier needs no payment details). Then in GitHub → **Settings → Secrets and
+   variables → Actions** set:
+   - `OPENAI_API_KEY` → the new Gemini key (replaces the old OpenAI key)
+   - `OPENAI_BASE_URL` → `https://generativelanguage.googleapis.com/v1beta/openai/`
+   - `OPENAI_MODEL` → `gemini-2.5-flash`
+
+   Paste keys only into that GitHub secrets page, never into a file or chat.
+   Other free OpenAI-compatible providers work the same way by changing those
+   three secrets: **Groq** (`https://api.groq.com/openai/v1`, key from
+   console.groq.com/keys, model `llama-3.3-70b-versatile`) or **OpenRouter**
+   (`https://openrouter.ai/api/v1`, key from openrouter.ai/keys, a model id
+   ending in `:free`). Free tiers meter requests per minute/day; the desk
+   retries 429/5xx errors with backoff, and any beat whose draft still falls
+   back is held back rather than published. Run **Actions → Test the writing
+   model** after changing secrets — if `OPENAI_MODEL` is unknown it prints the
+   model ids your key can use. Paid OpenAI billing still works by clearing
+   `OPENAI_BASE_URL` and setting `OPENAI_MODEL` to `gpt-4o-mini`.
 5. To test today, open the repo's **Actions → Update news daily → Run
    workflow**. Without the secret the desk logs a note and skips publishing.
 6. Review what went live: **Dashboard → Board → Published** lists every

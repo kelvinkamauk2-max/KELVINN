@@ -98,6 +98,6 @@ jobs:
         if: always()
         run: |
           if [ -f "$RUNNER_TEMP/desk.log" ] && grep -q "extractive draft" "$RUNNER_TEMP/desk.log"; then
-            echo "::error title=No prose articles were queued::The writing model is unavailable, so the desk saved bullet drafts and queued nothing. Fix: add credits at https://platform.openai.com/settings/organization/billing/ (or set OPENAI_BASE_URL and OPENAI_MODEL secrets). The next run will then submit prose articles to the board queue."
+            echo "::error title=No prose articles were queued::The writing model is unavailable, so the desk saved bullet drafts and queued nothing. Fix: add credits at https://platform.openai.com/settings/organization/billing/, or point OPENAI_BASE_URL and OPENAI_MODEL (plus OPENAI_API_KEY) at a free OpenAI-compatible provider such as Google Gemini or Groq - steps in EDITORIAL-SETUP.md section 17 - then re-run."
             exit 1
           fi

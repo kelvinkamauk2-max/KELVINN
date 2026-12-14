@@ -182,7 +182,7 @@ def run(args):
                 raw = f.read()
             if is_extractive(raw):
                 extractive += 1
-                print("  extractive draft (OpenAI unavailable); kept in articles/ but NOT published or queued.")
+                print("  extractive draft (writing model unavailable); kept in articles/ but NOT published or queued.")
                 break
             if author_id:
                 ok, msg = submit(url, key, author_id, path, beat, args.auto_publish)
@@ -206,8 +206,9 @@ def run(args):
     print("\nDaily desk: %d draft(s) written, %d %s%s." % (
         written, queued, done, ", %d extractive draft(s) held back" % extractive if extractive else ""))
     if extractive and not queued:
-        print("WARNING: OpenAI returned no prose today. Add billing credit at "
-              "platform.openai.com -> Billing, then run the workflow again.")
+        print("WARNING: the writing model returned no prose today. Top up OpenAI billing at "
+              "platform.openai.com -> Billing, or switch the model secrets to a free "
+              "OpenAI-compatible provider (see EDITORIAL-SETUP.md section 17), then run again.")
     return 0
 
 

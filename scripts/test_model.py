@@ -2,7 +2,8 @@
 """Make one tiny call to the writing model and report whether it can spend.
 
 Used by .github/workflows/test-model.yml so "is the desk able to write prose?"
-is one click instead of a whole daily run. Costs a fraction of a cent.
+is one click instead of a whole daily run. Works with any OpenAI-compatible
+provider (OpenAI, Google Gemini, Groq, OpenRouter) named by the three secrets.
 
 Environment: OPENAI_API_KEY (required), OPENAI_BASE_URL, OPENAI_MODEL (optional).
 """
@@ -37,6 +38,18 @@ def main():
         except Exception as e:
             return 0, str(e)
 
+    def visible_models():
+        """Model ids the key can actually call, to catch typos in OPENAI_MODEL."""
+        try:
+            req = urllib.request.Request(base + "/models",
+                                         headers={"Authorization": "Bearer " + key})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = json.loads(r.read().decode("utf-8", "replace"))
+            ids = [str(m.get("id") or "") for m in (data.get("data") or []) if isinstance(m, dict)]
+            return [i for i in ids if i][:25]
+        except Exception:
+            return []
+
     req = urllib.request.Request(
         base + "/chat/completions",
         data=json.dumps({
@@ -57,11 +70,25 @@ def main():
             if ks == 200:
                 print("::error title=No API credits::The key itself is valid, but the "
                       "organisation behind it has no API credit balance. ChatGPT Plus/Pro "
-                      "subscriptions do not fund the API. Confirm platform.openai.com -> "
-                      "Billing shows a credit balance for this organisation, then re-run.")
+                      "subscriptions do not fund the API. Fix: confirm platform.openai.com -> "
+                      "Billing shows a credit balance, or point the three model secrets at a "
+                      "free OpenAI-compatible provider (setup steps in EDITORIAL-SETUP.md "
+                      "section 17), then re-run. Detail: %s" % detail[:120])
             else:
                 print("::error title=Key rejected::The stored key does not authenticate "
                       "(%s). Regenerate it and update the OPENAI_API_KEY repository secret." % ks)
+        elif e.code == 429:
+            print("::error title=Rate limited::The provider answered HTTP 429 without a "
+                  "billing flag, usually a free-tier requests-per-minute limit. Wait a "
+                  "minute and re-run, or switch OPENAI_MODEL to a model with a higher "
+                  "free limit. Detail: %s" % detail[:160])
+        elif e.code in (400, 404) and ("model" in detail.lower() or "not found" in detail.lower()):
+            ids = visible_models()
+            hint = (" Models available to this key: " + ", ".join(ids) + ". Set the "
+                    "OPENAI_MODEL repository secret to one of them.") if ids else (
+                    " Check the OPENAI_MODEL secret; the provider's /models endpoint did "
+                    "not list any models for this key.")
+            print("::error title=Model not found::HTTP %s: %s.%s" % (e.code, detail, hint))
         else:
             print("::error title=Model call failed::HTTP %s: %s" % (e.code, detail))
         return 1

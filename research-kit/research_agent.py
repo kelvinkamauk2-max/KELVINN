@@ -97,6 +97,17 @@ def http_get(url, timeout, data=None, headers=None):
         return getattr(resp, "status", 200), ctype, raw.decode(charset, errors="replace")
 
 
+class HttpCallError(RuntimeError):
+    """HTTP/network failure from a JSON API call, with retry metadata."""
+
+    def __init__(self, message, status=0, detail="", retry_after="", transient=False):
+        RuntimeError.__init__(self, message)
+        self.status = status
+        self.detail = detail
+        self.retry_after = retry_after
+        self.transient = transient
+
+
 def http_post_json(url, payload, headers, timeout):
     req = urllib.request.Request(
         url,
@@ -109,9 +120,15 @@ def http_post_json(url, payload, headers, timeout):
             return json.loads(resp.read().decode("utf-8", errors="replace"))
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace").strip()
-        raise RuntimeError("HTTP %s %s: %s" % (e.code, e.reason, detail[:300])) from None
+        retry_after = e.headers.get("Retry-After", "") if e.headers else ""
+        raise HttpCallError(
+            "HTTP %s %s: %s" % (e.code, e.reason, detail[:300]),
+            status=e.code, detail=detail, retry_after=retry_after,
+        ) from None
     except urllib.error.URLError as e:
-        raise RuntimeError("connection failed: %s" % (e.reason,)) from None
+        raise HttpCallError("connection failed: %s" % (e.reason,), transient=True) from None
+    except TimeoutError:
+        raise HttpCallError("connection timed out", transient=True) from None
 
 
 # ---------------------------------------------------------------- parsing
@@ -421,13 +438,46 @@ def llm_config():
     }
 
 
+RETRY_STATUS = {429, 500, 502, 503, 504, 529}
+CHAT_ATTEMPTS = 4
+
+
+def _retry_delay(err, attempt):
+    """Seconds to wait before retrying a model call, or None when retrying cannot help."""
+    if not err.transient and err.status not in RETRY_STATUS:
+        return None
+    detail = err.detail or ""
+    if "insufficient_quota" in detail or "exceeded your current quota" in detail:
+        return None
+    if err.retry_after:
+        try:
+            return max(1.0, min(float(err.retry_after), 65.0))
+        except ValueError:
+            pass
+    # Free tiers say "Please retry in 23.4s" (Gemini) or send a retryDelay field.
+    m = (re.search(r"retry[\"'\s:=]*in\s+(\d+(?:\.\d+)?)\s*s", detail, re.I)
+         or re.search(r"retryDelay[\"'\s:=]+(\d+(?:\.\d+)?)s", detail))
+    if m:
+        return max(1.0, min(float(m.group(1)) + 1.0, 65.0))
+    return (8, 20, 45)[min(attempt, 2)]
+
+
 def chat(cfg, messages, timeout=120):
-    data = http_post_json(
-        cfg["base"] + "/chat/completions",
-        {"model": cfg["model"], "messages": messages},
-        {"Authorization": "Bearer " + cfg["key"]},
-        timeout,
-    )
+    url = cfg["base"] + "/chat/completions"
+    payload = {"model": cfg["model"], "messages": messages}
+    headers = {"Authorization": "Bearer " + cfg["key"]}
+    for attempt in range(CHAT_ATTEMPTS):
+        try:
+            data = http_post_json(url, payload, headers, timeout)
+            break
+        except HttpCallError as e:
+            delay = _retry_delay(e, attempt)
+            if delay is None or attempt == CHAT_ATTEMPTS - 1:
+                raise
+            label = "HTTP %s" % e.status if e.status else "connection error"
+            print("  model endpoint busy (%s); retrying in %ds (attempt %d of %d) ..." %
+                  (label, delay, attempt + 2, CHAT_ATTEMPTS), flush=True)
+            time.sleep(delay)
     try:
         return (data["choices"][0]["message"]["content"] or "").strip()
     except (KeyError, IndexError, TypeError):
