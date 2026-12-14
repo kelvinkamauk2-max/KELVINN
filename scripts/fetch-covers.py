@@ -454,7 +454,9 @@ def main():
             if not key.startswith("story-"):
                 continue
             sid = key[len("story-"):]
-            url = "%s/rest/v1/stories?id=eq.%s&cover_url=is.null" % (db_url, urllib.parse.quote(sid))
+            # Newer rows carry '' (the column default), older ones NULL.
+            url = ("%s/rest/v1/stories?id=eq.%s&or=(cover_url.is.null,cover_url.eq.)"
+                   % (db_url, urllib.parse.quote(sid)))
             try:
                 get(url, {"apikey": service, "Authorization": "Bearer " + service,
                           "Content-Type": "application/json", "Prefer": "return=minimal"},
