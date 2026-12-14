@@ -823,6 +823,13 @@ function loadArchive() {
   var today = document.getElementById("today");
   if (today) today.textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   renderDonate();
+  if (window.IronSettings && IronSettings.ready) {
+    IronSettings.ready.then(function () {
+      var box = document.getElementById("donate-options");
+      if (box) box.textContent = "";
+      renderDonate();
+    });
+  }
   renderSubscribe();
   renderBusiness();
   showAll(BACKUP.slice(), false);

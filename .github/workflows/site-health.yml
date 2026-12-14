@@ -19,7 +19,7 @@ jobs:
           for p in home.html index.html newsroom.html published.html write.html join.html \
                    help.html policies.html advertise.html masthead.html work.html \
                    members.html login.html search.html newsletter/ \
-                   rms.js gate.js script.js ads.js style.css news.json sitemap.xml feed.xml \
+                   rms.js gate.js script.js ads.js site-settings.js style.css news.json sitemap.xml feed.xml \
                    404.html logo.svg; do
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p")
             echo "$code  $p"

@@ -177,17 +177,20 @@
     <h2>Support independent reporting</h2>
     <p class="sub">IronTeal is free to read. If the reporting or the daily brief is useful to you, a tip keeps the newsroom going. PayPal and card payments run through PayPal's secure checkout; M-Pesa is paid direct.</p>
     <div class="donate">
-      <div class="pay">
+      <div class="pay" id="support-paypal-card">
         <h3>PayPal or card</h3>
         <p class="pay-tokens"><span class="pay-token pp">PayPal</span><span class="pay-token visa">Visa</span><span class="pay-token mc">Mastercard</span></p>
         <p>One-off or recurring support through PayPal's secure checkout. We never see or store your card details.</p>
         <p class="btns"><a class="btn" id="support-paypal" href="https://www.paypal.com/donate/?business=kelvinkamauk2%40gmail.com&amp;currency_code=USD&amp;item_name=Support%20IronTeal" target="_blank" rel="noopener">Support via PayPal</a></p>
       </div>
-      <div class="pay">
+      <div class="pay" id="support-mpesa-card">
         <h3>M-Pesa</h3>
         <dl>
           <div class="row"><dt>Name</dt><dd id="support-mpesa-name">kelvin kamau</dd></div>
-          <div class="row"><dt>Number</dt><dd><span id="support-mpesa-phone">0740018924</span></dd></div>
+          <div class="row" id="support-mpesa-phone-row"><dt>Number</dt><dd><span id="support-mpesa-phone">0740018924</span></dd></div>
+          <div class="row" id="support-mpesa-till-row" hidden><dt>Till</dt><dd id="support-mpesa-till"></dd></div>
+          <div class="row" id="support-mpesa-paybill-row" hidden><dt>Paybill</dt><dd id="support-mpesa-paybill"></dd></div>
+          <div class="row" id="support-mpesa-account-row" hidden><dt>Account</dt><dd id="support-mpesa-account"></dd></div>
         </dl>
         <p style="margin-top:1rem">Send a tip by M-Pesa, then email the desk if you need a receipt.</p>
       </div>
@@ -263,6 +266,7 @@
 <script src="supabase-config.js"></script>
 <script src="rms.js"></script>
 <script src="settings.js"></script>
+<script src="site-settings.js"></script>
 <script src="ads.js" defer></script>
 <script src="subscribe.js" defer></script>
 <script>
@@ -377,13 +381,33 @@
   function paintSupport() {
     if (typeof DONATE === "undefined" || !DONATE) return;
     var pp = document.getElementById("support-paypal");
-    if (pp && /^https?:\/\//i.test(DONATE.paypal || "")) pp.href = DONATE.paypal;
-    if (DONATE.mpesa) {
-      var n = document.getElementById("support-mpesa-name");
-      var p = document.getElementById("support-mpesa-phone");
-      if (n && DONATE.mpesa.name) n.textContent = DONATE.mpesa.name;
-      if (p && DONATE.mpesa.phone) p.textContent = DONATE.mpesa.phone;
+    var payLink = /^https?:\/\//i.test(DONATE.paypal || "") ? DONATE.paypal : "";
+    if (pp) {
+      if (payLink) { pp.href = payLink; pp.hidden = false; }
+      else { pp.hidden = true; }
     }
+    var payCard = document.getElementById("support-paypal-card");
+    if (payCard) payCard.hidden = !payLink;
+    var m = DONATE.mpesa || {};
+    function text(id, value) {
+      var n = document.getElementById(id);
+      if (n) n.textContent = value || "";
+    }
+    function row(id, show) {
+      var n = document.getElementById(id);
+      if (n) n.hidden = !show;
+    }
+    text("support-mpesa-name", m.name);
+    text("support-mpesa-phone", m.phone);
+    text("support-mpesa-till", m.till);
+    text("support-mpesa-paybill", m.paybill);
+    text("support-mpesa-account", m.account);
+    row("support-mpesa-phone-row", !!m.phone);
+    row("support-mpesa-till-row", !!m.till);
+    row("support-mpesa-paybill-row", !!m.paybill);
+    row("support-mpesa-account-row", !!m.paybill && !!m.account);
+    var mpesaCard = document.getElementById("support-mpesa-card");
+    if (mpesaCard) mpesaCard.hidden = !m.name && !m.phone && !m.till && !m.paybill;
   }
 
   function paintAccount() {
@@ -410,6 +434,7 @@
   }
 
   paintSupport();
+  if (window.IronSettings && IronSettings.ready) IronSettings.ready.then(paintSupport);
   paintAccount();
   loadStories();
   loadHeadlines();

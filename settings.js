@@ -14,6 +14,9 @@ var SHEET_URL = "";
 var NEWS_URL = "https://raw.githubusercontent.com/kelvinkamauk2-max/KELVINN/main/news.json";
 
 // 3) Donate. Fill in only what you use. Anything left empty ("") is hidden.
+//    PayPal and M-Pesa can also be changed without editing this file: sign in
+//    as admin and use admin.html -> Payment settings. Saved settings override
+//    the values below on the homepage, Advertise page and payment links.
 var DONATE = {
   // PayPal donate link. Change the business address if your account uses
   // another email, or replace the whole link with https://paypal.me/yourname

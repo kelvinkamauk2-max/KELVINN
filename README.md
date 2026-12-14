@@ -43,7 +43,10 @@ HTML, CSS and JavaScript in this repository are served as-is.
    `ca-pub-…` publisher ID. Until then, ad slots show live partners or a house
    ad for `advertise.html`.
 5. **Receive money:** confirm the PayPal link and M-Pesa details in
-   `settings.js`; live ad orders are set in `admin.html` → Ad orders.
+   `settings.js`; live ad orders are set in `admin.html` → Ad orders. Once
+   `supabase/migration-19-site-settings.sql` has been run, you can change the
+   PayPal email/link and M-Pesa details any time in `admin.html` → Payment
+   settings without editing code.
 6. **Custom domain (optional):** add the domain in GitHub Pages, commit a
    `CNAME` file, set the `SITE_BASE_URL` repository variable to
    `https://yourdomain`, change `<base href="/KELVINN/">` in `404.html` to

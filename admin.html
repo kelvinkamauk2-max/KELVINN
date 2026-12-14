@@ -46,6 +46,39 @@
   </div>
 </section>
 
+<section class="panel" id="payment-settings">
+  <div class="wrap">
+    <h2>Payment settings</h2>
+    <p class="sub">The PayPal email and M-Pesa details shown on the homepage, the Advertise page and payment links. Save here — the change goes live immediately without editing any file.</p>
+    <form id="pay-form" novalidate>
+      <label class="auth-field">PayPal email
+        <input type="email" name="paypal_email" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label class="auth-field">PayPal link override (optional)
+        <input type="url" name="paypal_link" placeholder="https://paypal.me/yourname">
+      </label>
+      <p class="muted" style="margin:-.4rem 0 .9rem">Leave the link empty and the secure donate link is built from the email automatically.</p>
+      <label class="auth-field">M-Pesa name
+        <input type="text" name="mpesa_name">
+      </label>
+      <label class="auth-field">M-Pesa phone
+        <input type="text" name="mpesa_phone">
+      </label>
+      <label class="auth-field">M-Pesa till (optional)
+        <input type="text" name="mpesa_till">
+      </label>
+      <label class="auth-field">M-Pesa paybill (optional)
+        <input type="text" name="mpesa_paybill">
+      </label>
+      <label class="auth-field">M-Pesa account number (optional)
+        <input type="text" name="mpesa_account">
+      </label>
+      <button class="btn" type="submit" id="pay-save">Save payment settings</button>
+      <p id="pay-status" class="status" role="status"></p>
+    </form>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <h2>Reminders</h2>
@@ -68,11 +101,13 @@
 <script src="gate.js" data-role="admin"></script>
 <script src="rms.js"></script>
 <script src="settings.js"></script>
+<script src="site-settings.js"></script>
 <script>
 (function () {
   var sb = RMS.init();
   var box = document.getElementById("orders");
   if (!sb) { box.textContent = "Supabase is not configured."; return; }
+  var readySettings = (window.IronSettings && IronSettings.ready) || Promise.resolve();
 
   function usd(c) { return "USD " + (Number(c || 0) / 100).toFixed(0); }
   function payLink(o) {
@@ -149,6 +184,7 @@
   }
 
   async function load() {
+    await readySettings;
     var r = await sb.from("ad_orders").select("*").order("created_at", { ascending: false }).limit(100);
     if (r.error) {
       box.textContent = /ad_orders|relation|schema/i.test(r.error.message || "")
@@ -162,10 +198,81 @@
     rows.forEach(function (o) { box.appendChild(card(o)); });
   }
 
+  var payForm = document.getElementById("pay-form");
+  var payStatus = document.getElementById("pay-status");
+  function payVal(name) {
+    var f = payForm && payForm.elements[name];
+    return f ? String(f.value || "").trim() : "";
+  }
+  function fillPayForm(row) {
+    if (!payForm) return;
+    ["paypal_email", "paypal_link", "mpesa_name", "mpesa_phone", "mpesa_till", "mpesa_paybill", "mpesa_account"].forEach(function (name) {
+      var f = payForm.elements[name];
+      if (f) f.value = (row && row[name]) || "";
+    });
+  }
+  async function loadPayments() {
+    if (!payForm) return;
+    var r = await sb.from("site_settings")
+      .select("paypal_email,paypal_link,mpesa_name,mpesa_phone,mpesa_till,mpesa_paybill,mpesa_account")
+      .eq("id", 1)
+      .maybeSingle();
+    if (r.error) {
+      var m = (window.DONATE && DONATE.mpesa) || {};
+      fillPayForm({ mpesa_name: m.name, mpesa_phone: m.phone, mpesa_till: m.till, mpesa_paybill: m.paybill, mpesa_account: m.account });
+      payStatus.textContent = /site_settings|relation|schema/i.test(r.error.message || "")
+        ? "Run supabase/migration-19-site-settings.sql in the SQL Editor to switch saving on."
+        : "Could not load saved settings: " + r.error.message;
+      return;
+    }
+    if (r.data) fillPayForm(r.data);
+  }
+  if (payForm) {
+    payForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var email = payVal("paypal_email");
+      var link = payVal("paypal_link");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        payStatus.textContent = "Enter a valid PayPal email address.";
+        return;
+      }
+      if (link && !/^https?:\/\//i.test(link)) {
+        payStatus.textContent = "The PayPal link must start with https://";
+        return;
+      }
+      var save = document.getElementById("pay-save");
+      save.disabled = true;
+      payStatus.textContent = "Saving…";
+      var payload = {
+        id: 1,
+        paypal_email: email,
+        paypal_link: link,
+        mpesa_name: payVal("mpesa_name"),
+        mpesa_phone: payVal("mpesa_phone"),
+        mpesa_till: payVal("mpesa_till"),
+        mpesa_paybill: payVal("mpesa_paybill"),
+        mpesa_account: payVal("mpesa_account"),
+        updated_at: new Date().toISOString()
+      };
+      var r = await sb.from("site_settings").upsert(payload, { onConflict: "id" });
+      save.disabled = false;
+      if (r.error) {
+        payStatus.textContent = /site_settings|relation|schema/i.test(r.error.message || "")
+          ? "Run supabase/migration-19-site-settings.sql in the SQL Editor to switch saving on."
+          : "Could not save: " + r.error.message;
+        return;
+      }
+      if (window.IronSettings && IronSettings.apply) IronSettings.apply(payload);
+      payStatus.textContent = "Saved. The homepage, Advertise page and payment links now use these details.";
+      load();
+    });
+  }
+
   RMS.session().then(function (s) {
     if (!s) { box.textContent = "Sign in as admin to load orders."; return; }
     load();
   });
+  loadPayments();
 })();
 </script>
 </body>
