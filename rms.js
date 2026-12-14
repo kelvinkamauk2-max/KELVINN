@@ -9,6 +9,7 @@
   }
 
   async function session() {
+    if (!client) init();
     if (!client) return null;
     var r = await client.auth.getSession();
     return (r.data && r.data.session) || null;
