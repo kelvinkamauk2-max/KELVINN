@@ -29,7 +29,7 @@ def main():
         """Does the key authenticate at all? /models ignores quota, so a 200
         here with a 429 on chat means billing, not a broken secret."""
         try:
-            req = urllib.request.Request(base + "/models?limit=1",
+            req = urllib.request.Request(base + "/models",
                                          headers={"Authorization": "Bearer " + key})
             with urllib.request.urlopen(req, timeout=20) as r:
                 return r.status, ""

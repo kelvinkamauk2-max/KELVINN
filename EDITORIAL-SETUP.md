@@ -536,9 +536,11 @@ in the same run, and flows into the digest and social distribution.
    variables → Actions** set:
    - `OPENAI_API_KEY` → the new Gemini key (replaces the old OpenAI key)
    - `OPENAI_BASE_URL` → `https://generativelanguage.googleapis.com/v1beta/openai/`
-   - `OPENAI_MODEL` → `gemini-2.5-flash`
+   - `OPENAI_MODEL` → `gemini-flash-latest`
 
-   Paste keys only into that GitHub secrets page, never into a file or chat.
+   `gemini-flash-latest` follows Google's current stable Flash model, so it
+   keeps working when older model names are retired. Paste keys only into that
+   GitHub secrets page, never into a file or chat.
    Other free OpenAI-compatible providers work the same way by changing those
    three secrets: **Groq** (`https://api.groq.com/openai/v1`, key from
    console.groq.com/keys, model `llama-3.3-70b-versatile`) or **OpenRouter**
