@@ -30,6 +30,12 @@ jobs:
           done
 
           today=$(date -u +%F)
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base/newsletter/$today.html")
+          echo "$code  newsletter/$today.html"
+          if [ "$code" != "200" ]; then
+            echo "::error title=No digest for today::The $today newsletter page is missing. Check the 'Build the daily newsletter' step."
+            fail=1
+          fi
           updated=$(curl -s --max-time 20 "$base/news.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated','')[:10])")
           echo "news.json last updated: ${updated:-unknown} (today is $today)"
           if [ "$updated" != "$today" ]; then
