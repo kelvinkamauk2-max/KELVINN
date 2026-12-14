@@ -155,8 +155,8 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
         '<p style="margin:30px 0 0;padding-top:14px;border-top:1px solid #e3e3e3;color:#888;font-size:12px">'
         "IronTeal · Independent journalism · "
         '<a href="' + BASE_URL + '/members.html" style="color:#0F766E">Get a free account</a> · '
-        '<a href="' + BASE_URL + '/reader.html" style="color:#0F766E">Choose your beats</a> · '
-        '<a href="' + BASE_URL + '/join.html" style="color:#0F766E">Write for us</a> · '
+        '<a href="' + BASE_URL + '/published.html" style="color:#0F766E">Published stories</a> · '
+        '<a href="' + BASE_URL + '/write.html" style="color:#0F766E">Write for us</a> · '
         '<a href="' + BASE_URL + '/advertise.html" style="color:#0F766E">Advertise</a><br>'
         'You subscribed to the IronTeal daily digest. '
         '<a href="' + esc(unsubscribe_url) + '" style="color:#0F766E">Unsubscribe</a>.</p>'
@@ -184,7 +184,7 @@ def digest_text(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
         lines.append("TODAY'S HEADLINES")
         for i in picked[:10]:
             lines += [str(i.get("headline")) + " (" + str(i.get("outlet")) + ")", str(i.get("link")), ""]
-    lines += ["—", "Choose your beats: " + BASE_URL + "/reader.html",
+    lines += ["—", "Published stories: " + BASE_URL + "/published.html",
               "Unsubscribe: " + unsubscribe_url]
     return "\n".join(lines)
 
@@ -255,7 +255,7 @@ def main():
     picked = nl.pick_headlines(news) if isinstance(news, list) else []
     raw_stories = nl.fetch_published(url, anon)
     stories = [{
-        "url": f"{BASE_URL}/story.html?id={s['id']}",
+        "url": f"{BASE_URL}/stories/{s['id']}.html",
         "title": s.get("title"),
         "author_name": s.get("author_name"),
         "category": s.get("category"),

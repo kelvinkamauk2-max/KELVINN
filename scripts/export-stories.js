@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Rebuild stories/*.html, contributors/*.html and sitemap.xml from the
-// published stories in Supabase. Runs in the daily GitHub Action (and by hand:
-// `node scripts/export-stories.js`). Uses only the public anon key.
+// Rebuild stories/*.html, contributors/*.html, sitemap.xml and feed.xml from
+// the published stories in Supabase. Runs in the daily GitHub Action (and by
+// hand: `node scripts/export-stories.js`). Uses only the public anon key.
 
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SITE = "https://kelvinkamauk2-max.github.io/KELVINN";
+const SITE = (process.env.SITE_BASE_URL || "https://kelvinkamauk2-max.github.io/KELVINN").replace(/\/+$/, "");
 const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
 
@@ -27,17 +27,17 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+function absMedia(u) {
+  if (!u) return "";
+  if (/^https?:\/\//i.test(u)) return u;
+  return SITE + "/" + String(u).replace(/^\/+/, "");
+}
+
 function dateLabel(iso) {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
   return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
-}
-
-function dateOnly(iso, fallback) {
-  const d = iso ? new Date(iso) : null;
-  if (!d || isNaN(d.getTime())) return fallback;
-  return d.toISOString().slice(0, 10);
 }
 
 function sponsorLabel(s) {
@@ -57,6 +57,21 @@ function updatesHtml(ups) {
     }).join("") + "</div>\n";
 }
 
+function bodyHtml(text) {
+  const parts = String(text || "").trim().split(/\n{2,}/).filter(function (p) { return p.trim(); });
+  if (!parts.length) return "";
+  return parts.map(function (p) {
+    const clean = p.trim();
+    if (clean.indexOf("## ") === 0) return "<h2>" + esc(clean.slice(3)) + "</h2>";
+    return "<p>" + esc(clean).replace(/\n/g, "<br>") + "</p>";
+  }).join("\n");
+}
+
+function readMinutes(text) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
+
 function jsonLd(obj) {
   return '<script type="application/ld+json">' +
     JSON.stringify(obj).replace(/</g, "\\u003c") + "</script>";
@@ -64,7 +79,7 @@ function jsonLd(obj) {
 
 function head(o) {
   const image = o.image || (SITE + "/og/newsroom-card.png");
-  return '<!DOCTYPE html>\n<html lang="en" class="it-pending">\n<head>\n' +
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n' +
     '<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
     '<meta name="theme-color" content="#071A18">\n' +
@@ -79,27 +94,99 @@ function head(o) {
     '<meta property="og:description" content="' + esc(o.description) + '">\n' +
     '<meta property="og:image" content="' + esc(image) + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
+    '<meta name="twitter:title" content="' + esc(o.title) + '">\n' +
+    '<meta name="twitter:description" content="' + esc(o.description) + '">\n' +
+    '<meta name="twitter:image" content="' + esc(image) + '">\n' +
     '<link rel="icon" href="../logo.svg" type="image/svg+xml">\n' +
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">\n' +
     '<link rel="stylesheet" href="../style.css">\n' +
-    '<script src="../supabase-config.js"></script>\n' +
-    '<script src="../gate.js"></script>\n' +
+    '<script src="../theme.js"></script>\n' +
     (o.ld ? jsonLd(o.ld) : "") +
     "\n</head>\n<body>\n";
 }
 
 const BAR =
-  '<div class="wrap"><div class="bar">' +
-  '<span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal · Newsroom</span>' +
-  '<nav aria-label="Newsroom"><a href="../newsroom.html">← Newsroom</a>' +
-  '<a href="../published.html">Published</a><a href="../write.html">Write for us</a></nav>' +
-  "</div></div>\n";
+  '<header><div class="wrap"><div class="bar">' +
+  '<span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal</span>' +
+  '<nav aria-label="Site"><a href="../index.html">Home</a><a href="../newsroom.html">Newsroom</a>' +
+  '<a href="../published.html">Published</a><a href="../write.html">Write for us</a>' +
+  '<a href="../advertise.html">Advertise</a></nav>' +
+  "</div></div></header>\n";
 
 const FOOTER =
-  '<footer class="site-footer"><div class="wrap">© 2026 IronTeal · ' +
-  '<a href="../published.html">Published</a> · <a href="../masthead.html">Masthead</a> · <a href="../policies.html">Policies</a></div></footer>\n';
+  '<footer class="site-footer"><div class="wrap foot">' +
+  '<div><strong>IronTeal</strong><p>Independent journalism and media services, worldwide. © 2026 IronTeal.</p></div>' +
+  '<div><strong>Read</strong><p><a href="../index.html">Home</a> · <a href="../published.html">Published stories</a> · ' +
+  '<a href="../newsroom.html">Newsroom</a> · <a href="../newsletter.html">Newsletter</a></p></div>' +
+  '<div><strong>Work with us</strong><p><a href="../write.html">Write for us</a> · <a href="../advertise.html">Advertise</a> · ' +
+  '<a href="../work.html">Portfolio</a></p></div>' +
+  '<div><strong>About</strong><p><a href="../masthead.html">Masthead</a> · <a href="../policies.html">Policies</a> · ' +
+  '<a href="../help.html">Help</a></p></div>' +
+  "</div></footer>\n";
+
+const SCRIPTS =
+  '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n' +
+  '<script src="../supabase-config.js"></script>\n' +
+  '<script src="../ads.js" defer></script>\n' +
+  '<script src="../subscribe.js" defer></script>\n' +
+  '<script src="../consent.js" defer></script>\n' +
+  '<script src="../analytics.js" defer></script>\n';
+
+const COPY_SCRIPT =
+  '<script>\n(function(){var b=document.getElementById("copy-link");if(!b)return;' +
+  'b.addEventListener("click",function(){var t=location.href;function done(){b.textContent="Link copied";' +
+  'setTimeout(function(){b.textContent="Copy link";},2000);}function fb(){var x=document.createElement("textarea");' +
+  'x.value=t;x.style.position="absolute";x.style.left="-9999px";document.body.appendChild(x);x.select();' +
+  'try{document.execCommand("copy");done();}catch(e){window.prompt("Copy this link:",t);}x.remove();}' +
+  'if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb);}else{fb();}});})();\n</script>\n';
+
+function loadCovers() {
+  try {
+    const c = JSON.parse(fs.readFileSync(path.join(ROOT, "covers.json"), "utf8"));
+    return Object.keys(c).map(function (k) { return c[k]; });
+  } catch (e) {
+    return [];
+  }
+}
+
+function coverCredit(coverUrl, covers) {
+  if (!coverUrl) return "";
+  const hit = covers.find(function (c) {
+    if (!c || !c.url) return false;
+    if (c.url === coverUrl) return true;
+    const base = c.url.split("?")[0].split("/").pop();
+    if (base && coverUrl.split("?")[0].endsWith(base)) return true;
+    if (c.file && coverUrl.endsWith(c.file.replace(/^covers\//, ""))) return true;
+    return false;
+  });
+  if (!hit) return "";
+  const who = hit.creator || hit.provider || "";
+  const lic = hit.license || "";
+  if (!who && !lic) return "";
+  const via = hit.provider && hit.provider !== who ? " via " + hit.provider : "";
+  return '<p class="credit">Photo: ' + esc(who) + (lic ? " / " + esc(lic) : "") + esc(via) + "</p>\n";
+}
+
+function storyCard(s) {
+  const thumbRel = "../thumbs/" + s.id + ".png";
+  const hasThumb = fs.existsSync(path.join(ROOT, "thumbs", s.id + ".png"));
+  const cover = s.cover_url ? absMedia(s.cover_url) : "";
+  const src = cover || (hasThumb ? thumbRel : "");
+  let img = "";
+  if (src) {
+    let onerr = "";
+    if (cover && hasThumb) onerr = ' onerror="if(this.getAttribute(\'src\')!==\'' + thumbRel + '\'){this.src=\'' + thumbRel + '\'}else{this.remove()}"';
+    else if (cover) onerr = ' onerror="this.remove()"';
+    img = '<img class="thumb" loading="lazy" src="' + esc(src) + '" alt=""' + onerr + ">";
+  }
+  return '<div class="storycard">' + img + sponsorLabel(s) +
+    '<p class="kicker">' + esc(s.category) + "</p>" +
+    '<h3><a href="../stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
+    (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
+    '<p class="muted">' + dateLabel(s.published_at) + "</p></div>";
+}
 
 async function api(base, key, pathAndQuery, transform) {
   const headers = { apikey: key, Authorization: "Bearer " + key };
@@ -111,20 +198,33 @@ async function api(base, key, pathAndQuery, transform) {
   return r.json();
 }
 
+async function fetchStories(url, key) {
+  const briefCols = "id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name";
+  try {
+    const rows = await api(url, key,
+      "stories?select=id,title,dek,body,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
+      "&status=eq.published&order=published_at.desc");
+    if (rows.length) {
+      console.log("Source: stories (with full text)");
+      return rows;
+    }
+  } catch (err) {}
+  try {
+    const rows = await api(url, key,
+      "published_briefs?select=" + briefCols + "&order=published_at.desc",
+      function (q) { return q.replace(",sponsored,sponsor_name", ""); });
+    console.log("Source: published_briefs (no full text until migration 18 runs)");
+    return rows;
+  } catch (err) {}
+  return api(url, key,
+    "stories?select=id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
+    "&status=eq.published&order=published_at.desc",
+    function (q) { return q.replace(",sponsored,sponsor_name", ""); });
+}
+
 async function main() {
   const { url, key } = readConfig();
-  let stories;
-  try {
-    stories = await api(url, key,
-      "published_briefs?select=id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
-      "&order=published_at.desc");
-  } catch (err) {
-    // Before migration 11 runs the view does not exist; never fetch body text.
-    stories = await api(url, key,
-      "stories?select=id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
-      "&status=eq.published&order=published_at.desc",
-      function (q) { return q.replace(",sponsored,sponsor_name", ""); });
-  }
+  const stories = await fetchStories(url, key);
   let profiles = [];
   try {
     profiles = await api(url, key, "public_contributors?select=id,full_name,role,beat,about");
@@ -143,6 +243,13 @@ async function main() {
   });
   const people = {};
   profiles.forEach(function (p) { people[p.id] = p; });
+  const covers = loadCovers();
+
+  const contributors = profiles.filter(function (p) {
+    return ["journalist", "editor", "admin"].indexOf(p.role) >= 0 &&
+      stories.some(function (s) { return s.author_id === p.id; });
+  });
+  const contribIds = new Set(contributors.map(function (p) { return p.id; }));
 
   const storiesDir = path.join(ROOT, "stories");
   const contributorsDir = path.join(ROOT, "contributors");
@@ -159,10 +266,19 @@ async function main() {
     const canonical = SITE + "/stories/" + file;
     const person = people[s.author_id];
     const authorName = s.author_name || (person && person.full_name) || "IronTeal";
+    const authorHref = contribIds.has(s.author_id)
+      ? "../contributors/" + s.author_id + ".html"
+      : "../contributor.html?id=" + encodeURIComponent(s.author_id || "");
     const description = s.dek || s.title;
-    const thumb = path.join(ROOT, "thumbs", s.id + ".png");
-    const thumbUrl = fs.existsSync(thumb) ? SITE + "/thumbs/" + s.id + ".png" : "";
+    const thumbRel = "../thumbs/" + s.id + ".png";
+    const hasThumb = fs.existsSync(path.join(ROOT, "thumbs", s.id + ".png"));
+    const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
+    const heroSrc = coverSrc || (hasThumb ? thumbRel : "");
+    const thumbAbs = hasThumb ? SITE + "/thumbs/" + s.id + ".png" : "";
+    const shareImage = coverSrc || thumbAbs || (SITE + "/og/newsroom-card.png");
     const ups = updatesBy[s.id] || [];
+    const fullHtml = bodyHtml(s.body);
+
     const ld = {
       "@context": "https://schema.org",
       "@graph": [
@@ -170,13 +286,15 @@ async function main() {
           "@type": "NewsArticle",
           headline: s.title,
           description: description,
-          image: [(s.cover_url || thumbUrl)].filter(Boolean),
+          image: [shareImage].filter(Boolean),
           datePublished: s.published_at || undefined,
           dateModified: (ups.length ? ups[ups.length - 1].created_at : s.published_at) || undefined,
           articleSection: s.category,
           inLanguage: "en",
           author: { "@type": "Person", name: authorName,
-            url: SITE + "/contributors/" + s.author_id + ".html" },
+            url: contribIds.has(s.author_id)
+              ? SITE + "/contributors/" + s.author_id + ".html"
+              : SITE + "/contributor.html?id=" + encodeURIComponent(s.author_id || "") },
           publisher: { "@type": "Organization", name: "IronTeal",
             url: SITE + "/newsroom.html",
             logo: { "@type": "ImageObject", url: SITE + "/og/logo-512.png", width: 512, height: 512 } },
@@ -192,29 +310,88 @@ async function main() {
         }
       ]
     };
+
+    const shareText = encodeURIComponent(s.title + " — IronTeal");
+    const shareUrl = encodeURIComponent(canonical);
+    const shareRow =
+      '<p class="share-row"><strong>Share:</strong> ' +
+      '<a href="https://twitter.com/intent/tweet?text=' + shareText + "&url=" + shareUrl + '" target="_blank" rel="noopener">X</a> · ' +
+      '<a href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '" target="_blank" rel="noopener">Facebook</a> · ' +
+      '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '" target="_blank" rel="noopener">LinkedIn</a> · ' +
+      '<a href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '" target="_blank" rel="noopener">Telegram</a> · ' +
+      '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
+      '<button type="button" class="copy-link" id="copy-link">Copy link</button></p>\n';
+
+    let heroHtml = "";
+    if (heroSrc) {
+      let onerr = "";
+      if (coverSrc && hasThumb) onerr = ' onerror="if(this.getAttribute(\'src\')!==\'' + thumbRel + '\'){this.src=\'' + thumbRel + '\'}else{this.remove()}"';
+      else if (coverSrc) onerr = ' onerror="this.remove()"';
+      heroHtml = '<img class="hero" src="' + esc(heroSrc) + '" alt="' + esc(s.title) + '"' + onerr + ">\n";
+    }
+
+    const creditHtml = coverCredit(s.cover_url, covers);
+
+    let authorCardHtml = "";
+    if (person || s.author_name) {
+      const initials = authorName.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("") || "IT";
+      const roles = { journalist: "Journalist", editor: "Editorial board", admin: "Editorial board" };
+      const roleLine = (person ? [roles[person.role] || "Contributor", person.beat ? person.beat + " beat" : "", "IronTeal"] : ["Contributor", "IronTeal"])
+        .filter(Boolean).join(" · ");
+      const mine = stories.filter(function (x) { return x.author_id === s.author_id && x.id !== s.id; }).slice(0, 3);
+      authorCardHtml = '<aside class="author-card">' +
+        '<div class="avatar" aria-hidden="true">' + esc(initials) + "</div>" +
+        '<div><p class="kicker">About the author</p>' +
+        '<h3><a href="' + authorHref + '">' + esc(authorName) + "</a></h3>" +
+        '<p class="muted">' + esc(roleLine) + "</p>" +
+        (person && person.about ? "<p>" + esc(person.about) + "</p>" : "") +
+        (mine.length ? '<p class="muted">More by ' + esc(authorName) + ": " + mine.map(function (x) {
+          return '<a href="../stories/' + x.id + '.html">' + esc(x.title) + "</a>";
+        }).join(" · ") + "</p>" : "") +
+        "</div></aside>\n";
+    }
+
+    const bodyBlock = fullHtml
+      ? '<div class="storybody">\n' + fullHtml + "\n</div>\n"
+      : '<div class="storybody"><p class="muted">This story is available on its ' +
+        '<a href="../story.html?id=' + encodeURIComponent(s.id) + '">live page</a>. ' +
+        'The full text will be archived here shortly.</p></div>\n';
+
     const page =
       head({
         title: s.title,
         description: description,
         canonical: canonical,
-        image: s.cover_url || thumbUrl || "",
+        image: shareImage,
         ogType: "article",
         ld: ld
       }) +
       BAR +
-      '<main><article class="wrap article">\n' +
-      (s.cover_url ? '<img class="hero" src="' + esc(s.cover_url) + '" alt="">\n' : "") +
+      "<main>\n<article class=\"wrap article\">\n" +
+      heroHtml +
+      creditHtml +
       sponsorLabel(s) +
       '<p class="kicker">' + esc(s.category) + "</p>\n" +
       "<h1>" + esc(s.title) + "</h1>\n" +
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>\n" : "") +
-      '<p class="byline">By <a href="../contributor.html?id=' + s.author_id + '">' + esc(authorName) +
-      "</a> · " + dateLabel(s.published_at) + "</p>\n" +
-      '<div class="paywall"><p>IronTeal is free — create an account to read this story.</p>' +
-      '<p><a class="btn" href="../story.html?id=' + encodeURIComponent(s.id) + '">Read the full story</a></p></div>\n' +
+      '<p class="byline">By <a href="' + authorHref + '">' + esc(authorName) + "</a> · " +
+      dateLabel(s.published_at) + ' · <span class="read-time">' + readMinutes(s.body) + " min read</span></p>\n" +
+      shareRow +
+      bodyBlock +
       updatesHtml(ups) +
+      '<div class="ad-slot" data-ad-slot></div>\n' +
+      authorCardHtml +
       '<p class="muted" style="margin-top:2rem"><a href="../published.html">← More published stories</a></p>\n' +
-      "</article></main>\n" + FOOTER + "</body>\n</html>\n";
+      "</article>\n" +
+      "<section class=\"wrap\" style=\"max-width:46rem;margin-top:2rem\">\n" +
+      "<h2>Get the daily brief by email</h2>\n" +
+      "<p class=\"sub\">The IronTeal Daily, one email each morning with the day's headlines and new newsroom reporting. Free.</p>\n" +
+      '<form class="searchbar" data-subscribe data-source="story" novalidate>' +
+      '<input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">' +
+      '<button class="btn" type="submit">Subscribe</button></form>' +
+      '<p class="status" data-sub-status role="status"></p>\n' +
+      "</section>\n" +
+      "</main>\n" + FOOTER + SCRIPTS + COPY_SCRIPT + "</body>\n</html>\n";
     fs.writeFileSync(path.join(storiesDir, file), page);
   }
 
@@ -222,15 +399,11 @@ async function main() {
     if (f.endsWith(".html") && !keep.has(f)) fs.unlinkSync(path.join(storiesDir, f));
   }
 
-  const contributors = profiles.filter(function (p) {
-    return ["journalist", "editor", "admin"].indexOf(p.role) >= 0;
-  });
   const contribKeep = new Set();
   const contribRows = [];
 
   for (const p of contributors) {
     const mine = stories.filter(function (s) { return s.author_id === p.id; });
-    if (!mine.length) continue;
     const file = p.id + ".html";
     contribKeep.add(file);
     contribRows.push(p);
@@ -257,7 +430,7 @@ async function main() {
         }
       }) +
       BAR +
-      '<main><section><div class="wrap">\n' +
+      "<main><section><div class=\"wrap\">\n" +
       '<div class="profile-head">' +
       '<div class="avatar" aria-hidden="true">' + esc(initials || "IT") + "</div>" +
       "<div><h1>" + esc(name) + '</h1><p class="muted">' + esc(roleLine) + "</p>" +
@@ -266,18 +439,11 @@ async function main() {
       "</div></div>\n" +
       "<h2>Their reporting</h2>\n" +
       '<div class="grid3">' +
-      mine.map(function (s) {
-        return '<div class="storycard">' +
-          (s.cover_url ? '<img class="thumb" src="' + esc(s.cover_url) + '" alt="">' : "") +
-          sponsorLabel(s) +
-          '<p class="kicker">' + esc(s.category) + "</p>" +
-          '<h3><a href="../stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
-          (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
-          '<p class="muted">' + dateLabel(s.published_at) + "</p></div>";
-      }).join("") +
+      mine.map(storyCard).join("") +
       "</div>\n" +
+      '<div class="ad-slot" data-ad-slot></div>\n' +
       '<p class="btns" style="margin-top:2rem"><a class="btn" href="../write.html">Write for IronTeal</a></p>\n' +
-      "</div></section></main>\n" + FOOTER + "</body>\n</html>\n";
+      "</div></section></main>\n" + FOOTER + SCRIPTS + "</body>\n</html>\n";
     fs.writeFileSync(path.join(contributorsDir, file), page);
   }
 
@@ -286,13 +452,23 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ["home.html", "published.html", "newsletter.html", "policies.html",
-    "help.html", "advertise.html", "masthead.html"];
+  const staticPages = [
+    { p: "", priority: "1.0" },
+    { p: "newsroom.html", priority: "0.9" },
+    { p: "published.html", priority: "0.9" },
+    { p: "work.html", priority: "0.7" },
+    { p: "advertise.html", priority: "0.7" },
+    { p: "write.html", priority: "0.6" },
+    { p: "newsletter.html", priority: "0.6" },
+    { p: "join.html", priority: "0.5" },
+    { p: "help.html", priority: "0.4" },
+    { p: "masthead.html", priority: "0.4" },
+    { p: "policies.html", priority: "0.3" }
+  ];
 
   const urls = [];
-  staticPages.forEach(function (p) {
-    urls.push({ loc: SITE + "/" + p, lastmod: today,
-      priority: p === "home.html" ? "1.0" : /^(published|masthead)/.test(p) ? "0.3" : "0.4" });
+  staticPages.forEach(function (sp) {
+    urls.push({ loc: SITE + "/" + sp.p, lastmod: today, priority: sp.priority });
   });
   storyRows.forEach(function (s) {
     urls.push({

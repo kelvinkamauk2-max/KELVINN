@@ -489,6 +489,12 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 
 /* ---------- Advertising ---------- */
 .ad-slot{display:flex;align-items:center;justify-content:center;min-height:92px;margin:1.6rem 0;border:1px dashed var(--rule);border-radius:.6rem;background:var(--panel);color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.ad-slot.ad-filled{display:block;min-height:0;padding:1rem 1.2rem;text-align:left;text-transform:none;letter-spacing:0;font-size:1rem;color:var(--ink);border-style:solid;border-left:4px solid var(--accent);background:var(--bg)}
+.ad-filled .ad-label{margin:0 0 .35rem;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
+.ad-filled .ad-text{margin:0 0 .45rem;color:var(--muted);max-width:48rem}
+.ad-filled .ad-link{margin:0;font-weight:800}
+.ad-filled .ad-link a{color:var(--accent-text);text-decoration:none}
+.ad-filled .ad-link a:hover{text-decoration:underline}
 .sponsor-label{display:inline-block;margin:0 0 .4rem;padding:.15rem .5rem;border:1px solid var(--rule);border-radius:.3rem;color:var(--muted);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
 .fee-due{display:inline-block;padding:.15rem .5rem;border:1px solid #B45309;border-radius:.3rem;color:#B45309;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;vertical-align:.15em}
 .fee-ok{display:inline-block;padding:.15rem .5rem;border:1px solid var(--accent);border-radius:.3rem;color:var(--accent-text);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;vertical-align:.15em}

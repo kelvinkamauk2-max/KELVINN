@@ -249,7 +249,7 @@ def main():
             "category": s.get("category") or "News",
             "sponsored": bool(s.get("sponsored")),
             "sponsor_name": (s.get("sponsor_name") or "").strip(),
-            "url": f"{BASE_URL}/story.html?id={s.get('id')}",
+            "url": f"{BASE_URL}/stories/{s.get('id')}.html",
         }
         for s in published
     ]

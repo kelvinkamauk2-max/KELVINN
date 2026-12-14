@@ -25,7 +25,7 @@
   function deny() {
     // Signed-out visitors land on the public front page; the login it offers
     // carries ?next so they come back to the page they asked for.
-    go("home.html?next=" + next());
+    go("index.html?next=" + next());
   }
   function show() {
     try { sessionStorage.removeItem("ironteal-mfa-hop"); } catch (e) {}
@@ -116,24 +116,17 @@
       );
     }
     if (!isAdmin) {
-      removeAll('a[href$="newsroom.html"],a[href$="published.html"]');
       removeAll('a[href$="portfolio.html"]');
     }
 
-    // Only readers are sent to "For you" instead of the portfolio.
+    // Signed-in readers get a direct "For you" link; writers get their public portfolio.
     if (isReader) {
-      var home = document.querySelectorAll('a[href="index.html"],a[href$="/index.html"]');
-      for (var h = 0; h < home.length; h++) {
-        var a = home[h];
-        if (/portfolio/i.test(a.textContent)) a.textContent = "For you";
-        a.href = BASE + READER_HOME;
-      }
       var navs = navRoots();
       for (var n = 0; n < navs.length; n++) addNavLink(navs[n], READER_HOME, "For you", true);
     } else if (role === "journalist" || role === "editor" || role === "applicant") {
       if (!/\/$/.test(location.pathname) && !/index\.html$/.test(location.pathname)) {
         var pnavs = navRoots();
-        for (var pn = 0; pn < pnavs.length; pn++) addNavLink(pnavs[pn], "index.html", "Portfolio");
+        for (var pn = 0; pn < pnavs.length; pn++) addNavLink(pnavs[pn], "work.html", "Portfolio");
       }
     }
 

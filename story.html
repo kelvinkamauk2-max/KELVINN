@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="it-pending">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom</span>
-    <nav aria-label="Story"><a href="newsroom.html">← Newsroom</a><a href="search.html">Search</a><a href="desk.html">Desk</a></nav>
+    <nav aria-label="Story"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="published.html">Published</a><a href="search.html">Search</a><a href="write.html">Write for us</a></nav>
   </div>
 </div>
 
@@ -25,6 +25,7 @@
 <article class="wrap article" id="story">
   <p id="story-status" class="status" role="status">Loading the story…</p>
 </article>
+<div class="wrap" style="max-width:46rem"><div class="ad-slot" data-ad-slot></div></div>
 <section class="wrap" style="max-width:44rem;margin:2.2rem auto 0">
   <h2>Get the daily brief by email</h2>
   <p class="sub">The IronTeal Daily, one email each morning with the day's headlines and new newsroom reporting. Free.</p>
@@ -36,12 +37,12 @@
 </section>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="masthead.html">Masthead</a> · <a href="policies.html">Policies</a></div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="index.html">Home</a> · <a href="published.html">Published</a> · <a href="masthead.html">Masthead</a> · <a href="policies.html">Policies</a></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="gate.js"></script>
 <script src="rms.js"></script>
+<script src="ads.js"></script>
 <script>
 (function () {
   var host = document.getElementById("story");
@@ -159,7 +160,7 @@
     card.appendChild(kicker);
     var h = document.createElement("h3");
     var a = document.createElement("a");
-    a.href = "story.html?id=" + encodeURIComponent(x.id);
+    a.href = "stories/" + encodeURIComponent(x.id) + ".html";
     a.textContent = x.title || "Untitled";
     h.appendChild(a);
     card.appendChild(h);
@@ -218,7 +219,7 @@
       mine.forEach(function (x, i) {
         if (i) more.appendChild(document.createTextNode(" · "));
         var l = document.createElement("a");
-        l.href = "story.html?id=" + encodeURIComponent(x.id);
+        l.href = "stories/" + encodeURIComponent(x.id) + ".html";
         l.textContent = x.title;
         more.appendChild(l);
       });
@@ -324,11 +325,22 @@
 
   (async function () {
     var r = await sb.from("stories").select("*").eq("id", id).maybeSingle();
-    if (r.error || !r.data || r.data.status !== "published") {
+    var s = (!r.error && r.data && r.data.status === "published") ? r.data : null;
+    var briefOnly = false;
+    if (!s) {
+      var rb = await sb.from("published_briefs")
+        .select("id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name")
+        .eq("id", id).maybeSingle();
+      if (!rb.error && rb.data) {
+        s = rb.data;
+        s.body = "";
+        briefOnly = true;
+      }
+    }
+    if (!s) {
       statusEl.textContent = "This story is not published, or it no longer exists.";
       return;
     }
-    var s = r.data;
     document.title = s.title + " | IronTeal";
     var updates = [];
     var u = await sb.from("story_updates").select("kind,note,created_at").eq("story_id", id).order("created_at", { ascending: true });
@@ -422,7 +434,9 @@
         '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
         '<button type="button" class="copy-link" id="copy-link">Copy link</button> · ' +
         '<button type="button" class="copy-link" id="save-story" aria-pressed="false">Save for later</button></p>' +
-      '<div class="storybody">' + bodyHtml(s.body) + "</div>" +
+      '<div class="storybody">' + (briefOnly
+        ? '<p class="muted">The full text for this story is temporarily unavailable. <a href="published.html">Browse other stories</a>.</p>'
+        : bodyHtml(s.body)) + "</div>" +
       (updates.length
         ? '<div class="corrections"><h2>Corrections and updates</h2>' +
           updates.map(function (x) {
@@ -431,7 +445,7 @@
         : "") +
       '<div id="extras"></div>' +
       '<div id="sponsor-note"></div>' +
-      '<p class="muted" style="margin-top:2rem"><a href="reader.html">← More news for you</a></p>');
+      '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
     setupProgress();
     setupCopy();
     setupSave(id);
