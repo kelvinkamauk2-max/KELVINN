@@ -122,6 +122,23 @@ def admin_id(url, key):
     return res[0]["id"] if isinstance(res, list) and res else ""
 
 
+def manifest_cover(src):
+    """The cover photo already sourced for this draft, if there is one."""
+    site_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(src))))
+    try:
+        with open(os.path.join(site_dir, "covers.json"), encoding="utf-8") as f:
+            manifest = json.load(f)
+    except (OSError, ValueError):
+        return ""
+    key = os.path.splitext(os.path.basename(src))[0]
+    entry = manifest.get(key) if isinstance(manifest, dict) else None
+    file = (entry or {}).get("file", "")
+    if not file or not os.path.isfile(os.path.join(site_dir, file)):
+        return ""
+    base = os.environ.get("SITE_BASE_URL", "https://kelvinkamauk2-max.github.io/KELVINN")
+    return base.rstrip("/") + "/" + file
+
+
 def submit_file(url, key, author_id, src, category):
     """Insert one draft as a submitted story. Returns (ok, message)."""
     with open(src, encoding="utf-8") as f:
@@ -154,9 +171,12 @@ def submit_file(url, key, author_id, src, category):
         "fee_cents": 0,
         "fee_paid": True,
     }
+    cover = manifest_cover(src)
+    if cover:
+        payload["cover_url"] = cover
     st, res = request(url, key, "stories", "POST", payload)
-    if st >= 400 and re.search(r"fee_cents|fee_paid", str(res)):
-        for k in ("fee_cents", "fee_paid"):
+    if st >= 400 and re.search(r"fee_cents|fee_paid|cover_url", str(res)):
+        for k in ("fee_cents", "fee_paid", "cover_url"):
             payload.pop(k, None)
         st, res = request(url, key, "stories", "POST", payload)
     if st in (200, 201, 204):

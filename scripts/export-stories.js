@@ -305,6 +305,16 @@ async function main() {
     urls.push({ loc: SITE + "/contributors/" + p.id + ".html", lastmod: today, priority: "0.5" });
   });
 
+  // build-newsletter.py appends digest URLs after this script runs; keep them
+  // so a two-hourly refresh does not churn the sitemap back to story-only.
+  let existingSitemap = "";
+  try { existingSitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8"); } catch (e) {}
+  const seenLoc = new Set(urls.map(function (u) { return u.loc; }));
+  const newsletterUrls = [];
+  for (const m of existingSitemap.matchAll(/<url><loc>([^<]*\/newsletter\/[^<]*)<\/loc><\/url>/g)) {
+    if (!seenLoc.has(m[1])) { seenLoc.add(m[1]); newsletterUrls.push(m[1]); }
+  }
+
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(function (u) {
@@ -312,6 +322,7 @@ async function main() {
         (u.lastmod ? "<lastmod>" + u.lastmod + "</lastmod>" : "") +
         "<priority>" + u.priority + "</priority></url>";
     }).join("\n") +
+    newsletterUrls.map(function (loc) { return "\n  <url><loc>" + esc(loc) + "</loc></url>"; }).join("") +
     "\n</urlset>\n";
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
@@ -328,13 +339,17 @@ async function main() {
       "      <description>" + esc(s.dek || s.title) + "</description>\n" +
       "    </item>\n";
   };
+  const newest = storyRows.map(function (s) { return s.published_at; })
+    .filter(Boolean).sort().pop();
+  const buildDate = newest && !isNaN(new Date(newest))
+    ? new Date(newest).toUTCString() : "Thu, 01 Jan 2026 00:00:00 GMT";
   const feed = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<rss version="2.0"><channel>\n' +
     "  <title>IronTeal</title>\n" +
     "  <link>" + SITE + "/published.html</link>\n" +
     "  <description>Independent journalism from IronTeal.</description>\n" +
     "  <language>en</language>\n" +
-    "  <lastBuildDate>" + new Date().toUTCString() + "</lastBuildDate>\n" +
+    "  <lastBuildDate>" + buildDate + "</lastBuildDate>\n" +
     storyRows.map(rssItem).join("") +
     "</channel></rss>\n";
   fs.writeFileSync(path.join(ROOT, "feed.xml"), feed);

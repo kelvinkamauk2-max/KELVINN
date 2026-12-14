@@ -1,5 +1,9 @@
 name: Refresh published story pages
 
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
 # The daily run exports story pages once, at 03:30 UTC. This keeps the public
 # copies current: a story published from the Board gets its static page and
 # sitemap entry within two hours instead of waiting for the next daily run.

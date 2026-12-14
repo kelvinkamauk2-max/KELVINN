@@ -332,13 +332,28 @@ def story_query(title, category):
 def story_targets(url, anon):
     if not (url and anon):
         return []
+    rows = []
     try:
         rows = get_json(
             url + "/rest/v1/published_briefs?select=id,title,category,cover_url&order=published_at.desc&limit=40",
             {"apikey": anon, "Authorization": "Bearer " + anon})
     except Exception as exc:
         print("  published_briefs unavailable (%s); covering research drafts only." % exc)
-        return []
+    # Stories waiting in the queue get a cover too, so publishing from the
+    # board never leaves a story without a hero or share image.
+    service = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+    if service:
+        try:
+            queued = get_json(
+                url + "/rest/v1/stories?select=id,title,category,cover_url"
+                "&status=in.(submitted,approved)"
+                "&or=(cover_url.is.null,cover_url.eq.)&limit=20",
+                {"apikey": service, "Authorization": "Bearer " + service})
+            seen = {str(r.get("id")) for r in rows if isinstance(r, dict)}
+            rows += [r for r in queued
+                     if isinstance(r, dict) and str(r.get("id")) not in seen]
+        except Exception as exc:
+            print("  queued stories unavailable (%s)." % exc)
     return [("story-" + str(r["id"]), r.get("title") or "",
              story_query(r.get("title"), r.get("category")))
             for r in rows if isinstance(r, dict) and r.get("id") is not None]
