@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Submit a research draft to the newsroom board as a story for review.
+"""Submit a research draft to the newsroom as a story, queued or auto-published.
 
 daily_desk.py calls submit_file() once per beat; by hand:
     python submit_story.py --site-dir ..
-    python submit_story.py --site-dir .. --file articles/2026-12-12-x.md --category Health
+    python submit_story.py --site-dir .. --file articles/2026-12-12-x.md --category Health --publish
 
 It converts the Markdown draft to the newsroom's plain-paragraph body format
 (without inline [n] markers or the research source list, which stay in the
-draft file) and inserts a story with status "submitted". Nothing becomes public
-until the editor presses Publish in Board -> Queue.
+draft file) and inserts a story with status "submitted" (or "published" with
+--publish, which also stamps published_at so the exporter, newsletter and
+distribution pick it up in the same run).
 
 Credentials: SUPABASE_SERVICE_KEY (repository secret) and the project URL from
 supabase-config.js (or SUPABASE_URL). Without the key the script logs a note and
@@ -22,6 +23,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 
 from publish_site import newest_article, parse_article, read_author
 
@@ -139,8 +141,8 @@ def manifest_cover(src):
     return base.rstrip("/") + "/" + file
 
 
-def submit_file(url, key, author_id, src, category):
-    """Insert one draft as a submitted story. Returns (ok, message)."""
+def submit_file(url, key, author_id, src, category, publish=False):
+    """Insert one draft as a submitted or published story. Returns (ok, message)."""
     with open(src, encoding="utf-8") as f:
         title, dek, body_md = parse_article(f.read())
     if not title:
@@ -166,11 +168,13 @@ def submit_file(url, key, author_id, src, category):
         "category": category,
         "author_id": author_id,
         "author_name": read_author(),
-        "status": "submitted",
+        "status": "published" if publish else "submitted",
         "editor_note": NOTE,
         "fee_cents": 0,
         "fee_paid": True,
     }
+    if publish:
+        payload["published_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     cover = manifest_cover(src)
     if cover:
         payload["cover_url"] = cover
@@ -180,6 +184,8 @@ def submit_file(url, key, author_id, src, category):
             payload.pop(k, None)
         st, res = request(url, key, "stories", "POST", payload)
     if st in (200, 201, 204):
+        if publish:
+            return True, "Research desk: published '%s' [%s]." % (title, category)
         return True, "Research desk: submitted '%s' [%s] to the board queue for review." % (title, category)
     return False, "Research desk: submission of '%s' failed (%s): %s" % (title, st, str(res)[:300])
 
@@ -189,6 +195,8 @@ def main():
     ap.add_argument("--site-dir", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--category", default="Technology")
     ap.add_argument("--file", help="draft to submit (default: newest in articles/)")
+    ap.add_argument("--publish", action="store_true",
+                    help="publish the story immediately instead of queueing it for review")
     args = ap.parse_args()
     site_dir = os.path.abspath(args.site_dir)
 
@@ -209,7 +217,7 @@ def main():
         print("Research desk: no admin profile found, so there is no byline to attach. Make sure the admin account exists.")
         return 1
 
-    ok, msg = submit_file(url, key, author, src, args.category)
+    ok, msg = submit_file(url, key, author, src, args.category, publish=args.publish)
     print(msg)
     return 0 if ok else 1
 

@@ -496,38 +496,43 @@ useful half of a Flask `pyotp` setup, with no server. Readers are unaffected.
 5. No SQL migration or dashboard toggle is needed; the factors live in Supabase
    Auth. The per-project attempt limits are under **Authentication → Rate Limits**.
 
-## 17. Daily research articles (board queue)
+## 17. Daily research articles (auto-published)
 
-The daily job never publishes by itself. At **03:30 UTC (06:30 in Nairobi)**,
-`research-kit/daily_desk.py` reads the freshly refreshed `news.json`, takes the
-freshest unused headline for every beat, researches it, writes a news article,
-and inserts each draft into the `stories` table with status **submitted**,
-byline **IronTeal**, and an internal note. The drafts are normally queued well
-before your 08:00 review.
+At **03:30 UTC (06:30 in Nairobi)**, `research-kit/daily_desk.py` reads the
+freshly refreshed `news.json`, takes the freshest unused headline for every
+beat, researches it, writes a news article, and inserts it into the `stories`
+table with byline **IronTeal**. The daily desk step in
+`.github/workflows/daily-news.yml` runs it with `--auto-publish`, so every
+prose draft is published immediately (status **published**, `published_at`
+set), gets a cover from `fetch-covers` and a static page from `export-stories`
+in the same run, and flows into the digest and social distribution.
 
-1. Default beats are **World, Business, Technology, Health, Football, Music and
-   Arts** — up to seven drafts a day, each under its own category. To cover
-   fewer, add `--beats "World,Business,Technology,Health"` to the daily desk
-   step in `.github/workflows/daily-news.yml` (or edit `DEFAULT_BEATS` in
-   `research-kit/daily_desk.py`).
-2. The queued story is formatted as a news article: headline, dek, paragraphs
-   and subheads. The writer's inline `[n]` citations and the research source
-   list are stripped from the story body and remain in the Markdown draft in
+1. Beats are **World, Business, Technology, Health, Football, Music and
+   Arts** — up to seven articles a day, one per category. To cover fewer, add
+   `--beats "World,Business,Technology,Health"` to the daily desk step in
+   `.github/workflows/daily-news.yml` (or edit `DEFAULT_BEATS` in
+   `research-kit/daily_desk.py`). Remove `--auto-publish` from that step to go
+   back to review-first: drafts then land in **Board → Queue** as submitted
+   and wait for you to press Publish.
+2. Each article is formatted as a news story: headline, dek, paragraphs and
+   subheads. The writer's inline `[n]` citations and the research source list
+   are stripped from the story body and remain in the Markdown draft in
    `research-kit/articles/`, which is what you check names and numbers against.
 3. Activate it once: in GitHub → **Settings → Secrets and variables → Actions
    → New repository secret**, add `SUPABASE_SERVICE_KEY` with the project's
    **service_role** key (Supabase → **Project Settings → API**). The digest
    email uses the same secret. Never put the key in a file or paste it in chat.
-   Without it the drafts are still written and committed, just not queued.
+   Without it the drafts are still written and committed, just not queued or
+   published.
 4. The writer needs working OpenAI billing. If the key has no credit or hits
    its quota, the fallback output is a bullet list, so those drafts are kept in
-   `articles/` but deliberately **not** queued; the log tells you to top up at
-   platform.openai.com → Billing.
+   `articles/` but deliberately **not** published or queued; the log tells you
+   to top up at platform.openai.com → Billing and the workflow run turns red.
 5. To test today, open the repo's **Actions → Update news daily → Run
-   workflow**. Without the secret the desk logs a note and skips the queue.
-6. Review: sign in as the editor → **Dashboard → Board → Queue**. Each article
-   shows its full body with its beat. Use **Publish** to put it live, or
-   **Return** with a note to send it back.
+   workflow**. Without the secret the desk logs a note and skips publishing.
+6. Review what went live: **Dashboard → Board → Published** lists every
+   published story with its beat; use **Unpublish** (or **Return**) if an
+   auto-published article needs pulling, and edit or re-run as needed.
 7. On publish it appears at once in **published.html**, the newsroom's "From
    our newsroom" strip and `story.html?id=...`. The static teaser page,
    contributor page and sitemap entry are written by the next daily run.

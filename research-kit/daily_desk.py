@@ -3,15 +3,17 @@
 
 Runs right after fetch-news.js in the daily GitHub Action. It reads the
 freshly refreshed news.json, picks the newest unused headline for each beat
-(World, Business, Technology, Health by default), researches and drafts it
-with auto_writer, then submits every draft to the newsroom board as
-"submitted". Nothing is public until the editor presses Publish.
+(World, Business, Technology, Health, Football, Music, Arts), researches and
+drafts it with auto_writer, then submits every draft to the newsroom. With
+--auto-publish each prose draft goes live immediately (status published,
+published_at now); extractive fallback drafts are never published.
 
     python daily_desk.py --site-dir ..
+    python daily_desk.py --site-dir .. --auto-publish
     python daily_desk.py --beats "World,Business,Technology,Health,Football"
 
 Without SUPABASE_SERVICE_KEY the drafts are still written to articles/ (and
-committed), they just are not queued.
+committed), they just are not queued or published.
 """
 import argparse
 import json
@@ -112,9 +114,9 @@ def build_opts(args, topic, angle):
     )
 
 
-def submit(url, key, author_id, path, beat):
+def submit(url, key, author_id, path, beat, publish=False):
     try:
-        return ss.submit_file(url, key, author_id, path, beat)
+        return ss.submit_file(url, key, author_id, path, beat, publish=publish)
     except Exception as e:
         return False, "Research desk: could not submit the draft: %s" % e
 
@@ -180,10 +182,10 @@ def run(args):
                 raw = f.read()
             if is_extractive(raw):
                 extractive += 1
-                print("  extractive draft (OpenAI unavailable); kept in articles/ but NOT queued.")
+                print("  extractive draft (OpenAI unavailable); kept in articles/ but NOT published or queued.")
                 break
             if author_id:
-                ok, msg = submit(url, key, author_id, path, beat)
+                ok, msg = submit(url, key, author_id, path, beat, args.auto_publish)
                 print("  " + msg)
                 if ok:
                     queued += 1
@@ -195,13 +197,14 @@ def run(args):
 
     for path, beat in pending:
         print("\nRetrying submission of %s ..." % os.path.basename(path))
-        ok, msg = submit(url, key, author_id, path, beat)
+        ok, msg = submit(url, key, author_id, path, beat, args.auto_publish)
         print("  " + msg)
         if ok:
             queued += 1
 
-    print("\nDaily desk: %d draft(s) written, %d queued for review%s." % (
-        written, queued, ", %d extractive draft(s) held back" % extractive if extractive else ""))
+    done = "published automatically" if args.auto_publish else "queued for review"
+    print("\nDaily desk: %d draft(s) written, %d %s%s." % (
+        written, queued, done, ", %d extractive draft(s) held back" % extractive if extractive else ""))
     if extractive and not queued:
         print("WARNING: OpenAI returned no prose today. Add billing credit at "
               "platform.openai.com -> Billing, then run the workflow again.")
@@ -212,6 +215,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--site-dir", default=os.path.dirname(HERE))
     ap.add_argument("--beats", default=DEFAULT_BEATS)
+    ap.add_argument("--auto-publish", action="store_true",
+                    help="publish each prose draft immediately instead of queueing it for review")
     ap.add_argument("--queries", type=int, default=4, help="search queries per article (default 4)")
     ap.add_argument("--results", type=int, default=5, help="results per query (default 5)")
     ap.add_argument("--pages", type=int, default=8, help="pages to read per article (default 8)")
