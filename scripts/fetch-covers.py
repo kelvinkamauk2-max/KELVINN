@@ -230,17 +230,32 @@ def landscape(c):
     return not (w and h) or w >= h * 1.2
 
 
+DEADLINE = 0.0
+
+
+def time_left():
+    return DEADLINE <= 0 or time.time() < DEADLINE
+
+
 def fetch_image(url):
     headers = {"Accept": "image/*"}
     if "staticflickr" in url:
         headers["Referer"] = "https://www.flickr.com/"
-    for attempt, wait in enumerate((0, 4, 9)):
-        time.sleep(wait)
+    last = None
+    for attempt, wait in enumerate((0, 3, 6)):
+        if wait:
+            time.sleep(wait)
+        if not time_left():
+            raise TimeoutError("cover time budget spent")
         try:
             return get(url, headers=headers)[:MAX_BYTES]
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403, 404, 406, 410):
+                raise                      # retrying a refusal only wastes time
+            last = exc
         except Exception as exc:
             last = exc
-    raise last
+    raise last or RuntimeError("download failed")
 
 
 def save_cover(candidate, key):
@@ -424,8 +439,14 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
     ap.add_argument("--patch-only", action="store_true",
                     help="set missing cover_url values from covers.json without downloading new covers")
+    ap.add_argument("--budget", type=int, default=0,
+                    help="stop looking for new covers after this many seconds (0 = no limit)")
     ap.add_argument("--site-dir", default=SITE_DIR)
     args = ap.parse_args()
+
+    global DEADLINE
+    if args.budget > 0:
+        DEADLINE = time.time() + args.budget
 
     SITE_DIR = os.path.abspath(args.site_dir)
     ARTICLES = os.path.join(SITE_DIR, "research-kit", "articles")
@@ -462,10 +483,17 @@ def main():
         if fetched >= args.max:
             print("Reached --max %d; stopping." % args.max)
             break
+        if not time_left():
+            print("Cover time budget spent; stories keep their branded fallback image.")
+            break
         print("- %s  [%s]" % (key, query))
         chosen = None
         for q in [query] + [f for f in FALLBACK if f != query]:
+            if not time_left():
+                break
             for name, fn in PROVIDERS:
+                if not time_left():
+                    break
                 try:
                     candidates = fn(q)
                 except Exception as exc:
