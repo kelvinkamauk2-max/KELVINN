@@ -101,7 +101,7 @@
       if (img.getAttribute("src") !== "thumbs/" + s.id + ".png") img.src = "thumbs/" + s.id + ".png";
       else img.remove();
     });
-    img.src = s.cover_url || "thumbs/" + s.id + ".png";
+    img.src = s.cover_url || ("covers/story-" + s.id + ".jpg");
     card.appendChild(img);
     var k = document.createElement("p");
     k.className = "kicker";

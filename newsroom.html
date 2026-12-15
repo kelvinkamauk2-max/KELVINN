@@ -185,7 +185,7 @@
   function render(r) {
     if (r.error || !r.data || !r.data.length) return;
     list.innerHTML = r.data.map(function (s) {
-      var img = s.cover_url || ("thumbs/" + s.id + ".png");
+      var img = s.cover_url || ("covers/story-" + s.id + ".jpg");
       var fb = "thumbs/" + s.id + ".png";
       return '<div class="storycard">' +
         '<img class="thumb" loading="lazy" src="' + RMS.esc(img) + '" alt="" onerror="if(this.getAttribute(\'src\')!==\'' + RMS.esc(fb) + '\'){this.src=\'' + RMS.esc(fb) + '\'}else{this.remove()}">' +

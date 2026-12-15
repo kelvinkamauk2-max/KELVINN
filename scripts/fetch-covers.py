@@ -22,6 +22,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.error
@@ -308,6 +309,51 @@ def research_targets():
     return out
 
 
+def norm_title(text):
+    text = html.unescape(re.sub(r"<[^>]+>", " ", str(text or ""))).lower()
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", text)).strip()
+
+
+def reuse_research_covers(targets, manifest):
+    """Give a published story the cover already downloaded for its draft.
+
+    Research drafts are stored under slug keys, stories under story-<uuid>;
+    when the article title matches exactly, copy the licensed file instead of
+    downloading the same photo again (which also avoids landing-image clashes).
+    """
+    article_titles = {key: title for key, title, _query in research_targets()}
+    by_title = {}
+    for key, entry in manifest.items():
+        if key.startswith("story-"):
+            continue
+        src = os.path.join(COVERS_DIR, key + ".jpg")
+        if not os.path.exists(src):
+            continue
+        title = norm_title(article_titles.get(key) or entry.get("title") or "")
+        if title:
+            by_title.setdefault(title, []).append((key, entry, src))
+    copied = 0
+    for key, title, _query in targets:
+        if not key.startswith("story-") or key in manifest:
+            continue
+        matches = by_title.get(norm_title(title)) or []
+        if len(matches) != 1:
+            continue
+        _src_key, entry, src = matches[0]
+        dst = os.path.join(COVERS_DIR, key + ".jpg")
+        if not os.path.exists(dst):
+            shutil.copyfile(src, dst)
+        entry = dict(entry)
+        entry["file"] = "covers/%s.jpg" % key
+        entry["title"] = title
+        entry["reused_from"] = "covers/%s.jpg" % _src_key
+        manifest[key] = entry
+        copied += 1
+    if copied:
+        print("Reused %d research covers for published stories." % copied)
+    return copied
+
+
 CATEGORY_QUERIES = {
     "Technology": "technology office computers",
     "Business": "business meeting office",
@@ -393,6 +439,7 @@ def main():
     service = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
 
     targets = research_targets() + story_targets(db_url, anon)
+    reuse_research_covers(targets, manifest)
     only = {k.strip() for k in args.only.split(",") if k.strip()}
 
     def needs(key):
@@ -439,6 +486,7 @@ def main():
                         c["fetched"] = date.today().isoformat()
                         c["file"] = "covers/%s.jpg" % key
                         c["alt"] = c.get("alt") or title
+                        c["title"] = title
                         manifest[key] = c
                         if c.get("landing"):
                             used.add(c["landing"])

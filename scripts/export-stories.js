@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Rebuild stories/*.html, contributors/*.html, sitemap.xml and feed.xml from
 // the published stories in Supabase. Runs in the daily GitHub Action (and by
-// hand: `node scripts/export-stories.js`). Uses only the public anon key.
+// hand: `node scripts/export-stories.js`). Uses the public anon key, or the
+// service key when SUPABASE_SERVICE_KEY is set so full article bodies export
+// even before the public-read policy migration is applied.
 
 const fs = require("fs");
 const path = require("path");
@@ -14,9 +16,10 @@ const MONTHS = ["January", "February", "March", "April", "May", "June",
 function readConfig() {
   const txt = fs.readFileSync(path.join(ROOT, "supabase-config.js"), "utf8");
   const url = (txt.match(/SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1];
-  const key = (txt.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]+)"/) || [])[1];
-  if (!url || !key) throw new Error("supabase-config.js is missing the project URL or anon key");
-  return { url, key };
+  const anon = (txt.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]+)"/) || [])[1];
+  if (!url || !anon) throw new Error("supabase-config.js is missing the project URL or anon key");
+  const service = (process.env.SUPABASE_SERVICE_KEY || "").trim();
+  return { url, key: service || anon };
 }
 
 function esc(s) {
@@ -272,6 +275,10 @@ async function main() {
     const description = s.dek || s.title;
     const thumbRel = "../thumbs/" + s.id + ".png";
     const hasThumb = fs.existsSync(path.join(ROOT, "thumbs", s.id + ".png"));
+    if (!s.cover_url) {
+      const known = covers.find(function (c) { return c && c.file === "covers/story-" + s.id + ".jpg"; });
+      if (known) s.cover_url = SITE + "/" + known.file;
+    }
     const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
     const heroSrc = coverSrc || (hasThumb ? thumbRel : "");
     const thumbAbs = hasThumb ? SITE + "/thumbs/" + s.id + ".png" : "";

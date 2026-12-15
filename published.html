@@ -172,7 +172,7 @@
   }
 
   function cardHtml(s) {
-    var img = s.cover_url || ("thumbs/" + s.id + ".png");
+    var img = s.cover_url || ("covers/story-" + s.id + ".jpg");
     var fb = "thumbs/" + s.id + ".png";
     return '<article class="storycard">' +
       '<img class="thumb" loading="lazy" src="' + esc(img) + '" alt="" onerror="if(this.getAttribute(\'src\')!==\'' + esc(fb) + '\'){this.src=\'' + esc(fb) + '\'}else{this.remove()}">' +

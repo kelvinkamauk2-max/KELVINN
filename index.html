@@ -290,7 +290,7 @@
       '<p class="kicker">' + esc(s.category || "News") + "</p>";
   }
   function image(s, cls) {
-    var src = s.cover_url || "thumbs/" + s.id + ".png";
+    var src = s.cover_url || ("covers/story-" + s.id + ".jpg");
     return '<img class="' + cls + '" loading="lazy" src="' + esc(src) + '" alt="" onerror="if(this.getAttribute(\'src\')!==\'thumbs/' + esc(s.id) + '.png\'){this.src=\'thumbs/' + esc(s.id) + '.png\'}else{this.remove()}">';
   }
   function byline(s) {

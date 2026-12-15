@@ -24,6 +24,8 @@ jobs:
         with:
           node-version: "20"
       - name: Rebuild story, contributor and sitemap pages
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Commit when something changed
         run: |
