@@ -12,6 +12,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Check every public page and the freshness of the headline feed
         run: |
           base="https://kelvinkamauk2-max.github.io/KELVINN"
@@ -41,6 +42,29 @@ jobs:
           if [ "$updated" != "$today" ]; then
             echo "::error title=Headlines feed is stale::news.json was last updated ${updated:-never}; check the daily-news workflow."
             fail=1
+          fi
+
+          db=$(sed -n 's/.*SUPABASE_URL *= *"\([^"]*\)".*/\1/p' supabase-config.js | head -1)
+          anon=$(sed -n 's/.*SUPABASE_ANON_KEY *= *"\([^"]*\)".*/\1/p' supabase-config.js | head -1)
+          ids=$(curl -s --max-time 20 "$db/rest/v1/published_briefs?select=id&order=published_at.desc&limit=40" \
+            -H "apikey: $anon" -H "Authorization: Bearer $anon" \
+            | python3 -c "import sys,json;[print(r['id']) for r in json.load(sys.stdin)]" || true)
+          missing=0
+          count=0
+          for id in $ids; do
+            count=$((count+1))
+            for p in "stories/$id.html" "thumbs/$id.png"; do
+              code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p")
+              if [ "$code" != "200" ]; then
+                echo "::error title=Missing story page or image::$p returned HTTP $code"
+                missing=1
+              fi
+            done
+          done
+          if [ "$missing" != "0" ]; then
+            fail=1
+          else
+            echo "Checked $count published stories: every page and image responded."
           fi
 
           if [ "$fail" != "0" ]; then

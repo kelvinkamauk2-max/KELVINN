@@ -22,18 +22,21 @@ jobs:
         with:
           node-version: 20
       - name: Fetch the latest headlines
+        timeout-minutes: 10
         run: node scripts/fetch-news.js
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Add NewsAPI.org headlines
         continue-on-error: true
+        timeout-minutes: 5
         env:
           NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
         run: |
           python -m pip install --quiet newsapi-python
           python scripts/fetch-newsapi.py
       - name: Write one researched article per beat from today's headlines
+        timeout-minutes: 25
         working-directory: research-kit
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -46,11 +49,13 @@ jobs:
           python daily_desk.py --site-dir "$GITHUB_WORKSPACE" --auto-publish 2>&1 | tee "$RUNNER_TEMP/desk.log"
       - name: Build branded social thumbnails
         continue-on-error: true
+        timeout-minutes: 5
         run: |
           python -m pip install --quiet pillow httpx
           python scripts/build-thumbnails.py --site-dir "$GITHUB_WORKSPACE"
       - name: Find licence-clear cover photos for stories
         continue-on-error: true
+        timeout-minutes: 6
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
@@ -58,11 +63,13 @@ jobs:
         run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --budget 240
       - name: Export published stories for search engines
         continue-on-error: true
+        timeout-minutes: 5
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Build the daily newsletter
         continue-on-error: true
+        timeout-minutes: 6
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
@@ -72,12 +79,14 @@ jobs:
           python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Email the daily digest to subscribers
         continue-on-error: true
+        timeout-minutes: 5
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
         run: python scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Save news.json, the archive and the research desk
+        timeout-minutes: 5
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
@@ -85,6 +94,7 @@ jobs:
           git diff --staged --quiet || (git commit -m "Update news and research desk" && git push)
       - name: Distribute new stories to Telegram and WhatsApp
         continue-on-error: true
+        timeout-minutes: 5
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
