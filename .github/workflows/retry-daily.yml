@@ -1,8 +1,10 @@
-name: Morning retry of the daily update
+name: Keep the daily update running
 
 on:
   schedule:
-    - cron: "20 5 * * *"  # 05:20 UTC — after the 03:30 daily run normally finishes
+    - cron: "20 5 * * *"   # 05:20 UTC — after the 03:30 daily run normally finishes
+    - cron: "40 8 * * *"   # 08:40 UTC — after Google's daily quota resets at 08:00 UTC
+    - cron: "40 11 * * *"  # 11:40 UTC — final catch-up slot of the day
   workflow_dispatch:
 
 permissions:
@@ -13,22 +15,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Retry the daily update if today's digest is missing
+      - name: Check today's digest and headline feed, retry the daily update if either is missing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           today=$(date -u +%F)
           site="https://kelvinkamauk2-max.github.io/KELVINN"
-          if curl -sf -o /dev/null "$site/newsletter/$today.html"; then
-            echo "Today's newsletter page is live; nothing to retry."
+          digest_ok=0
+          if curl -sf -o /dev/null --max-time 25 "$site/newsletter/$today.html"; then digest_ok=1; fi
+          updated=$(curl -s --max-time 25 "$site/news.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated','')[:10])" 2>/dev/null || true)
+          feed_ok=0
+          if [ "$updated" = "$today" ]; then feed_ok=1; fi
+          if [ "$digest_ok" = "1" ] && [ "$feed_ok" = "1" ]; then
+            echo "Today's digest and headline feed ($updated) are both live; nothing to retry."
             exit 0
           fi
           running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Update news daily" \
-            --json status -q '[.[] | select(.status != "completed" and .status != "cancelled")] | length')
+            --json status -q '[.[] | select(.status != "completed")] | length')
           if [ "$running" -gt 0 ]; then
             echo "A daily update run is still active; leaving it to finish."
             exit 0
           fi
-          echo "Today's digest is missing and no run is active; dispatching a retry."
+          echo "Missing today: digest=$([ "$digest_ok" = "1" ] && echo ok || echo missing), headline feed=$([ "$feed_ok" = "1" ] && echo ok || echo stale). Dispatching the daily update."
           gh workflow run "Update news daily" --repo "$GITHUB_REPOSITORY" --ref main

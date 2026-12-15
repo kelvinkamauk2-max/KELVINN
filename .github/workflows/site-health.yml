@@ -2,7 +2,7 @@ name: Daily site health check
 
 on:
   schedule:
-    - cron: "15 7 * * *"  # 07:15 UTC = 10:15 in Nairobi, after the daily update
+    - cron: "45 12 * * *"  # 12:45 UTC = 15:45 in Nairobi, after the day's last catch-up retry
   workflow_dispatch:
 
 permissions:
