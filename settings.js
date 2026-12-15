@@ -5,9 +5,12 @@
 // 1) Google Sheet with your own stories and "My take" notes.
 //    Paste the published CSV link between the quotes (File > Share > Publish to web > Sheet1 + CSV).
 //    Sheet columns (row 1 headings, any order):
-//    headline | link | outlet | byline | date | summary | topics | category | mine | take
+//    headline | link | outlet | byline | date | summary | topics | category | mine | take | pick | briefing
 //    date: "YYYY-MM" or "YYYY-MM-DD", or leave empty.  mine: type yes if you wrote the story.
 //    take: your own one or two sentences about a headline (shows as "My take").
+//    pick: type yes to show the row under "Editor's picks" on the newsroom page (needs headline and link).
+//    briefing: type yes on up to 8 rows for "Today's briefing"; each needs a date like 2026-12-09.
+//    The newest briefing date is shown.
 var SHEET_URL = "";
 
 // 2) Daily headlines file written by the GitHub Action. Leave this as it is.

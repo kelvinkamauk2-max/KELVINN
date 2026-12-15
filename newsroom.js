@@ -31,24 +31,67 @@
     if (dt.getTime() === t - 86400000) return "Yesterday";
     return dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   }
+  // Exact publish time when the feed gave one, so fresh cards read "20 min ago".
+  function ago(x) {
+    var t = Date.parse(x.time || "");
+    if (isNaN(t)) return "";
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 2) return "Just now";
+    if (m < 60) return m + " min ago";
+    if (m < 1440) return Math.round(m / 60) + " h ago";
+    return "";
+  }
+  function when(x) { return ago(x) || dayLabel(x.date); }
 
-  function card(x, cls, withSummary) {
+  // Share row: WhatsApp, X and copy link.
+  function shareRow(x) {
+    var row = el("div", "share");
+    var text = x.headline + " " + x.link;
+    var wa = el("a", "", "WhatsApp");
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
+    wa.target = "_blank"; wa.rel = "noopener";
+    row.appendChild(wa);
+    var tw = el("a", "", "X");
+    tw.href = "https://x.com/intent/post?text=" + encodeURIComponent(x.headline) + "&url=" + encodeURIComponent(x.link);
+    tw.target = "_blank"; tw.rel = "noopener";
+    row.appendChild(tw);
+    var cp = el("button", "", "Copy link");
+    cp.type = "button";
+    cp.addEventListener("click", function () {
+      if (!(navigator.clipboard && navigator.clipboard.writeText)) return;
+      navigator.clipboard.writeText(x.link).then(function () {
+        cp.textContent = "Copied";
+        setTimeout(function () { cp.textContent = "Copy link"; }, 1500);
+      }, function () {});
+    });
+    row.appendChild(cp);
+    return row;
+  }
+
+  function card(x, cls, withSummary, withShare) {
     var a = el("article", "item" + (cls ? " " + cls : ""));
-    a.appendChild(el("p", "kicker", x.category));
+    a.appendChild(el("p", "kicker", x.kicker || x.category));
     var h = el("h3");
     var l = el("a", "", x.headline);
     l.href = x.link; l.target = "_blank"; l.rel = "noopener";
     h.appendChild(l);
     a.appendChild(h);
-    a.appendChild(el("p", "meta", [x.outlet, dayLabel(x.date)].filter(Boolean).join(" · ") + (x.via ? " · via " + x.via : "")));
+    a.appendChild(el("p", "meta", [x.outlet, when(x)].filter(Boolean).join(" · ") + (x.via ? " · via " + x.via : "")));
     if (withSummary && x.summary) a.appendChild(el("p", "sum", x.summary));
+    if (x.take) {
+      var take = el("p", "take");
+      take.appendChild(el("strong", "", "My take: "));
+      take.appendChild(document.createTextNode(x.take));
+      a.appendChild(take);
+    }
+    if (withShare) a.appendChild(shareRow(x));
     return a;
   }
-  function fill(box, list, cls, withSummary, empty) {
+  function fill(box, list, cls, withSummary, empty, withShare) {
     if (!box) return;
     box.textContent = "";
     if (!list.length) { box.appendChild(el("p", "empty", empty || "Nothing here yet.")); return; }
-    list.forEach(function (x) { box.appendChild(card(x, cls, withSummary)); });
+    list.forEach(function (x) { box.appendChild(card(x, cls, withSummary, withShare)); });
   }
 
   // The lead is the newest story; the next four are the newest from other topics, so the top is varied.
@@ -112,13 +155,13 @@
     }
     var top = pickTop(items), used = {};
     top.forEach(function (x) { used[x.link] = 1; });
-    fill($("lead"), [top[0]], "lead", true);
-    fill($("top-side"), top.slice(1), "", false);
+    fill($("lead"), [top[0]], "lead", true, "", true);
+    fill($("top-side"), top.slice(1), "", false, "", true);
     var latest = pickLatest(items, used);
     var usedAll = {};
     top.forEach(function (x) { usedAll[x.link] = 1; });
     latest.forEach(function (x) { usedAll[x.link] = 1; });
-    fill($("latest-list"), latest, "", true);
+    fill($("latest-list"), latest, "", true, "", true);
     CATS.forEach(function (c) {
       var pool = items.filter(function (x) { return x.category === c && !usedAll[x.link]; });
       if (!pool.length) pool = items.filter(function (x) { return x.category === c; });
@@ -132,7 +175,7 @@
     if (!list || !box) return;
     var since = Date.now() - 3 * 86400000, count = {};
     items.forEach(function (x) {
-      var t = Date.parse(x.date);
+      var t = Date.parse(x.time || x.date);
       if (!isNaN(t) && t < since) return;
       var seen = {};
       (x.headline.toLowerCase().match(/[a-z][a-z']{3,}/g) || []).forEach(function (w) {
@@ -163,7 +206,7 @@
   }
   function inRange(x) {
     if (!state.when) return true;
-    var t = Date.parse(x.date);
+    var t = Date.parse(x.time || x.date);
     if (isNaN(t)) return true;
     return t >= Date.now() - Number(state.when) * 86400000;
   }
@@ -259,7 +302,7 @@
     $("search-clear").hidden = !state.q;
     if (active) {
       var rows = visibleRows();
-      fill($("results-list"), rows.slice(0, 60), "", true, "No headlines match those filters.");
+      fill($("results-list"), rows.slice(0, 60), "", true, "No headlines match those filters.", true);
       $("results-title").textContent = state.q ? "Search results" : "Browse headlines";
       paintMeta(rows.length);
     }
@@ -313,9 +356,85 @@
     $("filter-sort").value = state.sort;
   }
 
+  // ----- Editor's picks and Today's briefing (Google Sheet rows) -----
+  // Sheet columns: headline | link | outlet | date | summary | category | take | pick | briefing
+  // pick=yes shows the row under Editor's picks; briefing=yes on up to 8 rows with a
+  // date like 2026-12-09 builds Today's briefing. Uses SHEET_URL from settings.js.
+  function parseCSV(text) {
+    text = String(text || "").replace(/^\uFEFF/, "");
+    var rows = [], row = [], field = "", quoted = false, i, ch;
+    for (i = 0; i < text.length; i++) {
+      ch = text.charAt(i);
+      if (quoted) {
+        if (ch === '"') { if (text.charAt(i + 1) === '"') { field += '"'; i++; } else { quoted = false; } }
+        else { field += ch; }
+      } else if (ch === '"') { quoted = true; }
+      else if (ch === ",") { row.push(field); field = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text.charAt(i + 1) === "\n") i++;
+        row.push(field); field = ""; rows.push(row); row = [];
+      } else { field += ch; }
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  function flag(v) { return /^(yes|y|true|1)$/i.test(String(v || "")); }
+  function loadSheet() {
+    if (typeof SHEET_URL === "undefined" || !SHEET_URL) return Promise.resolve([]);
+    return fetch(SHEET_URL + (SHEET_URL.indexOf("?") > -1 ? "&" : "?") + "cb=" + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(function (t) {
+        var rows = parseCSV(t);
+        if (!rows.length) return [];
+        var head = rows[0].map(function (h) { return h.trim().toLowerCase(); });
+        return rows.slice(1).map(function (r) {
+          var o = {};
+          head.forEach(function (h, i) { o[h] = (r[i] || "").trim(); });
+          return o;
+        });
+      }).catch(function () { return []; });
+  }
+  function renderSheet(rows) {
+    if (!rows || !rows.length) return;
+    var picks = rows.filter(function (r) { return flag(r.pick) && r.headline && safeUrl(r.link); })
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, 5)
+      .map(function (r) {
+        return { headline: r.headline, link: safeUrl(r.link), outlet: r.outlet || "", category: r.category || "News",
+                 kicker: "Editor's pick", date: r.date || "", summary: r.summary || "", take: r.take || "" };
+      });
+    if (picks.length) {
+      fill($("picks-list"), picks, "", true, "", true);
+      $("picks").hidden = false;
+    }
+
+    var lines = rows.filter(function (r) { return flag(r.briefing) && r.headline && /^\d{4}-\d{2}-\d{2}$/.test(r.date || ""); });
+    if (!lines.length) return;
+    var day = lines.map(function (r) { return r.date; }).sort().pop();
+    var ol = $("briefing-list");
+    ol.textContent = "";
+    lines.filter(function (r) { return r.date === day; }).slice(0, 8).forEach(function (r) {
+      var li = el("li");
+      var link = safeUrl(r.link);
+      if (link) {
+        var a = el("a", "", r.headline);
+        a.href = link; a.target = "_blank"; a.rel = "noopener";
+        li.appendChild(a);
+      } else {
+        li.appendChild(document.createTextNode(r.headline));
+      }
+      var note = r.take || r.summary;
+      if (note) li.appendChild(el("small", "", note));
+      ol.appendChild(li);
+    });
+    var label = dayLabel(day);
+    $("briefing-title").textContent = label === "Today" ? "Today's briefing" : "Briefing — " + (label || day);
+    $("briefing").hidden = false;
+  }
+
   // ----- start -----
   $("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   restoreState();
+  loadSheet().then(renderSheet);
 
   var timer;
   $("search-input").addEventListener("input", function () {
@@ -353,10 +472,14 @@
   getJSON(url).catch(function () { return getJSON("news.json"); }).then(function (d) {
     items = (d && Array.isArray(d.items) ? d.items : []).map(function (x, i) {
       return { headline: String((x && x.headline) || ""), link: safeUrl(x && x.link), outlet: String((x && x.outlet) || ""),
-               category: String((x && x.category) || "News"), date: String((x && x.date) || ""), summary: String((x && x.summary) || ""),
-               via: String((x && x.via) || ""), n: i };
+               category: String((x && x.category) || "News"), date: String((x && x.date) || ""), time: String((x && x.time) || ""),
+               summary: String((x && x.summary) || ""), via: String((x && x.via) || ""), n: i };
     }).filter(function (x) { return x.headline && x.link; })
-      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : a.n - b.n; });
+      .sort(function (a, b) {
+        var ka = a.time || (a.date ? a.date + "T00:00:00.000Z" : "");
+        var kb = b.time || (b.date ? b.date + "T00:00:00.000Z" : "");
+        return ka < kb ? 1 : ka > kb ? -1 : a.n - b.n;
+      });
     ticker(items);
     var when = new Date(d && d.updated);
     if (!isNaN(when.getTime())) {

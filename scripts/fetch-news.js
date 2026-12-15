@@ -1,6 +1,6 @@
 // Collects the latest headlines from many RSS/Atom feeds and saves them to news.json.
-// Runs every day in GitHub Actions. Needs Node 18 or newer (no packages to install).
-// Only the headline, a short summary, the date and the link are saved. Always link back to the original.
+// Runs in GitHub Actions every few hours. Needs Node 18 or newer (no packages to install).
+// Only the headline, a short summary, the date, the exact publish time and the link are saved. Always link back to the original.
 
 const fs = require("fs");
 const path = require("path");
@@ -37,6 +37,8 @@ const FEEDS = [
   { category: "Technology", outlet: "The Guardian",   url: "https://www.theguardian.com/technology/rss" },
   { category: "Technology", outlet: "TechCabal",      url: "https://techcabal.com/feed/" },
   { category: "Technology", outlet: "Techpoint Africa", url: "https://techpoint.africa/feed/" },
+  { category: "Technology", outlet: "Techweez",       url: "https://techweez.com/feed/" },
+  { category: "Technology", outlet: "TechTrends KE",  url: "https://techtrendske.co.ke/feed/" },
 
   // ---- Health ----
   { category: "Health", outlet: "BBC News",       url: "https://feeds.bbci.co.uk/news/health/rss.xml" },
@@ -79,9 +81,15 @@ const FEEDS = [
   { category: "World", outlet: "The Conversation", url: "https://theconversation.com/africa/articles.atom" },
   { category: "World", outlet: "UN News",         url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml" },
 
-  // ---- Kenya (RSS from national outlets) ----
+  // ---- Kenya and Africa (RSS from national outlets) ----
   { category: "World", outlet: "Capital FM (Kenya)", url: "https://www.capitalfm.co.ke/news/feed/" },
   { category: "World", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/headlines.php" },
+  { category: "World", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/kenya.php" },
+  { category: "World", outlet: "Kenya News Agency", url: "https://www.kenyanews.go.ke/feed/" },
+  { category: "World", outlet: "Nation (Kenya)",   url: "https://nation.africa/kenya/rss.xml" },
+  { category: "World", outlet: "KBC (Kenya)",      url: "https://www.kbc.co.ke/feed/" },
+  { category: "World", outlet: "K24 (Kenya)",      url: "https://k24.digital/feed/" },
+  { category: "World", outlet: "BBC Africa",       url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml" },
 
   // ---- Business ----
   { category: "Business", outlet: "BBC News",     url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
@@ -169,6 +177,7 @@ function parseFeed(xml, feed) {
       outlet: feed.outlet,
       category: feed.category,
       date: valid ? d.toISOString().slice(0, 10) : "",
+      time: valid ? d.toISOString() : "",
       summary: shorten(summaryRaw, 200)
     });
   }
@@ -208,13 +217,14 @@ async function getGdelt(feed) {
         const headline = (a.title || "").trim();
         const link = cleanLink(a.url || "");
         if (!headline || !link) continue;
-        const m = /^(\d{4})(\d{2})(\d{2})T/.exec(a.seendate || "");
+        const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(a.seendate || "");
         items.push({
           headline,
           link,
           outlet: a.domain || feed.outlet,
           category: feed.category,
           date: m ? m[1] + "-" + m[2] + "-" + m[3] : "",
+          time: m ? m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":" + m[6] + "Z" : "",
           summary: ""
         });
       }
@@ -293,7 +303,8 @@ async function main() {
   // One copy of each link, newest first, capped per category.
   const seen = new Set();
   const unique = all.filter((i) => (seen.has(i.link) ? false : seen.add(i.link)));
-  unique.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const stamp = (i) => i.time || (i.date ? i.date + "T00:00:00.000Z" : "");
+  unique.sort((a, b) => (stamp(a) < stamp(b) ? 1 : stamp(a) > stamp(b) ? -1 : 0));
   const count = {};
   const items = unique.filter((i) => {
     count[i.category] = (count[i.category] || 0) + 1;

@@ -59,8 +59,14 @@ HTML, CSS and JavaScript in this repository are served as-is.
    write**), then run `supabase/migration-20-scheduled-trigger.sql` in the SQL
    Editor with the token pasted in place of the placeholder (keep the token
    out of the repo). Supabase pg_cron will then start the daily build at
-   03:30 UTC and the catch-up check at 05:20, 08:40 and 11:40 UTC directly via
-   the GitHub API; the workflows' own `schedule` lines stay as backup.
+   03:30 UTC, the catch-up check at 05:20, 08:40 and 11:40 UTC, and the
+   3-hourly headline refresh at 05 minutes past every third hour, directly via
+   the GitHub API; the workflows' own `schedule` lines stay as backup. Safe to
+   re-run: an existing Vault token is kept.
+9. **Editor's picks and Today's briefing (optional):** in the Google Sheet set
+   `SHEET_URL` to (see `settings.js`), add `pick` and `briefing` columns and
+   type `yes` on the rows you want featured on `newsroom.html`; `take` becomes
+   "My take".
 
 ## Daily automation
 
@@ -68,8 +74,11 @@ HTML, CSS and JavaScript in this repository are served as-is.
 into `news.json` and `archive/`, writes one researched draft per beat with the
 kit in `research-kit/`, builds thumbnails, exports static story copies
 (`stories/`, `contributors/`, `sitemap.xml`), builds and emails the newsletter,
-then distributes new stories. `.github/workflows/scheduled.yml` publishes
-scheduled stories and queued social posts every 15 minutes.
+then distributes new stories. `.github/workflows/refresh-headlines.yml` runs
+every 3 hours and only refreshes `news.json` and `archive/` with exact publish
+times (so the newsroom shows "20 min ago" and the Just in ticker stays current)
+without touching the editorial pipeline. `.github/workflows/scheduled.yml`
+publishes scheduled stories and queued social posts every 15 minutes.
 
 All secrets (Supabase service key, OpenAI, Resend, NewsAPI, Telegram, WhatsApp)
 live only in GitHub Actions secrets — never in this repository. The anon key in

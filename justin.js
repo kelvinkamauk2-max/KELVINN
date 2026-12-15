@@ -84,13 +84,15 @@
     var title = String(x.headline || "").trim();
     if (!link || !title) return null;
     var date = String(x.date || "").trim();
+    var time = String(x.time || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(time)) time = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date + "T06:00:00Z" : "";
     return {
       key: "n:" + link,
       href: link,
       title: title,
       topics: String(x.category || "").trim() || "World",
       outlet: String(x.outlet || "").trim(),
-      time: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date + "T06:00:00Z" : ""
+      time: time
     };
   }
 
