@@ -201,6 +201,9 @@ def wikimedia(query):
 
 PROVIDERS = [("Pexels", pexels), ("Unsplash", unsplash),
              ("Openverse", openverse), ("Wikimedia", wikimedia)]
+# Pexels and Unsplash rank results by relevance themselves; the keyword score
+# is only needed to filter loose matches from Openverse and Wikimedia.
+RANKED_PROVIDERS = {"Pexels", "Unsplash"}
 FALLBACK = ["office team meeting", "business meeting presentation", "newspaper newsroom"]
 
 
@@ -459,7 +462,9 @@ def main():
     db_url, anon = read_project_config()
     service = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
 
-    targets = research_targets() + story_targets(db_url, anon)
+    # Published stories come first so the per-run --max quota always covers
+    # live articles before research drafts.
+    targets = story_targets(db_url, anon) + research_targets()
     reuse_research_covers(targets, manifest)
     only = {k.strip() for k in args.only.split(",") if k.strip()}
 
@@ -499,7 +504,8 @@ def main():
                 except Exception as exc:
                     print("    %s: %s" % (name, exc))
                     continue
-                if candidates and max(score(c, q) for c in candidates) < max(1, len(q.split()) // 2):
+                if (name not in RANKED_PROVIDERS and candidates
+                        and max(score(c, q) for c in candidates) < max(1, len(q.split()) // 2)):
                     print("    %s: nothing relevant" % name)
                     continue
                 for c in sorted(candidates, key=lambda x: score(x, q), reverse=True):
