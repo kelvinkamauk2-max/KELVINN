@@ -16,13 +16,27 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE_DIR = os.path.dirname(HERE)
 LABEL = re.compile(r"^\s*(?:headline|title)\s*[:\-–—]\s*", re.I)
+PLACEHOLDER = {"", "headline", "title", "untitled", "untitled draft"}
+CITATION = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
 
 def clean(title):
     t = str(title or "").strip()
     while LABEL.match(t):
         t = LABEL.sub("", t, count=1).strip()
+    if t.lower() in PLACEHOLDER:
+        t = ""
     return t
+
+
+def title_from_dek(dek):
+    """Fallback for a title that was only the word 'Headline': first clause of the dek."""
+    t = CITATION.sub("", str(dek or ""))
+    t = re.sub(r"\s+", " ", t).strip()
+    clause = re.split(r"[,;:.]\s|\s[–—-]\s", t, maxsplit=1)[0].strip()
+    if len(clause) > 90:
+        clause = clause[:90].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return clause
 
 
 def main():
@@ -34,7 +48,7 @@ def main():
         return 0
     url = m.group(1).rstrip("/")
     req = urllib.request.Request(
-        url + "/rest/v1/stories?select=id,title&order=created_at.desc&limit=1000",
+        url + "/rest/v1/stories?select=id,title,dek&order=created_at.desc&limit=1000",
         headers={"apikey": key, "Authorization": "Bearer " + key,
                  "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -43,6 +57,8 @@ def main():
     for row in rows:
         raw = row.get("title")
         cleaned = clean(raw)
+        if not cleaned:
+            cleaned = title_from_dek(row.get("dek"))
         if not cleaned or cleaned == raw:
             continue
         patch = urllib.request.Request(

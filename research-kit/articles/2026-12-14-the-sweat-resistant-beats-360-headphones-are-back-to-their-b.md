@@ -1,4 +1,4 @@
-# Headline
+# The Beats 360 headphones have returned to their all-time low price
 **Dek:** The Beats 360 headphones have returned to their all-time low price, offering shoppers a major discount on the modular over-ear devices [1, 5, 8].
 
 *By IronTeal · December 2026*
