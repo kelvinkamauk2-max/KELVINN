@@ -13,6 +13,7 @@ from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import publish_site as ps  # noqa: E402
 import research_agent as ra  # noqa: E402
 
 DEFAULT_BEATS = [
@@ -49,7 +50,7 @@ Requirements:
 - Quote only if the exact words appear in the sources; attribute as "according to [source name]".
 - If sources disagree, say so explicitly.
 - No fabricated people, quotes, examples, or events.
-- Structure: a first line '# Headline', then a '**Dek:**' line, then '## ' subheads and paragraphs.
+- Structure: a first line '# <headline text>', then a '**Dek:**' line, then '## ' subheads and paragraphs. Write the headline itself after '#': never start it with a label like 'Headline:' or 'Title:'.
 - Write flowing paragraphs only. No bullet points, numbered lists, tables or a "Highlights" section.
 - Do not include a sources list at the end; it is appended automatically.
 - Neutral, reportorial register. Avoid hype words ("revolutionary", "game-changing", "unprecedented").
@@ -278,7 +279,7 @@ def add_byline(article, author, date_str):
 
 def article_title(article):
     m = re.search(r"^# (.+)$", article, re.M)
-    return m.group(1).strip() if m else "Untitled draft"
+    return ps.clean_title(m.group(1)) if m else "Untitled draft"
 
 
 def sources_markdown(sources):

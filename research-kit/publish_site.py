@@ -84,6 +84,17 @@ def read_author():
         return "IronTeal"
 
 
+HEADLINE_LABEL = re.compile(r"^\s*(?:headline|title)\s*[:\-–—]\s*", re.I)
+
+
+def clean_title(title):
+    """Drop a leading 'Headline:' / 'Title:' label the writing model may add."""
+    t = str(title or "").strip()
+    while HEADLINE_LABEL.match(t):
+        t = HEADLINE_LABEL.sub("", t, count=1).strip()
+    return t
+
+
 def parse_article(text):
     idx = text.find("*Drafting notes")
     if idx != -1:
@@ -94,7 +105,7 @@ def parse_article(text):
     for line in text.splitlines():
         stripped = line.strip()
         if not title and stripped.startswith("# "):
-            title = stripped[2:].strip()
+            title = clean_title(stripped[2:])
         elif not dek and stripped.startswith("**Dek:**"):
             dek = stripped[len("**Dek:**") :].strip()
         elif re.match(r"^\*By .+·.+\*$", stripped):
