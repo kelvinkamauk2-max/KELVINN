@@ -1,5 +1,12 @@
 name: Keep the daily update running
 
+# Also dispatched on time by Supabase pg_cron (migration-20-scheduled-trigger.sql)
+# because GitHub's own schedule can run hours late. The cron lines below stay
+# as a backup; this check is cheap and safe to run repeatedly.
+concurrency:
+  group: daily-guard
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: "20 5 * * *"   # 05:20 UTC — after the 03:30 daily run normally finishes

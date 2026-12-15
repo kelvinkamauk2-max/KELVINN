@@ -53,6 +53,14 @@ HTML, CSS and JavaScript in this repository are served as-is.
    `<base href="/">`, then push.
 7. **Daily health check:** `.github/workflows/site-health.yml` verifies every
    public page, `work.html`, `ads.js`, the newsletter and today's `news.json`.
+8. **Reliable morning trigger (recommended):** GitHub's built-in cron for this
+   repo can run hours late or skip a day. Create a fine-grained GitHub token
+   (repository `kelvinkamauk2-max/KELVINN`, permission **Actions: Read and
+   write**), then run `supabase/migration-20-scheduled-trigger.sql` in the SQL
+   Editor with the token pasted in place of the placeholder (keep the token
+   out of the repo). Supabase pg_cron will then start the daily build at
+   03:30 UTC and the catch-up check at 05:20, 08:40 and 11:40 UTC directly via
+   the GitHub API; the workflows' own `schedule` lines stay as backup.
 
 ## Daily automation
 
