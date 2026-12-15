@@ -1,0 +1,35 @@
+name: Remove duplicate same-day stories
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  dedupe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unpublish later duplicates per beat (keeps the first story of the day)
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 scripts/dedupe-stories.py
+      - name: Re-export published stories so removed pages and feeds disappear
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/export-stories.js
+      - name: Commit the cleanup
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add stories contributors thumbs sitemap.xml feed.xml
+          git diff --staged --quiet || (git commit -m "Remove duplicate same-day stories" && git push)

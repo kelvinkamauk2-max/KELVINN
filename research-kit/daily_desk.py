@@ -20,6 +20,8 @@ import json
 import os
 import re
 import sys
+import urllib.parse
+import urllib.request
 from datetime import date, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -126,6 +128,29 @@ def is_extractive(md):
     return "\n## Highlights\n" in md and "_Extractive summary." in md
 
 
+def beats_published_today(url, key):
+    """Beats that already have a published story today.
+
+    Guards against a second run on the same day: outlet headlines get reworded,
+    so exact-headline dedupe alone still lets the desk cover one beat twice.
+    """
+    if not (url and key):
+        return set()
+    day = date.today().isoformat()
+    req = urllib.request.Request(
+        url + "/rest/v1/stories?select=category&status=eq.published"
+        "&published_at=gte." + day,
+        headers={"apikey": key, "Authorization": "Bearer " + key,
+                 "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            rows = json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        print("Daily desk: could not read today's published beats (%s)." % e)
+        return set()
+    return {str(row.get("category")) for row in rows if isinstance(row, dict)}
+
+
 def run(args):
     ra.configure_stdio()
     ra.load_env()
@@ -156,8 +181,14 @@ def run(args):
         print("Daily desk: no admin profile found; drafts will be written but not queued.")
 
     written = queued = extractive = 0
+    covered = beats_published_today(url, key)
+    if covered:
+        print("Already published today: %s" % ", ".join(sorted(covered)))
     pending = []
     for beat in beats:
+        if beat in covered:
+            print("%s: already has a story published today; skipping." % beat)
+            continue
         pool = candidates(items, beat, seen, cutoff)
         if not pool:
             print("%s: no fresh unused headline today; skipping." % beat)
