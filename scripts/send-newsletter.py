@@ -22,7 +22,8 @@ import importlib.util
 import json
 import os
 import sys
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 BASE_URL = os.environ.get("SITE_BASE_URL", "https://kelvinkamauk2-max.github.io/KELVINN").rstrip("/")
@@ -37,13 +38,20 @@ def load_builder(site):
     return module
 
 
+def auth_headers(service_key):
+    headers = {"apikey": service_key}
+    if not service_key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + service_key
+    return headers
+
+
 def fetch_subscribers(url, service_key):
     import httpx
 
     r = httpx.get(
         url.rstrip("/") + "/rest/v1/newsletter_subscribers",
         params={"select": "id,email,token", "order": "created_at.asc", "limit": "1000"},
-        headers={"apikey": service_key, "Authorization": "Bearer " + service_key},
+        headers=auth_headers(service_key),
         timeout=25,
         trust_env=False,
     )
@@ -225,7 +233,7 @@ def main():
         print("send-newsletter: supabase-config.js is missing the project URL")
         return 1
 
-    today = date.today().isoformat()
+    today = datetime.now(ZoneInfo('Africa/Nairobi')).date().isoformat()
     state_path = site / "newsletter" / "last-send.json"
     if state_path.exists() and not args.force:
         try:
@@ -252,7 +260,7 @@ def main():
             news = json.loads(news_path.read_text(encoding="utf-8"))
         except ValueError:
             news = []
-    picked = nl.pick_headlines(news) if isinstance(news, list) else []
+    picked = nl.pick_headlines(news.get("items", [])) if isinstance(news, dict) else []
     raw_stories = nl.fetch_published(url, anon)
     stories = [{
         "url": f"{BASE_URL}/stories/{s['id']}.html",
@@ -265,8 +273,9 @@ def main():
     intro = nl.fallback_intro(picked, stories)
     sponsor = nl.fetch_sponsor(url, anon)
     beats_map = fetch_interests(url, service_key)
-    subject = "IronTeal Daily — " + date.today().strftime("%d %B %Y")
-    edition = date.today().strftime("%d %B %Y")
+    edition_day = datetime.now(ZoneInfo("Africa/Nairobi")).date()
+    subject = "IronTeal Daily — " + edition_day.strftime("%d %B %Y")
+    edition = edition_day.strftime("%d %B %Y")
 
     sent, failed, personal = 0, 0, 0
     for sub in subscribers[:MAX_SENDS]:
