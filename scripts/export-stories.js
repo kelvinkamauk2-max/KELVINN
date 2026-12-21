@@ -192,7 +192,9 @@ function storyCard(s) {
 }
 
 async function api(base, key, pathAndQuery, transform) {
-  const headers = { apikey: key, Authorization: "Bearer " + key };
+  const headers = { apikey: key };
+  // New Supabase secret keys are API keys, not JWTs; never send them as Bearer tokens.
+  if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
   let r = await fetch(base + "/rest/v1/" + pathAndQuery, { headers });
   if (!r.ok && transform) {
     r = await fetch(base + "/rest/v1/" + transform(pathAndQuery), { headers });
