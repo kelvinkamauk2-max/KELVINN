@@ -14,7 +14,7 @@
   }
   function money(cents, currency) {
     var n = (Number(cents || 0) / 100).toFixed(2);
-    return currency + " " + n.replace(/\\.00$/, "");
+    return currency + " " + n.replace(/\.00$/, "");
   }
   function field(name) { return String(form.elements[name].value || "").trim(); }
   function message(s) { status.textContent = s; }
