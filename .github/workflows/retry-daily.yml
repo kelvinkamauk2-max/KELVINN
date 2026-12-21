@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           today=$(date -u +%F)
-          site="https://kelvinkamauk2-max.github.io/KELVINN"
+          site="https://ironteal.pages.dev"
           digest_ok=0
           if curl -sf -o /dev/null --max-time 25 "$site/newsletter/$today.html"; then digest_ok=1; fi
           updated=$(curl -s --max-time 25 "$site/news.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated','')[:10])" 2>/dev/null || true)
