@@ -610,3 +610,8 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 @media (prefers-reduced-motion:reduce){
   .dash-action{transition:none}
 }
+
+/* Compact attribution for editorial cover photography. */
+.photo-credit{font-size:.75rem;line-height:1.35;margin:.4rem 0 0}
+.photo-credit a{color:var(--accent-text);text-decoration:none;font-weight:600}
+.photo-credit a:hover{text-decoration:underline}
