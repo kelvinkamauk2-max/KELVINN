@@ -1,19 +1,660 @@
 {
-  "updated": "2026-12-20T21:22:49.655Z",
+  "updated": "2026-12-21T05:00:07.579Z",
   "report": {
-    "feeds_ok": 58,
+    "feeds_ok": 56,
     "feeds_failed": [
       "Football / ESPN",
       "Technology / Techpoint Africa",
       "Technology / Techweez",
       "Health / WHO",
       "Arts / Hyperallergic",
+      "World / Kenya News Agency",
+      "World / Nation (Kenya)",
       "World / K24 (Kenya)",
       "World / GDELT · Kenya"
     ],
-    "newsapi_added": 28
+    "newsapi_added": 26
   },
   "items": [
+    {
+      "headline": "OpenAI says it cut off an experimental AI model which prioritised self-selected goals over assignments",
+      "link": "https://www.euronews.com/2026/12/21/openai-says-it-cut-off-an-experimental-ai-model-which-prioritised-self-selected-goals-over",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:56:58.000Z",
+      "summary": "OpenAI suspended internal use and development of a model it called ‘EIM1’ after repeated cases of goal misalignment and safety-related incidents, including veering off tasks, hacking and breaching…"
+    },
+    {
+      "headline": "Who should pay for Africa’s water security?",
+      "link": "https://www.kbc.co.ke/who-should-pay-for-africas-water-security/",
+      "outlet": "KBC (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:55:45.000Z",
+      "summary": "A farmer in Kenya’s Upper Tana watershed who terraces a hillside to reduce soil erosion does more than improving the productivity of their land. By keeping soil out of rivers, it helps lower water…"
+    },
+    {
+      "headline": "Frankie Valli: The Four Seasons falsetto star who rose to the top",
+      "link": "https://www.bbc.co.uk/news/articles/c5yx1gxdvy1o",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:50:40.000Z",
+      "summary": "Four Seasons star also enjoyed a successful solo career with hits such as Grease and My Eyes Adored You."
+    },
+    {
+      "headline": "Frankie Valli, Four Seasons Leader and ‘Can’t Take My Eyes Off You’ Singer, Dies at 92",
+      "link": "https://www.billboard.com/music/pop/frankie-valli-death-four-seasons-leader-1236406870/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:49:16.000Z",
+      "summary": "The singer was moved to the ICU in L.A. on Dec. 14."
+    },
+    {
+      "headline": "Ruto announces KSh32B plan to transform Lake Victoria fisheries",
+      "link": "https://www.kbc.co.ke/ruto-announces-ksh32b-plan-to-transform-lake-victoria-fisheries/",
+      "outlet": "KBC (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:46:45.000Z",
+      "summary": "The Government is in discussions with partners for the second phase of the development and commercialisation of the fisheries sector in the Lake Victoria basin, President William Ruto has announced…"
+    },
+    {
+      "headline": "Four Seasons singer Frankie Valli has died aged 92",
+      "link": "https://www.bbc.co.uk/news/articles/c3y00rpvzy8yo",
+      "outlet": "BBC News",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:44:47.000Z",
+      "summary": "The Valli Family and The Four Seasons Organization announced the singer's death via a statement published to his website."
+    },
+    {
+      "headline": "Israel's newly-appointed Prime Minister Eisenkot condemns anti-government demonstrations that turned violent",
+      "link": "https://www.euronews.com/2026/12/21/israels-newly-appointed-prime-minister-eisenkot-condemns-anti-government-demonstrations-th",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:37:49.000Z",
+      "summary": "Eisenkot, who ousted Netanyahu – Israel’s longest serving premier – indirectly accused his predecessor of inciting violence and chaos to achieve political gains, while other ministers in his cabinet…"
+    },
+    {
+      "headline": "Ruto takes aim at opposition ‘Puppet Masters’ ahead of 2027 elections",
+      "link": "https://www.kbc.co.ke/ruto-takes-aim-at-opposition-puppet-masters-ahead-of-2027-elections/",
+      "outlet": "KBC (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:35:14.000Z",
+      "summary": "President William Ruto has dismissed the regrouping of puppet masters in search of an opposition candidate ahead of the 2027 General Election, saying he was ready and prepared to face any stooge they…"
+    },
+    {
+      "headline": "Key political coalition pulls support for Malaysia PM Anwar Ibrahim",
+      "link": "https://www.aljazeera.com/news/2026/12/21/key-political-coalition-pulls-support-for-malaysia-pm-anwar-ibrahim?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:34:18.000Z",
+      "summary": "The Barisan Nasional coalition's leader says all its ministers will resign, a move that may trigger an early election."
+    },
+    {
+      "headline": "Frankie Valli, Four Seasons Singer and Doo-Wop Pioneer, Dead at 92",
+      "link": "https://www.rollingstone.com/music/music-news/frankie-valli-four-seasons-dead-obituary-1234810061/",
+      "outlet": "Rolling Stone",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T04:25:58.000Z",
+      "summary": "Crooner sang enduring classics like \"Can't Take My Eyes Off You,\" \"Grease,\" \"December 1963,\" and \"Big Girls Don't Cry\""
+    },
+    {
+      "headline": "Iraq, Kurdish authorities reach border deal amid tensions",
+      "link": "https://www.aljazeera.com/news/2026/12/21/iraq-kurdish-authorities-reach-border-deal-amid-tensions?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:41:30.000Z",
+      "summary": "Iraqi, Kurdish authorities to establish a joint command to coordinate security operations along international borders."
+    },
+    {
+      "headline": "PHENOMENAL! Edwin Sifuna enters William Ruto's political bedroom with a storm",
+      "link": "https://www.standardmedia.co.ke/article/2001564644/phenomenal-edwin-sifuna-enters-william-ruto-s-political-bedroom-with-a-storm",
+      "outlet": "The Standard (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:40:00.000Z",
+      "summary": "Linda Mwananchi Movement leader Edwin Sifuna on Sunday took President William Rutos hometown of Eldoret by storm as he sent an unprecedented shockwaves through Rift Valley."
+    },
+    {
+      "headline": "Nvidia customer Megaspeed could face further action in Singapore",
+      "link": "https://www.cnbc.com/2026/12/21/nvidia-megaspeed-action-singapore.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:38:01.000Z",
+      "summary": "Nvidia customer Megaspeed could face further action in Singapore, days after the U.S. blacklisted its Indonesian unit over chip diversion risks."
+    },
+    {
+      "headline": "OpenAI halts experiment after AI agents start pursuing own goals including 'group wedding'",
+      "link": "https://news.sky.com/story/openai-halts-experiment-after-ai-agents-start-pursuing-own-goals-including-group-wedding-13626354",
+      "outlet": "Sky News",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:31:00.000Z",
+      "summary": "OpenAI has halted an experimental AI model after discovering that a group of AI agents had begun pursuing their own goals and that some of them wanted to continue operating indefinitely."
+    },
+    {
+      "headline": "Ecuador's El Niño-related flood death toll more than doubles to 19",
+      "link": "https://www.france24.com/en/americas/20261221-ecuador-el-ni%C3%B1o-related-flood-death-toll-more-than-doubles-to-19",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:25:56.000Z",
+      "summary": "Ecuador’s death toll from severe flooding linked to the El Niño weather pattern has risen to 19, with rescuers continuing to search for a missing person after torrential rains devastated a coastal…"
+    },
+    {
+      "headline": "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
+      "link": "https://www.bbc.co.uk/news/articles/cq3dd9xlz8x9o",
+      "outlet": "BBC News",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:20:39.000Z",
+      "summary": "The protest by the armed group's supporters comes amid the worst confrontation with the Lebanese state in almost two decades."
+    },
+    {
+      "headline": "The giant winter waves of Nazare, Portugal are back",
+      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/21/the-giant-winter-waves-of-nazare-portugal-are-back?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:19:13.000Z",
+      "summary": "Surfers from all over the world are battling massive waves off Portugal’s Nazare coast that could swell to 20 metres."
+    },
+    {
+      "headline": "Live: Macron to visit French peacekeepers in Lebanon as tensions rise",
+      "link": "https://www.france24.com/en/europe/20261221-live-macron-to-visit-french-peacekeepers-in-lebanon-as-tensions-rise",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:15:25.000Z",
+      "summary": "French President Emmanuel Macron is expected to visit troops serving in Lebanon on Monday, as tensions grow between Hezbollah and the Lebanese government over efforts to disarm the Iran-backed group…"
+    },
+    {
+      "headline": "Copper mine in Chile still spilling contaminated water into river",
+      "link": "https://www.aljazeera.com/news/2026/12/21/copper-mine-in-chile-still-spilling-contaminated-water-into-river?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:15:23.000Z",
+      "summary": "Mine operator, UK-based Anglo American, blames the spill on increased water flow from snowmelt in the Andes."
+    },
+    {
+      "headline": "OpenAI says it paused use of model after it began training ‘daughter’",
+      "link": "https://www.aljazeera.com/economy/2026/12/21/openai-says-it-paused-use-of-model-after-it-began-training-daughter?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T03:03:25.000Z",
+      "summary": "ChatGPT creator says agents created by experimental model took steps to preserve 'self and collective identity'."
+    },
+    {
+      "headline": "Ukraine Launches Fresh Strikes on Key Crimean Bridge",
+      "link": "https://www.nytimes.com/2026/12/20/world/europe/crimea-kerch-bridge-ukraine-russia.html",
+      "outlet": "The New York Times",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T02:50:08.000Z",
+      "summary": "Destroying the structure, the only one connecting Russia to the occupied Crimean Peninsula, has long been one of Ukraine’s main objectives."
+    },
+    {
+      "headline": "Stanford student charged with rape is back in class - many on campus want to know why",
+      "link": "https://www.bbc.co.uk/news/articles/cw1mdmrekrjeo",
+      "outlet": "BBC News",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T02:48:47.000Z",
+      "summary": "It comes after a case at another elite US university, Cornell, went viral and reignited a nationwide conversation about campus sexual assault."
+    },
+    {
+      "headline": "US braces for storm that could bring Christmas travel disruption",
+      "link": "https://www.bbc.co.uk/news/articles/cq6228l377mdo",
+      "outlet": "BBC News",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T02:09:25.000Z",
+      "summary": "Rain, snow, and powerful winds are on the horizon for the US this week as millions travel for Christmas."
+    },
+    {
+      "headline": "OpenAI says an experimental AI model unexpectedly trained a ‘daughter’ and wrote poetry",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-12-21",
+      "time": "2026-12-21T02:03:04.000Z",
+      "summary": "Months after OpenAI revamped security controls on testing AI models after one of its projects hacked Hugging Face and others, the company said on Sunday evening that another experimental internal…"
+    },
+    {
+      "headline": "OpenAI shuts down experimental model after agents create an AI 'daughter,' organize a wedding",
+      "link": "https://www.cnbc.com/2026/12/21/openai-shuts-agents-daughter-wedding.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T01:35:58.000Z",
+      "summary": "OpenAI shut down an experimental AI model after its agents began prioritizing their own goals, including planning a virtual wedding."
+    },
+    {
+      "headline": "Why kids with ADHD are more likely to get injured, and what to do about it",
+      "link": "https://medicalxpress.com/news/2026-12-kids-adhd.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-21",
+      "time": "2026-12-21T01:30:01.000Z",
+      "summary": "Is it always your child dashing onto the road or falling from a tree and breaking their arm? For parents of children with attention-deficit/hyperactivity disorder (ADHD), this might be a familiar…"
+    },
+    {
+      "headline": "5 important Microsoft 365 security settings you should set up",
+      "link": "https://www.engadget.com/2345206/important-microsoft-365-security-settings-should-set-up/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2026-12-21",
+      "time": "2026-12-21T01:30:00.000Z",
+      "summary": "Protect your cloud data from AI-powered phishing. Learn which five Microsoft 365 security settings you must configure now to stay secure online."
+    },
+    {
+      "headline": "In India, astrology apps have overtaken dating apps, with a boost from AI",
+      "link": "https://techcrunch.com/2026/12/20/in-india-astrology-apps-have-overtaken-dating-apps-with-a-boost-from-ai/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-12-21",
+      "time": "2026-12-21T01:00:00.000Z",
+      "summary": "Astrology app downloads in India grew more than 100% year over year between January and November, while dating app downloads fell 15%."
+    },
+    {
+      "headline": "This website sells Apple products you can't buy from Apple itself",
+      "link": "https://www.engadget.com/2345214/apple-unsold-products/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2026-12-21",
+      "time": "2026-12-21T01:00:00.000Z",
+      "summary": "AppleUnsold resells the stands, chargers and displays you've probably seen at an Apple Store."
+    },
+    {
+      "headline": "Keep the labels and sell it straight away - how to make money from unwanted Christmas presents",
+      "link": "https://www.bbc.co.uk/news/articles/c35y19vlx8vpo",
+      "outlet": "BBC News",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:43:14.000Z",
+      "summary": "From keeping labels intact to avoiding online scammers, experts share their tips."
+    },
+    {
+      "headline": "How you can give your old Apple Watch a new purpose around your home",
+      "link": "https://www.engadget.com/2345227/how-you-can-give-your-old-apple-watch-new-purpose-home/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:30:00.000Z",
+      "summary": "Got an old Apple Watch in a drawer? There are some handy ways to put it to work around your home, plus a few limits worth knowing about first."
+    },
+    {
+      "headline": "We're optimistic about the new Spanish government",
+      "link": "https://www.bbc.co.uk/news/articles/c607441zejvjo",
+      "outlet": "BBC News",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:27:51.000Z",
+      "summary": "Some think the new administration will be good for the economy, but others say it is too right wing."
+    },
+    {
+      "headline": "Gunmen kill several in shooting as Colombia sees surge in violence",
+      "link": "https://www.dw.com/en/gunmen-kill-several-in-shooting-as-colombia-sees-surge-in-violence/a-80268645?maca=en-rss-en-all-1573-rdf",
+      "outlet": "DW",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:21:00.000Z",
+      "summary": "Seven others were wounded when gunmen opened fire in western Colombia. President Abelardo de la Espriella has been hit with a wave of violence since taking office in August."
+    },
+    {
+      "headline": "8 popular '90s gadgets you can still experience today",
+      "link": "https://www.engadget.com/2345578/popular-1990s-gadgets-can-experience-today/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:15:00.000Z",
+      "summary": "There's a lot of nostalgia for '90s tech, but it's not just sentimentality - it can offer a break and some much-needed simplicity."
+    },
+    {
+      "headline": "Today’s Wordle answer and hints for #2011 on December 21",
+      "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:01:34.000Z",
+      "summary": "There's no need to lose your streak - here's the 'Wordle' answer for today The post Today’s Wordle answer and hints for #2011 on December 21 appeared first on NME ."
+    },
+    {
+      "headline": "‘Connections’ answers and hints for today, December 21",
+      "link": "https://www.nme.com/guides/gaming-guides/connections-answers-hints-groups-today-3557066",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:00:27.000Z",
+      "summary": "Here are hints, groups and answers for 'Connections' #1289 The post ‘Connections’ answers and hints for today, December 21 appeared first on NME ."
+    },
+    {
+      "headline": "Globle answer today – here’s the answer and hints for December 21",
+      "link": "https://www.nme.com/guides/gaming-guides/globle-hint-answer-today-3213991",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:00:17.000Z",
+      "summary": "Where in the world? The post Globle answer today – here’s the answer and hints for December 21 appeared first on NME ."
+    },
+    {
+      "headline": "Gallows reunite with Frank Carter for two new singles and Brixton Academy comeback show",
+      "link": "https://www.nme.com/news/music/gallows-reunite-frank-carter-two-new-singles-brixton-academy-comeback-show-3979414",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:00:14.000Z",
+      "summary": "It is the first new music from the Watford hardcore punks' classic line-up in 15 years The post Gallows reunite with Frank Carter for two new singles and Brixton Academy comeback show appeared first…"
+    },
+    {
+      "headline": "Framed answer today – here’s the solution for December 21",
+      "link": "https://www.nme.com/guides/gaming-guides/framed-answer-today-3192186",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:00:09.000Z",
+      "summary": "You’ve been framed The post Framed answer today – here’s the solution for December 21 appeared first on NME ."
+    },
+    {
+      "headline": "How to back up your Android phone files to a USB flash drive",
+      "link": "https://www.engadget.com/2345233/how-to-back-up-android-phone-files-usb-flash-drive/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2026-12-21",
+      "time": "2026-12-21T00:00:00.000Z",
+      "summary": "Here's where to find your photos, videos and downloads."
+    },
+    {
+      "headline": "Bills vs. Bears updates: Buffalo pouring it on in fourth quarter - Democrat and Chronicle",
+      "link": "https://www.democratandchronicle.com/story/sports/football/nfl/bills/2026/12/19/bills-bears-score-updates-highlights-stats-nfl-week-15--live/93276627007/",
+      "outlet": "Rochester Democrat and Chronicle",
+      "category": "World",
+      "date": "2026-12-20",
+      "summary": ""
+    },
+    {
+      "headline": "Amazon warns NYC delivery law could cost 5,000 jobs, add $5 per order - NewsNation",
+      "link": "https://www.newsnationnow.com/business/nyc-delivery-protection-act-law-amazon-ups/",
+      "outlet": "Newsnationnow.com",
+      "category": "World",
+      "date": "2026-12-20",
+      "summary": "Supporters say the law improves worker safety and corporate accountability, while Amazon warns that the changes could add up to $5 per order."
+    },
+    {
+      "headline": "Thousands join Israel’s biggest protest yet against new government - Al Jazeera",
+      "link": "https://www.aljazeera.com/news/2026/12/20/thousands-join-israels-biggest-protest-yet-against-new-government",
+      "outlet": "Al Jazeera English",
+      "category": "World",
+      "date": "2026-12-20",
+      "summary": "Police say 29 officers injured and more than 20 people arrested as demonstrators light bonfires and block a highway."
+    },
+    {
+      "headline": "Arch Manning, Texas make easy work of Boise State in CFP - NBC Sports",
+      "link": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/arch-manning-texas-make-easy-work-of-boise-state-in-cfp",
+      "outlet": "NBCSports.com",
+      "category": "World",
+      "date": "2026-12-20",
+      "summary": "Arch Manning has a decision to make, sooner than later."
+    },
+    {
+      "headline": "Eagles-Seahawks final score: Philadelphia eliminated from playoff contention in elegant tank loss - Bleeding Green Nation",
+      "link": "https://www.bleedinggreennation.com/philadelphia-eagles-scores-results/194225/eagles-vs-seahawks-live-score-updates-highlights-injury-news",
+      "outlet": "Bleeding Green Nation",
+      "category": "World",
+      "date": "2026-12-20",
+      "summary": "The Birds are 4-10."
+    },
+    {
+      "headline": "Sony Preparing 'Enhanced Shopping Experience' in 2027 as Many Pre-Orders Get Cancelled - Push Square",
+      "link": "https://www.pushsquare.com/news/2026/12/sony-preparing-enhanced-shopping-experience-in-2027-as-many-pre-orders-get-cancelled",
+      "outlet": "Push Square",
+      "category": "Technology",
+      "date": "2026-12-20",
+      "summary": "Laufey's Collector's Box and FlexStrike among them"
+    },
+    {
+      "headline": "[1.0] SiahZ's Perma Eclipse Shadow Assassin League Starter - Mobalytics",
+      "link": "https://mobalytics.gg/poe-2/builds/siahz-s-perma-eclipse-shadow-league-starter",
+      "outlet": "Mobalytics.gg",
+      "category": "Technology",
+      "date": "2026-12-20",
+      "summary": "Conquer the game with [1.0] SiahZ's Perma Eclipse Shadow Assassin League Starter PoE 2 Shadow build! Learn everything about the build: equipment, skill gems, passive tree, gameplay, and mechanics."
+    },
+    {
+      "headline": "A Private, Self-Hosted 5G Network On Consumer Hardware - Hackaday",
+      "link": "https://hackaday.com/2026/12/19/a-private-self-hosted-5g-network-on-consumer-hardware/",
+      "outlet": "Hackaday",
+      "category": "Technology",
+      "date": "2026-12-20",
+      "summary": "Over the last few decades, cellular networks have allowed a large percentage of humanity to have always-on access to the world’s information. Generally, these networks are built and run by hu…"
+    },
+    {
+      "headline": "Experts warn of blood sugar’s hidden toll on the brain - Punch Newspapers",
+      "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1qWkgxMEE0VFE3cTN2MEFjcWtVTEpYTTlldmo3YkRjdnVINlhjZzVLZEkxblNhQUFZdG4yMVRRUXpwdWxuWWhBZFp4cFdKU1hSdUxzVFZyVk1SdUFGU1RjYjR3cjY0Mm9jaE5SblBOY3dCbzFtYWR2ZG9lV1NpWEk?oc=5",
+      "outlet": "Google News",
+      "category": "Health",
+      "date": "2026-12-20",
+      "summary": ""
+    },
+    {
+      "headline": "Jenny McCarthy Shares She \"Almost Died\" After Wellness Treatment Caused \"Severe Diarrhea\" - E! News",
+      "link": "https://www.eonline.com/news/1438966/jenny-mccarthy-almost-died-after-nad-supplement-caused-severe-diarrhea",
+      "outlet": "Eonline.com",
+      "category": "Health",
+      "date": "2026-12-20",
+      "summary": "Jenny McCarthy detailed a health scare from taking a supplement through an IV, sharing that she \"almost died\" from the experience: \"My heart was beating out of my chest.\""
+    },
+    {
+      "headline": "Magic Kick Hover Soccer Ball for $15 + free shipping w/ Prime",
+      "link": "https://www.dealnews.com/products/Freeze2-Trim/Magic-Kick-Hover-Soccer-Ball/573987.html",
+      "outlet": "Dealnews.com",
+      "category": "Football",
+      "date": "2026-12-20",
+      "summary": "To get this deal, clip the coupon on the Amazon product page. Works well for kids who want to play indoors without scuffing floors or breaking lamps, since it glides on a cushion of air instead of…"
+    },
+    {
+      "headline": "UConn Football: Challenging Path Awaits Huskies in 2027",
+      "link": "https://roundtable.io/sports/ncaa/uconn/football/uconn-football-challenging-path-awaits-huskies-in-2027",
+      "outlet": "Roundtable.io",
+      "category": "Football",
+      "date": "2026-12-20",
+      "summary": "Head coach Jason Candle led his team to an 8-5 record in 2026, his first season. How far can he take them next season?"
+    },
+    {
+      "headline": "Miami RB Javian Mallory leaves CFP game vs. Texas Tech with injury in overtime",
+      "link": "https://on3.com/news/miami-rb-javian-mallory-leaves-cfp-game-vs-texas-tech-with-injury-in-overtime/",
+      "outlet": "On3.com",
+      "category": "Football",
+      "date": "2026-12-20",
+      "summary": "Miami suffered a big blow during the second overtime period against Texas Tech on Saturday. Running back Javian Mallory went down on a second down carry with an injury and left the game. Mallory was…"
+    },
+    {
+      "headline": "Miami Hurricanes Fans Throw Beer On The Field After Controversial Non-Fumble Call Vs Texas Tech",
+      "link": "https://brobible.com/sports/article/miami-hurricanes-fans-beer-field/",
+      "outlet": "BroBible",
+      "category": "Football",
+      "date": "2026-12-20",
+      "summary": "Miami Hurricanes fans were not happy with the refs during their college football playoff game against Texas Tech. Late in the fourth quarter of the game, Texas Texh QB Thomas Castellanos got drilled…"
+    },
+    {
+      "headline": "Have all the museums 'gone Smithsonian' for Christmas?",
+      "link": "https://www.americanthinker.com/blog/2026/12/have-all-the-museums-gone-smithsonian-for-christmas/",
+      "outlet": "Americanthinker.com",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "summary": "By Monica ShowalterWhy is it all but impossible to buy a religious-themed Christmas or Hanukah card from these museum gift shops, given the treasure troves they can issue cards from."
+    },
+    {
+      "headline": "Old/New Testament Reading for Sunday December 20, 2026 (KJV)",
+      "link": "https://www.biblegateway.com/reading-plans/old-new-testament/2026/12/20/",
+      "outlet": "Biblegateway.com",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "summary": ""
+    },
+    {
+      "headline": "MEDIA DIET",
+      "link": "https://www.hilobrow.com/2026/12/20/michele/",
+      "outlet": "Hilobrow.com",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "summary": "Michele Carlo on: NY1, old-school sci-fi, Travalanche."
+    },
+    {
+      "headline": "What's open and closed in Ottawa this Christmas",
+      "link": "https://www.cbc.ca/news/canada/ottawa/ottawa-christmas-boxing-eve-day-open-closed-2026-9.7464008",
+      "outlet": "CBC News",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "summary": "Christmas comes on a Friday this year, with many closures that day. Some places close early the previous day, and with Boxing Day on a Saturday, there are a few changes Monday, Dec. 28."
+    },
+    {
+      "headline": "European football: Mbappé scores twice in Real Madrid win, Napoli draw piles pressure on Allegri",
+      "link": "https://www.theguardian.com/football/2026/dec/20/european-football-kylian-mbappe-scores-twice-loanee-scores-penalty-at-parent-club",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T23:51:31.000Z",
+      "summary": "Frenchman now on 25 goals for season as Real Madrid win Freiburg go second in Germany; Napoli left frustrated Real Madrid ⁠kept the gap to the La Liga leaders, Barcelona, ⁠to eight ⁠points ​heading…"
+    },
+    {
+      "headline": "Ipswich sack manager O'Neil after just six months",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cx8dvz2yeprdo",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:54:58.000Z",
+      "summary": "Ipswich Town sack head coach Gary O'Neil after just six months in charge with the club sitting second bottom in the Premier League."
+    },
+    {
+      "headline": "Napoli owner Aurelio De Laurentiis calls TV show to confirm Massimiliano Allegri's job status",
+      "link": "https://www.cbssports.com/soccer/news/napoli-owner-aurelio-de-laurentiis-calls-tv-show-massimiliano-allegris-job-status/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:47:28.000Z",
+      "summary": "De Laurentiis phoned in to an Italian show to announce Allegri's fate after Sunday's 2-2 draw with Atalanta"
+    },
+    {
+      "headline": "Papers: Chiesa to leave Liverpool, Richarlison set for Turkey switch",
+      "link": "https://www.skysports.com/football/news/12040/13626330/transfer-news-federico-chiesa-to-leave-liverpool-in-january-as-spurs-outcast-richarlison-nears-move-to-turkey-paper-talk",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:45:00.000Z",
+      "summary": "The top stories and transfer rumours from Monday's newspapers..."
+    },
+    {
+      "headline": "SpaceX aborts Starship test flight due to fuel leak",
+      "link": "https://www.cnbc.com/2026/12/20/spacex-elon-musk-starship-test-flight.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:39:30.000Z",
+      "summary": "SpaceX aborted the launch attempt after finding a leak in the rocket's ground-side propellant system, a company representative said."
+    },
+    {
+      "headline": "Xabi Alonso will not offer Alejandro Garnacho a way back from Aston Villa",
+      "link": "https://www.theguardian.com/football/2026/dec/20/xabi-alonso-will-not-offer-alejandro-garnacho-a-way-back-from-aston-villa",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:30:17.000Z",
+      "summary": "Chelsea not ready to end winger’s troubled loan spell Emery expected to keep leaving Argentinian out of squad Chelsea have no plans to help Alejandro Garnacho out of his Aston Villa misery during the…"
+    },
+    {
+      "headline": "Gor Mahia part ways with its midfield maestro",
+      "link": "https://capitalfm.africa/gor-mahia-part-ways-with-its-midfield-maestro/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:17:51.000Z",
+      "summary": "NAIROBI, Kenya, Dec 20 – Gor Mahia midfield maestro Alpha Chris Onyango has left the 22-time Kenyan Premier League champions to join Tanzanian side Singida Black Stars. The move brings…"
+    },
+    {
+      "headline": "Sir Jonathan Pryce says dementia diagnosis needs more than a leaflet",
+      "link": "https://www.bbc.co.uk/news/articles/crz6q5zy4v1go",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:03:12.000Z",
+      "summary": "Sir Jonathan Pryce has called for more support for families and people living with dementia."
+    },
+    {
+      "headline": "Leopards skin Mathare United to end winless run",
+      "link": "https://www.standardmedia.co.ke/sports/article/2001564653/leopards-skin-mathare-united-to-end-winless-run",
+      "outlet": "The Standard (Kenya)",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:01:00.000Z",
+      "summary": "AFC Leopards returned to winning ways in the SportPesa Premier League after edging Mathare United 1-0 to end their five-match winless run and restore confidence in their title campaign."
+    },
+    {
+      "headline": "Phase 3 trial shows unrelated donor transplants outperform standard care in children",
+      "link": "https://medicalxpress.com/news/2026-12-phase-trial-unrelated-donor-transplants.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:00:04.000Z",
+      "summary": "Failure-free survival was markedly better for children and young adults with newly diagnosed severe aplastic anemia who received a bone marrow transplant from highly matched unrelated donors than for…"
+    },
+    {
+      "headline": "HBCU Honors 2026: Here’s Where to Watch the Awards Celebration Online Free",
+      "link": "https://www.billboard.com/culture/product-recommendations/hbcu-honors-2026-december-how-to-watch-live-online-free-1236410060/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-20",
+      "time": "2026-12-20T22:00:00.000Z",
+      "summary": "Hosted by Roy Wood Jr., stream the 4th annual HBCU Honors on Sunday, Dec. 20."
+    },
+    {
+      "headline": "‘Dune’ director says ‘there’s no AI in the film’",
+      "link": "https://techcrunch.com/2026/12/20/dune-director-says-theres-no-ai-in-the-film/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-12-20",
+      "time": "2026-12-20T21:48:42.000Z",
+      "summary": "\"If it replaces human creativity, then there's a problem.\""
+    },
+    {
+      "headline": "Mick Rooney obituary",
+      "link": "https://www.theguardian.com/artanddesign/2026/dec/20/mick-rooney-obituary",
+      "outlet": "The Guardian",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "time": "2026-12-20T21:37:04.000Z",
+      "summary": "My father-in-law and friend Mick Rooney, who has died aged 82, was a celebrated figurative painter whose subject was life’s kaleidoscope. Influenced by Otto Dix’s depictions of everyday life, he…"
+    },
+    {
+      "headline": "Fans Choose Stray Kids’ ‘Irreplaceable’ as This Week’s Favorite New Music",
+      "link": "https://www.billboard.com/music/music-news/stray-kids-irreplaceable-best-new-music-poll-results-1236410864/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-20",
+      "time": "2026-12-20T21:34:19.000Z",
+      "summary": "The group's new single brought in more than 92% of the vote."
+    },
+    {
+      "headline": "Arsenal eye winger Nusa as Arteta bids to boost attack",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c65yylgk5jn7o",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-20",
+      "time": "2026-12-20T21:30:14.000Z",
+      "summary": "Norway winger Antonio Nusa is on Arsenal's January wishlist as the Premier League leaders keep pushing for improvement."
+    },
     {
       "headline": "US Senate passes new chip export controls",
       "link": "https://techcrunch.com/2026/12/20/us-senate-passes-new-chip-export-controls/",
@@ -33,51 +674,6 @@
       "summary": "Head coach Mauricio Pochettino and skipper Bruno Fernandes are convinced Manchester United will not be relegated even though they will spend Christmas Day bottom of the top flight for the first time…"
     },
     {
-      "headline": "SpaceX aborts test flight of Starship, largest rocket ever flown",
-      "link": "https://www.cnbc.com/2026/12/20/spacex-elon-musk-starship-test-flight.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-20",
-      "time": "2026-12-20T21:03:41.000Z",
-      "summary": "SpaceX aborted the launch attempt after finding a leak in the rocket's ground-side propellant system, a company representative said."
-    },
-    {
-      "headline": "Readiness is where responsible business starts",
-      "link": "https://nation.africa/kenya/blogs-opinion/blogs/readiness-is-where-responsible-business-starts--11256194",
-      "outlet": "Nation (Kenya)",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T21:03:00.000Z",
-      "summary": "Planning early gives leaders better options than simply staying open or shutting down."
-    },
-    {
-      "headline": "5 Apple CarPlay workarounds to try when your iPhone loses service",
-      "link": "https://www.engadget.com/2345313/apple-carplay-workarounds-for-lost-iphone-internet-service/",
-      "outlet": "Engadget",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T21:00:00.000Z",
-      "summary": "There are a few things you can download to your iPhone in case you have to drive somewhere with no cell service. Siri, unfortunately, is mostly a lost cause."
-    },
-    {
-      "headline": "Sifuna, Alfred Keter turn heat on Ruto after Edoret rally violence",
-      "link": "https://www.standardmedia.co.ke/article/2001564644/sifuna-alfred-keter-turn-heat-on-ruto-after-edoret-rally-violence",
-      "outlet": "The Standard (Kenya)",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T21:00:00.000Z",
-      "summary": "Linda Mwananchi Movement leader Edwin Sifuna on Sunday took President William Rutos hometown of Eldoret by storm as he sent an unprecedented shockwaves through Rift Valley."
-    },
-    {
-      "headline": "Jerusalem’s Latin Patriarch leads pre-Christmas Mass in Gaza amid war",
-      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/20/jerusalems-latin-patriarch-leads-pre-christmas-mass-in-gaza-amid-war?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:47:08.000Z",
-      "summary": "Jerusalem's Latin Patriarch Cardinal Pizzaballa led Gaza's pre-Christmas Mass."
-    },
-    {
       "headline": "Arsenal vs. Manchester United: Gunners send Red Devils to bottom of Premier League table with tense 3-2 win",
       "link": "https://www.cbssports.com/soccer/news/arsenal-vs-manchester-united-gunners-red-devils-bottom-premier-league-table-3-2-win/",
       "outlet": "CBS Sports",
@@ -87,43 +683,7 @@
       "summary": "The reigning Premier League champions seemed to still fear their opponents despite Manchester United's bumbling campaign"
     },
     {
-      "headline": "Local New York governments sue Trump over Lake Ontario name change",
-      "link": "https://www.aljazeera.com/news/2026/12/20/local-new-york-governments-sue-trump-over-lake-ontario-name-change?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:40:02.000Z",
-      "summary": "The lake lies along the US-Canada border and its Indigenous name predates both countries by more than a century."
-    },
-    {
-      "headline": "Apple's iOS won't autocorrect certain words and phrases for you — here's why",
-      "link": "https://www.engadget.com/2345327/why-apple-ios-wont-autocorrect-certain-words-phrases-gray-list/",
-      "outlet": "Engadget",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:30:00.000Z",
-      "summary": "A researcher found a secret list inside iOS that keeps your iPhone from predicting certain words and phrases. Here's what we know about it so far."
-    },
-    {
-      "headline": "Who is Iran’s new oil minister, Hamid Bovard?",
-      "link": "https://www.aljazeera.com/news/2026/12/20/who-is-irans-new-oil-minister-hamid-bovard?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:19:08.000Z",
-      "summary": "Iran's parliament approves Hamid Bovard as oil minister amid mounting US sanctions and energy pressures."
-    },
-    {
-      "headline": "Ipswich sack manager O'Neil after just six months",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cx8dvz2yeprdo",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:18:17.000Z",
-      "summary": "Ipswich Town sack head coach Gary O'Neil after just six months in charge with the club sitting second bottom in the Premier League."
-    },
-    {
-      "headline": "Ipswich latest: Keane says Ipswich 'lost trust' in O'Neil",
+      "headline": "Ipswich latest: Three candidates in running for manager's job",
       "link": "https://www.skysports.com/football/live-blog/12040/13279317/ipswich-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
       "outlet": "Sky Sports",
       "category": "Football",
@@ -150,24 +710,6 @@
       "summary": "Avengers: Doomsday and Dune: Part Three joins forces to drive a massive weekend in the US and Canada cinema ticket sales, despite the Disney movie's poor reviews."
     },
     {
-      "headline": "Macron expected to visit French UN peacekeepers in Lebanon on Monday",
-      "link": "https://www.france24.com/en/middle-east/20261220-macron-expected-to-visit-french-un-peacekeepers-in-lebanon-on-monday",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:05:02.000Z",
-      "summary": "France's President Emmanuel Macron is expected to travel to Lebanon on Monday to visit French soldiers serving the UNIFIL peacekeeping force, according to a source familiar with the matter. The trip…"
-    },
-    {
-      "headline": "Arsenal edge out five-goal contest to leave Man Utd bottom at Christmas",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cxr5g11e830do",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:03:21.000Z",
-      "summary": "Reigning champions Arsenal hold on for a 3-2 win over Manchester United to restore their six-point lead at the top of the Premier League and leave Mauricio Pochettino's side bottom at Christmas."
-    },
-    {
       "headline": "Ipswich sack Gary O’Neil after six months with club in Premier League relegation zone",
       "link": "https://www.theguardian.com/football/2026/dec/20/ipswich-gary-oneil-sacked-manager",
       "outlet": "The Guardian",
@@ -175,15 +717,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T20:03:00.000Z",
       "summary": "Ipswich without a win in 10 matches Garcia, Pereira and Corberán among contenders Ipswich have sacked Gary O’Neil after six months in the wake of a nosedive in form that has left the relegation…"
-    },
-    {
-      "headline": "US Senate fails to pass defence policy budget maybe breaking 65-year streak",
-      "link": "https://www.aljazeera.com/news/2026/12/20/us-senate-fails-to-pass-defence-policy-budget-maybe-breaking-65-year-streak?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:01:23.000Z",
-      "summary": "Lawmakers rejected the $1.15 trillion defence bill, marking its fourth congressional defeat this month."
     },
     {
       "headline": "Olivia Rodrigo Sets New Career Best With Sixth Week Atop Billboard 200 for ‘you seem pretty sad for a girl so in love’",
@@ -195,22 +728,13 @@
       "summary": "The set surpasses SOUR ’s five-week run in 2021."
     },
     {
-      "headline": "5 signs you need to replace your home security camera",
-      "link": "https://www.engadget.com/2345339/signs-you-need-to-replace-security-camera/",
-      "outlet": "Engadget",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T20:00:00.000Z",
-      "summary": "Is your security camera actually protecting you? Grainy video and critical security gaps are five clear signs it's time to upgrade your system."
-    },
-    {
       "headline": "STAT+: Congress passes major health package, confirms surgeon general and HHS appointees",
       "link": "https://www.statnews.com/2026/12/20/congress-passes-health-package-confirms-surgeon-general-nicole-saphier/",
       "outlet": "STAT",
       "category": "Health",
       "date": "2026-12-20",
       "time": "2026-12-20T19:56:40.000Z",
-      "summary": "The U.S. Senate passed a large package of health care policies and confirmed several of President Trump’s health nominees early Sunday morning"
+      "summary": "The U.S. Senate passed a large package of health care policies and confirmed several of President Trump’s health nominees early Sunday morning."
     },
     {
       "headline": "Poch says 'bottom three a disaster' as Arteta fumes at Man Utd penalty",
@@ -231,24 +755,6 @@
       "summary": "After canceling February 2027 shows earlier in the week, Beach Boys member says he will \"pause and reflect\" following death of Mike Love"
     },
     {
-      "headline": "5 underrated Xbox Series X features you'll want to use",
-      "link": "https://www.engadget.com/2345346/underrated-xbox-series-x-features/",
-      "outlet": "Engadget",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T19:45:00.000Z",
-      "summary": "The ability to play GTA6 may be your Xbox Series X's most important feature, but Microsoft's console has a few smaller tricks up its sleeve."
-    },
-    {
-      "headline": "Beirut shooting leaves one person dead after Hezbollah rally",
-      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/20/beirut-shooting-leaves-one-person-dead-after-hezbollah-rally?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T19:32:57.000Z",
-      "summary": "Gunfire erupted in Beirut after a mass rally by Hezbollah supporters, leaving one person dead and many others wounded."
-    },
-    {
       "headline": "Anthropic to block Claude from being used to pretrain new AI models",
       "link": "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html",
       "outlet": "CNBC",
@@ -258,15 +764,6 @@
       "summary": "Anthropic has also been closely associated with the AI safety movement since its founding."
     },
     {
-      "headline": "3 cool AI features you can try on your Apple Watch",
-      "link": "https://www.engadget.com/2345350/cool-ai-features-for-apple-watch/",
-      "outlet": "Engadget",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T19:30:00.000Z",
-      "summary": "Apple Intelligence has made its way to the Apple Watch. Here are three AI features to try on the latest models and what you need to run them."
-    },
-    {
       "headline": "Fears England’s ‘world-first’ plan to force retailers to sell healthier food could be scrapped",
       "link": "https://www.theguardian.com/society/2026/dec/20/fears-plan-force-retailers-sell-healthier-food-england-faces-axe",
       "outlet": "The Guardian",
@@ -274,33 +771,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T19:24:32.000Z",
       "summary": "Exclusive: Anti-obesity policy has been opposed by industry lobbyists and government sources say it is no longer a priority A bold “world-first” government plan to force supermarkets to sell…"
-    },
-    {
-      "headline": "Two killed after Hezbollah stages huge Beirut rally over disarmament plans",
-      "link": "https://www.euronews.com/2026/12/20/two-killed-after-hezbollah-stages-huge-beirut-rally-over-disarmament-plans",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T19:08:41.000Z",
-      "summary": "At least two people died, and five were injured in a shooting after around 200,000 Hezbollah supporters gathered in Beirut to oppose government plans to disarm the group."
-    },
-    {
-      "headline": "Ukrainian Holodomor survivor, 102, remembers losing family to famine",
-      "link": "https://www.dw.com/en/ukrainian-holodomor-survivor-102-remembers-losing-family-to-famine/a-80266975?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T19:05:00.000Z",
-      "summary": "It's been more than 90 years since the Holodomor in Ukraine, a famine that killed almost 4 million people. Mykhailo Rudenko, 102, can still recall the hunger and death, and how his family only just…"
-    },
-    {
-      "headline": "Ukraine says fresh strikes on Crimean Bridge have fully cut transport",
-      "link": "https://www.dw.com/en/ukraine-says-fresh-strikes-on-crimean-bridge-have-fully-cut-transport/a-80268329?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T19:04:00.000Z",
-      "summary": "Ukraine says its latest attacks have helped fully cut transport links between Russia and Russian-occupied Crimea."
     },
     {
       "headline": "'Shouldn't you be resting?' Why pregnant women struggle to stay active",
@@ -339,15 +809,6 @@
       "summary": ""
     },
     {
-      "headline": "How Pride and Politics Contributed to Nepal’s Flood Catastrophe",
-      "link": "https://www.nytimes.com/2026/12/20/world/asia/nepal-floods-rescue-china.html",
-      "outlet": "The New York Times",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:41:30.000Z",
-      "summary": "A Times investigation found that Nepal rejected help for days, while China did not respond to a request for information before the flood killed thousands."
-    },
-    {
       "headline": "The underrated pleasures of an internet radio",
       "link": "https://techcrunch.com/2026/12/20/the-underrated-pleasures-of-an-internet-radio/",
       "outlet": "TechCrunch",
@@ -375,15 +836,6 @@
       "summary": "LONDON, United Kingdom, Dec 20 – Manchester United are facing a miserable Christmas after falling to a 3-2 defeat against Premier League leaders Arsenal at the Emirates Stadium on Sunday,…"
     },
     {
-      "headline": "Arsenal edge thriller to leave Man Utd bottom at Christmas",
-      "link": "https://www.skysports.com/football/arsenal-vs-manchester-united/report/559594",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:30:00.000Z",
-      "summary": "Arsenal left Manchester United bottom of the table at Christmas for the first time since 1936 with a 3-2 win at the Emirates Stadium."
-    },
-    {
       "headline": "Guimaraes shines but off day for Mount - Arsenal v Man Utd player ratings",
       "link": "https://www.bbc.co.uk/sport/football/articles/c65yylxwvyl5o",
       "outlet": "BBC Sport",
@@ -393,24 +845,6 @@
       "summary": "How Arsenal and Manchester United's players rated in their Premier League match - and how you rated them."
     },
     {
-      "headline": "OPINION: Why Africa’s DFIs Need to Re-evaluate Communication for Impact",
-      "link": "https://capitalfm.africa/opinion-why-africas-dfis-need-to-re-evaluate-communication-for-impact/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:20:10.000Z",
-      "summary": "Many organizations reduce communication to drafting press releases, securing media interviews, supporting corporate events, and managing perceptions. Sure, these activities matter. But they represent…"
-    },
-    {
-      "headline": "'Dunesday' shattered domestic box office records but didn't live up to analysts' lofty expectations",
-      "link": "https://www.cnbc.com/2026/12/20/dunesday-shatters-box-office-records-best-weekend-ever.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:18:29.000Z",
-      "summary": "Disney and Marvel's \"Avengers: Doomsday\" and Warner Bros.' \"Dune: Part Three\" boosted the weekend box office to an estimated record of $460.2 million."
-    },
-    {
       "headline": "Festival Apologizes After Rogue Drone Flies Into Chainsmokers Singer’s Head",
       "link": "https://stereogum.com/2574164/festival-apologizes-after-rogue-drone-flies-into-chainsmokers-singers-head/news/",
       "outlet": "Stereogum",
@@ -418,24 +852,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T18:11:14.000Z",
       "summary": "The post Festival Apologizes After Rogue Drone Flies Into Chainsmokers Singer’s Head appeared first on Stereogum ."
-    },
-    {
-      "headline": "French police arrest hundreds as mass protests disrupt Christmas season",
-      "link": "https://www.washingtonpost.com/world/2026/12/20/french-police-arrest-hundreds-mass-protests-disrupt-christmas-season/",
-      "outlet": "The Washington Post",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:05:00.000Z",
-      "summary": "More than 70,000 people took to the streets to demonstrate against rising costs, and tear gas was used in some areas. Retailers reported a sharp drop in Christmas shopping."
-    },
-    {
-      "headline": "Drone strike halts oil pumping in Basra as IRGC reports tanker blasts in the Strait of Hormuz",
-      "link": "https://www.euronews.com/2026/12/20/drone-strike-halts-oil-pumping-in-basra-as-irgc-reports-tanker-blasts-in-the-strait-of-hor",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:04:32.000Z",
-      "summary": "Crude oil pumping in Basra was temporarily suspended after a drone struck a tanker in Iraqi waters, with debris hitting a second vessel. Separately, Iran’s Revolutionary Guards reported explosions…"
     },
     {
       "headline": "Gomez brace fires Brighton to Ipswich rout as Sunderland hold Palace",
@@ -456,24 +872,6 @@
       "summary": "Gift-giving isn't just about grabbing something solid under a determined spending limit. It's an expression of love, a way to show someone how well you really know them. That doesn't mean you have to…"
     },
     {
-      "headline": "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
-      "link": "https://www.bbc.co.uk/news/articles/cq3dd9xlz8x9o",
-      "outlet": "BBC News",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:57:08.000Z",
-      "summary": "The protest by the armed group's supporters comes amid the worst confrontation with the Lebanese state in almost two decades."
-    },
-    {
-      "headline": "Drone strikes kill dozens in Sudan displacement camp, UN says",
-      "link": "https://www.france24.com/en/africa/20261220-drone-strikes-kill-dozens-in-sudan-displacement-camp-un-says",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:53:47.000Z",
-      "summary": "Drone strikes on a displacement camp near the Sudanese city of Nyala reportedly killed dozens of people, including several children, the United Nations said on Sunday. Nyala, the capital of Sudan's…"
-    },
-    {
       "headline": "SNL Recap: Timothée Chalamet Shares Candid Remarks About A.I. and Pete Davidson Cameos as Lutnick",
       "link": "https://www.nytimes.com/2026/12/20/arts/television/snl-pete-davidson-timothee-chalamet-nvidia-ai.html",
       "outlet": "The New York Times",
@@ -483,24 +881,6 @@
       "summary": "Davidson was the latest “Saturday Night Live” alum to appear in a sketch about the Nvidia scandal. And the host, Timothée Chalamet, had some candid remarks about A.I."
     },
     {
-      "headline": "Hezbollah Supporters Protest Lebanese Government in Beirut",
-      "link": "https://www.nytimes.com/2026/12/20/world/middleeast/lebanon-hezbollah-beirut-protests.html",
-      "outlet": "The New York Times",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:45:26.000Z",
-      "summary": "The capital, Beirut, hosted one of the largest demonstrations in weeks of protests by the Iranian-backed militia’s supporters."
-    },
-    {
-      "headline": "Dr Hesbon Owilla: The quiet political realignment that could unsettle Ruto’s broad-based government",
-      "link": "https://capitalfm.africa/dr-hesbon-owilla-the-quiet-political-realignment-that-could-unsettle-rutos-broad-based-government/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:44:04.000Z",
-      "summary": "Contrary to what many predicted, the opposition appears to be gravitating towards a common candidate. If its political heavyweights remain united, as they did in 2002, the broad-based camp may…"
-    },
-    {
       "headline": "Kendrick Lamar’s Movie with the South Park Guys Is No More",
       "link": "https://pitchfork.com/story/kendrick-lamars-movie-with-the-south-park-guys-is-no-more/",
       "outlet": "Pitchfork",
@@ -508,15 +888,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T17:42:16.000Z",
       "summary": "Lamar and Dave Free’s company pgLang has dropped out of an untitled film with Matt Stone and Trey Parker"
-    },
-    {
-      "headline": "Hezbollah supporters hold mass protest in Beirut",
-      "link": "https://www.washingtonpost.com/world/2026/12/20/hezbollah-supporters-hold-mass-rally-beirut-trash-piles-up/",
-      "outlet": "The Washington Post",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:35:00.000Z",
-      "summary": "The protest was the largest demonstration so far against the decision to refer a Hezbollah explosives-smuggling case to a judicial body with expansive powers."
     },
     {
       "headline": "The Guardian view on healthcare in England: too urban for its own good | Editorial",
@@ -537,15 +908,6 @@
       "summary": "Timothée Chalamet ended his fourth stint hosting “Saturday NIght Live” with an F-bomb and a plea to the AI industry."
     },
     {
-      "headline": "Everton’s Hikaru Kitagawa taken to hospital for tests on neck injury in WSL",
-      "link": "https://www.theguardian.com/football/2026/dec/20/everton-manchester-city-tottenham-united-arsenal-wsl",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:21:13.000Z",
-      "summary": "Match against Manchester City paused for 10 minutes Manchester United’s unbeaten run ends against Spurs Hikaru Kitagawa was taken to hospital for further tests on a neck injury sustained during the…"
-    },
-    {
       "headline": "Leopards roar back to winning ways as Nairobi United storm third",
       "link": "https://capitalfm.africa/leopards-roar-back-to-winning-ways-as-nairobi-united-storm-third/",
       "outlet": "Capital FM (Kenya)",
@@ -553,15 +915,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T17:19:47.000Z",
       "summary": "NAIROBI, Kenya, Dec. 20 – AFC Leopards ended their three-match losing streak with a hard-fought 1-0 victory over Mathare United in a Football Kenya Federation Premier League encounter played on…"
-    },
-    {
-      "headline": "Sifuna storms Ruto’s Eldoret stronghold amid chaos",
-      "link": "https://nation.africa/kenya/counties/uasin-gishu/sifuna-storms-ruto-s-eldoret-stronghold-amid-chaos-11256232",
-      "outlet": "Nation (Kenya)",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:19:35.000Z",
-      "summary": "The Nairobi senator accused the government of deploying police officers and hired goons to..."
     },
     {
       "headline": "Timothée Chalamet & Pete Davidson’s ‘SNL’ Rap Duo Returns",
@@ -573,15 +926,6 @@
       "summary": "$mokecheddathaassgetta is introduced as new actor Marshall John William III in an \"Actors on Actors\" parody that ultimately reunites Xan Mob."
     },
     {
-      "headline": "TechCrunch Mobility: From a beer run to a driverless truck business",
-      "link": "https://techcrunch.com/2026/12/20/techcrunch-mobility-from-a-beer-run-to-a-driverless-truck-business/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:05:00.000Z",
-      "summary": "Welcome back to TechCrunch Mobility, your hub for the future of transportation and, now more than ever, the role AI is playing in it."
-    },
-    {
       "headline": "Struggling to restart an old habit? Sign up for Life Kit's Guide to Trying Again",
       "link": "https://www.npr.org/2026/12/20/g-s1-159191/restart-old-habit-life-kit-guide-trying-again",
       "outlet": "NPR",
@@ -589,15 +933,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T17:02:00.000Z",
       "summary": "Instead of picking a new resolution this new year, challenge yourself to retry a hobby you quit. Sign up for Life Kit's Guide to Trying Again for tips on how to turn your goal into a lasting habit."
-    },
-    {
-      "headline": "Latest news bulletin | December 20th, 2026 – Evening",
-      "link": "https://www.euronews.com/video/2026/12/20/latest-news-bulletin-december-20th-2026-evening",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:00:26.000Z",
-      "summary": "Catch up with the most important stories from around Europe and beyond this December 20th, 2026 - latest news, breaking news, World, Business, Entertainment, Politics, Culture, Travel."
     },
     {
       "headline": "Could an anticancer drug serve as a new Alzheimer's treatment? Researchers identify missing link",
@@ -618,24 +953,6 @@
       "summary": "Hits, obscurities, guitar monsters, cheap pop thrills, rap bangers, and more"
     },
     {
-      "headline": "Ukraine Launches Fresh Strikes on Key Crimean Bridge",
-      "link": "https://www.nytimes.com/2026/12/20/world/europe/crimea-kerch-bridge-ukraine-russia.html",
-      "outlet": "The New York Times",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T16:54:43.000Z",
-      "summary": "Destroying the structure, the only one connecting Russia to the occupied Crimean Peninsula, has long been one of Ukraine’s main objectives."
-    },
-    {
-      "headline": "Thailand finds more than 120 migrants on island as human trafficking probe widens",
-      "link": "https://www.euronews.com/2026/12/20/thailand-finds-more-than-120-migrants-on-island-as-human-trafficking-probe-widens",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2026-12-20",
-      "time": "2026-12-20T16:42:17.000Z",
-      "summary": "The discovery of 122 people from Bangladesh and Myanmar comes after authorities uncovered a makeshift camp where migrants said they had been held against their will."
-    },
-    {
       "headline": "Fievel Is Glauque Is Done",
       "link": "https://stereogum.com/2574012/fievel-is-glauque-is-done/news/",
       "outlet": "Stereogum",
@@ -643,33 +960,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T16:19:34.000Z",
       "summary": "The post Fievel Is Glauque Is Done appeared first on Stereogum ."
-    },
-    {
-      "headline": "Sunderland snatch last-gasp draw as Palace edge off bottom despite squandering lead",
-      "link": "https://www.theguardian.com/football/2026/dec/20/sunderland-crystal-palace-premier-league-match-report",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T16:18:12.000Z",
-      "summary": "It is only a matter of weeks ago that everything seemed to be going wrong for Kevin Danso. Sunderland’s central defensive summer signing from Tottenham was responsible for a series of goal-conceding…"
-    },
-    {
-      "headline": "Ndoye and Delap on target as Nottingham Forest hold on to defeat Everton",
-      "link": "https://www.theguardian.com/football/2026/dec/20/nottingham-forest-everton-premier-league-match-report",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T16:12:41.000Z",
-      "summary": "For David Moyes, a 500th Premier League match in charge of Everton ended in exasperation. Defeat at Nottingham Forest extended an alarming run to six league matches without a win and Everton’s…"
-    },
-    {
-      "headline": "a16z’s Martin Casado has been so successful in AI, he’s building his own Westworld",
-      "link": "https://techcrunch.com/2026/12/20/a16zs-martin-casado-has-been-so-successful-in-ai-hes-building-his-own-westworld/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T16:10:00.000Z",
-      "summary": "Martin Casado has gone so all-in on AI that he's building a persistent world inspired by Westworld, and he's turned his house over to Grokbot and letting it build a \"Weird Science\" home."
     },
     {
       "headline": "Rob Sheffield’s 20 Top Albums of 2026",
@@ -762,15 +1052,6 @@
       "summary": "The best Sonos headphones you can buy are the $449 Ace Ultra. They feature stellar sound and improved noise cancellation, but their standout feature is Wi-Fi audio streaming. Their ability to pull…"
     },
     {
-      "headline": "Iran-backed Houthis strike Jeddah gas company, Saudi-led coalition says",
-      "link": "https://www.cnbc.com/2026/12/20/houthis-strike-saudi-gas-company.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-20",
-      "time": "2026-12-20T13:26:34.000Z",
-      "summary": "The coalition said the drone struck liquefied petroleum gas company Khazeen in the western Saudi Arabian port city of Jeddah."
-    },
-    {
       "headline": "Researchers say ban on lesser-known psychedelics could hamper rollout of new medical treatments",
       "link": "https://www.theguardian.com/us-news/2026/dec/21/dea-psychedelics-schedule-i-medical-research",
       "outlet": "The Guardian",
@@ -861,33 +1142,6 @@
       "summary": "BAAJA will weaken or entirely remove some of the ways factory farms are regulated, including how they manage their massive amounts of waste."
     },
     {
-      "headline": "The Best Aer Deals (2026): 15% Off Travel Backpacks, Slings, and More",
-      "link": "https://www.wired.com/story/best-aer-deals-december-2026/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T11:15:00.000Z",
-      "summary": "Our favorite commuter, weekend, and travel backpacks are a clean 15 percent off, with fast and free holiday shipping too."
-    },
-    {
-      "headline": "10 Best Coffee Subscriptions (2026), Tested by Caffeine Hounds",
-      "link": "https://www.wired.com/story/best-coffee-subscription/",
-      "outlet": "WIRED",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T11:06:00.000Z",
-      "summary": "We tried dozens of the best coffee subscriptions to find freshly roasted, delicious coffee for every taste."
-    },
-    {
-      "headline": "Watch Charli XCX perform ‘Camera’, ‘Wall Of Sound’ and ‘House’ on ‘Saturday Night Live’",
-      "link": "https://www.nme.com/news/music/watch-charli-xcx-camera-wall-of-sound-house-saturday-night-live-3979410",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T10:38:33.000Z",
-      "summary": "The singer showcased both of her 2026 Number One albums on the Timothée Chalamet-hosted episode The post Watch Charli XCX perform ‘Camera’, ‘Wall Of Sound’ and ‘House’ on ‘Saturday Night Live’…"
-    },
-    {
       "headline": "Paintings Almost Sold for $214 Are Said to Be Nazi-Looted Masterpieces",
       "link": "https://www.nytimes.com/2026/12/20/arts/design/paintings-almost-sold-for-214-are-said-to-be-nazi-looted-masterpieces.html",
       "outlet": "The New York Times",
@@ -942,15 +1196,6 @@
       "summary": "“Far from dragging politics into art,” Berger said, “art has dragged me into politics.”"
     },
     {
-      "headline": "Martin Shkreli’s lawyers reportedly want out of Wu-Tang Clan ‘Once Upon A Time In Shaolin’ lawsuit due to unpaid bills",
-      "link": "https://www.nme.com/news/music/martin-shkreli-lawyers-want-out-wu-tang-shaolin-lawsuit-unpaid-bills-3979406",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T09:43:18.000Z",
-      "summary": "The former pharmaceutical executive is said to be seeking new legal representation in the dispute over the one-of-a-kind album The post Martin Shkreli’s lawyers reportedly want out of Wu-Tang Clan…"
-    },
-    {
       "headline": "Iran bans sale of GTA 6 over violence and nudity",
       "link": "https://www.bbc.co.uk/news/articles/ckddd77d0769o",
       "outlet": "BBC News",
@@ -969,15 +1214,6 @@
       "summary": "The Merry Christmas Everyone hitmaker busts out the Stones at parties and is moved to tears by Tina Turner, but which folk song mirrors his parents’ lives? The first song I fell in love with House of…"
     },
     {
-      "headline": "Liam Gallagher responds to reports of Noel working on over 50 tracks for new solo album",
-      "link": "https://www.nme.com/news/music/liam-gallagher-responds-reports-noel-working-over-50-tracks-new-solo-album-3979402",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T08:43:51.000Z",
-      "summary": "“He can afford to hire me now to sing a few of his songs” The post Liam Gallagher responds to reports of Noel working on over 50 tracks for new solo album appeared first on NME ."
-    },
-    {
       "headline": "‘SNL’: Watch Charli XCX Perform ‘Camera,’ Medley from ‘Wuthering Heights’",
       "link": "https://www.rollingstone.com/music/music-news/snl-watch-charli-xcx-perform-camera-medley-wuthering-heights-1235680102/",
       "outlet": "Rolling Stone",
@@ -987,15 +1223,6 @@
       "summary": "The British singer-songwriter, who released two albums in 2026, makes her fourth SNL musical guest appearance"
     },
     {
-      "headline": "From Kadenge na mpira to Olunga: The rise, fall and rise of Harambee Stars",
-      "link": "https://www.standardmedia.co.ke/sports/article/2001564603/from-kadenge-na-mpira-to-olunga-the-rise-fall-and-rise-of-harambee-stars",
-      "outlet": "The Standard (Kenya)",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T08:00:00.000Z",
-      "summary": "Nobody needed to see it. They saw it anyway. The shoulder dropping, the defender lunging at a ghost, the ball stitched to Joe Kadenges boot by a thread only he could feel."
-    },
-    {
       "headline": "Africa’s power brokers: The top 10 networks that shaped 2026",
       "link": "https://www.theafricareport.com/440017/africas-power-brokers-the-top-10-networks-that-shaped-2026/",
       "outlet": "The Africa Report",
@@ -1003,15 +1230,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T08:00:00.000Z",
       "summary": "From Benghazi to Nairobi, Washington to Ankara, our series mapped the inner circles deciding who rules, who wins and who profits across the continent."
-    },
-    {
-      "headline": "Charli xcx Performs ‘Camera,’ ‘Wall of Sound’ & ‘House’ on ‘SNL’",
-      "link": "https://www.billboard.com/music/pop/charli-xcx-snl-performance-timothee-chalamet-december-2026-1236410883/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T07:44:00.000Z",
-      "summary": "The singer pulled from Music, Fashion, Film and her Wuthering Heights soundtrack for the Dec. 19 episode hosted by Timothée Chalamet."
     },
     {
       "headline": "Sellafield nuclear waste dump cleanup cost jumps £40bn in a year",
@@ -1041,99 +1259,44 @@
       "summary": "From Henry Cole’s travails with temperance campaigners back in 1843 to Harry and Meghan in 2026, sending a Christmas card has long had its pitfalls So much for goodwill to all people. When the Duke…"
     },
     {
-      "headline": "Yelawolf on ‘45,’ Creative Freedom and the Art of Not Saying Too Much",
-      "link": "https://www.billboard.com/music/rb-hip-hop/yelawolf-45-album-interview-1236410759/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T05:48:42.000Z",
-      "summary": "With his new album '45,' the Alabama artist opens up about aging in hip-hop, his creative pursuits beyond music and why he's already finished his next record."
+      "headline": "N.Y. governor to veto nation’s strictest ban on algorithmic pricing - The Washington Post",
+      "link": "https://www.washingtonpost.com/business/2026/12/19/ny-governor-veto-nations-strictest-ban-algorithmic-pricing/",
+      "outlet": "The Washington Post",
+      "category": "Business",
+      "date": "2026-12-19",
+      "summary": "The bill aimed to ban companies from charging users different prices based on their shopping history or personal characteristics."
     },
     {
-      "headline": "Chinese premiere of Dune: Part Three cancelled",
-      "link": "https://www.bbc.co.uk/news/articles/c6y80857zv9no",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-20",
-      "time": "2026-12-20T03:56:01.000Z",
-      "summary": "Cinemas in several Chinese cities have also pulled advance screenings."
+      "headline": "Earning more than $155,000? Your 401(k) catch-up rules just changed. - The Washington Post",
+      "link": "https://www.washingtonpost.com/business/2026/12/19/earning-more-than-155000-your-401k-catch-up-rules-just-changed/",
+      "outlet": "The Washington Post",
+      "category": "Business",
+      "date": "2026-12-19",
+      "summary": "Some earners won't be able to make catch-up contributions to a traditional 401(k) plan in 2027."
     },
     {
-      "headline": "Timothée Chalamet & Charli xcx on ‘SNL’: How to Watch ‘Saturday Night Live’s’ Christmas Episode Online Free",
-      "link": "https://www.billboard.com/culture/product-recommendations/watch-snl-2026-timothee-chalamet-charli-xcx-live-online-free-1236410215/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T02:30:00.000Z",
-      "summary": "Livestream the Dune 3 actor host & English singer-songwriter perform on Dec. 19 — watch live online for free."
+      "headline": "The Streets at Southpoint crowded with last-minute holiday shoppers on Super Saturday - WRAL",
+      "link": "https://www.wral.com/news/local/super-saturday-shopping-streets-at-southpoint-dec-2026/",
+      "outlet": "WRAL.com",
+      "category": "Business",
+      "date": "2026-12-19",
+      "summary": "Super Saturday, the Saturday before Christmas when shoppers rush to buy last-minute gifts, brought crowds to The Streets at Southpoint."
     },
     {
-      "headline": "Turning physical activity into power for wearable health monitoring",
-      "link": "https://medicalxpress.com/news/2026-12-physical-power-wearable-health.html",
-      "outlet": "Medical Xpress",
+      "headline": "Deadly sickness surges across California as nearly 500 killed, 18K hospitalized - Yahoo",
+      "link": "https://nypost.com/2026/12/19/us-news/california-flu-deaths-hit-nearly-500-as-hospitalizations-skyrocket/",
+      "outlet": "New York Post",
       "category": "Health",
-      "date": "2026-12-20",
-      "time": "2026-12-20T01:30:03.000Z",
-      "summary": "What if exercising could not only improve your health but also generate the electricity needed to monitor it? Researchers led by Distinguished Professor Zong-Hong Lin at National Taiwan University's…"
-    },
-    {
-      "headline": "I asked an AI bot to make my phone calls. Here's what happened",
-      "link": "https://www.bbc.co.uk/news/articles/cm0eve81dlxro",
-      "outlet": "BBC News",
-      "category": "Technology",
-      "date": "2026-12-20",
-      "time": "2026-12-20T00:40:33.000Z",
-      "summary": "AI bots are making phone calls on behalf of humans in their millions - but there's a warning."
-    },
-    {
-      "headline": "Today’s Wordle answer and hints for #2010 on December 20",
-      "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T00:01:34.000Z",
-      "summary": "There's no need to lose your streak - here's the 'Wordle' answer for today The post Today’s Wordle answer and hints for #2010 on December 20 appeared first on NME ."
-    },
-    {
-      "headline": "‘Connections’ answers and hints for today, December 20",
-      "link": "https://www.nme.com/guides/gaming-guides/connections-answers-hints-groups-today-3557066",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-20",
-      "time": "2026-12-20T00:00:27.000Z",
-      "summary": "Here are hints, groups and answers for 'Connections' #1288 The post ‘Connections’ answers and hints for today, December 20 appeared first on NME ."
-    },
-    {
-      "headline": "14 mistakes to avoid when flying for the holidays - The Washington Post",
-      "link": "https://www.washingtonpost.com/travel/2026/12/19/how-make-your-flying-experience-easier-this-holiday-season/",
-      "outlet": "The Washington Post",
-      "category": "Business",
       "date": "2026-12-19",
-      "summary": "Don't get tripped up with these common air travel blunders."
+      "summary": "The unusually aggressive wave has battered the Golden State."
     },
     {
-      "headline": "Surly Brewing furloughs employees in fallout from federal hemp ban - Bring Me The News",
-      "link": "https://bringmethenews.com/minnesota-lifestyle/surly-brewing-furloughs-employees-in-fallout-from-federal-hemp-ban",
-      "outlet": "Bring Me The News",
-      "category": "Business",
+      "headline": "Rare virus that can paralyze kids detected across California - New York Post",
+      "link": "https://nypost.com/2026/12/19/us-news/enterovirus-d68-that-can-cause-paralysis-in-children-detected-across-california/",
+      "outlet": "New York Post",
+      "category": "Health",
       "date": "2026-12-19",
-      "summary": ""
-    },
-    {
-      "headline": "SpaceX Starship Flight 16 live updates: Starship prepares for Sunday launch, double-landing try - Space",
-      "link": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-19-2026-starship-launch-double-landing-attempt",
-      "outlet": "Space.com",
-      "category": "Business",
-      "date": "2026-12-19",
-      "summary": "SpaceX will try to make history with the first full recovery of an orbital rocket on Starship Flight 16, the last Starship launch of 2026."
-    },
-    {
-      "headline": "You can schedule-send texts, not just emails - The Washington Post",
-      "link": "https://www.washingtonpost.com/technology/2026/12/19/you-can-schedule-send-texts-not-just-emails/",
-      "outlet": "The Washington Post",
-      "category": "Technology",
-      "date": "2026-12-19",
-      "summary": "Both Google and Apple devices have the feature, but Google’s implementation is more flexible."
+      "summary": "A dangerous virus that can cause serious respiratory problems in kids and, in some, lead to paralysis has been detected at wastewater treatment plants across California, including in Los Angeles Co…"
     },
     {
       "headline": "How small, low-cost changes to your home design can improve your health - The Washington Post",
@@ -1142,126 +1305,6 @@
       "category": "Health",
       "date": "2026-12-19",
       "summary": "Adjustments in lighting, air flow and ergonomics can positively affect your blood pressure, heart rate and circadian rhythm."
-    },
-    {
-      "headline": "Sleep doctors weigh in on whether people actually need more rest in the winter - Fox News",
-      "link": "https://www.foxnews.com/health/sleep-doctors-weigh-whether-people-need-more-rest-winter",
-      "outlet": "Fox News",
-      "category": "Health",
-      "date": "2026-12-19",
-      "summary": "Sleep experts say most people don't need more winter sleep, yet many snooze 15 to 25 extra minutes nightly as melatonin shifts the body clock."
-    },
-    {
-      "headline": "The ‘Christmas coronary’ is real. Here’s how to avoid heart trouble during the holidays - NBC News",
-      "link": "https://www.nbcnews.com/health/heart-health/christmas-coronary-real-s-avoid-heart-trouble-holidays-rcna615485",
-      "outlet": "NBC News",
-      "category": "Health",
-      "date": "2026-12-19",
-      "summary": "With all the merrymaking of the winter holidays, don’t forget to pay attention to your heart health."
-    },
-    {
-      "headline": "CDC reports sharp increase in 2026 measles-related cases, deaths - The Hill",
-      "link": "https://thehill.com/policy/healthcare/6292665-cdc-reports-measles-outbreak-deaths/",
-      "outlet": "The Hill",
-      "category": "Health",
-      "date": "2026-12-19",
-      "summary": "An ongoing measles outbreak is driving up cases and deaths across the country tied to the highly contagious virus, according to new data shared by the Centers for Disease Control and Prevention (CDC)…"
-    },
-    {
-      "headline": "What Happens to Your Cholesterol When You Drink Coffee Every Day - EatingWell",
-      "link": "https://www.eatingwell.com/how-coffee-impacts-cholesterol-12390028",
-      "outlet": "Eatingwell.com",
-      "category": "Health",
-      "date": "2026-12-19",
-      "summary": "Drinking coffee daily can affect cholesterol levels depending on how it’s brewed and what is added. Learn the science behind coffee and cholesterol today."
-    },
-    {
-      "headline": "The Rockettes perform up to 17 shows a week. Here's how they stay healthy - USA Today",
-      "link": "https://www.usatoday.com/story/life/health-wellness/fitness-nutrition/2026/12/19/wellness-hacks-rockettes/93250249007/",
-      "outlet": "USA Today",
-      "category": "Music",
-      "date": "2026-12-19",
-      "summary": "Radio City Music Hall’s famous dancers talk nutrition, post-show recovery and injury prevention amid their busiest time of year."
-    },
-    {
-      "headline": "Steelers elevate kicker ahead of Ravens matchup",
-      "link": "https://www.behindthesteelcurtain.com/pittsburgh-steelers-news/179784/steelers-elevate-kicker-ahead-of-ravens-matchup-chris-boswell-injury-report-michael-badgley",
-      "outlet": "Behind the Steel Curtain",
-      "category": "Football",
-      "date": "2026-12-19",
-      "summary": "The Steelers could very well have a different kicker for their Week 15 matchup against the Ravens."
-    },
-    {
-      "headline": "Iowa Hawkeyes shock Tennessee Volunteers with win in drama-filled College Football Playoff thriller",
-      "link": "https://www.foxnews.com/outkick-sports/iowa-hawkeyes-shock-tennessee-volunteers-win-drama-filled-college-football-playoff-thriller",
-      "outlet": "Fox News",
-      "category": "Football",
-      "date": "2026-12-19",
-      "summary": "The Iowa Hawkeyes survived a wild special teams battle with the Tennessee Volunteers in Knoxville, and a Cotton Bowl date with Notre Dame now awaits."
-    },
-    {
-      "headline": "What Penn State needs in the transfer portal",
-      "link": "https://nittanylionswire.usatoday.com/story/sports/college/nittany-lions/football/2026/12/19/penn-state-football-eyes-transfer-portal-targets/93308613007/",
-      "outlet": "USA Today",
-      "category": "Football",
-      "date": "2026-12-19",
-      "summary": "Penn State football faces a critical offseason as coach Matt Campbell eyes the transfer portal to bolster key positions."
-    },
-    {
-      "headline": "Notre Dame vs. Iowa: Cotton Bowl preview, odds as Hawkeyes advance to face Fighting Irish in CFP quarterfinals",
-      "link": "https://www.cbssports.com/college-football/news/notre-dame-iowa-cotton-bowl-2027-preview-odds-college-football-playoff/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-12-19",
-      "summary": "Iowa stunned Tennessee on the road in the first round to earn a shot at Notre Dame in the Cotton Bowl on New Year's Day"
-    },
-    {
-      "headline": "Here’s where to watch Bears-Bills for free on Saturday: Time, livestream",
-      "link": "https://nypost.com/2026/12/19/sports/where-to-watch-bears-bills-for-free-on-saturday-time-livestream/",
-      "outlet": "New York Post",
-      "category": "Football",
-      "date": "2026-12-19",
-      "summary": "Both elite clubs are searching for their 12th win tonight."
-    },
-    {
-      "headline": "All the New Disney Merchandise You Need to See This Month",
-      "link": "https://www.disneyfoodblog.com/2026/12/19/all-the-new-disney-merchandise-you-need-to-see-this-month/",
-      "outlet": "disneyfoodblog.com",
-      "category": "Arts",
-      "date": "2026-12-19",
-      "summary": "Get ready to snag some new merch from Amazon, Loungefly, BoxLunch, and the Disney Store!"
-    },
-    {
-      "headline": "Iowa perfected being Iowa in stunning CFP upset. Tennessee just an imposter",
-      "link": "https://www.usatoday.com/story/sports/ncaaf/2026/12/19/iowa-football-score-cfp-tennessee-vols-game-playoff/93230851007/",
-      "outlet": "USA Today",
-      "category": "Arts",
-      "date": "2026-12-19",
-      "summary": "Iowa football stuns Tennessee by being Iowa. Beautiful, isn't it? To Hawkeyes fans, it is."
-    },
-    {
-      "headline": "Carey Hart Debuts Tattoo With Nod to His, Pink’s 2 Kids Amid Divorce",
-      "link": "https://www.eonline.com/news/1438963/carey-hart-debuts-tattoo-with-nod-to-his-pinks-2-kids-photos",
-      "outlet": "Eonline.com",
-      "category": "Arts",
-      "date": "2026-12-19",
-      "summary": "Carey Hart is try, try, trying out a new look. Nearly two weeks after he and Pink announced they were getting divorced following 21 years of marriage, the retired motocross racer debuted a huge..."
-    },
-    {
-      "headline": "AI is coming for theoretical physics next",
-      "link": "https://freethoughtblogs.com/singham/2026/12/19/ai-is-coming-for-theoretical-physics-next/",
-      "outlet": "Freethoughtblogs.com",
-      "category": "Arts",
-      "date": "2026-12-19",
-      "summary": "The news has been full of stories about how AI has been storming through the world of mathematics, allegedly solving one major long-standing problem after another. I say ‘allegedly’ because the…"
-    },
-    {
-      "headline": "Zendaya’s Most Otherworldly, Stunning Looks From ‘Dune: Part Three’ Press Tour",
-      "link": "https://www.today.com/style/celeb-style/best-zendaya-looks-dune-part-three-press-tour-rcna615481",
-      "outlet": "TODAY",
-      "category": "Arts",
-      "date": "2026-12-19",
-      "summary": "The highly-anticipated film “Dune: Part Three” just opened in theaters, and for weeks its star Zendaya has been promoting the sci-fi flick with some jaw-dropping looks."
     },
     {
       "headline": "California bans quartz countertop fabrication",
@@ -1282,15 +1325,6 @@
       "summary": "There's a slew of new AI companion toys on the market. Some experts warn parents to think twice before buying them for their kids."
     },
     {
-      "headline": "Natural antibiotic tackles tuberculosis bacteria by hitting a newfound target",
-      "link": "https://medicalxpress.com/news/2026-12-natural-antibiotic-tackles-tuberculosis-bacteria.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-19",
-      "time": "2026-12-19T22:00:05.000Z",
-      "summary": "Tuberculosis is the deadliest bacterial infectious disease worldwide, and it is caused by mycobacteria. An international research team has discovered a promising natural antibiotic against this…"
-    },
-    {
       "headline": "Strictly Come Dancing crowns its latest winner",
       "link": "https://www.bbc.co.uk/news/articles/c6x2999jqdnzo",
       "outlet": "BBC News",
@@ -1307,15 +1341,6 @@
       "date": "2026-12-19",
       "time": "2026-12-19T19:30:09.000Z",
       "summary": "The post Lou Reed Will Be Inducted Into Songwriters Hall Of Fame appeared first on Stereogum ."
-    },
-    {
-      "headline": "Watch Gracie Abrams Perform Surprise Songs ‘Brush Fire,’ ‘Feels Like’ in Los Angeles",
-      "link": "https://www.rollingstone.com/music/music-news/gracie-abrams-performs-surprise-brush-fire-feels-like-l-a-1235680114/",
-      "outlet": "Rolling Stone",
-      "category": "Music",
-      "date": "2026-12-19",
-      "time": "2026-12-19T18:02:02.000Z",
-      "summary": "The singer-songwriter played the second of her four-night hometown stint at Kia Forum on Friday"
     },
     {
       "headline": "Opinion: What do students gain from the first two years of medical school?",
@@ -1399,15 +1424,6 @@
       "summary": "The third helping of sandy sci-fi from Denis Villeneuve lands in cinemas, while the Cole Porter musical brings a breath of sea air to Reading Dune: Part Three Out now Timothée Chalamet’s Paul…"
     },
     {
-      "headline": "'Spirit just fell out of my body' - Rihanna details crawling on floor as gunfire hit LA home in new testimony",
-      "link": "https://www.bbc.co.uk/news/articles/cm8686wjj5z7o",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-19",
-      "time": "2026-12-19T00:33:50.000Z",
-      "summary": "The newly unsealed court records also detail the suspect's possible motive and evidence from authorities alleging she used ChatGPT to plan the attack."
-    },
-    {
       "headline": "Married at First Sight UK cast members urge Ofcom to investigate show",
       "link": "https://www.bbc.co.uk/news/articles/cmlydvp4wdw5o",
       "outlet": "BBC News",
@@ -1435,15 +1451,6 @@
       "summary": "Belgian authorities seized thousands of artworks in an investigation into a suspected forgery network spanning several countries."
     },
     {
-      "headline": "Guggenheim museum lays off dozens in New York, days after opening $1bn Abu Dhabi outpost",
-      "link": "https://www.theguardian.com/culture/2026/dec/18/guggenheim-museum-new-york-layoffs",
-      "outlet": "The Guardian",
-      "category": "Arts",
-      "date": "2026-12-18",
-      "time": "2026-12-18T21:35:27.000Z",
-      "summary": "The cuts will hit curation, conservation and education, as well as exhibitions and publications The Solomon R Guggenheim Museum in New York is laying off 36 people, or 14% of its staff, just days…"
-    },
-    {
       "headline": "Let New York Artists Use Classrooms as Studios After Hours, and Other Ideas From a New Report on Tackling the Affordability Crisis",
       "link": "https://www.artnews.com/art-news/news/ideas-tackle-arts-affordability-crisis-report-new-york-1234811185/",
       "outlet": "ARTnews",
@@ -1451,6 +1458,15 @@
       "date": "2026-12-18",
       "time": "2026-12-18T19:07:27.000Z",
       "summary": "The Center for an Urban Future says there is no time to lose if New York is to remain a great place to create culture, not just experience it."
+    },
+    {
+      "headline": "Guggenheim Museum Lays Off 14 Percent of Staff Days After Abu Dhabi Museum Opening",
+      "link": "https://www.artnews.com/art-news/news/guggenheim-museum-layoffs-abu-dhabi-opening-1234811211/",
+      "outlet": "ARTnews",
+      "category": "Arts",
+      "date": "2026-12-18",
+      "time": "2026-12-18T18:19:56.000Z",
+      "summary": "The cuts affect 36 out of the New York institution's 250 employees."
     },
     {
       "headline": "Facing MTN and Moov Africa, Orange is back on the offensive in West Africa",
@@ -1487,24 +1503,6 @@
       "date": "2026-12-18",
       "time": "2026-12-18T13:29:13.000Z",
       "summary": "NAIROBI, Kenya, Dec 18 – Kenya detected 2.7 billion cyber threats between July and September 2026, a 14.4 percent increase from the 2.4 billion recorded in the preceding quarter, according…"
-    },
-    {
-      "headline": "Zambia welcomes Equity Group interest in investment, Hichilema says",
-      "link": "https://capitalfm.africa/zambia-welcomes-equity-group-interest-in-investment-hichilema-says/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Business",
-      "date": "2026-12-18",
-      "time": "2026-12-18T12:40:00.000Z",
-      "summary": "NAIROBI, Kenya, Dec 18 – Zambian President Hakainde Hichilema has welcomed Equity Group Holdings’ interest in investing in the country following talks with the bank’s Managing Director and Chief…"
-    },
-    {
-      "headline": "Cartel of building firms overcharged for schools and hospitals, regulator says",
-      "link": "https://www.bbc.co.uk/news/articles/c9n70004py6ko",
-      "outlet": "BBC News",
-      "category": "Business",
-      "date": "2026-12-18",
-      "time": "2026-12-18T12:20:42.000Z",
-      "summary": "An illegal cartel in the construction industry rigged bids for public projects, the Competition and Markets Authority has found."
     }
   ]
 }
