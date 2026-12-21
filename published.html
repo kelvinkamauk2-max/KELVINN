@@ -179,9 +179,10 @@
     var creator = esc(entry.creator || "Unsplash contributor");
     var profile = /^https:\/\//.test(entry.creator_url || "") ? entry.creator_url : "https://unsplash.com";
     var photo = /^https:\/\//.test(entry.landing || "") ? entry.landing : "https://unsplash.com";
+    var photoJoin = photo.indexOf("?") > -1 ? "&" : "?";
     return '<p class="muted photo-credit">Photo: <a href="' + esc(profile) +
       '?utm_source=ironteal&utm_medium=referral" target="_blank" rel="noopener noreferrer">' +
-      creator + '</a> / <a href="' + esc(photo) +
+      creator + '</a> / <a href="' + esc(photo + photoJoin + "utm_source=ironteal&utm_medium=referral") +
       '" target="_blank" rel="noopener noreferrer">Unsplash</a> · IronTeal</p>';
   }
 
