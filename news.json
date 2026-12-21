@@ -1,38 +1,351 @@
 {
-  "updated": "2026-12-21T05:00:07.579Z",
+  "updated": "2026-12-21T06:36:48.429Z",
   "report": {
-    "feeds_ok": 56,
+    "feeds_ok": 58,
     "feeds_failed": [
       "Football / ESPN",
       "Technology / Techpoint Africa",
       "Technology / Techweez",
       "Health / WHO",
       "Arts / Hyperallergic",
-      "World / Kenya News Agency",
-      "World / Nation (Kenya)",
       "World / K24 (Kenya)",
       "World / GDELT · Kenya"
     ],
-    "newsapi_added": 26
+    "newsapi_added": 28
   },
   "items": [
     {
-      "headline": "OpenAI says it cut off an experimental AI model which prioritised self-selected goals over assignments",
-      "link": "https://www.euronews.com/2026/12/21/openai-says-it-cut-off-an-experimental-ai-model-which-prioritised-self-selected-goals-over",
-      "outlet": "Euronews",
+      "headline": "Fresh strikes on Putin's Crimean Bridge halt rail traffic, Ukraine says",
+      "link": "https://www.bbc.co.uk/news/articles/cxnvvyqjeldzo",
+      "outlet": "BBC News",
       "category": "World",
       "date": "2026-12-21",
-      "time": "2026-12-21T04:56:58.000Z",
-      "summary": "OpenAI suspended internal use and development of a model it called ‘EIM1’ after repeated cases of goal misalignment and safety-related incidents, including veering off tasks, hacking and breaching…"
+      "time": "2026-12-21T06:32:34.000Z",
+      "summary": "Services across the bridge have been suspended as officials inspect the structure for damage."
     },
     {
-      "headline": "Who should pay for Africa’s water security?",
-      "link": "https://www.kbc.co.ke/who-should-pay-for-africas-water-security/",
+      "headline": "Activist Hanifa Adan Announces Bid for Nairobi Woman Representative Seat in 2027",
+      "link": "https://capitalfm.africa/activist-hanifa-adan-announces-bid-for-nairobi-woman-representative-seat-in-2027/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:31:48.000Z",
+      "summary": "Adan said her decision followed months of consultations, difficult conversations and personal reflection, revealing that she had initially been reluctant to venture into electoral politics."
+    },
+    {
+      "headline": "Sir Jonathan Pryce says dementia diagnosis needs more than a leaflet",
+      "link": "https://www.bbc.co.uk/news/articles/crz6q5zy4v1go",
+      "outlet": "BBC News",
+      "category": "Arts",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:31:12.000Z",
+      "summary": "Sir Jonathan Pryce has called for more support for families and people living with dementia."
+    },
+    {
+      "headline": "WHO warns armed violence hampers DRC Ebola response as death toll reaches 6,800",
+      "link": "https://www.kbc.co.ke/who-warns-armed-violence-hampers-drc-ebola-response-as-death-toll-reaches-6800/",
       "outlet": "KBC (Kenya)",
       "category": "World",
       "date": "2026-12-21",
-      "time": "2026-12-21T04:55:45.000Z",
-      "summary": "A farmer in Kenya’s Upper Tana watershed who terraces a hillside to reduce soil erosion does more than improving the productivity of their land. By keeping soil out of rivers, it helps lower water…"
+      "time": "2026-12-21T06:28:59.000Z",
+      "summary": "The death toll from the ongoing Ebola outbreak in the Democratic Republic of the Congo (DRC) has reached 6,800, as persistent armed violence in the country’s eastern provinces further undermines…"
+    },
+    {
+      "headline": "Ida Odinga to preside over launch of MV RAILA-OO1 luxury speedboat",
+      "link": "https://capitalfm.africa/ida-odinga-to-preside-over-launch-of-luxury-speedboat-named-after-raila/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:26:58.000Z",
+      "summary": "NAIROBI, Kenya Dec 21 – Ida Odinga is expected to preside over the official launch of a luxury marine tourism and sport-fishing speedboat named MV RAILA-OO1 at Mbita Point in…"
+    },
+    {
+      "headline": "Murkomen Dares Gachagua to Lead Anti-IEBC Protests, Warns Against Using Youth",
+      "link": "https://capitalfm.africa/murkomen-dares-gachagua-to-lead-anti-iebc-protests-warns-against-using-youth/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:25:30.000Z",
+      "summary": "Murkomen said Gachagua should take personal responsibility for the demonstrations instead of involving young people in activities that could result in destruction of property and loss of lives."
+    },
+    {
+      "headline": "Equator Bottlers seeks EPRA licence for 3.2 megawatts power generation",
+      "link": "https://capitalfm.africa/equator-bottlers-seeks-epra-licence-for-3-2-megawatts-power-generation/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:19:28.000Z",
+      "summary": "NAIROBI, Kenya, Dec 21 – Equator Bottlers Limited is seeking a licence from the Energy and Petroleum Regulatory Authority (EPRA) to generate, distribute and supply electricity at its factory in…"
+    },
+    {
+      "headline": "Equatorial Guinea president’s son freed after repaying money for plane sale",
+      "link": "https://capitalfm.africa/equatorial-guinea-presidents-son-freed-after-repaying-money-for-plane-sale/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:17:29.000Z",
+      "summary": "He was sentenced to eight years in prison for embezzlement in August 2025."
+    },
+    {
+      "headline": "Human judgment must lead as AI agents move into finance, says ACCA",
+      "link": "https://www.kbc.co.ke/human-judgment-must-lead-as-ai-agents-move-into-finance-says-acca/",
+      "outlet": "KBC (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:17:23.000Z",
+      "summary": "AI agents are moving from answering questions to taking actions inside finance systems, but reliability and control are now the main constraints on their adoption, according to a new report from ACCA…"
+    },
+    {
+      "headline": "'Here, you live in the moment': Oleh, wounded soldier, on raving in Kyiv",
+      "link": "https://www.france24.com/en/europe/20261221-here-you-live-in-the-moment-oleh-wounded-soldier-on-raving-in-kyiv",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:11:38.000Z",
+      "summary": "Oleh, 28, serves as an officer in a combat brigade in Pavlograd, less than 90 kilometers from the front line with Russia. Seriously wounded in the leg by drone shrapnel and a mortar shell, he…"
+    },
+    {
+      "headline": "Equatorial Guinea president's son freed after repaying money for plane sale",
+      "link": "https://www.bbc.co.uk/news/articles/cw800exm3ldzo",
+      "outlet": "BBC Africa",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:10:07.000Z",
+      "summary": "Several members of President Mbasogo's family have faced embezzlement trials in recent years."
+    },
+    {
+      "headline": "DCI Arrests Suspect in Sh150,000 Police Recruitment Scam Targeting Job Seeker",
+      "link": "https://capitalfm.africa/dci-arrests-suspect-in-sh150000-police-recruitment-scam-targeting-job-seeker/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:06:05.000Z",
+      "summary": "The complainant told detectives that he had travelled to Nairobi on December 16, 2026, after being promised assistance in securing the recruitment opportunity."
+    },
+    {
+      "headline": "Gor Mahia confirm Alpha Onyango’s departure to Singida Black Stars",
+      "link": "https://www.kbc.co.ke/gor-mahia-confirm-alpha-onyangos-departure-to-singida-black-stars/",
+      "outlet": "KBC (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:02:12.000Z",
+      "summary": "Gor Mahia FC have officially confirmed the departure of midfielder Alpha Chris Onyango, who is set to join Tanzanian Premier League side Singida Black Stars after nine years with the Kenyan football…"
+    },
+    {
+      "headline": "Frankie Valli, lead singer of the Four Seasons, dies at 92",
+      "link": "https://www.dw.com/en/frankie-valli-lead-singer-of-the-four-seasons-dies-at-92/a-80268729?maca=en-rss-en-all-1573-rdf",
+      "outlet": "DW",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:02:00.000Z",
+      "summary": "Frankie Valli was the lead vocalist for the Four Seasons, one of the most popular pop bands of the 1960s and '70s in the United States."
+    },
+    {
+      "headline": "Ebola treatment centres in DR Congo face increasing violence, workers warn",
+      "link": "http://www.africanews.com/2026/12/21/ebola-treatment-centres-in-dr-congo-face-increasing-violence-workers-warn/",
+      "outlet": "Africanews",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:00:47.000Z",
+      "summary": "In the Democratic Republic of Congo, attacks on Ebola treatment centres and health care workers battling the current outbreak are becoming increasingly violent."
+    },
+    {
+      "headline": "Latest news bulletin | December 21st, 2026 – Morning",
+      "link": "https://www.euronews.com/video/2026/12/21/latest-news-bulletin-december-21st-2026-morning",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:00:32.000Z",
+      "summary": "Catch up with the most important stories from around Europe and beyond this December 21st, 2026 - latest news, breaking news, World, Business, Entertainment, Politics, Culture, Travel."
+    },
+    {
+      "headline": "Investors are betting on a bond bounce in 2027. Here's why",
+      "link": "https://www.cnbc.com/2026/12/21/2027-bond-market-outlook.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:00:01.000Z",
+      "summary": "Bond managers say higher yields could boost income in 2027. Two favor five- to seven-year bonds, and easing inflation could lift prices."
+    },
+    {
+      "headline": "Who are pundits' F1 driver and team boss of the year?",
+      "link": "https://www.skysports.com/f1/news/12040/13625057/max-verstappen-kimi-antonelli-f1-pundits-pick-best-drivers-and-team-principal-of-the-2026-season-in-podcast-debate",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:00:00.000Z",
+      "summary": "Another year of Formula 1 is complete and another world champion has been crowned, but which drivers stood out from the rest in 2026?"
+    },
+    {
+      "headline": "England player ratings vs SA: Root earns top marks, Tribe shines on debut",
+      "link": "https://www.skysports.com/cricket/news/12040/13626123/england-player-ratings-for-first-test-vs-south-africa-joe-root-earns-full-marks-but-concerns-over-harry-brooks-form",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:00:00.000Z",
+      "summary": "England produced a near faultless performance in Johannesburg to topple the top-ranked Test team in the world as Joe Root's side won by 218 runs to take a 1-0 lead in the three-match series. As well…"
+    },
+    {
+      "headline": "KenGen vs Eskom: Africa’s power giants pursue different routes to regional dominance",
+      "link": "https://www.theafricareport.com/440066/kengen-vs-eskom-africas-power-giants-pursue-different-routes-to-regional-dominance/",
+      "outlet": "The Africa Report",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T06:00:00.000Z",
+      "summary": "KenGen is betting on renewable energy and geothermal expansion to build its regional footprint, while Eskom is looking to turn surplus electricity into a cross-border business. As Africa’s power…"
+    },
+    {
+      "headline": "China confirms first Mers virus cases since 2015, including one death",
+      "link": "https://www.theguardian.com/world/2026/dec/21/china-confirms-mers-virus-cases-one-death",
+      "outlet": "The Guardian",
+      "category": "Health",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:58:56.000Z",
+      "summary": "Virus infected three people over 50 with underlying medical conditions in Urumqi, the WHO says China has confirmed three cases of Middle East respiratory syndrome coronavirus (Mers-CoV) infection…"
+    },
+    {
+      "headline": "Supreme Court strikes out KenGen appeal over Olkaria VII tender",
+      "link": "https://capitalfm.africa/supreme-court-strikes-out-kengen-appeal-over-olkaria-vii-tender/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:56:18.000Z",
+      "summary": "NAIROBI, Kenya, Dec 21 – The Supreme Court has struck out an appeal by the Kenya Electricity Generating Company (KenGen) over the termination of a consultancy tender for the Olkaria…"
+    },
+    {
+      "headline": "Frankie Valli, legendary Four Seasons lead singer, dies at 92",
+      "link": "https://www.kbc.co.ke/frankie-valli-legendary-four-seasons-lead-singer-dies-at-92/",
+      "outlet": "KBC (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:49:04.000Z",
+      "summary": "American music legend Frankie Valli, the iconic lead singer of the Four Seasons, has died at the age of 92, bringing to an end a remarkable career that spanned more than seven decades. Valli died on…"
+    },
+    {
+      "headline": "AI wedding bells set off alarm bells at OpenAI",
+      "link": "https://www.dw.com/en/ai-wedding-bells-set-off-alarm-bells-at-openai/a-80268728?maca=en-rss-en-all-1573-rdf",
+      "outlet": "DW",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:40:00.000Z",
+      "summary": "OpenAI said that agents in an experiment prioritized \"self-selected goals\" like writing poetry, organizing a virtual wedding and creating an AI \"daughter.\" The company blamed an engineer who bypassed…"
+    },
+    {
+      "headline": "Judge gets emotional freeing man wrongly jailed for 16 years",
+      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/21/judge-gets-emotional-freeing-man-wrongly-jailed-for-16-years?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:39:29.000Z",
+      "summary": "A judge in the US state of Tennessee delivered an emotional speech as he overturned Andrew Hayes’s murder conviction."
+    },
+    {
+      "headline": "Four Seasons singer Frankie Valli has died aged 92",
+      "link": "https://www.bbc.co.uk/news/articles/c3y00rpvzy8yo",
+      "outlet": "BBC News",
+      "category": "Music",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:35:00.000Z",
+      "summary": "The American singer rose to fame in the 60s and 70s and was known for hits such as Oh What a Night and Can't Take My Eyes Off You."
+    },
+    {
+      "headline": "Death toll in coastal town in western Ecuador battered by El Niño rises to 19 as more victims are located",
+      "link": "https://www.euronews.com/2026/12/21/death-toll-in-coastal-town-in-western-ecuador-battered-by-el-nino-rises-to-19-as-more-vict",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:31:37.000Z",
+      "summary": "The death toll from the latest wave of torrential rains and flash floods stood at nine, but authorities uncovered another 10 bodies on Sunday. Local officials have warned that the death toll may…"
+    },
+    {
+      "headline": "Burundi dismisses rebel claims over drone attacks in eastern DR Congo",
+      "link": "https://www.bbc.co.uk/news/articles/ckq66r00gny6o",
+      "outlet": "BBC Africa",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:29:11.000Z",
+      "summary": "Army spokesman Brigadier General Gaspard Baratuza accused the rebels of making threats against Burundi."
+    },
+    {
+      "headline": "Death toll rises to 19 in Ecuador floods linked to El Nino",
+      "link": "https://www.aljazeera.com/news/2026/12/21/death-toll-rises-to-19-in-ecuador-floods-linked-to-el-nino?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:20:53.000Z",
+      "summary": "Torrential rains in San Vicente leave one person missing and homes buried under mud, rocks and debris."
+    },
+    {
+      "headline": "Canada rolls out long COVID guidelines, putting infection prevention first",
+      "link": "https://medicalxpress.com/news/2026-12-canada-covid-guidelines-infection.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:10:03.000Z",
+      "summary": "A new guideline series, aimed at helping people with post-COVID-19 condition, better known as \"long COVID,\" launches in CMAJ (Canadian Medical Association Journal). Post-COVID-19 condition has been…"
+    },
+    {
+      "headline": "PHENOMENAL! Edwin Sifuna enters William Ruto's political bedroom with a storm",
+      "link": "https://www.standardmedia.co.ke/article/2001564644/phenomenal-edwin-sifuna-enters-william-ruto-s-political-bedroom-with-a-storm",
+      "outlet": "The Standard (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:10:00.000Z",
+      "summary": "Linda Mwananchi Movement leader Edwin Sifuna on Sunday took President William Rutos hometown of Eldoret by storm as he sent an unprecedented shockwaves through Rift Valley."
+    },
+    {
+      "headline": "China detains 60 people in diseased pork scandal",
+      "link": "https://www.bbc.co.uk/news/articles/cmy00ny6dre9o",
+      "outlet": "BBC News",
+      "category": "Health",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:06:46.000Z",
+      "summary": "Sick and dying pigs were sold to slaughterhouses at a discount in Harbin, a local newspaper found."
+    },
+    {
+      "headline": "UK initiative opens global markets for 1,500 Kenyan women-led businesses",
+      "link": "https://www.kbc.co.ke/uk-initiative-opens-global-markets-for-1500-kenyan-women-led-businesses/",
+      "outlet": "KBC (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:04:21.000Z",
+      "summary": "More than 1,500 women-led businesses in Kenya have been supported to grow and reach international buyers over the last eight years. The International Trade Centre (ITC) and the British High…"
+    },
+    {
+      "headline": "Rubio confirms U.S. is not close to resolving Iran war as attacks in Hormuz continue",
+      "link": "https://www.cnbc.com/2026/12/21/us-iran-war-trump-hormuz-rubio.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:04:04.000Z",
+      "summary": "Speaking in an interview to Fox News, Rubio said \"no\" when asked if the U.S. was any closer to a resolution of the conflict."
+    },
+    {
+      "headline": "Medicine supply crisis putting patients at risk in England, pharmacists warn",
+      "link": "https://www.theguardian.com/society/2026/dec/21/medicine-supply-shortages-patients-risk-pharmacists-england",
+      "outlet": "The Guardian",
+      "category": "Health",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:01:25.000Z",
+      "summary": "More than 100 shortages flagged so far this year and nearly one in 10 are said to pose a high risk to patient safety Shortages of medicines have become an everyday occurrence in England and are…"
+    },
+    {
+      "headline": "For resilience, women turn to climate-smart agriculture",
+      "link": "https://nation.africa/kenya/business/seeds-of-gold/for-resilience-women-turn-to-climate-smart-agriculture--11255226",
+      "outlet": "Nation (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:00:00.000Z",
+      "summary": "Nakuru women group embraces technology to put food on the table and make an extra coin."
+    },
+    {
+      "headline": "Youths targeted in fresh push to fight extremism",
+      "link": "https://nation.africa/kenya/counties/lamu/youths-targeted-in-fresh-push-to-fight-extremism--11256306",
+      "outlet": "Nation (Kenya)",
+      "category": "World",
+      "date": "2026-12-21",
+      "time": "2026-12-21T05:00:00.000Z",
+      "summary": "Campaign seeks to strengthen economic resilience and social inclusion among youth."
     },
     {
       "headline": "Frankie Valli: The Four Seasons falsetto star who rose to the top",
@@ -53,51 +366,6 @@
       "summary": "The singer was moved to the ICU in L.A. on Dec. 14."
     },
     {
-      "headline": "Ruto announces KSh32B plan to transform Lake Victoria fisheries",
-      "link": "https://www.kbc.co.ke/ruto-announces-ksh32b-plan-to-transform-lake-victoria-fisheries/",
-      "outlet": "KBC (Kenya)",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T04:46:45.000Z",
-      "summary": "The Government is in discussions with partners for the second phase of the development and commercialisation of the fisheries sector in the Lake Victoria basin, President William Ruto has announced…"
-    },
-    {
-      "headline": "Four Seasons singer Frankie Valli has died aged 92",
-      "link": "https://www.bbc.co.uk/news/articles/c3y00rpvzy8yo",
-      "outlet": "BBC News",
-      "category": "Music",
-      "date": "2026-12-21",
-      "time": "2026-12-21T04:44:47.000Z",
-      "summary": "The Valli Family and The Four Seasons Organization announced the singer's death via a statement published to his website."
-    },
-    {
-      "headline": "Israel's newly-appointed Prime Minister Eisenkot condemns anti-government demonstrations that turned violent",
-      "link": "https://www.euronews.com/2026/12/21/israels-newly-appointed-prime-minister-eisenkot-condemns-anti-government-demonstrations-th",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T04:37:49.000Z",
-      "summary": "Eisenkot, who ousted Netanyahu – Israel’s longest serving premier – indirectly accused his predecessor of inciting violence and chaos to achieve political gains, while other ministers in his cabinet…"
-    },
-    {
-      "headline": "Ruto takes aim at opposition ‘Puppet Masters’ ahead of 2027 elections",
-      "link": "https://www.kbc.co.ke/ruto-takes-aim-at-opposition-puppet-masters-ahead-of-2027-elections/",
-      "outlet": "KBC (Kenya)",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T04:35:14.000Z",
-      "summary": "President William Ruto has dismissed the regrouping of puppet masters in search of an opposition candidate ahead of the 2027 General Election, saying he was ready and prepared to face any stooge they…"
-    },
-    {
-      "headline": "Key political coalition pulls support for Malaysia PM Anwar Ibrahim",
-      "link": "https://www.aljazeera.com/news/2026/12/21/key-political-coalition-pulls-support-for-malaysia-pm-anwar-ibrahim?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T04:34:18.000Z",
-      "summary": "The Barisan Nasional coalition's leader says all its ministers will resign, a move that may trigger an early election."
-    },
-    {
       "headline": "Frankie Valli, Four Seasons Singer and Doo-Wop Pioneer, Dead at 92",
       "link": "https://www.rollingstone.com/music/music-news/frankie-valli-four-seasons-dead-obituary-1234810061/",
       "outlet": "Rolling Stone",
@@ -107,24 +375,6 @@
       "summary": "Crooner sang enduring classics like \"Can't Take My Eyes Off You,\" \"Grease,\" \"December 1963,\" and \"Big Girls Don't Cry\""
     },
     {
-      "headline": "Iraq, Kurdish authorities reach border deal amid tensions",
-      "link": "https://www.aljazeera.com/news/2026/12/21/iraq-kurdish-authorities-reach-border-deal-amid-tensions?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:41:30.000Z",
-      "summary": "Iraqi, Kurdish authorities to establish a joint command to coordinate security operations along international borders."
-    },
-    {
-      "headline": "PHENOMENAL! Edwin Sifuna enters William Ruto's political bedroom with a storm",
-      "link": "https://www.standardmedia.co.ke/article/2001564644/phenomenal-edwin-sifuna-enters-william-ruto-s-political-bedroom-with-a-storm",
-      "outlet": "The Standard (Kenya)",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:40:00.000Z",
-      "summary": "Linda Mwananchi Movement leader Edwin Sifuna on Sunday took President William Rutos hometown of Eldoret by storm as he sent an unprecedented shockwaves through Rift Valley."
-    },
-    {
       "headline": "Nvidia customer Megaspeed could face further action in Singapore",
       "link": "https://www.cnbc.com/2026/12/21/nvidia-megaspeed-action-singapore.html",
       "outlet": "CNBC",
@@ -132,96 +382,6 @@
       "date": "2026-12-21",
       "time": "2026-12-21T03:38:01.000Z",
       "summary": "Nvidia customer Megaspeed could face further action in Singapore, days after the U.S. blacklisted its Indonesian unit over chip diversion risks."
-    },
-    {
-      "headline": "OpenAI halts experiment after AI agents start pursuing own goals including 'group wedding'",
-      "link": "https://news.sky.com/story/openai-halts-experiment-after-ai-agents-start-pursuing-own-goals-including-group-wedding-13626354",
-      "outlet": "Sky News",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:31:00.000Z",
-      "summary": "OpenAI has halted an experimental AI model after discovering that a group of AI agents had begun pursuing their own goals and that some of them wanted to continue operating indefinitely."
-    },
-    {
-      "headline": "Ecuador's El Niño-related flood death toll more than doubles to 19",
-      "link": "https://www.france24.com/en/americas/20261221-ecuador-el-ni%C3%B1o-related-flood-death-toll-more-than-doubles-to-19",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:25:56.000Z",
-      "summary": "Ecuador’s death toll from severe flooding linked to the El Niño weather pattern has risen to 19, with rescuers continuing to search for a missing person after torrential rains devastated a coastal…"
-    },
-    {
-      "headline": "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
-      "link": "https://www.bbc.co.uk/news/articles/cq3dd9xlz8x9o",
-      "outlet": "BBC News",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:20:39.000Z",
-      "summary": "The protest by the armed group's supporters comes amid the worst confrontation with the Lebanese state in almost two decades."
-    },
-    {
-      "headline": "The giant winter waves of Nazare, Portugal are back",
-      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/21/the-giant-winter-waves-of-nazare-portugal-are-back?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:19:13.000Z",
-      "summary": "Surfers from all over the world are battling massive waves off Portugal’s Nazare coast that could swell to 20 metres."
-    },
-    {
-      "headline": "Live: Macron to visit French peacekeepers in Lebanon as tensions rise",
-      "link": "https://www.france24.com/en/europe/20261221-live-macron-to-visit-french-peacekeepers-in-lebanon-as-tensions-rise",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:15:25.000Z",
-      "summary": "French President Emmanuel Macron is expected to visit troops serving in Lebanon on Monday, as tensions grow between Hezbollah and the Lebanese government over efforts to disarm the Iran-backed group…"
-    },
-    {
-      "headline": "Copper mine in Chile still spilling contaminated water into river",
-      "link": "https://www.aljazeera.com/news/2026/12/21/copper-mine-in-chile-still-spilling-contaminated-water-into-river?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:15:23.000Z",
-      "summary": "Mine operator, UK-based Anglo American, blames the spill on increased water flow from snowmelt in the Andes."
-    },
-    {
-      "headline": "OpenAI says it paused use of model after it began training ‘daughter’",
-      "link": "https://www.aljazeera.com/economy/2026/12/21/openai-says-it-paused-use-of-model-after-it-began-training-daughter?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T03:03:25.000Z",
-      "summary": "ChatGPT creator says agents created by experimental model took steps to preserve 'self and collective identity'."
-    },
-    {
-      "headline": "Ukraine Launches Fresh Strikes on Key Crimean Bridge",
-      "link": "https://www.nytimes.com/2026/12/20/world/europe/crimea-kerch-bridge-ukraine-russia.html",
-      "outlet": "The New York Times",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T02:50:08.000Z",
-      "summary": "Destroying the structure, the only one connecting Russia to the occupied Crimean Peninsula, has long been one of Ukraine’s main objectives."
-    },
-    {
-      "headline": "Stanford student charged with rape is back in class - many on campus want to know why",
-      "link": "https://www.bbc.co.uk/news/articles/cw1mdmrekrjeo",
-      "outlet": "BBC News",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T02:48:47.000Z",
-      "summary": "It comes after a case at another elite US university, Cornell, went viral and reignited a nationwide conversation about campus sexual assault."
-    },
-    {
-      "headline": "US braces for storm that could bring Christmas travel disruption",
-      "link": "https://www.bbc.co.uk/news/articles/cq6228l377mdo",
-      "outlet": "BBC News",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T02:09:25.000Z",
-      "summary": "Rain, snow, and powerful winds are on the horizon for the US this week as millions travel for Christmas."
     },
     {
       "headline": "OpenAI says an experimental AI model unexpectedly trained a ‘daughter’ and wrote poetry",
@@ -305,15 +465,6 @@
       "summary": "Some think the new administration will be good for the economy, but others say it is too right wing."
     },
     {
-      "headline": "Gunmen kill several in shooting as Colombia sees surge in violence",
-      "link": "https://www.dw.com/en/gunmen-kill-several-in-shooting-as-colombia-sees-surge-in-violence/a-80268645?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2026-12-21",
-      "time": "2026-12-21T00:21:00.000Z",
-      "summary": "Seven others were wounded when gunmen opened fire in western Colombia. President Abelardo de la Espriella has been hit with a wave of violence since taking office in August."
-    },
-    {
       "headline": "8 popular '90s gadgets you can still experience today",
       "link": "https://www.engadget.com/2345578/popular-1990s-gadgets-can-experience-today/",
       "outlet": "Engadget",
@@ -377,46 +528,6 @@
       "summary": "Here's where to find your photos, videos and downloads."
     },
     {
-      "headline": "Bills vs. Bears updates: Buffalo pouring it on in fourth quarter - Democrat and Chronicle",
-      "link": "https://www.democratandchronicle.com/story/sports/football/nfl/bills/2026/12/19/bills-bears-score-updates-highlights-stats-nfl-week-15--live/93276627007/",
-      "outlet": "Rochester Democrat and Chronicle",
-      "category": "World",
-      "date": "2026-12-20",
-      "summary": ""
-    },
-    {
-      "headline": "Amazon warns NYC delivery law could cost 5,000 jobs, add $5 per order - NewsNation",
-      "link": "https://www.newsnationnow.com/business/nyc-delivery-protection-act-law-amazon-ups/",
-      "outlet": "Newsnationnow.com",
-      "category": "World",
-      "date": "2026-12-20",
-      "summary": "Supporters say the law improves worker safety and corporate accountability, while Amazon warns that the changes could add up to $5 per order."
-    },
-    {
-      "headline": "Thousands join Israel’s biggest protest yet against new government - Al Jazeera",
-      "link": "https://www.aljazeera.com/news/2026/12/20/thousands-join-israels-biggest-protest-yet-against-new-government",
-      "outlet": "Al Jazeera English",
-      "category": "World",
-      "date": "2026-12-20",
-      "summary": "Police say 29 officers injured and more than 20 people arrested as demonstrators light bonfires and block a highway."
-    },
-    {
-      "headline": "Arch Manning, Texas make easy work of Boise State in CFP - NBC Sports",
-      "link": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/arch-manning-texas-make-easy-work-of-boise-state-in-cfp",
-      "outlet": "NBCSports.com",
-      "category": "World",
-      "date": "2026-12-20",
-      "summary": "Arch Manning has a decision to make, sooner than later."
-    },
-    {
-      "headline": "Eagles-Seahawks final score: Philadelphia eliminated from playoff contention in elegant tank loss - Bleeding Green Nation",
-      "link": "https://www.bleedinggreennation.com/philadelphia-eagles-scores-results/194225/eagles-vs-seahawks-live-score-updates-highlights-injury-news",
-      "outlet": "Bleeding Green Nation",
-      "category": "World",
-      "date": "2026-12-20",
-      "summary": "The Birds are 4-10."
-    },
-    {
       "headline": "Sony Preparing 'Enhanced Shopping Experience' in 2027 as Many Pre-Orders Get Cancelled - Push Square",
       "link": "https://www.pushsquare.com/news/2026/12/sony-preparing-enhanced-shopping-experience-in-2027-as-many-pre-orders-get-cancelled",
       "outlet": "Push Square",
@@ -457,68 +568,84 @@
       "summary": "Jenny McCarthy detailed a health scare from taking a supplement through an IV, sharing that she \"almost died\" from the experience: \"My heart was beating out of my chest.\""
     },
     {
-      "headline": "Magic Kick Hover Soccer Ball for $15 + free shipping w/ Prime",
-      "link": "https://www.dealnews.com/products/Freeze2-Trim/Magic-Kick-Hover-Soccer-Ball/573987.html",
-      "outlet": "Dealnews.com",
+      "headline": "Power Outage Disrupts Miami-Texas Tech College Football Playoff Game",
+      "link": "https://heavy.com/sports/college-football/miami-hurricanes/miami-hurricanes-football-power-outage-disrupts-texas-tech-college-football-playoff/",
+      "outlet": "Heavy.com",
       "category": "Football",
       "date": "2026-12-20",
-      "summary": "To get this deal, clip the coupon on the Amazon product page. Works well for kids who want to play indoors without scuffing floors or breaking lamps, since it glides on a cushion of air instead of…"
+      "summary": "The lights briefly went out at Hard Rock Stadium during the Miami-Texas Tech CFP game, and fans had plenty of jokes. The post Power Outage Disrupts Miami-Texas Tech College Football Playoff Game…"
     },
     {
-      "headline": "UConn Football: Challenging Path Awaits Huskies in 2027",
-      "link": "https://roundtable.io/sports/ncaa/uconn/football/uconn-football-challenging-path-awaits-huskies-in-2027",
-      "outlet": "Roundtable.io",
+      "headline": "Miami vs. Texas Tech: Referee Controversy Costs Mario Cristobal’s Team a Potential TD as Fans Throw Trash and Launch Expletive Chants",
+      "link": "https://www.essentiallysports.com/ncaa-college-football-news-miami-vs-texas-tech-referee-controversy-costs-mario-cristobals-team-a-potential-td-as-fans-throw-trash-and-launch-expletive-chants/",
+      "outlet": "Essentially Sports",
       "category": "Football",
       "date": "2026-12-20",
-      "summary": "Head coach Jason Candle led his team to an 8-5 record in 2026, his first season. How far can he take them next season?"
+      "summary": "Miami was staring at a potential go-ahead defensive touchdown against Texas Tech when a whistle killed the opportunity. A controversial officiating decision nearly derailed the Hurricanes’ College…"
     },
     {
-      "headline": "Miami RB Javian Mallory leaves CFP game vs. Texas Tech with injury in overtime",
-      "link": "https://on3.com/news/miami-rb-javian-mallory-leaves-cfp-game-vs-texas-tech-with-injury-in-overtime/",
-      "outlet": "On3.com",
+      "headline": "‘Inexcusable Miss,’ ‘Refs Are Horrific’ — CFB World Reacts to Heavily Criticized Officiating Decision Against Miami in CFP Matchup vs. Texas Tech",
+      "link": "https://www.profootballnetwork.com/cfb/dan-wolken-miami-texas-tech-ruling-playoff/",
+      "outlet": "Pro Football Network",
       "category": "Football",
       "date": "2026-12-20",
-      "summary": "Miami suffered a big blow during the second overtime period against Texas Tech on Saturday. Running back Javian Mallory went down on a second down carry with an injury and left the game. Mallory was…"
+      "summary": "Miami got its happy ending on Saturday night, but not before a fourth-quarter call went against it with the game tied. The No."
     },
     {
-      "headline": "Miami Hurricanes Fans Throw Beer On The Field After Controversial Non-Fumble Call Vs Texas Tech",
-      "link": "https://brobible.com/sports/article/miami-hurricanes-fans-beer-field/",
-      "outlet": "BroBible",
+      "headline": "Thomas Castellanos gets yet another controversial call after week of CFP eligibility turmoil",
+      "link": "https://nypost.com/2026/12/20/sports/texas-techs-thomas-castellanos-gets-yet-another-controversial-call-after-cfp-eligibility-turmoil/",
+      "outlet": "New York Post",
       "category": "Football",
       "date": "2026-12-20",
-      "summary": "Miami Hurricanes fans were not happy with the refs during their college football playoff game against Texas Tech. Late in the fourth quarter of the game, Texas Texh QB Thomas Castellanos got drilled…"
+      "summary": "Texas Tech QB Thomas Castellanos survived a controversial non-fumble call, but Miami prevailed in double overtime to win their CFP matchup."
     },
     {
-      "headline": "Have all the museums 'gone Smithsonian' for Christmas?",
-      "link": "https://www.americanthinker.com/blog/2026/12/have-all-the-museums-gone-smithsonian-for-christmas/",
-      "outlet": "Americanthinker.com",
-      "category": "Arts",
+      "headline": "‘Why Do They Have a Ref in the Booth?’ ‘Absolute Robbery on Consecutive Calls’ — Jay Gruden, CFB World React to Controversial Incident in Texas Tech-Miami",
+      "link": "https://www.profootballnetwork.com/cfb/jay-gruden-college-football-world-react-controversial-texas-tech-miami-referee-incident/",
+      "outlet": "Pro Football Network",
+      "category": "Football",
       "date": "2026-12-20",
-      "summary": "By Monica ShowalterWhy is it all but impossible to buy a religious-themed Christmas or Hanukah card from these museum gift shops, given the treasure troves they can issue cards from."
+      "summary": "Miami beat Texas Tech 35-33 in double overtime in a College Football Playoff thriller at Hard Rock Stadium, but the officiating became the bigger story. Several disputed calls left fans and football…"
     },
     {
-      "headline": "Old/New Testament Reading for Sunday December 20, 2026 (KJV)",
-      "link": "https://www.biblegateway.com/reading-plans/old-new-testament/2026/12/20/",
-      "outlet": "Biblegateway.com",
+      "headline": "Fanmade post-credits scene for those watching without Infinity Vision (Dune and Doomsday stuff)",
+      "link": "https://www.superpunch.net/2026/12/fanmade-post-credits-scene-for-those.html",
+      "outlet": "Superpunch.net",
       "category": "Arts",
       "date": "2026-12-20",
-      "summary": ""
+      "summary": "For 18 years Marvel has trained its fans to stick around for post-credit scenes. But, if you plebs don’t pay for the extra-infinivision viewing of Doom’s Day, no post-credit scene for you. Crown City…"
     },
     {
-      "headline": "MEDIA DIET",
-      "link": "https://www.hilobrow.com/2026/12/20/michele/",
-      "outlet": "Hilobrow.com",
+      "headline": "Sunday Morning Showdown: A. Lange & Söhne Datograph Perpetual Vs. Patek Philippe Perpetual Calendar 5270P",
+      "link": "https://www.fratellowatches.com/sunday-morning-showdown-a-lange-sohne-datograph-perpetual-vs-patek-philippe-perpetual-calendar-5270p/",
+      "outlet": "Fratellowatches.com",
       "category": "Arts",
       "date": "2026-12-20",
-      "summary": "Michele Carlo on: NY1, old-school sci-fi, Travalanche."
+      "summary": "It’s Sunday morning, so it’s time for a cup of coffee and a battle for the ages. This week, we’re pitting two platinum heavyweights against each other. Jorg’s pick is the new A. Lange & Söhne…"
     },
     {
-      "headline": "What's open and closed in Ottawa this Christmas",
-      "link": "https://www.cbc.ca/news/canada/ottawa/ottawa-christmas-boxing-eve-day-open-closed-2026-9.7464008",
-      "outlet": "CBC News",
+      "headline": "Batek Architekten adds carrot-pattern stucco and metallic cabinets in Berlin apartment renovation",
+      "link": "https://www.dezeen.com/2026/12/20/batek-architekten-sch33-apartment/",
+      "outlet": "Dezeen",
       "category": "Arts",
       "date": "2026-12-20",
-      "summary": "Christmas comes on a Friday this year, with many closures that day. Some places close early the previous day, and with Boxing Day on a Saturday, there are a few changes Monday, Dec. 28."
+      "summary": "Local studio Batek Architekten has overhauled a \"gutted space\" in Berlin, creating a tactile, contemporary interior with touches that nod to historic apartments in the city. The post Batek…"
+    },
+    {
+      "headline": "Rawamangun Fest 2026 to bring music, art and urban culture to Jakarta",
+      "link": "https://en.antaranews.com/news/450794/rawamangun-fest-2026-to-bring-music-art-and-urban-culture-to-jakarta",
+      "outlet": "Antaranews.com",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "summary": "The Jakarta State University Alumni Association (IKA UNJ) will hold Rawamangun Fest 2026 at the Jakarta International Velodrome on December 26–27, ..."
+    },
+    {
+      "headline": "Technopoly: Neil Postman on Culture’s Surrender to Technology | Philosophy Break",
+      "link": "https://philosophybreak.com/articles/technopoly-neil-postman-on-cultures-surrender-to-technology/",
+      "outlet": "Philosophybreak.com",
+      "category": "Arts",
+      "date": "2026-12-20",
+      "summary": "In his 1992 book Technopoly, the cultural critic Neil Postman argues that the dynamic between humanity and technology has flipped. For millennia, our way of life dictated the kinds of technology we…"
     },
     {
       "headline": "European football: Mbappé scores twice in Real Madrid win, Napoli draw piles pressure on Allegri",
@@ -557,15 +684,6 @@
       "summary": "The top stories and transfer rumours from Monday's newspapers..."
     },
     {
-      "headline": "SpaceX aborts Starship test flight due to fuel leak",
-      "link": "https://www.cnbc.com/2026/12/20/spacex-elon-musk-starship-test-flight.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-20",
-      "time": "2026-12-20T22:39:30.000Z",
-      "summary": "SpaceX aborted the launch attempt after finding a leak in the rocket's ground-side propellant system, a company representative said."
-    },
-    {
       "headline": "Xabi Alonso will not offer Alejandro Garnacho a way back from Aston Villa",
       "link": "https://www.theguardian.com/football/2026/dec/20/xabi-alonso-will-not-offer-alejandro-garnacho-a-way-back-from-aston-villa",
       "outlet": "The Guardian",
@@ -582,15 +700,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T22:17:51.000Z",
       "summary": "NAIROBI, Kenya, Dec 20 – Gor Mahia midfield maestro Alpha Chris Onyango has left the 22-time Kenyan Premier League champions to join Tanzanian side Singida Black Stars. The move brings…"
-    },
-    {
-      "headline": "Sir Jonathan Pryce says dementia diagnosis needs more than a leaflet",
-      "link": "https://www.bbc.co.uk/news/articles/crz6q5zy4v1go",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-20",
-      "time": "2026-12-20T22:03:12.000Z",
-      "summary": "Sir Jonathan Pryce has called for more support for families and people living with dementia."
     },
     {
       "headline": "Leopards skin Mathare United to end winless run",
@@ -743,7 +852,7 @@
       "category": "Football",
       "date": "2026-12-20",
       "time": "2026-12-20T19:49:00.000Z",
-      "summary": "Mauricio Pochettino has said it's a \"disaster\" that Manchester United are in the bottom three - let alone in 20th place - as his side faces the embarrassment of being at the foot of the Premier…"
+      "summary": "Mauricio Pochettino said it's a \"disaster\" that Manchester United are in the bottom three - let alone in 20th place - as his side faces the embarrassment of being at the foot of the Premier League…"
     },
     {
       "headline": "Al Jardine Tells Fans He’s Just ‘Taking Some Time Off’ After ‘Busy 2026’",
@@ -753,15 +862,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T19:46:29.000Z",
       "summary": "After canceling February 2027 shows earlier in the week, Beach Boys member says he will \"pause and reflect\" following death of Mike Love"
-    },
-    {
-      "headline": "Anthropic to block Claude from being used to pretrain new AI models",
-      "link": "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-20",
-      "time": "2026-12-20T19:30:58.000Z",
-      "summary": "Anthropic has also been closely associated with the AI safety movement since its founding."
     },
     {
       "headline": "Fears England’s ‘world-first’ plan to force retailers to sell healthier food could be scrapped",
@@ -798,15 +898,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T18:46:41.000Z",
       "summary": "Manchester United will be bottom of the table on Christmas Day and history shows that only four teams during the Premier League era have avoided relegation from this desperate position. Yet anybody…"
-    },
-    {
-      "headline": "Palace latest: Frank says Sunderland draw tough to take - 'We must learn'",
-      "link": "https://www.skysports.com/football/live-blog/12040/13279298/crystal-palace-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:45:00.000Z",
-      "summary": ""
     },
     {
       "headline": "The underrated pleasures of an internet radio",
@@ -854,15 +945,6 @@
       "summary": "The post Festival Apologizes After Rogue Drone Flies Into Chainsmokers Singer’s Head appeared first on Stereogum ."
     },
     {
-      "headline": "Gomez brace fires Brighton to Ipswich rout as Sunderland hold Palace",
-      "link": "https://capitalfm.africa/gomez-brace-fires-brighton-to-ipswich-rout-as-sunderland-hold-palace/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T18:01:05.000Z",
-      "summary": "LONDON, United Kingdom, Dec 20 – Brighton will spend Christmas Day in the Premier League’s top three after a double from Diego Gomez helped brush aside Ipswich Town, whose boss…"
-    },
-    {
       "headline": "The Verge’s 2026 holiday gift guide",
       "link": "https://www.theverge.com/gadgets/1026041/holiday-gift-guide-2026",
       "outlet": "The Verge",
@@ -906,15 +988,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T17:26:34.000Z",
       "summary": "Timothée Chalamet ended his fourth stint hosting “Saturday NIght Live” with an F-bomb and a plea to the AI industry."
-    },
-    {
-      "headline": "Leopards roar back to winning ways as Nairobi United storm third",
-      "link": "https://capitalfm.africa/leopards-roar-back-to-winning-ways-as-nairobi-united-storm-third/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Football",
-      "date": "2026-12-20",
-      "time": "2026-12-20T17:19:47.000Z",
-      "summary": "NAIROBI, Kenya, Dec. 20 – AFC Leopards ended their three-match losing streak with a hard-fought 1-0 victory over Mathare United in a Football Kenya Federation Premier League encounter played on…"
     },
     {
       "headline": "Timothée Chalamet & Pete Davidson’s ‘SNL’ Rap Duo Returns",
@@ -1034,15 +1107,6 @@
       "summary": "Salim Patel’s Adhan Group has been more low key than rivals the Issa brothers – but the tough dealer has high hopes With his acquisition of Poundland, Salim Patel is being propelled from low-key…"
     },
     {
-      "headline": "Heavy smartphone use linked to severe back pain and headaches",
-      "link": "https://medicalxpress.com/news/2026-12-heavy-smartphone-linked-severe-pain.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-20",
-      "time": "2026-12-20T14:00:04.000Z",
-      "summary": "Hours of scrolling may be taking a toll on your back, according to a new study."
-    },
-    {
       "headline": "Sonos’ original Ace headphones are a great buy at $120 off",
       "link": "https://www.theverge.com/gadgets/1059387/sonos-ace-noise-canceling-headphones-holiday-2026-deal-sale",
       "outlet": "The Verge",
@@ -1050,15 +1114,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T14:00:00.000Z",
       "summary": "The best Sonos headphones you can buy are the $449 Ace Ultra. They feature stellar sound and improved noise cancellation, but their standout feature is Wi-Fi audio streaming. Their ability to pull…"
-    },
-    {
-      "headline": "Researchers say ban on lesser-known psychedelics could hamper rollout of new medical treatments",
-      "link": "https://www.theguardian.com/us-news/2026/dec/21/dea-psychedelics-schedule-i-medical-research",
-      "outlet": "The Guardian",
-      "category": "Health",
-      "date": "2026-12-20",
-      "time": "2026-12-20T13:00:08.000Z",
-      "summary": "As DEA moves to restrict access to certain psychedelics, researchers say they might help treat serious conditions A proposed federal ban on five lesser-known psychedelics could hamper efforts to…"
     },
     {
       "headline": "The US is supercharging car dependency",
@@ -1095,15 +1150,6 @@
       "date": "2026-12-20",
       "time": "2026-12-20T12:03:40.000Z",
       "summary": "NAIROBI, Kenya, Dec 20 – The government is targeting 10,000 acres under production at the Galana Kulalu irrigation project as it moves to expand water supply and attract more private…"
-    },
-    {
-      "headline": "Proposed changes to how personality disorders are classified could change treatment options",
-      "link": "https://www.theguardian.com/us-news/2026/dec/20/personality-disorders-dsm-changes-treatment",
-      "outlet": "The Guardian",
-      "category": "Health",
-      "date": "2026-12-20",
-      "time": "2026-12-20T12:00:09.000Z",
-      "summary": "Existing treatments for personality disorders primarily draw from research on borderline personality disorder Experts disagree on whether the proposed “dimensional model” of personality disorder…"
     },
     {
       "headline": "How long can organisations keep your data, and should you be concerned?",
@@ -1433,15 +1479,6 @@
       "summary": "The hit Channel 4 show was cancelled after the BBC revealed rape allegations, which the men involved deny."
     },
     {
-      "headline": "STAT+: Luigi Mangione gets more than 35 years in prison in the killing of UnitedHealthcare’s Brian Thompson",
-      "link": "https://www.statnews.com/2026/12/18/luigi-mangione-sentenced-killing-unitedhealthcare-ceo-brian-thompson/",
-      "outlet": "STAT",
-      "category": "Health",
-      "date": "2026-12-18",
-      "time": "2026-12-18T22:16:48.000Z",
-      "summary": "Luigi Mangione was sentenced to more than 35 years in prison for killing UnitedHealthcare CEO Brian Thompson."
-    },
-    {
       "headline": "Belgian Authorities Seize Thousands of Artworks in Suspected International Forgery Ring",
       "link": "https://www.artnews.com/art-news/news/picasso-fake-artworks-belgium-forgery-investigation-1234811273/",
       "outlet": "ARTnews",
@@ -1460,15 +1497,6 @@
       "summary": "The Center for an Urban Future says there is no time to lose if New York is to remain a great place to create culture, not just experience it."
     },
     {
-      "headline": "Guggenheim Museum Lays Off 14 Percent of Staff Days After Abu Dhabi Museum Opening",
-      "link": "https://www.artnews.com/art-news/news/guggenheim-museum-layoffs-abu-dhabi-opening-1234811211/",
-      "outlet": "ARTnews",
-      "category": "Arts",
-      "date": "2026-12-18",
-      "time": "2026-12-18T18:19:56.000Z",
-      "summary": "The cuts affect 36 out of the New York institution's 250 employees."
-    },
-    {
       "headline": "Facing MTN and Moov Africa, Orange is back on the offensive in West Africa",
       "link": "https://www.theafricareport.com/440169/facing-mtn-and-moov-africa-orange-is-back-on-the-offensive-in-west-africa/",
       "outlet": "The Africa Report",
@@ -1476,33 +1504,6 @@
       "date": "2026-12-18",
       "time": "2026-12-18T15:13:39.000Z",
       "summary": "Orange Middle East & Africa is to increase the capacity of its Djoliba terrestrial network sixfold. The group is complementing this infrastructure upgrade with a targeted relaunch of acquisitions in…"
-    },
-    {
-      "headline": "Nigeria 2027: How Obi beat Tinubu in Lagos – and whether he can do it again",
-      "link": "https://www.theafricareport.com/440134/nigeria-2027-how-obi-beat-tinubu-in-lagos-and-can-he-do-it-again/",
-      "outlet": "The Africa Report",
-      "category": "Business",
-      "date": "2026-12-18",
-      "time": "2026-12-18T14:26:06.000Z",
-      "summary": "In 2023, Peter Obi took Lagos by 9,848 votes. The Africa Report charts the local governments that will decide whether President Bola Tinubu can reclaim his political home on 16 January 2027."
-    },
-    {
-      "headline": "Why every African insurer now wants to be a bank, according to Old Mutual’s Chinaka",
-      "link": "https://www.theafricareport.com/440046/why-every-african-insurer-now-wants-to-be-a-bank-according-to-old-mutuals-chinaka/",
-      "outlet": "The Africa Report",
-      "category": "Business",
-      "date": "2026-12-18",
-      "time": "2026-12-18T14:04:41.000Z",
-      "summary": "As insurers, banks and fintechs converge, Clement Chinaka, head of Old Mutual Africa Regions, explains the firewalls, his plans for Kenya’s Faulu and why African savings should fund African risk."
-    },
-    {
-      "headline": "Kenya detects 2.7 billion cyber threats in three months, CA says",
-      "link": "https://capitalfm.africa/kenya-detects-2-7-billion-cyber-threats-in-three-months-ca-says/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Business",
-      "date": "2026-12-18",
-      "time": "2026-12-18T13:29:13.000Z",
-      "summary": "NAIROBI, Kenya, Dec 18 – Kenya detected 2.7 billion cyber threats between July and September 2026, a 14.4 percent increase from the 2.4 billion recorded in the preceding quarter, according…"
     }
   ]
 }
