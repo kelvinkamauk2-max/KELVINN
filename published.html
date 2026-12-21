@@ -212,7 +212,7 @@
       '<p class="kicker">' + esc(s.category) + "</p>" +
       '<h3><a href="stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
       (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
-      '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p>" +
+      '<p class="muted">By ' + (s.author_id ? '<a href="contributor.html?id=' + encodeURIComponent(s.author_id) + '">' + esc(s.author_name || "IronTeal") + '</a>' : esc(s.author_name || "IronTeal")) + " · " + RMS.todayLabel(s.published_at) + "</p>" +
       coverCreditHtml(s) + "</article>";
   }
 
@@ -325,30 +325,72 @@
 
   restoreState();
 
+  async function loadStaticFeed() {
+    var response = await fetch("feed.xml?cb=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("Published feed unavailable");
+    var xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+    if (xml.querySelector("parsererror")) throw new Error("Published feed could not be read");
+    all = Array.prototype.slice.call(xml.querySelectorAll("channel > item")).map(function (item) {
+      var link = item.querySelector("link");
+      var match = link && link.textContent.match(/\/stories\/([a-f0-9-]+)\.html(?:$|[?#])/i);
+      if (!match) return null;
+      var id = match[1];
+      var date = item.querySelector("pubDate");
+      return {
+        id: id,
+        title: (item.querySelector("title") || {}).textContent || "Untitled story",
+        dek: (item.querySelector("description") || {}).textContent || "",
+        category: (item.querySelector("category") || {}).textContent || "News",
+        author_name: "IronTeal",
+        author_id: "",
+        published_at: date ? new Date(date.textContent).toISOString() : "",
+        cover_url: "covers/story-" + id + ".jpg",
+        sponsored: false
+      };
+    }).filter(Boolean);
+  }
+
   (async function () {
     try {
-      var manifestResponse = await fetch("covers.json", { cache: "no-store" });
-      if (manifestResponse.ok) coverCredits = await manifestResponse.json();
+      try {
+        var manifestResponse = await fetch("covers.json", { cache: "no-store" });
+        if (manifestResponse.ok) coverCredits = await manifestResponse.json();
+      } catch (e) {
+        // Photo-credit metadata is optional; story cards remain usable.
+      }
+
+      var loadedFromDatabase = false;
+      if (sb) {
+        try {
+          var cols = "id,title,dek,category,author_name,author_id,published_at,cover_url,sponsored,sponsor_name";
+          var r = await sb.from("published_briefs").select(cols).order("published_at", { ascending: false });
+          if (r.error && /sponsored/i.test(r.error.message || "")) {
+            r = await sb.from("published_briefs")
+              .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
+              .order("published_at", { ascending: false });
+          }
+          if (r.error || !(r.data && r.data.length)) {
+            var r2 = await sb.from("stories")
+              .select(cols).eq("status", "published").order("published_at", { ascending: false });
+            if (!r2.error && r2.data && r2.data.length) r = r2;
+          }
+          if (!r.error && r.data && r.data.length) {
+            all = r.data;
+            loadedFromDatabase = true;
+          }
+        } catch (e) {
+          // Use the public RSS snapshot if the database is temporarily unreachable.
+        }
+      }
+
+      if (!loadedFromDatabase) await loadStaticFeed();
+      toolbar.hidden = false;
+      buildChips();
+      populateAuthors();
+      render();
     } catch (e) {
-      // Story cards remain fully usable if photo-credit metadata is unavailable.
+      statusEl.textContent = "Published stories are temporarily unavailable. Please try again shortly.";
     }
-    var cols = "id,title,dek,category,author_name,author_id,published_at,cover_url,sponsored,sponsor_name";
-    var r = await sb.from("published_briefs").select(cols).order("published_at", { ascending: false });
-    if (r.error && /sponsored/.test(r.error.message)) {
-      r = await sb.from("published_briefs")
-        .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
-        .order("published_at", { ascending: false });
-    }
-    if (r.error || !(r.data && r.data.length)) {
-      var r2 = await sb.from("stories").select(cols).eq("status", "published").order("published_at", { ascending: false });
-      if (!r2.error) r = r2;
-    }
-    if (r.error) { statusEl.textContent = "Could not load stories: " + r.error.message; return; }
-    all = r.data || [];
-    toolbar.hidden = false;
-    buildChips();
-    populateAuthors();
-    render();
   })();
 })();
 </script>
