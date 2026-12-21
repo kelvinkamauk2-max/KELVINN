@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - automation/unsplash-cover-refresh
+      - fix/daily-news-timeout-recovery
   workflow_dispatch:
 
 permissions:
@@ -15,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: automation/unsplash-cover-refresh
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
