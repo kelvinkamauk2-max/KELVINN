@@ -3,8 +3,12 @@
   var client = null;
 
   function init() {
-    if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return null;
-    if (!client) client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY || !window.supabase ||
+        typeof window.supabase.createClient !== "function") return null;
+    if (!client) {
+      try { client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); }
+      catch (e) { client = null; }
+    }
     return client;
   }
 
