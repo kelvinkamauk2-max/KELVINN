@@ -13,8 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check every public page and the freshness of the headline feed
+      - name: Check every public page, feed, story page and image
+        shell: bash
         run: |
+          set -uo pipefail
           base="https://ironteal.pages.dev"
           fail=0
           for p in home.html index.html newsroom.html published.html write.html join.html \
@@ -22,7 +24,9 @@ jobs:
                    members.html login.html search.html newsletter/ \
                    rms.js gate.js script.js ads.js site-settings.js style.css news.json sitemap.xml feed.xml \
                    404.html logo.svg; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p")
+            if ! code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
+              code="000"
+            fi
             echo "$code  $p"
             if [ "$code" != "200" ]; then
               echo "::error title=Broken page::$p returned HTTP $code"
@@ -31,13 +35,20 @@ jobs:
           done
 
           today=$(date -u +%F)
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base/newsletter/$today.html")
+          if ! code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$base/newsletter/$today.html"); then
+            code="000"
+          fi
           echo "$code  newsletter/$today.html"
           if [ "$code" != "200" ]; then
             echo "::error title=No digest for today::The $today newsletter page is missing. Check the 'Build the daily newsletter' step."
             fail=1
           fi
-          updated=$(curl -s --max-time 20 "$base/news.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated','')[:10])")
+
+          if ! updated=$(curl -fsS --max-time 20 "$base/news.json" | python3 -c "import sys,json; d=json.load(sys.stdin); assert isinstance(d,dict); print(str(d.get('updated',''))[:10])"); then
+            echo "::error title=Headline feed unreadable::news.json could not be downloaded or parsed."
+            updated=""
+            fail=1
+          fi
           echo "news.json last updated: ${updated:-unknown} (today is $today)"
           if [ "$updated" != "$today" ]; then
             echo "::error title=Headlines feed is stale::news.json was last updated ${updated:-never}; check the daily-news workflow."
@@ -46,15 +57,28 @@ jobs:
 
           db=$(sed -n 's/.*SUPABASE_URL *= *"\([^"]*\)".*/\1/p' supabase-config.js | head -1)
           anon=$(sed -n 's/.*SUPABASE_ANON_KEY *= *"\([^"]*\)".*/\1/p' supabase-config.js | head -1)
-          ids=$(curl -s --max-time 20 "$db/rest/v1/published_briefs?select=id&order=published_at.desc&limit=40" \
+          if [ -z "$db" ] || [ -z "$anon" ]; then
+            echo "::error title=Database health check is not configured::Supabase URL or anonymous key is missing."
+            exit 1
+          fi
+          if ! ids=$(curl -fsS --max-time 20 "$db/rest/v1/published_briefs?select=id&order=published_at.desc&limit=40" \
             -H "apikey: $anon" -H "Authorization: Bearer $anon" \
-            | python3 -c "import sys,json;[print(r['id']) for r in json.load(sys.stdin)]" || true)
+            | python3 -c "import sys,json; rows=json.load(sys.stdin); assert isinstance(rows,list), 'Supabase response is not a row list'; [print(r['id']) for r in rows]"); then
+            echo "::error title=Published story database unavailable::Supabase could not return the published story list."
+            exit 1
+          fi
+
+          count=$(printf '%s\n' "$ids" | awk 'NF { n++ } END { print n+0 }')
+          if [ "$count" -eq 0 ]; then
+            echo "::error title=No published stories found::The published_briefs query returned zero stories."
+            exit 1
+          fi
           missing=0
-          count=0
           for id in $ids; do
-            count=$((count+1))
             for p in "stories/$id.html" "thumbs/$id.png"; do
-              code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p")
+              if ! code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
+                code="000"
+              fi
               if [ "$code" != "200" ]; then
                 echo "::error title=Missing story page or image::$p returned HTTP $code"
                 missing=1
@@ -64,11 +88,11 @@ jobs:
           if [ "$missing" != "0" ]; then
             fail=1
           else
-            echo "Checked $count published stories: every page and image responded."
+            echo "Checked $count published stories: every page and thumbnail responded."
           fi
 
           if [ "$fail" != "0" ]; then
-            echo "::error title=Site health check failed::One or more public pages or the headline feed need attention."
+            echo "::error title=Site health check failed::One or more public pages, feed, database queries or story assets need attention."
             exit 1
           fi
-          echo "All public pages respond and the headline feed is from today."
+          echo "All public pages respond, the headline feed is fresh, and published story assets are available."
