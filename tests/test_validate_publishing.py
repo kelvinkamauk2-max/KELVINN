@@ -54,6 +54,46 @@ class PublishingBundleTests(unittest.TestCase):
             (root / "thumbs" / "story-1.png").unlink()
             self.assertEqual(self.run_validator(root).returncode, 1)
 
+    def test_valid_licence_attributed_cover_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.build_site(root)
+            (root / "covers").mkdir()
+            (root / "covers" / "story-story-1.jpg").write_bytes(bytes([255, 216, 255, 224]) + b"valid-jpeg")
+            (root / "covers.json").write_text(json.dumps({
+                "story-story-1": {
+                    "url": "https://images.example.test/cover.jpg",
+                    "creator": "A Photographer",
+                    "license": "CC BY 4.0",
+                    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                    "landing": "https://example.test/photo",
+                    "provider": "Openverse",
+                    "file": "covers/story-story-1.jpg"
+                }
+            }), encoding="utf-8")
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_cover_without_attribution_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.build_site(root)
+            (root / "covers").mkdir()
+            (root / "covers" / "story-story-1.jpg").write_bytes(bytes([255, 216, 255, 224]) + b"valid-jpeg")
+            (root / "covers.json").write_text(json.dumps({
+                "story-story-1": {
+                    "url": "https://images.example.test/cover.jpg",
+                    "creator": "",
+                    "license": "CC BY 4.0",
+                    "landing": "https://example.test/photo",
+                    "provider": "Openverse",
+                    "file": "covers/story-story-1.jpg"
+                }
+            }), encoding="utf-8")
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("missing attribution field creator", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
