@@ -225,7 +225,7 @@ PROVIDERS = [("Pexels", pexels), ("Unsplash", unsplash),
 # Pexels and Unsplash rank results by relevance themselves; the keyword score
 # is only needed to filter loose matches from Openverse and Wikimedia.
 RANKED_PROVIDERS = {"Pexels", "Unsplash"}
-FALLBACK = ["office team meeting", "business meeting presentation", "newspaper newsroom"]
+DISABLED_PROVIDERS = set()  # providers that rate-limit are skipped for the rest of this run
 
 
 # --- download --------------------------------------------------------------
@@ -406,12 +406,16 @@ CATEGORY_QUERIES = {
 
 
 def story_query(title, category):
+    """Return headline-led queries, with one relevant category fallback only."""
     low = (title or "").lower()
     if "tourism" in low or "safari" in low:
-        return "Kenya safari"
+        return ["Kenya safari"]
     if "press" in low or "communications" in low or " pr " in " " + low + " ":
-        return "press conference journalists"
-    return CATEGORY_QUERIES.get(category or "", keywords(title))
+        return ["press conference journalists"]
+    primary = keywords(title)
+    category_key = (category or "").strip().title()
+    secondary = CATEGORY_QUERIES.get(category_key)
+    return [primary] + ([secondary] if secondary and secondary != primary else [])
 
 
 def story_targets(url, anon):
@@ -533,16 +537,26 @@ def main():
         if not time_left():
             print("Cover time budget spent; stories keep their branded fallback image.")
             break
-        print("- %s  [%s]" % (key, query))
+        queries = query if isinstance(query, list) else [query]
+        print("- %s  [%s]" % (key, " | ".join(queries)))
         chosen = None
-        for q in [query] + [f for f in FALLBACK if f != query]:
+        for q in queries:
             if not time_left():
                 break
             for name, fn in PROVIDERS:
                 if not time_left():
                     break
+                if name in DISABLED_PROVIDERS:
+                    continue
                 try:
                     candidates = fn(q)
+                except urllib.error.HTTPError as exc:
+                    if exc.code == 429:
+                        DISABLED_PROVIDERS.add(name)
+                        print("    %s rate-limited; skipping it for the rest of this run." % name)
+                    else:
+                        print("    %s: %s" % (name, exc))
+                    continue
                 except Exception as exc:
                     print("    %s: %s" % (name, exc))
                     continue
@@ -584,8 +598,8 @@ def main():
                 time.sleep(0.4)
             if chosen:
                 break
-            if q != query:
-                print("    still nothing for '%s'; next query" % q)
+            if q != queries[-1]:
+                print("    no suitable match; trying the relevant category query.")
         if not chosen:
             print("    no suitable photo found; will retry next run.")
         else:
