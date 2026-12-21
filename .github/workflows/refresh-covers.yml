@@ -1,6 +1,9 @@
 name: Refresh story cover photos
 
 on:
+  push:
+    branches:
+      - automation/unsplash-cover-refresh
   schedule:
     - cron: "15 4 * * 1"
   workflow_dispatch:
@@ -13,7 +16,21 @@ permissions:
   contents: write
 
 jobs:
+  validate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: automation/unsplash-cover-refresh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax without accessing Supabase or changing covers
+        run: python -m py_compile scripts/fetch-covers.py
+
   refresh:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
