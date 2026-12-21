@@ -1,0 +1,60 @@
+name: Verify Supabase story-cover assignment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch-covers.py"
+      - ".github/workflows/cover-assignment-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cover-assignment-check
+  cancel-in-progress: false
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find and assign licensed story covers
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --budget 300 --report "$RUNNER_TEMP/cover-assignment-report.json"
+      - name: Publish database verification summary
+        if: always()
+        run: |
+          if [ ! -f "$RUNNER_TEMP/cover-assignment-report.json" ]; then
+            echo "::error title=Missing cover report::The cover assignment report was not produced."
+            exit 1
+          fi
+          python - <<'PY'
+          import json, os
+          path = os.environ["RUNNER_TEMP"] + "/cover-assignment-report.json"
+          report = json.load(open(path, encoding="utf-8"))
+          lines = [
+              "## Supabase story-cover verification",
+              "",
+              f"- Stories checked: **{report['stories_checked']}**",
+              f"- Covers available: **{report['covers_assigned_or_available']}**",
+              f"- Unresolved: **{report['unresolved_count']}**",
+              f"- Database updates confirmed: **{report['database_updates_confirmed']}**",
+              f"- Already assigned: **{report.get('database_already_assigned', 0)}**",
+          ]
+          for error in report["database_update_errors"]:
+              lines.append(f"- ERROR: {error}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("\n".join(lines) + "\n")
+          if report["database_update_errors"]:
+              raise SystemExit("One or more Supabase cover updates failed.")
+          PY
