@@ -6,8 +6,8 @@ concurrency:
 
 on:
   schedule:
-    - cron: "30 3 * * *"  # 03:30 UTC = 06:30 in Nairobi; every beat is queued before 08:00
-  workflow_dispatch:       # lets you run it by hand from the Actions tab
+    - cron: "30 3 * * *"  # 03:30 UTC = 06:30 in Nairobi
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         env:
-          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
+          NEWSAPI_KEY: \${{ secrets.NEWSAPI_KEY }}
         run: |
           python -m pip install --quiet newsapi-python
           python scripts/fetch-newsapi.py
@@ -41,11 +41,11 @@ jobs:
         timeout-minutes: 55
         working-directory: research-kit
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: \${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: \${{ secrets.OPENAI_MODEL }}
+          SERPER_API_KEY: \${{ secrets.SERPER_API_KEY }}
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -o pipefail
           python daily_desk.py --site-dir "$GITHUB_WORKSPACE" --auto-publish 2>&1 | tee "$RUNNER_TEMP/desk.log"
@@ -59,23 +59,23 @@ jobs:
         continue-on-error: true
         timeout-minutes: 6
         env:
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          PEXELS_API_KEY: \${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: \${{ secrets.UNSPLASH_ACCESS_KEY }}
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --budget 240
       - name: Export published stories for search engines
         continue-on-error: true
         timeout-minutes: 5
         env:
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Build the daily newsletter
         continue-on-error: true
         timeout-minutes: 6
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: \${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: \${{ secrets.OPENAI_MODEL }}
         run: |
           python -m pip install --quiet jinja2 openai httpx
           python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
@@ -83,10 +83,15 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         env:
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: \${{ secrets.RESEND_API_KEY }}
+          NEWSLETTER_FROM: \${{ secrets.NEWSLETTER_FROM }}
         run: python scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Validate the complete publishing bundle before commit
+        run: |
+          python -m py_compile scripts/validate-publishing.py
+          python -m unittest discover -s tests -v
+          python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
       - name: Save news.json, the archive and the research desk
         timeout-minutes: 5
         run: |
@@ -98,10 +103,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
-          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
+          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
+          WHATSAPP_PHONE: \${{ secrets.WHATSAPP_PHONE }}
+          WHATSAPP_APIKEY: \${{ secrets.WHATSAPP_APIKEY }}
         run: |
           python -m pip install --quiet httpx
           python scripts/distribute.py --site-dir "$GITHUB_WORKSPACE"
@@ -113,10 +118,10 @@ jobs:
         if: always()
         run: |
           if [ -f "$RUNNER_TEMP/desk.log" ] && grep -q "extractive draft" "$RUNNER_TEMP/desk.log"; then
-            echo "::error title=Some articles were held back::At least one beat fell back to a bullet draft (model unavailable or out of quota) and was not published. Remaining publishing, cover, export and newsletter steps were still allowed to run."
+            echo "::error title=Some articles were held back::At least one beat fell back to a bullet draft (model unavailable or out of quota) and was not published. Remaining publishing, cover, export and newsletter steps were still allowed to run. Inspect the research desk log and rerun after the writing provider recovers."
             exit 1
           fi
-          if [ "${{ steps.research_desk.outcome }}" != "success" ]; then
-            echo "::error title=Research desk did not finish::The writing step failed or reached its timeout. The remaining publishing steps were allowed to run so completed work could still be saved. Inspect the research desk log and rerun after the writing provider recovers."
+          if [ "\${{ steps.research_desk.outcome }}" != "success" ]; then
+            echo "::error title=Research desk did not finish::The writing step failed or reached its timeout. Inspect the research desk log and rerun after the writing provider recovers."
             exit 1
           fi
