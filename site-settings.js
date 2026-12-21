@@ -60,6 +60,8 @@
     if (row.social && typeof row.social === "object") window.SOCIAL = row.social;
     window.SPONSOR = { name: str(row.sponsor_name), message: str(row.sponsor_message), link: str(row.sponsor_link) };
     window.ADVERTISE = Object.assign({}, window.ADVERTISE || {}, { intro: str(row.advertise_intro) });
+    var intro = document.getElementById("site-advertise-intro");
+    if (intro && row.advertise_intro) intro.textContent = str(row.advertise_intro);
     window.dispatchEvent(new CustomEvent("ironteal:content-ready", { detail: row }));
     return row;
   }
