@@ -25,6 +25,7 @@
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Partnerships</span>
     <nav aria-label="Partnerships">
+      <a href="advertiser.html">Advertiser dashboard</a>
       <a href="newsletter.html">Newsletter</a>
       <a href="join.html">Write for us</a>
       <a href="help.html">Help</a>
@@ -190,7 +191,10 @@
     var submit = document.getElementById("ad-submit");
     submit.disabled = true;
     statusEl.textContent = "Sending your order…";
+    var authResult = await sb.auth.getSession();
+    var activeSession = authResult.data && authResult.data.session;
     var r = await sb.from("ad_orders").insert({
+      user_id: activeSession ? activeSession.user.id : null,
       business: business,
       contact_name: String(fd.get("contact_name") || "").trim(),
       email: email,
