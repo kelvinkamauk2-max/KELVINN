@@ -17,7 +17,8 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 BASE_URL = os.environ.get("SITE_BASE_URL", "https://kelvinkamauk2-max.github.io/KELVINN").rstrip("/")
@@ -230,13 +231,13 @@ def main():
 
     news_path = site / "news.json"
     if not news_path.exists():
-        print("news.json not found; nothing to build")
-        return 0
+        print("::error title=Newsletter input missing::news.json was not found; refusing to leave yesterday’s edition in place.")
+        return 1
     data = json.loads(news_path.read_text(encoding="utf-8"))
     picked = pick_headlines(data.get("items", []))
     if not picked:
-        print("no headlines available; newsletter not written")
-        return 0
+        print("::error title=No newsletter headlines::No eligible headlines were found; refusing to leave yesterday’s edition in place.")
+        return 1
 
     url, key = read_supabase_config(site)
     published = fetch_published(url, key)
@@ -264,7 +265,7 @@ def main():
     env = Environment(loader=FileSystemLoader(str(Path(__file__).resolve().parent)), autoescape=True)
     template = env.get_template("newsletter-template.html")
 
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(ZoneInfo('Africa/Nairobi')).date()
     out_dir = site / "newsletter"
     out_dir.mkdir(exist_ok=True)
 
