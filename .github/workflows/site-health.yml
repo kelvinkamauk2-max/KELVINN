@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check every public page and the freshness of the headline feed
         run: |
-          base="https://kelvinkamauk2-max.github.io/KELVINN"
+          base="https://ironteal.pages.dev"
           fail=0
           for p in home.html index.html newsroom.html published.html write.html join.html \
                    help.html policies.html advertise.html masthead.html work.html \
