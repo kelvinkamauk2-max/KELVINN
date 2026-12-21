@@ -312,33 +312,65 @@
       (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") + byline(s) + "</article>";
   }
 
+  async function loadStaticStories() {
+    try {
+      var response = await fetch("feed.xml?cb=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("Published feed unavailable");
+      var xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+      if (xml.querySelector("parsererror")) throw new Error("Published feed could not be read");
+      var rows = Array.prototype.slice.call(xml.querySelectorAll("channel > item")).map(function (item) {
+        var link = item.querySelector("link");
+        var match = link && link.textContent.match(/\/stories\/([a-f0-9-]+)\.html(?:$|[?#])/i);
+        if (!match) return null;
+        var id = match[1];
+        var date = item.querySelector("pubDate");
+        return {
+          id: id,
+          title: (item.querySelector("title") || {}).textContent || "Untitled story",
+          dek: (item.querySelector("description") || {}).textContent || "",
+          category: (item.querySelector("category") || {}).textContent || "News",
+          author_name: "IronTeal",
+          published_at: date ? new Date(date.textContent).toISOString() : "",
+          cover_url: "covers/story-" + id + ".jpg"
+        };
+      }).filter(Boolean).slice(0, 12);
+      if (!rows.length) throw new Error("No published stories in the feed");
+      statusEl.hidden = true;
+      frontEl.hidden = false;
+      leadEl.innerHTML = leadHtml(rows[0]);
+      sideEl.innerHTML = rows.slice(1, 4).map(sideHtml).join("");
+      gridEl.innerHTML = rows.slice(4).map(cardHtml).join("");
+    } catch (e) {
+      statusEl.textContent = "Latest stories cannot load right now. Please try again shortly.";
+    }
+  }
+
   async function loadStories() {
-    if (!sb) { statusEl.textContent = "Latest stories cannot load right now."; return; }
-    var r = await sb.from("published_briefs")
-      .select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name")
-      .order("published_at", { ascending: false })
-      .limit(12);
-    if (r.error && /sponsored/.test(r.error.message)) {
-      r = await sb.from("published_briefs")
-        .select("id,title,dek,category,author_name,published_at,cover_url")
+    if (!sb) { await loadStaticStories(); return; }
+    try {
+      var r = await sb.from("published_briefs")
+        .select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name")
         .order("published_at", { ascending: false }).limit(12);
+      if (r.error && /sponsored/i.test(r.error.message || "")) {
+        r = await sb.from("published_briefs")
+          .select("id,title,dek,category,author_name,published_at,cover_url")
+          .order("published_at", { ascending: false }).limit(12);
+      }
+      if (r.error) {
+        r = await sb.from("stories")
+          .select("id,title,dek,category,author_name,published_at,cover_url")
+          .eq("status", "published").order("published_at", { ascending: false }).limit(12);
+      }
+      if (r.error || !(r.data && r.data.length)) { await loadStaticStories(); return; }
+      var rows = r.data;
+      statusEl.hidden = true;
+      frontEl.hidden = false;
+      leadEl.innerHTML = leadHtml(rows[0]);
+      sideEl.innerHTML = rows.slice(1, 4).map(sideHtml).join("");
+      gridEl.innerHTML = rows.slice(4).map(cardHtml).join("");
+    } catch (e) {
+      await loadStaticStories();
     }
-    if (r.error) {
-      r = await sb.from("stories")
-        .select("id,title,dek,category,author_name,published_at,cover_url")
-        .eq("status", "published").order("published_at", { ascending: false }).limit(12);
-    }
-    if (r.error) { statusEl.textContent = "Latest stories cannot load right now. Please try again shortly."; return; }
-    var rows = r.data || [];
-    if (!rows.length) {
-      statusEl.textContent = "The first stories are on their way — check back later today, or subscribe below for the daily digest.";
-      return;
-    }
-    statusEl.hidden = true;
-    frontEl.hidden = false;
-    leadEl.innerHTML = leadHtml(rows[0]);
-    sideEl.innerHTML = rows.slice(1, 4).map(sideHtml).join("");
-    gridEl.innerHTML = rows.slice(4).map(cardHtml).join("");
   }
 
   function ticker(items) {
