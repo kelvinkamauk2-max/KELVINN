@@ -1,0 +1,153 @@
+"""Offline regression tests for IronTeal cover sourcing.
+
+All network calls are mocked. These tests never contact Supabase, Unsplash,
+Pexels, or write to the website's cover files.
+"""
+import importlib.util
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fetch-covers.py"
+SPEC = importlib.util.spec_from_file_location("fetch_covers", SCRIPT)
+covers = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(covers)
+
+
+
+class ProductionWorkflowSafetyTests(unittest.TestCase):
+    def test_backfill_is_manual_gated_and_publishes_assets_before_database_patch(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "refresh-story-covers.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("schedule:", workflow)
+        self.assertIn("inputs.confirm_activation == 'ACTIVATE'", workflow)
+        self.assertIn("group: site-writes", workflow)
+        publish = workflow.index("Publish cover files and attribution manifest first")
+        patch = workflow.index("Update only blank story cover URLs after assets are published")
+        self.assertLess(publish, patch)
+
+class UnsplashTests(unittest.TestCase):
+    @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
+    @patch.object(covers, "get_json")
+    def test_unsplash_keeps_hotlink_and_attribution_metadata(self, mock_json):
+        mock_json.return_value = {
+            "results": [{
+                "urls": {"regular": "https://images.unsplash.com/photo-test", "full": "https://images.unsplash.com/photo-full"},
+                "width": 1600,
+                "height": 900,
+                "user": {"name": "A Photographer", "links": {"html": "https://unsplash.com/@photographer"}},
+                "links": {
+                    "html": "https://unsplash.com/photos/example",
+                    "download_location": "https://api.unsplash.com/photos/example/download"
+                },
+                "alt_description": "Newsroom desk"
+            }]
+        }
+
+        result = covers.unsplash("newsroom desk")
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["url"], "https://images.unsplash.com/photo-test")
+        self.assertEqual(result[0]["creator"], "A Photographer")
+        self.assertEqual(result[0]["creator_url"], "https://unsplash.com/@photographer")
+        self.assertEqual(result[0]["landing"], "https://unsplash.com/photos/example")
+        self.assertTrue(result[0]["download_location"].endswith("/download"))
+        self.assertEqual(result[0]["provider"], "Unsplash")
+        self.assertNotIn("file", result[0])
+
+    @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
+    @patch.object(covers, "get")
+    def test_selected_photo_download_event_is_tracked(self, mock_get):
+        candidate = {
+            "download_location": "https://api.unsplash.com/photos/example/download"
+        }
+
+        covers.track_unsplash_download(candidate)
+
+        mock_get.assert_called_once_with(
+            candidate["download_location"],
+            {"Authorization": "Client-ID test-key"}
+        )
+
+
+class PublishedStoryTests(unittest.TestCase):
+    def test_story_query_does_not_fall_back_to_generic_category_images(self):
+        queries = covers.story_query(
+            "AI adoption inside public relations agencies", "Business"
+        )
+        self.assertEqual(queries, ["AI adoption inside public relations"])
+
+    def test_story_without_headline_can_use_category_fallback(self):
+        self.assertEqual(covers.story_query("", "Business"), ["business meeting office"])
+
+    @patch.dict(os.environ, {}, clear=True)
+    @patch.object(covers, "get_json")
+    def test_published_story_lookup_paginates_beyond_first_page(self, mock_json):
+        first_page = [
+            {"id": "story-%d" % index, "title": "Story %d" % index,
+             "category": "Business", "cover_url": ""}
+            for index in range(1000)
+        ]
+        second_page = [
+            {"id": "older-story", "title": "Older story",
+             "category": "Technology", "cover_url": ""}
+        ]
+        mock_json.side_effect = [first_page, second_page]
+
+        rows = covers.story_targets("https://example.supabase.co", "anon-key")
+
+        self.assertEqual(len(rows), 1001)
+        self.assertEqual(rows[0][0], "story-story-0")
+        self.assertEqual(rows[-1][0], "story-older-story")
+        self.assertEqual(mock_json.call_count, 2)
+        self.assertIn("limit=1000&offset=0", mock_json.call_args_list[0].args[0])
+        self.assertIn("limit=1000&offset=1000", mock_json.call_args_list[1].args[0])
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_dry_run_does_not_write_files_or_track_downloads(self):
+        candidate = {
+            "url": "https://images.unsplash.com/photo-sample",
+            "width": 1600,
+            "height": 900,
+            "creator": "Sample Photographer",
+            "creator_url": "https://unsplash.com/@sample",
+            "landing": "https://unsplash.com/photos/sample",
+            "download_location": "https://api.unsplash.com/photos/sample/download",
+            "provider": "Unsplash",
+            "license": "Unsplash License",
+            "license_url": "https://unsplash.com/license",
+            "alt": "Business newsroom",
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with ExitStack() as stack:
+                stack.enter_context(patch.object(covers, "read_project_config", return_value=("", "")))
+                stack.enter_context(patch.object(covers, "story_targets", return_value=[
+                    ("story-sample", "Sample newsroom story", "business newsroom")
+                ]))
+                stack.enter_context(patch.object(covers, "research_targets", return_value=[]))
+                stack.enter_context(patch.object(covers, "reuse_research_covers"))
+                stack.enter_context(patch.object(
+                    covers, "PROVIDERS", [("Unsplash", lambda query: [candidate])]
+                ))
+                track = stack.enter_context(patch.object(covers, "track_unsplash_download"))
+                stack.enter_context(patch.object(covers.time, "sleep"))
+                stack.enter_context(patch.object(sys, "argv", [
+                    "fetch-covers.py", "--dry-run", "--max", "1",
+                    "--site-dir", temp_dir
+                ]))
+                covers.main()
+
+            track.assert_not_called()
+            self.assertFalse((Path(temp_dir) / "covers.json").exists())
+            self.assertFalse((Path(temp_dir) / "covers").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
