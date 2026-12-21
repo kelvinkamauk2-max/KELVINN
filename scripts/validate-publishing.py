@@ -44,6 +44,19 @@ def fail(message, errors):
     print("ERROR:", message)
 
 
+def valid_image_file(path):
+    try:
+        head = path.read_bytes()[:16]
+    except OSError:
+        return False
+    return (
+        head.startswith(b"\xff\xd8\xff") or
+        head.startswith(b"\x89PNG\r\n\x1a\n") or
+        head.startswith((b"GIF87a", b"GIF89a")) or
+        (head.startswith(b"RIFF") and head[8:12] == b"WEBP")
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--site-dir", default=str(Path(__file__).resolve().parent.parent))
@@ -128,6 +141,13 @@ def main():
                         fail("Cover manifest entry has no usable URL: " + str(key), errors)
                         continue
                     manifest_count += 1
+                    for field in ("creator", "license", "landing", "provider"):
+                        if not str(cover.get(field, "")).strip():
+                            fail("Cover manifest entry %s is missing attribution field %s" % (key, field), errors)
+                    for field in ("url", "landing"):
+                        parsed_url = urlparse(str(cover.get(field, "")))
+                        if parsed_url.scheme != "https" or not parsed_url.netloc:
+                            fail("Cover manifest entry %s has an invalid HTTPS %s URL" % (key, field), errors)
                     filename = cover.get("file")
                     if filename:
                         local = (root / str(filename)).resolve()
@@ -135,6 +155,8 @@ def main():
                             fail("Cover manifest path escapes the repository: " + str(filename), errors)
                         elif not local.is_file() or local.stat().st_size == 0:
                             fail("Cover manifest points to a missing/empty local image: " + str(filename), errors)
+                        elif not valid_image_file(local):
+                            fail("Cover manifest points to a file that is not a valid image: " + str(filename), errors)
         except Exception as exc:
             fail("covers.json cannot be parsed: " + str(exc), errors)
     else:
@@ -142,9 +164,11 @@ def main():
 
     missing_covers = 0
     for story_id in feed_ids:
-        local_cover = root / "covers" / ("story-" + story_id + ".jpg")
+        cover_key = "story-" + story_id
+        manifest_entry = manifest.get(cover_key, {}) if isinstance(manifest, dict) else {}
+        local_cover = root / "covers" / (cover_key + ".jpg")
         thumb = root / "thumbs" / (story_id + ".png")
-        if not local_cover.is_file() and not thumb.is_file():
+        if not manifest_entry.get("url") and not local_cover.is_file() and not thumb.is_file():
             missing_covers += 1
     if missing_covers:
         warnings.append(f"{missing_covers} published story/stories have no local cover or thumbnail; branded fallback is expected.")
