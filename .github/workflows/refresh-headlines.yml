@@ -1,15 +1,14 @@
-name: Refresh headlines every 3 hours
+name: Refresh headlines hourly
 
-# Keeps news.json and the archive fresh during the day without touching the
-# editorial pipeline: only the headline feeds are fetched. The morning
-# "Update news daily" run still does the writing, covers and newsletter.
+# Refresh public headline feeds hourly. Story writing remains on the daily
+# research desk; only editor-approved, scheduled stories are auto-published.
 concurrency:
   group: site-writes
   cancel-in-progress: false
 
 on:
   schedule:
-    - cron: "0 */3 * * *"   # every 3 hours (UTC); GitHub may start it late
+    - cron: "0 * * * *"   # hourly (UTC); GitHub may start it late
   workflow_dispatch:
 
 permissions:
@@ -47,5 +46,5 @@ jobs:
             echo "No headline changes."
             exit 0
           fi
-          git commit -m "Refresh headlines"
+          git commit -m "Refresh hourly headlines"
           git push
