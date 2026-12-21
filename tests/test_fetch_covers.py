@@ -5,6 +5,8 @@ Pexels, or write to the website's cover files.
 """
 import importlib.util
 import os
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -82,6 +84,41 @@ class PublishedStoryTests(unittest.TestCase):
         self.assertEqual(mock_json.call_count, 2)
         self.assertIn("limit=1000&offset=0", mock_json.call_args_list[0].args[0])
         self.assertIn("limit=1000&offset=1000", mock_json.call_args_list[1].args[0])
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_dry_run_does_not_write_files_or_track_downloads(self):
+        candidate = {
+            "url": "https://images.unsplash.com/photo-sample",
+            "width": 1600,
+            "height": 900,
+            "creator": "Sample Photographer",
+            "creator_url": "https://unsplash.com/@sample",
+            "landing": "https://unsplash.com/photos/sample",
+            "download_location": "https://api.unsplash.com/photos/sample/download",
+            "provider": "Unsplash",
+            "license": "Unsplash License",
+            "license_url": "https://unsplash.com/license",
+            "alt": "Business newsroom",
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch.object(covers, "read_project_config", return_value=("", "")), \\
+                 patch.object(covers, "story_targets", return_value=[
+                     ("story-sample", "Sample newsroom story", "business newsroom")
+                 ]), \\
+                 patch.object(covers, "research_targets", return_value=[]), \\
+                 patch.object(covers, "reuse_research_covers"), \\
+                 patch.object(covers, "PROVIDERS", [("Unsplash", lambda query: [candidate])]), \\
+                 patch.object(covers, "track_unsplash_download") as track, \\
+                 patch.object(covers.time, "sleep"), \\
+                 patch.object(sys, "argv", [
+                     "fetch-covers.py", "--dry-run", "--max", "1",
+                     "--site-dir", temp_dir
+                 ]):
+                covers.main()
+
+            track.assert_not_called()
+            self.assertFalse((Path(temp_dir) / "covers.json").exists())
+            self.assertFalse((Path(temp_dir) / "covers").exists())
 
 
 if __name__ == "__main__":
