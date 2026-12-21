@@ -689,7 +689,7 @@ def main():
         os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
         with open(report_path, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2, ensure_ascii=False)
-            f.write("\\n")
+            f.write("\n")
     print("COVER ASSIGNMENT SUMMARY: %d/%d story covers available; %d unresolved; %d database updates confirmed; %d already assigned." % (
         report["covers_assigned_or_available"], report["stories_checked"],
         report["unresolved_count"], patched, already_assigned))
