@@ -113,7 +113,6 @@ jobs:
           python -m pip install --quiet jinja2 openai httpx
           python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Email the daily digest to subscribers
-        continue-on-error: true
         timeout-minutes: 5
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
