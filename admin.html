@@ -42,6 +42,8 @@
   <div class="wrap">
     <h2>Advertising orders</h2>
     <p class="sub">Bookings sent from the Advertise page. Confirm the brief, mark paid, then live — a live order renders itself on For you and story pages. Only this admin account can read them.</p>
+    <div class="tools" style="display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0"><label class="auth-field" style="flex:2;min-width:220px">Find advertiser or booking<input id="ad-search" type="search" placeholder="Business, contact, email or package"></label><label class="auth-field" style="flex:1;min-width:160px">Pipeline status<select id="ad-filter"><option value="all">All bookings</option><option value="new">New</option><option value="quoted">Quoted</option><option value="paid">Paid</option><option value="live">Live</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select></label></div>
+    <p id="ad-count" class="muted" aria-live="polite"></p>
     <div id="orders"><p class="muted">Loading orders…</p></div>
   </div>
 </section>
@@ -180,8 +182,45 @@
       row.appendChild(pa);
     }
     c.appendChild(row);
+    var notes = el("label", "Internal CRM note", "muted");
+    notes.style.display = "block";
+    var noteInput = document.createElement("textarea");
+    noteInput.rows = 2;
+    noteInput.maxLength = 2000;
+    noteInput.style.width = "100%";
+    noteInput.value = o.admin_note || "";
+    noteInput.setAttribute("aria-label", "Internal note for " + o.business);
+    notes.appendChild(noteInput);
+    var saveNote = el("button", "Save note", "btn-xs");
+    saveNote.type = "button";
+    saveNote.addEventListener("click", async function () {
+      saveNote.disabled = true;
+      var saved = await sb.from("ad_orders").update({ admin_note: noteInput.value.trim() }).eq("id", o.id);
+      saveNote.disabled = false;
+      if (saved.error) { alert("Could not save CRM note: " + saved.error.message); return; }
+      saveNote.textContent = "Saved";
+    });
+    notes.appendChild(saveNote);
+    c.appendChild(notes);
     return c;
   }
+
+  var allOrders = [];
+  function renderOrders() {
+    var q = (document.getElementById("ad-search").value || "").trim().toLowerCase();
+    var status = document.getElementById("ad-filter").value;
+    var rows = allOrders.filter(function (o) {
+      var matchesStatus = status === "all" || o.status === status;
+      var haystack = [o.business, o.contact_name, o.email, o.package, o.message].join(" ").toLowerCase();
+      return matchesStatus && (!q || haystack.indexOf(q) !== -1);
+    });
+    document.getElementById("ad-count").textContent = rows.length + " of " + allOrders.length + " bookings shown";
+    box.textContent = "";
+    if (!rows.length) { box.appendChild(el("p", "No bookings match this filter.", "muted")); return; }
+    rows.forEach(function (o) { box.appendChild(card(o)); });
+  }
+  document.getElementById("ad-search").addEventListener("input", renderOrders);
+  document.getElementById("ad-filter").addEventListener("change", renderOrders);
 
   async function load() {
     await readySettings;
@@ -192,10 +231,8 @@
         : "Could not load orders: " + r.error.message;
       return;
     }
-    box.textContent = "";
-    var rows = r.data || [];
-    if (!rows.length) { box.appendChild(el("p", "No orders yet.", "muted")); return; }
-    rows.forEach(function (o) { box.appendChild(card(o)); });
+    allOrders = r.data || [];
+    renderOrders();
   }
 
   var payForm = document.getElementById("pay-form");
