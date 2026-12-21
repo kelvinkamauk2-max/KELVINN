@@ -64,17 +64,22 @@ class PublishedStoryTests(unittest.TestCase):
     @patch.object(covers, "get_json")
     def test_published_story_lookup_paginates_beyond_first_page(self, mock_json):
         first_page = [
-            {"id": "story-1", "title": "First story", "category": "Business", "cover_url": ""}
+            {"id": "story-%d" % index, "title": "Story %d" % index,
+             "category": "Business", "cover_url": ""}
+            for index in range(1000)
         ]
         second_page = [
-            {"id": "story-2", "title": "Older story", "category": "Technology", "cover_url": ""}
+            {"id": "older-story", "title": "Older story",
+             "category": "Technology", "cover_url": ""}
         ]
-        mock_json.side_effect = [first_page, second_page, []]
+        mock_json.side_effect = [first_page, second_page]
 
         rows = covers.story_targets("https://example.supabase.co", "anon-key")
 
-        self.assertEqual([row[0] for row in rows], ["story-story-1", "story-story-2"])
-        self.assertEqual(mock_json.call_count, 3)
+        self.assertEqual(len(rows), 1001)
+        self.assertEqual(rows[0][0], "story-story-0")
+        self.assertEqual(rows[-1][0], "story-older-story")
+        self.assertEqual(mock_json.call_count, 2)
         self.assertIn("limit=1000&offset=0", mock_json.call_args_list[0].args[0])
         self.assertIn("limit=1000&offset=1000", mock_json.call_args_list[1].args[0])
 
