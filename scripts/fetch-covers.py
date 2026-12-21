@@ -621,6 +621,7 @@ def main():
 
     patch_errors = []
     patched = 0
+    already_assigned = 0
     if service and db_url and not args.dry_run:
         # Only patch stories actually considered in this run. Existing cover URLs
         # are preserved unless --force was explicitly requested.
@@ -641,7 +642,15 @@ def main():
                 query += "&or=(cover_url.is.null,cover_url.eq.)"
             url = "%s/rest/v1/stories?%s" % (db_url, query)
             try:
-                get(url, {"apikey": service, "Authorization": "Bearer " + service,
+                headers = {"apikey": service, "Authorization": "Bearer " + service}
+                existing = get_json("%s/rest/v1/stories?select=id,cover_url&id=eq.%s" % (
+                    db_url, urllib.parse.quote(sid)), headers)
+                if not isinstance(existing, list) or not existing:
+                    raise RuntimeError("story row was not found in the stories table")
+                if not args.force and existing[0].get("cover_url"):
+                    already_assigned += 1
+                    continue
+                response = get(url, {**headers,
                           "Content-Type": "application/json", "Prefer": "return=representation"},
                     data=json.dumps({"cover_url": cover_url}).encode(),
                     method="PATCH")
@@ -670,6 +679,7 @@ def main():
         "covers_assigned_or_available": len(story_targets_list) - len(unresolved),
         "unresolved_count": len(unresolved),
         "database_updates_confirmed": patched,
+        "database_already_assigned": already_assigned,
         "database_update_errors": patch_errors,
         "unresolved": unresolved,
         "dry_run": bool(args.dry_run),
@@ -680,9 +690,9 @@ def main():
         with open(report_path, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2, ensure_ascii=False)
             f.write("\\n")
-    print("COVER ASSIGNMENT SUMMARY: %d/%d story covers available; %d unresolved; %d database updates confirmed." % (
+    print("COVER ASSIGNMENT SUMMARY: %d/%d story covers available; %d unresolved; %d database updates confirmed; %d already assigned." % (
         report["covers_assigned_or_available"], report["stories_checked"],
-        report["unresolved_count"], patched))
+        report["unresolved_count"], patched, already_assigned))
     for item in unresolved:
         print("COVER UNRESOLVED: %s — %s" % (item["key"], item["title"]))
     for error in patch_errors:
