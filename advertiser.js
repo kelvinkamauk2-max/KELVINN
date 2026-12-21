@@ -37,7 +37,7 @@
       top.appendChild(node("span", o.status, "state " + o.status));
       card.appendChild(top);
       card.appendChild(node("h3", o.business));
-      card.appendChild(node("p", money(o.amount_cents) + " · Requested " + date(o.created_at) + " · Preferred start " + date(o.start_date), "muted"));
+      card.appendChild(node("p", money(o.amount_cents, o.currency) + " · Requested " + date(o.created_at) + " · Preferred start " + date(o.start_date), "muted"));
       if (o.message) card.appendChild(node("p", o.message));
       if (o.status === "new") card.appendChild(node("p", "Your request has been received and is awaiting review.", "portal-note"));
       else if (o.status === "quoted") card.appendChild(node("p", "IronTeal has prepared a quote. Check your email for the next steps.", "portal-note"));
@@ -59,7 +59,7 @@
     var user = session.user;
     document.getElementById("welcome").textContent = "Signed in as " + (user.email || "your IronTeal account");
     var r = await sb.from("ad_orders")
-      .select("id,business,package,amount_cents,start_date,message,status,created_at")
+      .select("id,business,package,amount_cents,currency,start_date,message,status,created_at")
       .eq("user_id", user.id)
       .order("created_at", {ascending:false})
       .limit(100);
