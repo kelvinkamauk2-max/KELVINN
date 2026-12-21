@@ -98,7 +98,8 @@ def request(base, key, path_and_query, method="GET", payload=None):
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(url, data=data, method=method)
     req.add_header("apikey", key)
-    req.add_header("Authorization", "Bearer " + key)
+    if not key.startswith("sb_secret_"):
+        req.add_header("Authorization", "Bearer " + key)
     req.add_header("Content-Type", "application/json")
     req.add_header("Prefer", "return=minimal")
     try:

@@ -78,6 +78,14 @@ def get_json(url, headers=None):
     return json.loads(get(url, headers=headers).decode("utf-8"))
 
 
+def supabase_headers(key):
+    """Use new Supabase API keys as apikeys, not as JWT bearer tokens."""
+    headers = {"apikey": key}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
+    return headers
+
+
 def read_project_config():
     try:
         text = open(os.path.join(SITE_DIR, "supabase-config.js"), encoding="utf-8").read()
@@ -451,7 +459,7 @@ def story_targets(url, anon):
                 url + "/rest/v1/stories?select=id,title,category,cover_url"
                 "&status=in.(submitted,approved)"
                 "&or=(cover_url.is.null,cover_url.eq.)&limit=20",
-                {"apikey": service, "Authorization": "Bearer " + service})
+                supabase_headers(service))
             seen = {str(r.get("id")) for r in rows if isinstance(r, dict)}
             rows += [r for r in queued
                      if isinstance(r, dict) and str(r.get("id")) not in seen]
@@ -642,7 +650,7 @@ def main():
                 query += "&or=(cover_url.is.null,cover_url.eq.)"
             url = "%s/rest/v1/stories?%s" % (db_url, query)
             try:
-                headers = {"apikey": service, "Authorization": "Bearer " + service}
+                headers = supabase_headers(service)
                 existing = get_json("%s/rest/v1/stories?select=id,cover_url&id=eq.%s" % (
                     db_url, urllib.parse.quote(sid)), headers)
                 if not isinstance(existing, list) or not existing:

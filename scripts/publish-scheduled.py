@@ -32,9 +32,11 @@ def read_project_url():
 
 def call(url, key, method="GET", payload=None):
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {"apikey": key}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
     request = urllib.request.Request(url, data=data, method=method, headers={
-        "apikey": key,
-        "Authorization": "Bearer " + key,
+        **headers,
         "Content-Type": "application/json",
         "Prefer": "return=minimal",
     })

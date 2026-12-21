@@ -140,8 +140,8 @@ def beats_published_today(url, key):
     req = urllib.request.Request(
         url + "/rest/v1/stories?select=category&status=eq.published"
         "&published_at=gte." + day,
-        headers={"apikey": key, "Authorization": "Bearer " + key,
-                 "Accept": "application/json"})
+        headers=({"apikey": key, **({"Authorization": "Bearer " + key} if not key.startswith("sb_secret_") else {}),
+                 "Accept": "application/json"}))
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             rows = json.loads(r.read().decode("utf-8"))
