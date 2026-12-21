@@ -22,5 +22,9 @@ jobs:
         run: python -m py_compile scripts/fetch-covers.py
       - name: Run offline regression tests (all external requests mocked)
         run: python -m unittest discover -s tests -v
+      - name: Preview up to 5 cover selections (read-only)
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: python scripts/fetch-covers.py --dry-run --max 5 --budget 120
       - name: Check patch formatting
         run: git diff --check
