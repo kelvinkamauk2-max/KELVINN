@@ -406,16 +406,19 @@ CATEGORY_QUERIES = {
 
 
 def story_query(title, category):
-    """Return headline-led queries, with one relevant category fallback only."""
+    """Prefer a headline-specific image search; never force a generic category photo."""
     low = (title or "").lower()
     if "tourism" in low or "safari" in low:
         return ["Kenya safari"]
     if "press" in low or "communications" in low or " pr " in " " + low + " ":
         return ["press conference journalists"]
     primary = keywords(title)
+    if primary and primary.strip():
+        return [primary]
+    # Only use a category query when the story has no usable headline.
     category_key = (category or "").strip().title()
-    secondary = CATEGORY_QUERIES.get(category_key)
-    return [primary] + ([secondary] if secondary and secondary != primary else [])
+    fallback = CATEGORY_QUERIES.get(category_key)
+    return [fallback] if fallback else []
 
 
 def story_targets(url, anon):
