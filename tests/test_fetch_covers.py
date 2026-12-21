@@ -67,7 +67,7 @@ class PublishedStoryTests(unittest.TestCase):
         queries = covers.story_query(
             "AI adoption inside public relations agencies", "Business"
         )
-        self.assertEqual(queries, ["AI adoption public relations agencies"])
+        self.assertEqual(queries, ["AI adoption inside public relations agencies"])
 
     def test_story_without_headline_can_use_category_fallback(self):
         self.assertEqual(covers.story_query("", "Business"), ["business meeting office"])
