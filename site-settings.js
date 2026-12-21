@@ -51,8 +51,37 @@
     });
   }
 
-  var api = { apply: apply, load: load, ready: null };
+
+  function applyContent(row) {
+    if (!row) return;
+    window.CONTACT = { email: str(row.contact_email), whatsapp: str(row.whatsapp) };
+    window.ABOUT = { bio: str(row.about_bio), pressCard: str(row.press_card), education: str(row.education), languages: str(row.languages) };
+    if (Array.isArray(row.services)) window.SERVICES = row.services;
+    if (row.social && typeof row.social === "object") window.SOCIAL = row.social;
+    window.SPONSOR = { name: str(row.sponsor_name), message: str(row.sponsor_message), link: str(row.sponsor_link) };
+    window.ADVERTISE = Object.assign({}, window.ADVERTISE || {}, { intro: str(row.advertise_intro) });
+    window.dispatchEvent(new CustomEvent("ironteal:content-ready", { detail: row }));
+    return row;
+  }
+
+  function loadContent() {
+    return new Promise(function(resolve) {
+      var sb = null;
+      try {
+        if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+          sb = (typeof RMS !== "undefined" && RMS.init) ? RMS.init() : window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        }
+      } catch (e) { sb = null; }
+      if (!sb) { resolve(null); return; }
+      sb.from("site_content_settings").select("*").eq("id", 1).maybeSingle().then(function(r) {
+        if (!r.error && r.data) applyContent(r.data);
+        resolve(r.data || null);
+      }, function() { resolve(null); });
+    });
+  }
+
+  var api = { apply: apply, load: load, applyContent: applyContent, loadContent: loadContent, ready: null };
   window.IronSettings = api;
-  api.ready = load();
+  api.ready = Promise.all([load(), loadContent()]);
   window.dispatchEvent(new CustomEvent("ironteal:settings-ready"));
 })();
