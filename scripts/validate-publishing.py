@@ -129,6 +129,7 @@ def main():
         fail("feed.xml cannot be parsed: " + str(exc), errors)
 
     manifest_path = root / "covers.json"
+    manifest = {}
     manifest_count = 0
     if manifest_path.exists():
         try:
