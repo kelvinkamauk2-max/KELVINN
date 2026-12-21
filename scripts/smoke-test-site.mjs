@@ -27,14 +27,14 @@ async function main() {
     await page.waitForFunction(() => {
       const links = document.querySelectorAll("#lead-story h3 a, #top-side h3 a, #latest-list h3 a");
       return links.length > 0;
-    }, { timeout: 45000 });
+    }, null, { timeout: 45000 });
 
     const homeLinks = await page.locator("#lead-story h3 a, #top-side h3 a, #latest-list h3 a").count();
     if (homeLinks < 1) throw new Error("Homepage story cards did not render.");
 
     const archive = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await archive.goto(base + "/published.html?smoke=" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
-    await archive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='stories/']").length > 0, { timeout: 45000 });
+    await archive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='stories/']").length > 0, null, { timeout: 45000 });
     const archiveLinks = archive.locator(".storycard h3 a[href*='stories/']");
     const archiveCount = await archiveLinks.count();
     if (archiveCount < 1) throw new Error("Published archive story cards did not render.");
