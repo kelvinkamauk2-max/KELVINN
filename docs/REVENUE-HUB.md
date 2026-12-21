@@ -16,10 +16,12 @@ This branch adds the first advertiser self-service slice without changing `main`
 ## Setup on a test Supabase project
 
 1. Apply the existing advertising-order migration (`supabase/migration-15-ad-orders.sql`) if it has not already been applied.
-2. Apply `supabase/migration-20-advertiser-portal.sql`.
-3. Apply `supabase/migration-21-ad-packages.sql`.
-4. Apply `supabase/migration-22-order-currency.sql`.
-5. Deploy this branch to a preview environment, not the production branch.
+2. Apply `supabase/migration-19-site-settings.sql` if Payment Settings has not already been enabled.
+3. Apply `supabase/migration-20-advertiser-portal.sql`.
+4. Apply `supabase/migration-21-ad-packages.sql`.
+5. Apply `supabase/migration-22-order-currency.sql`.
+6. Apply `supabase/migration-24-site-content-settings.sql` for the editable business profile.
+7. Deploy this branch to a preview environment, not the production branch.
 6. Sign in as the administrator and test create, edit, hide and publish in `admin.html` -> Revenue Office.
 7. Open `advertise.html` and confirm the live packages and prices match the admin rate card. Submit a test USD and KES booking and verify the stored currency and amount.
 8. Open `advertiser.html` and confirm the signed-in advertiser sees its own booking.
