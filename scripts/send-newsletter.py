@@ -67,7 +67,7 @@ def fetch_interests(url, service_key):
         r = httpx.get(
             url.rstrip("/") + "/rest/v1/reader_memberships",
             params={"select": "email,interests", "limit": "2000"},
-            headers={"apikey": service_key, "Authorization": "Bearer " + service_key},
+            headers=auth_headers(service_key),
             timeout=25,
             trust_env=False,
         )
@@ -210,6 +210,14 @@ def send_resend(api_key, from_addr, to_addr, subject, html_body, text_body):
     )
     if not r.is_success:
         raise RuntimeError(f"resend {r.status_code}: {r.text[:200]}")
+    try:
+        data = r.json()
+    except ValueError:
+        raise RuntimeError("Resend returned success without valid JSON confirmation")
+    message_id = data.get("id")
+    if not message_id:
+        raise RuntimeError("Resend response did not include an email ID")
+    return message_id
 
 
 def main():
@@ -223,9 +231,8 @@ def main():
     api_key = os.environ.get("RESEND_API_KEY", "").strip()
     from_addr = os.environ.get("NEWSLETTER_FROM", "").strip()
     if not (service_key and api_key and from_addr):
-        print("send-newsletter: SUPABASE_SERVICE_KEY / RESEND_API_KEY / NEWSLETTER_FROM "
-              "not all set; nothing sent")
-        return 0
+        print("send-newsletter: required credentials/config missing; nothing sent")
+        return 1
 
     nl = load_builder(site)
     url, anon = nl.read_supabase_config(site)
@@ -278,6 +285,7 @@ def main():
     edition = edition_day.strftime("%d %B %Y")
 
     sent, failed, personal = 0, 0, 0
+    resend_ids = []
     for sub in subscribers[:MAX_SENDS]:
         unsub = f"{BASE_URL}/unsubscribe.html?id={sub['id']}&t={sub['token']}"
         beats = beats_map.get((sub.get("email") or "").strip().lower()) or []
@@ -287,8 +295,10 @@ def main():
         body_html = digest_html(edition, intro, issue, stories, unsub, sponsor, beats)
         body_text = digest_text(edition, intro, issue, stories, unsub, sponsor, beats)
         try:
-            send_resend(api_key, from_addr, sub["email"], subject, body_html, body_text)
+            message_id = send_resend(api_key, from_addr, sub["email"], subject, body_html, body_text)
+            resend_ids.append(message_id)
             sent += 1
+            print("send-newsletter: Resend accepted %s (id: %s)" % (sub["email"], message_id))
         except Exception as exc:
             failed += 1
             print(f"send-newsletter: failed for {sub['email']}: {exc}")
@@ -297,9 +307,9 @@ def main():
     state_path.write_text(json.dumps(
         {"date": today, "sent": sent, "failed": failed, "total": len(subscribers)}, indent=1),
         encoding="utf-8")
-    print(f"send-newsletter: {sent} sent, {failed} failed, {len(subscribers)} subscribers "
+    print(f"send-newsletter: Resend accepted {sent}, {failed} failed, {len(subscribers)} subscribers "
           f"({personal} personalised by beats)")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
