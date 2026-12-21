@@ -289,9 +289,10 @@
     return (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>" : "") +
       '<p class="kicker">' + esc(s.category || "News") + "</p>";
   }
-  function image(s, cls) {
+  function image(s, cls, priority) {
     var src = s.cover_url || ("covers/story-" + s.id + ".jpg");
-    return '<img class="' + cls + '" loading="lazy" src="' + esc(src) + '" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'thumbs/' + esc(s.id) + '.png\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}">';
+    var loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return '<img class="' + cls + '" ' + loading + ' decoding="async" src="' + esc(src) + '" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'thumbs/' + esc(s.id) + '.png\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}">';
   }
   function byline(s) {
     return '<p class="muted">By ' + esc(s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at) + "</p>";
@@ -341,7 +342,7 @@
   }
 
   function leadHtml(s) {
-    return image(s, "thumb") + kicker(s) +
+    return image(s, "thumb", true) + kicker(s) +
       '<h3><a href="' + storyUrl(s.id) + '">' + esc(s.title) + "</a></h3>" +
       (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") + byline(s) + coverCreditHtml(s);
   }
