@@ -99,7 +99,6 @@ jobs:
             fi
           fi
       - name: Export published stories for search engines
-        continue-on-error: true
         timeout-minutes: 5
         env:
           SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
