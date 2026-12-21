@@ -291,7 +291,7 @@
   }
   function image(s, cls) {
     var src = s.cover_url || ("covers/story-" + s.id + ".jpg");
-    return '<img class="' + cls + '" loading="lazy" src="' + esc(src) + '" alt="" onerror="if(this.getAttribute(\'src\')!==\'thumbs/' + esc(s.id) + '.png\'){this.src=\'thumbs/' + esc(s.id) + '.png\'}else{this.remove()}">';
+    return '<img class="' + cls + '" loading="lazy" src="' + esc(src) + '" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'thumbs/' + esc(s.id) + '.png\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}">';
   }
   function byline(s) {
     return '<p class="muted">By ' + esc(s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at) + "</p>";
