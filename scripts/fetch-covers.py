@@ -474,6 +474,8 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
     ap.add_argument("--patch-only", action="store_true",
                     help="set missing cover_url values from covers.json without downloading new covers")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="preview cover choices without writing files, manifest, or Supabase rows")
     ap.add_argument("--budget", type=int, default=0,
                     help="stop looking for new covers after this many seconds (0 = no limit)")
     ap.add_argument("--site-dir", default=SITE_DIR)
@@ -487,7 +489,8 @@ def main():
     ARTICLES = os.path.join(SITE_DIR, "research-kit", "articles")
     COVERS_DIR = os.path.join(SITE_DIR, "covers")
     MANIFEST = os.path.join(SITE_DIR, "covers.json")
-    os.makedirs(COVERS_DIR, exist_ok=True)
+    if not args.dry_run:
+        os.makedirs(COVERS_DIR, exist_ok=True)
 
     manifest = load_manifest()
     site_url = os.environ.get("SITE_BASE_URL", DEFAULT_SITE).rstrip("/")
@@ -497,7 +500,10 @@ def main():
     # Published stories come first so the per-run --max quota always covers
     # live articles before research drafts.
     targets = story_targets(db_url, anon) + research_targets()
-    reuse_research_covers(targets, manifest)
+    if not args.dry_run:
+        reuse_research_covers(targets, manifest)
+    else:
+        print("DRY RUN: cover files, manifest, and Supabase rows will not be changed.")
     only = {k.strip() for k in args.only.split(",") if k.strip()}
 
     def needs(key):
@@ -549,8 +555,10 @@ def main():
                         continue
                     if name == "Unsplash":
                         result = c.get("url") if usable(c) else None
-                        if result:
+                        if result and not args.dry_run:
                             track_unsplash_download(c)
+                    elif args.dry_run:
+                        result = c.get("url") if usable(c) else None
                     else:
                         result = save_cover(c, key)
                     if result == "blocked":
@@ -584,12 +592,15 @@ def main():
             fetched += 1
         time.sleep(1)
 
-    with open(MANIFEST, "w", encoding="utf-8") as f:
-        json.dump(dict(sorted(manifest.items())), f, indent=2, ensure_ascii=False)
-        f.write("\n")
-    print("covers.json now tracks %d covers." % len(manifest))
+    if not args.dry_run:
+        with open(MANIFEST, "w", encoding="utf-8") as f:
+            json.dump(dict(sorted(manifest.items())), f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        print("covers.json now tracks %d covers." % len(manifest))
+    else:
+        print("DRY RUN complete: no files or database rows were written.")
 
-    if service and db_url:
+    if service and db_url and not args.dry_run:
         patched = 0
         # Only patch stories actually considered in this run. Existing cover URLs
         # are preserved unless --force was explicitly requested.
