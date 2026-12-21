@@ -210,7 +210,7 @@
     var img = s.cover_url || ("covers/story-" + s.id + ".jpg");
     var fb = "thumbs/" + s.id + ".png";
     return '<article class="storycard">' +
-      '<img class="thumb" loading="lazy" src="' + esc(img) + '" alt="" onerror="if(this.getAttribute(\'src\')!==\'' + esc(fb) + '\'){this.src=\'' + esc(fb) + '\'}else{this.remove()}">' +
+      '<img class="thumb" loading="lazy" src="' + esc(img) + '" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fb) + '\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}">' +
       sponsoredLabel(s) +
       '<p class="kicker">' + esc(s.category) + "</p>" +
       '<h3><a href="stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
