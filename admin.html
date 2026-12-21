@@ -16,7 +16,7 @@
 <div class="wrap">
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Admin · only for me</span>
-    <nav aria-label="Admin"><a href="#revenue-office">Revenue Office</a> <a href="portfolio.html">My portfolio</a> <a href="index.html">View my site</a></nav>
+    <nav aria-label="Admin"><a href="#revenue-office">Revenue Office</a> <a href="#site-details-office">Site Details</a> <a href="portfolio.html">My portfolio</a> <a href="index.html">View my site</a></nav>
   </div>
   <h1 class="page-title">Admin</h1>
   <p class="sub">Shortcuts to the tools I use to run this site. Each tool asks for its own login, so nothing on this page can be used without my accounts.</p>
@@ -68,6 +68,44 @@
     </form>
     <h3>Current packages</h3>
     <div id="revenue-packages" class="grid3"><p class="muted">Loading packages…</p></div>
+  </div>
+</section>
+
+
+<section class="panel" id="site-details-office">
+  <div class="wrap">
+    <h2>Site Details Office</h2>
+    <p class="sub">Edit the public-facing business profile, contact details, services, social links and sponsor message. Leave a field empty to hide that detail where supported.</p>
+    <form id="site-content-form" class="auth-body" novalidate style="max-width:52rem">
+      <h3>Contact details</h3>
+      <label class="auth-field">Business email<input name="contact_email" type="email" maxlength="180"></label>
+      <label class="auth-field">WhatsApp number<input name="whatsapp" type="text" maxlength="30" placeholder="2547XXXXXXXX"></label>
+      <h3>About IronTeal</h3>
+      <label class="auth-field">About / biography<textarea name="about_bio" rows="5" maxlength="3000"></textarea></label>
+      <label class="auth-field">Press / accreditation line<input name="press_card" maxlength="180"></label>
+      <label class="auth-field">Education / qualification<input name="education" maxlength="180"></label>
+      <label class="auth-field">Languages<input name="languages" maxlength="300"></label>
+      <h3>Services and prices</h3>
+      <p class="muted">Change each service title, description and displayed price. Leave the price empty to show “Request a quote”.</p>
+      <div id="site-services-fields"></div>
+      <h3>Social profiles</h3>
+      <div class="tools" style="display:flex;gap:.75rem;flex-wrap:wrap">
+        <label class="auth-field" style="flex:1;min-width:220px">X / Twitter URL<input name="social_x" type="url"></label>
+        <label class="auth-field" style="flex:1;min-width:220px">LinkedIn URL<input name="social_linkedin" type="url"></label>
+        <label class="auth-field" style="flex:1;min-width:220px">Facebook URL<input name="social_facebook" type="url"></label>
+        <label class="auth-field" style="flex:1;min-width:220px">Instagram URL<input name="social_instagram" type="url"></label>
+        <label class="auth-field" style="flex:1;min-width:220px">YouTube URL<input name="social_youtube" type="url"></label>
+        <label class="auth-field" style="flex:1;min-width:220px">TikTok URL<input name="social_tiktok" type="url"></label>
+      </div>
+      <h3>Featured sponsor</h3>
+      <label class="auth-field">Sponsor / organisation name<input name="sponsor_name" maxlength="160"></label>
+      <label class="auth-field">Sponsor message<input name="sponsor_message" maxlength="500"></label>
+      <label class="auth-field">Sponsor website<input name="sponsor_link" type="url"></label>
+      <h3>Advertise page introduction</h3>
+      <label class="auth-field">Intro text<textarea name="advertise_intro" rows="3" maxlength="800"></textarea></label>
+      <div class="btns"><button class="btn" type="submit" id="site-content-save">Save site details</button><button class="btn alt" type="button" id="site-content-reload">Reload saved details</button></div>
+      <p id="site-content-status" class="status" role="status"></p>
+    </form>
   </div>
 </section>
 
@@ -336,5 +374,6 @@
 })();
 </script>
 <script src="revenue-office.js"></script>
+<script src="site-content-office.js"></script>
 </body>
 </html>
