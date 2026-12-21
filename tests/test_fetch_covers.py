@@ -63,6 +63,15 @@ class UnsplashTests(unittest.TestCase):
 
 
 class PublishedStoryTests(unittest.TestCase):
+    def test_story_query_does_not_fall_back_to_generic_category_images(self):
+        queries = covers.story_query(
+            "AI adoption inside public relations agencies", "Business"
+        )
+        self.assertEqual(queries, ["AI adoption inside public relations agencies"])
+
+    def test_story_without_headline_can_use_category_fallback(self):
+        self.assertEqual(covers.story_query("", "Business"), ["business meeting office"])
+
     @patch.dict(os.environ, {}, clear=True)
     @patch.object(covers, "get_json")
     def test_published_story_lookup_paginates_beyond_first_page(self, mock_json):
