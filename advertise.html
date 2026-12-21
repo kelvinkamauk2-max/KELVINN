@@ -116,7 +116,7 @@
     </form>
     <div id="ad-done" hidden>
       <p><strong>Order received — reference <span id="ad-ref"></span>.</strong> Keep it for your records.</p>
-      <p>To secure the slot, pay <strong>USD <span id="ad-amount"></span></strong>:</p>
+      <p>To secure the slot, pay <strong><span id="ad-currency">USD</span> <span id="ad-amount"></span></strong>:</p>
       <p><a class="btn" id="ad-paypal" target="_blank" rel="noopener">Pay with PayPal</a></p>
       <p class="muted" id="ad-mpesa"></p>
       <p class="muted">Send the payment confirmation and your reference to
@@ -180,6 +180,7 @@
       email: email,
       package: pkg,
       amount_cents: amount,
+      currency: currency,
       start_date: date || null,
       message: String(fd.get("message") || "").trim(),
       link_url: String(fd.get("link_url") || "").trim(),
@@ -197,8 +198,9 @@
       String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" +
       Math.random().toString(36).slice(2, 6).toUpperCase();
     document.getElementById("ad-ref").textContent = ref;
-    document.getElementById("ad-amount").textContent = (amount / 100).toFixed(0);
-    var pay = payUrl(amount, pkg + " — IronTeal ad order " + ref);
+    document.getElementById("ad-currency").textContent = currency;
+    document.getElementById("ad-amount").textContent = (amount / 100).toFixed(2).replace(/\.00$/, "");
+    var pay = currency === "USD" ? payUrl(amount, pkg + " — IronTeal ad order " + ref) : "";
     var payBtn = document.getElementById("ad-paypal");
     if (pay) payBtn.href = pay; else payBtn.hidden = true;
     var mpesa = window.DONATE && DONATE.mpesa;
