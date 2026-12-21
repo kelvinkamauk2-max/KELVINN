@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import ExitStack
 from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fetch-covers.py"
@@ -101,19 +102,22 @@ class PublishedStoryTests(unittest.TestCase):
             "alt": "Business newsroom",
         }
         with tempfile.TemporaryDirectory() as temp_dir:
-            with patch.object(covers, "read_project_config", return_value=("", "")), \\
-                 patch.object(covers, "story_targets", return_value=[
-                     ("story-sample", "Sample newsroom story", "business newsroom")
-                 ]), \\
-                 patch.object(covers, "research_targets", return_value=[]), \\
-                 patch.object(covers, "reuse_research_covers"), \\
-                 patch.object(covers, "PROVIDERS", [("Unsplash", lambda query: [candidate])]), \\
-                 patch.object(covers, "track_unsplash_download") as track, \\
-                 patch.object(covers.time, "sleep"), \\
-                 patch.object(sys, "argv", [
-                     "fetch-covers.py", "--dry-run", "--max", "1",
-                     "--site-dir", temp_dir
-                 ]):
+            with ExitStack() as stack:
+                stack.enter_context(patch.object(covers, "read_project_config", return_value=("", "")))
+                stack.enter_context(patch.object(covers, "story_targets", return_value=[
+                    ("story-sample", "Sample newsroom story", "business newsroom")
+                ]))
+                stack.enter_context(patch.object(covers, "research_targets", return_value=[]))
+                stack.enter_context(patch.object(covers, "reuse_research_covers"))
+                stack.enter_context(patch.object(
+                    covers, "PROVIDERS", [("Unsplash", lambda query: [candidate])]
+                ))
+                track = stack.enter_context(patch.object(covers, "track_unsplash_download"))
+                stack.enter_context(patch.object(covers.time, "sleep"))
+                stack.enter_context(patch.object(sys, "argv", [
+                    "fetch-covers.py", "--dry-run", "--max", "1",
+                    "--site-dir", temp_dir
+                ]))
                 covers.main()
 
             track.assert_not_called()
