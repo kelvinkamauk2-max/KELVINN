@@ -584,10 +584,13 @@ function renderBusiness() {
   var contact = typeof CONTACT !== "undefined" ? CONTACT : {};
   var contactEmail = document.getElementById("contact-email");
   var contactEmailButton = document.getElementById("contact-email-button");
-  if (contactEmail && contact.email) { contactEmail.textContent = contact.email; contactEmail.href = "mailto:" + contact.email + "?subject=Project%20enquiry"; }
-  if (contactEmailButton && contact.email) contactEmailButton.href = "mailto:" + contact.email + "?subject=Project%20enquiry";
+  if (contactEmail) { contactEmail.textContent = contact.email || ""; contactEmail.hidden = !contact.email; if (contact.email) contactEmail.href = "mailto:" + contact.email + "?subject=Project%20enquiry"; }
+  if (contactEmailButton) { contactEmailButton.hidden = !contact.email; if (contact.email) contactEmailButton.href = "mailto:" + contact.email + "?subject=Project%20enquiry"; }
   var contactWhatsApp = document.getElementById("contact-whatsapp");
-  if (contactWhatsApp && contact.whatsapp) { var waNumber = String(contact.whatsapp).replace(/[^0-9]/g, ""); contactWhatsApp.href = "https://wa.me/" + waNumber; contactWhatsApp.hidden = !waNumber; }
+  var waNumber = String(contact.whatsapp || "").replace(/[^0-9]/g, "");
+  if (contactWhatsApp) { contactWhatsApp.hidden = !waNumber; if (waNumber) contactWhatsApp.href = "https://wa.me/" + waNumber; }
+  var phoneRow = document.getElementById("contact-phone-row"), phoneLink = document.getElementById("contact-phone");
+  if (phoneRow && phoneLink) { phoneRow.hidden = !waNumber; if (waNumber) { phoneLink.textContent = waNumber; phoneLink.href = "tel:+" + waNumber; } }
   var so = typeof SOCIAL !== "undefined" ? SOCIAL : null;
   var soBox = document.getElementById("social-links");
   var soCol = document.getElementById("social-col");
