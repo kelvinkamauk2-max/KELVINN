@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#071A18">
-<base href="/KELVINN/">
+<script>
+(function () {
+  var base = document.createElement("base");
+  base.href = location.hostname.endsWith("github.io") ? "/KELVINN/" : "/";
+  document.head.appendChild(base);
+})();
+</script>
 <title>Page not found | IronTeal</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
