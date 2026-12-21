@@ -296,10 +296,54 @@
   function byline(s) {
     return '<p class="muted">By ' + esc(s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at) + "</p>";
   }
+  var coverCredits = {};
+
+  async function loadCoverCredits() {
+    try {
+      var response = await fetch("covers.json?cb=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) return;
+      var data = await response.json();
+      if (data && typeof data === "object" && !Array.isArray(data)) coverCredits = data;
+    } catch (e) {
+      // Credits failing to load must never block story rendering.
+    }
+  }
+
+  function coverCreditHtml(s) {
+    var entry = coverCredits["story-" + s.id];
+    if (!entry || !entry.provider) return "";
+    var creator = esc(entry.creator || "Image contributor");
+    var provider = esc(entry.provider);
+    var profile = /^https:\/\//.test(entry.creator_url || "") ? entry.creator_url : "";
+    var landing = /^https:\/\//.test(entry.landing || "") ? entry.landing : "";
+    var licenseUrl = /^https:\/\//.test(entry.license_url || "") ? entry.license_url : "";
+    var creatorHtml = profile
+      ? '<a href="' + esc(profile) + '" target="_blank" rel="noopener noreferrer">' + creator + '</a>'
+      : creator;
+    var sourceHtml = landing
+      ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
+      : provider;
+    var licenseName = esc(entry.license || "Licence details");
+    var licenseHtml = licenseUrl
+      ? '<a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + licenseName + '</a>'
+      : licenseName;
+    if (entry.provider === "Unsplash") {
+      var photo = landing || "https://unsplash.com";
+      var join = photo.indexOf("?") > -1 ? "&" : "?";
+      var profileLink = profile || "https://unsplash.com";
+      return '<p class="muted photo-credit">Photo: <a href="' + esc(profileLink) +
+        '?utm_source=ironteal&utm_medium=referral" target="_blank" rel="noopener noreferrer">' +
+        creator + '</a> / <a href="' + esc(photo + join + "utm_source=ironteal&utm_medium=referral") +
+        '" target="_blank" rel="noopener noreferrer">Unsplash</a> · IronTeal</p>';
+    }
+    return '<p class="muted photo-credit">Photo: ' + creatorHtml + ' · ' +
+      sourceHtml + ' · ' + licenseHtml + ' · IronTeal</p>';
+  }
+
   function leadHtml(s) {
     return image(s, "thumb") + kicker(s) +
       '<h3><a href="' + storyUrl(s.id) + '">' + esc(s.title) + "</a></h3>" +
-      (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") + byline(s);
+      (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") + byline(s) + coverCreditHtml(s);
   }
   function sideHtml(s) {
     return '<article class="side-story">' + kicker(s) +
@@ -309,11 +353,13 @@
   function cardHtml(s) {
     return '<article class="storycard">' + image(s, "thumb") + kicker(s) +
       '<h3><a href="' + storyUrl(s.id) + '">' + esc(s.title) + "</a></h3>" +
-      (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") + byline(s) + "</article>";
+      (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") + byline(s) +
+      coverCreditHtml(s) + "</article>";
   }
 
   async function loadStaticStories() {
     try {
+      await loadCoverCredits();
       var response = await fetch("feed.xml?cb=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("Published feed unavailable");
       var xml = new DOMParser().parseFromString(await response.text(), "application/xml");
@@ -346,6 +392,7 @@
   }
 
   async function loadStories() {
+    await loadCoverCredits();
     if (!sb) { await loadStaticStories(); return; }
     try {
       var r = await sb.from("published_briefs")
