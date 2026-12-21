@@ -190,9 +190,10 @@
     var source = landing
       ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
       : provider;
+    var licenseName = esc(entry.license || "Licence details");
     var license = licenseUrl
-      ? ' · <a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(entry.license || "Licence") + '</a>'
-      : "";
+      ? ' · <a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + licenseName + '</a>'
+      : ' · ' + licenseName;
     if (entry.provider === "Unsplash") {
       var photo = landing || "https://unsplash.com";
       var photoJoin = photo.indexOf("?") > -1 ? "&" : "?";
