@@ -663,8 +663,8 @@ def main():
                 patch_errors.append(message)
                 print("  ! " + message)
         print("Confirmed cover_url updates on %d story rows." % patched)
-    elif service and not db_url and not args.dry_run:
-        patch_errors.append("SUPABASE_SERVICE_KEY is set but the Supabase project URL is unavailable.")
+    elif not args.dry_run and any(key.startswith("story-") for key, _title, _query in targets):
+        patch_errors.append("Live story covers were found, but Supabase write credentials or project URL are unavailable.")
 
     story_targets_list = [(k, t, q) for k, t, q in targets if k.startswith("story-")]
     unresolved = [
