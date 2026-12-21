@@ -485,6 +485,8 @@ def main():
                     help="preview cover choices without writing files, manifest, or Supabase rows")
     ap.add_argument("--budget", type=int, default=0,
                     help="stop looking for new covers after this many seconds (0 = no limit)")
+    ap.add_argument("--report", default="",
+                    help="write a machine-readable cover assignment report to this path")
     ap.add_argument("--site-dir", default=SITE_DIR)
     args = ap.parse_args()
 
@@ -617,8 +619,9 @@ def main():
     else:
         print("DRY RUN complete: no files or database rows were written.")
 
+    patch_errors = []
+    patched = 0
     if service and db_url and not args.dry_run:
-        patched = 0
         # Only patch stories actually considered in this run. Existing cover URLs
         # are preserved unless --force was explicitly requested.
         target_keys = {key for key, _title, _query in targets if key.startswith("story-")}
@@ -639,13 +642,52 @@ def main():
             url = "%s/rest/v1/stories?%s" % (db_url, query)
             try:
                 get(url, {"apikey": service, "Authorization": "Bearer " + service,
-                          "Content-Type": "application/json", "Prefer": "return=minimal"},
+                          "Content-Type": "application/json", "Prefer": "return=representation"},
                     data=json.dumps({"cover_url": cover_url}).encode(),
                     method="PATCH")
-                patched += 1
+                updated = json.loads(response.decode("utf-8") or "[]")
+                if not isinstance(updated, list) or not updated:
+                    raise RuntimeError("database returned no updated story row")
+                patched += len(updated)
             except Exception as exc:
-                print("  ! could not set cover_url for %s: %s" % (sid, exc))
-        print("Set cover_url on %d targeted stories." % patched)
+                message = "could not confirm cover_url for %s: %s" % (sid, exc)
+                patch_errors.append(message)
+                print("  ! " + message)
+        print("Confirmed cover_url updates on %d story rows." % patched)
+    elif service and not db_url and not args.dry_run:
+        patch_errors.append("SUPABASE_SERVICE_KEY is set but the Supabase project URL is unavailable.")
+
+    story_targets_list = [(k, t, q) for k, t, q in targets if k.startswith("story-")]
+    unresolved = [
+        {"story_id": key[len("story-"):], "key": key, "title": title,
+         "reason": "No suitable licence-attributed cover was found or assigned."}
+        for key, title, _query in story_targets_list
+        if not (manifest.get(key) or {}).get("url")
+    ]
+    report = {
+        "generated": date.today().isoformat(),
+        "stories_checked": len(story_targets_list),
+        "covers_assigned_or_available": len(story_targets_list) - len(unresolved),
+        "unresolved_count": len(unresolved),
+        "database_updates_confirmed": patched,
+        "database_update_errors": patch_errors,
+        "unresolved": unresolved,
+        "dry_run": bool(args.dry_run),
+    }
+    report_path = args.report.strip()
+    if report_path and not args.dry_run:
+        os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
+        with open(report_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+            f.write("\\n")
+    print("COVER ASSIGNMENT SUMMARY: %d/%d story covers available; %d unresolved; %d database updates confirmed." % (
+        report["covers_assigned_or_available"], report["stories_checked"],
+        report["unresolved_count"], patched))
+    for item in unresolved:
+        print("COVER UNRESOLVED: %s — %s" % (item["key"], item["title"]))
+    for error in patch_errors:
+        print("COVER ASSIGNMENT ERROR: " + error)
+    return 1 if patch_errors else 0
 
 
 if __name__ == "__main__":
