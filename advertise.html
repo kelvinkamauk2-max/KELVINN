@@ -133,7 +133,8 @@
 <script src="supabase-config.js"></script>
 <script src="rms.js"></script>
 <script src="settings.js"></script>
-<script src="site-settings.js"></script>\n<script src="revenue-public.js"></script>
+<script src="site-settings.js"></script>
+<script src="revenue-public.js"></script>
 <script>
 (function () {
   var sb = RMS.init();
@@ -162,7 +163,9 @@
     var email = String(fd.get("email") || "").trim();
     var amount = Number(fd.get("package")) || 0;
     var pkgEl = form.querySelector('select[name="package"]');
-    var selectedOption = pkgEl.options[pkgEl.selectedIndex];\n    var pkg = selectedOption.dataset.packageTitle || selectedOption.textContent;\n    var currency = selectedOption.dataset.currency || "USD";
+    var selectedOption = pkgEl.options[pkgEl.selectedIndex];
+    var pkg = selectedOption.dataset.packageTitle || selectedOption.textContent;
+    var currency = selectedOption.dataset.currency || "USD";
     var date = String(fd.get("start_date") || "").trim();
     if (!business || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       statusEl.textContent = "Add your business name and a valid email address.";
