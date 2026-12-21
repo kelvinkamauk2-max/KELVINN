@@ -37,3 +37,10 @@ The dashboard is read-only. It does not accept payment callbacks, trust browser 
 3. Server-side M-Pesa STK Push with callback signature/transaction validation and idempotency.
 4. Jobs and business directory listings.
 5. Impression/click reporting with privacy-aware analytics.
+
+
+## No-code Site Details Office
+
+The Admin page now includes a Site Details Office alongside Revenue Office and Payment Settings. It provides editable fields for the public contact email and WhatsApp number, About biography and credentials, four service titles/descriptions/prices, social profile URLs, sponsor details, and the Advertise-page introduction. Values are stored in `public.site_content_settings` and read by the public site through `site-settings.js`. The portfolio/services page refreshes its service cards, About section, sponsor block, social links, and contact links after the saved profile loads.
+
+Apply `supabase/migration-24-site-content-settings.sql` after migrations 20–22. Only the authenticated IronTeal admin can insert or update the singleton settings row; public visitors can read the fields needed to render the site. The admin editor is on the isolated development branch and is not live until deployment.
