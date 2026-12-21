@@ -18,6 +18,21 @@ covers = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(covers)
 
 
+
+class ProductionWorkflowSafetyTests(unittest.TestCase):
+    def test_backfill_is_manual_gated_and_publishes_assets_before_database_patch(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "refresh-story-covers.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("schedule:", workflow)
+        self.assertIn("inputs.confirm_activation == 'ACTIVATE'", workflow)
+        self.assertIn("group: site-writes", workflow)
+        publish = workflow.index("Publish cover files and attribution manifest first")
+        patch = workflow.index("Update only blank story cover URLs after assets are published")
+        self.assertLess(publish, patch)
+
 class UnsplashTests(unittest.TestCase):
     @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
     @patch.object(covers, "get_json")
