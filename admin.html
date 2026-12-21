@@ -134,7 +134,7 @@
   if (!sb) { box.textContent = "Supabase is not configured."; return; }
   var readySettings = (window.IronSettings && IronSettings.ready) || Promise.resolve();
 
-  function usd(c) { return "USD " + (Number(c || 0) / 100).toFixed(0); }
+  function usd(c, currency) { return (currency || "USD") + " " + (Number(c || 0) / 100).toFixed(2).replace(/\\.00$/, ""); }
   function payLink(o) {
     var base = (window.DONATE && DONATE.paypal) || "";
     if (!base) return "";
@@ -163,7 +163,7 @@
   function card(o) {
     var c = el("div", "", "storycard");
     var head = el("p", "", "kicker");
-    head.textContent = o.status.toUpperCase() + " · " + usd(o.amount_cents);
+    head.textContent = o.status.toUpperCase() + " · " + usd(o.amount_cents, o.currency);
     c.appendChild(head);
     var h = el("h3", o.business);
     c.appendChild(h);
