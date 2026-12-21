@@ -96,7 +96,7 @@ def clean(text):
 
 def keywords(title):
     words = [w.strip(".,:;!?\"'()") for w in re.split(r"\s+", title)]
-    keep = [w for w in words if w and w.lower() not in STOP and len(w) > 2]
+    keep = [w for w in words if w and w.lower() not in STOP and (len(w) > 2 or w.isupper())]
     return " ".join(keep[:5]) or title
 
 
