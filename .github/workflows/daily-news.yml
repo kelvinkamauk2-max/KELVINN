@@ -58,6 +58,7 @@ jobs:
           python scripts/build-thumbnails.py --site-dir "$GITHUB_WORKSPACE"
       - name: Find and assign licence-attributed story covers
         id: covers
+        continue-on-error: true
         timeout-minutes: 8
         env:
           PEXELS_API_KEY: \${{ secrets.PEXELS_API_KEY }}
@@ -94,8 +95,7 @@ jobs:
           else
             echo "Cover assignment report was not produced (step outcome: $COVER_STEP_OUTCOME)." >> "$GITHUB_STEP_SUMMARY"
             if [ "$COVER_STEP_OUTCOME" != "success" ]; then
-              echo "::error title=Cover assignment failed::No cover assignment report was produced."
-              exit 1
+              echo "::warning title=Cover assignment report missing::Continuing with newsletter generation; inspect the cover job logs."
             fi
           fi
       - name: Export published stories for search engines
@@ -104,7 +104,6 @@ jobs:
           SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Build the daily newsletter
-        continue-on-error: true
         timeout-minutes: 6
         env:
           OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
