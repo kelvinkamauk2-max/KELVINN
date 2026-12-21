@@ -581,6 +581,13 @@ function renderBusiness() {
     if (shown) tSec.hidden = false;
   }
 
+  var contact = typeof CONTACT !== "undefined" ? CONTACT : {};
+  var contactEmail = document.getElementById("contact-email");
+  var contactEmailButton = document.getElementById("contact-email-button");
+  if (contactEmail && contact.email) { contactEmail.textContent = contact.email; contactEmail.href = "mailto:" + contact.email + "?subject=Project%20enquiry"; }
+  if (contactEmailButton && contact.email) contactEmailButton.href = "mailto:" + contact.email + "?subject=Project%20enquiry";
+  var contactWhatsApp = document.getElementById("contact-whatsapp");
+  if (contactWhatsApp && contact.whatsapp) { var waNumber = String(contact.whatsapp).replace(/[^0-9]/g, ""); contactWhatsApp.href = "https://wa.me/" + waNumber; contactWhatsApp.hidden = !waNumber; }
   var so = typeof SOCIAL !== "undefined" ? SOCIAL : null;
   var soBox = document.getElementById("social-links");
   var soCol = document.getElementById("social-col");
@@ -827,7 +834,16 @@ function loadArchive() {
     IronSettings.ready.then(function () {
       var box = document.getElementById("donate-options");
       if (box) box.textContent = "";
+      ["services-list","advertise-list","sponsor-slot","about-box","social-links"].forEach(function(id) {
+        var node = document.getElementById(id);
+        if (node) node.textContent = "";
+      });
+      ["advertise","about","testimonials","social-col"].forEach(function(id) {
+        var node = document.getElementById(id);
+        if (node) node.hidden = true;
+      });
       renderDonate();
+      renderBusiness();
     });
   }
   renderSubscribe();
