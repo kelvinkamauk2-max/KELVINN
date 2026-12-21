@@ -1,0 +1,83 @@
+"""Offline regression tests for IronTeal cover sourcing.
+
+All network calls are mocked. These tests never contact Supabase, Unsplash,
+Pexels, or write to the website's cover files.
+"""
+import importlib.util
+import os
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fetch-covers.py"
+SPEC = importlib.util.spec_from_file_location("fetch_covers", SCRIPT)
+covers = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(covers)
+
+
+class UnsplashTests(unittest.TestCase):
+    @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
+    @patch.object(covers, "get_json")
+    def test_unsplash_keeps_hotlink_and_attribution_metadata(self, mock_json):
+        mock_json.return_value = {
+            "results": [{
+                "urls": {"regular": "https://images.unsplash.com/photo-test", "full": "https://images.unsplash.com/photo-full"},
+                "width": 1600,
+                "height": 900,
+                "user": {"name": "A Photographer", "links": {"html": "https://unsplash.com/@photographer"}},
+                "links": {
+                    "html": "https://unsplash.com/photos/example",
+                    "download_location": "https://api.unsplash.com/photos/example/download"
+                },
+                "alt_description": "Newsroom desk"
+            }]
+        }
+
+        result = covers.unsplash("newsroom desk")
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["url"], "https://images.unsplash.com/photo-test")
+        self.assertEqual(result[0]["creator"], "A Photographer")
+        self.assertEqual(result[0]["creator_url"], "https://unsplash.com/@photographer")
+        self.assertEqual(result[0]["landing"], "https://unsplash.com/photos/example")
+        self.assertTrue(result[0]["download_location"].endswith("/download"))
+        self.assertEqual(result[0]["provider"], "Unsplash")
+        self.assertNotIn("file", result[0])
+
+    @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
+    @patch.object(covers, "get")
+    def test_selected_photo_download_event_is_tracked(self, mock_get):
+        candidate = {
+            "download_location": "https://api.unsplash.com/photos/example/download"
+        }
+
+        covers.track_unsplash_download(candidate)
+
+        mock_get.assert_called_once_with(
+            candidate["download_location"],
+            {"Authorization": "Client-ID test-key"}
+        )
+
+
+class PublishedStoryTests(unittest.TestCase):
+    @patch.dict(os.environ, {}, clear=True)
+    @patch.object(covers, "get_json")
+    def test_published_story_lookup_paginates_beyond_first_page(self, mock_json):
+        first_page = [
+            {"id": "story-1", "title": "First story", "category": "Business", "cover_url": ""}
+        ]
+        second_page = [
+            {"id": "story-2", "title": "Older story", "category": "Technology", "cover_url": ""}
+        ]
+        mock_json.side_effect = [first_page, second_page, []]
+
+        rows = covers.story_targets("https://example.supabase.co", "anon-key")
+
+        self.assertEqual([row[0] for row in rows], ["story-story-1", "story-story-2"])
+        self.assertEqual(mock_json.call_count, 3)
+        self.assertIn("limit=1000&offset=0", mock_json.call_args_list[0].args[0])
+        self.assertIn("limit=1000&offset=1000", mock_json.call_args_list[1].args[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
