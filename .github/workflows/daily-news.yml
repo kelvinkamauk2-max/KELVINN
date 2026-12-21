@@ -15,7 +15,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,7 +36,9 @@ jobs:
           python -m pip install --quiet newsapi-python
           python scripts/fetch-newsapi.py
       - name: Write one researched article per beat from today's headlines
-        timeout-minutes: 25
+        id: research_desk
+        continue-on-error: true
+        timeout-minutes: 55
         working-directory: research-kit
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -111,6 +113,10 @@ jobs:
         if: always()
         run: |
           if [ -f "$RUNNER_TEMP/desk.log" ] && grep -q "extractive draft" "$RUNNER_TEMP/desk.log"; then
-            echo "::error title=Some articles were held back::At least one beat fell back to a bullet draft (model unavailable or out of quota) and was not published; anything else that succeeded is already live. Read the desk log above for the cause. With Google Gemini the desk already retries and falls back from OPENAI_MODEL to gemini-flash-lite-latest automatically, so if it still ran out, the free daily quota is spent: it resets at 08:00 UTC (midnight Pacific), or switch provider / add credits (EDITORIAL-SETUP.md section 17), then re-run."
+            echo "::error title=Some articles were held back::At least one beat fell back to a bullet draft (model unavailable or out of quota) and was not published. Remaining publishing, cover, export and newsletter steps were still allowed to run."
+            exit 1
+          fi
+          if [ "${{ steps.research_desk.outcome }}" != "success" ]; then
+            echo "::error title=Research desk did not finish::The writing step failed or reached its timeout. The remaining publishing steps were allowed to run so completed work could still be saved. Inspect the research desk log and rerun after the writing provider recovers."
             exit 1
           fi
