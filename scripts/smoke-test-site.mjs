@@ -55,9 +55,38 @@ async function main() {
     }
     if (imageCount > 0 && loadedImages === 0) throw new Error("No tested archive card image loaded, including its fallback.");
 
-    await Promise.all([page.close(), archive.close()]);
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    mobile.on("pageerror", (error) => errors.push(error.message));
+    await mobile.goto(base + "/?smoke=mobile-" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
+    await mobile.waitForFunction(() => document.querySelectorAll("#lead-story h3 a").length > 0, null, { timeout: 45000 });
+    const mobileMetrics = await mobile.evaluate(() => ({
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      leadImageLoading: document.querySelector("#lead-story img")?.getAttribute("loading") || "",
+      leadImageFetchPriority: document.querySelector("#lead-story img")?.getAttribute("fetchpriority") || ""
+    }));
+    if (mobileMetrics.documentWidth > mobileMetrics.viewportWidth) {
+      throw new Error("Mobile homepage has horizontal overflow: " + JSON.stringify(mobileMetrics));
+    }
+    if (mobileMetrics.leadImageLoading !== "eager" || mobileMetrics.leadImageFetchPriority !== "high") {
+      throw new Error("Mobile lead story image is not prioritized: " + JSON.stringify(mobileMetrics));
+    }
+
+    const mobileArchive = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    mobileArchive.on("pageerror", (error) => errors.push(error.message));
+    await mobileArchive.goto(base + "/published.html?smoke=mobile-" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
+    await mobileArchive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='stories/']").length > 0, null, { timeout: 45000 });
+    const archiveMobileMetrics = await mobileArchive.evaluate(() => ({
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth
+    }));
+    if (archiveMobileMetrics.documentWidth > archiveMobileMetrics.viewportWidth) {
+      throw new Error("Mobile published archive has horizontal overflow: " + JSON.stringify(archiveMobileMetrics));
+    }
+
+    await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), homepageStoryCards: homeLinks, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, firstStoryHref: href, javascriptErrors: errors.length }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), homepageStoryCards: homeLinks, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, javascriptErrors: errors.length }, null, 2));
   } finally {
     await browser.close();
   }
