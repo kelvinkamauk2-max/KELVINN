@@ -171,6 +171,20 @@
     });
   }
 
+  var coverCredits = {};
+
+  function coverCreditHtml(s) {
+    var entry = coverCredits["story-" + s.id];
+    if (!entry || entry.provider !== "Unsplash") return "";
+    var creator = esc(entry.creator || "Unsplash contributor");
+    var profile = /^https:\/\//.test(entry.creator_url || "") ? entry.creator_url : "https://unsplash.com";
+    var photo = /^https:\/\//.test(entry.landing || "") ? entry.landing : "https://unsplash.com";
+    return '<p class="muted photo-credit">Photo: <a href="' + esc(profile) +
+      '?utm_source=ironteal&utm_medium=referral" target="_blank" rel="noopener noreferrer">' +
+      creator + '</a> / <a href="' + esc(photo) +
+      '" target="_blank" rel="noopener noreferrer">Unsplash</a> · IronTeal</p>';
+  }
+
   function cardHtml(s) {
     var img = s.cover_url || ("covers/story-" + s.id + ".jpg");
     var fb = "thumbs/" + s.id + ".png";
@@ -180,7 +194,8 @@
       '<p class="kicker">' + esc(s.category) + "</p>" +
       '<h3><a href="stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
       (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
-      '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></article>";
+      '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p>" +
+      coverCreditHtml(s) + "</article>";
   }
 
   function paintMeta(total) {
@@ -293,6 +308,12 @@
   restoreState();
 
   (async function () {
+    try {
+      var manifestResponse = await fetch("covers.json", { cache: "no-store" });
+      if (manifestResponse.ok) coverCredits = await manifestResponse.json();
+    } catch (e) {
+      // Story cards remain fully usable if photo-credit metadata is unavailable.
+    }
     var cols = "id,title,dek,category,author_name,author_id,published_at,cover_url,sponsored,sponsor_name";
     var r = await sb.from("published_briefs").select(cols).order("published_at", { ascending: false });
     if (r.error && /sponsored/.test(r.error.message)) {
