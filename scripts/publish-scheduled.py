@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Publish approved stories whose scheduled time has passed.
+"""Publish editor-approved stories whose scheduled time has passed.
 
-Uses the Supabase service key so it can publish without a signed-in editor.
-Run by .github/workflows/scheduled.yml every 15 minutes; safe to re-run.
-
-Environment:
-  SUPABASE_SERVICE_KEY   service_role key (GitHub secret; never in a file)
+This is deliberately not an AI approval path: only stories already marked
+"approved" by an editor are eligible. The workflow runs every 15 minutes.
+Each update stamps published_at and is read back from Supabase before success
+is reported. Missing credentials, schema errors, and failed confirmations fail
+the job instead of silently appearing healthy.
 """
-
 import json
 import os
 import re
@@ -38,7 +37,7 @@ def call(url, key, method="GET", payload=None):
     request = urllib.request.Request(url, data=data, method=method, headers={
         **headers,
         "Content-Type": "application/json",
-        "Prefer": "return=minimal",
+        "Prefer": "return=representation",
     })
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.status, response.read()
@@ -47,39 +46,78 @@ def call(url, key, method="GET", payload=None):
 def main():
     key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
     url = read_project_url()
-    if not (key and url):
-        print("publish-scheduled: SUPABASE_SERVICE_KEY not set; nothing published")
-        return 0
+    if not key:
+        print("::error title=Missing Supabase credential::SUPABASE_SERVICE_KEY is not set.")
+        return 1
+    if not url:
+        print("::error title=Missing Supabase URL::SUPABASE_URL was not found in supabase-config.js.")
+        return 1
 
-    now = datetime.now(timezone.utc).isoformat()
-    due_url = (f"{url}/rest/v1/stories?select=id,title&status=eq.approved"
-               f"&scheduled_at=lte.{urllib.parse.quote(now)}&limit=100")
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    due_url = (
+        f"{url}/rest/v1/stories?select=id,title&status=eq.approved"
+        f"&scheduled_at=lte.{urllib.parse.quote(now)}&limit=100"
+    )
     try:
         _, raw = call(due_url, key)
+        due = json.loads(raw.decode("utf-8") or "[]")
+        if not isinstance(due, list):
+            raise ValueError("Supabase returned an unexpected due-stories response.")
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:300]
         if "scheduled_at" in detail or "column" in detail:
-            print("publish-scheduled: run supabase/migration-10-scheduling-social.sql first")
-            return 0
-        print("publish-scheduled: could not load due stories:", detail)
+            print("::error title=Scheduling schema unavailable::Apply supabase/migration-10-scheduling-social.sql before enabling scheduled publishing.")
+        else:
+            print("::error title=Could not load approved stories::" + detail)
+        return 1
+    except (urllib.error.URLError, ValueError, json.JSONDecodeError) as exc:
+        print("::error title=Could not load approved stories::" + str(exc))
         return 1
 
-    due = json.loads(raw.decode("utf-8") or "[]")
     if not due:
-        print("publish-scheduled: nothing due")
+        print("publish-scheduled: no editor-approved stories are due")
         return 0
 
     published = 0
+    failures = []
     for story in due:
-        try:
-            call(f"{url}/rest/v1/stories?id=eq.{story['id']}", key, "PATCH",
-                 {"status": "published"})
-            published += 1
-        except urllib.error.HTTPError as exc:
-            print(f"publish-scheduled: failed for {story['id']}: {exc.read().decode('utf-8', 'replace')[:200]}")
+        story_id = str(story.get("id") or "").strip()
+        if not story_id:
+            failures.append("A due story was returned without an id.")
+            continue
 
-    print(f"publish-scheduled: {published} of {len(due)} due stories published")
-    return 0
+        story_filter = urllib.parse.quote(story_id, safe="")
+        patch_url = (
+            f"{url}/rest/v1/stories?id=eq.{story_filter}"
+            "&status=eq.approved"
+        )
+        try:
+            call(patch_url, key, "PATCH", {
+                "status": "published",
+                "published_at": now,
+            })
+            verify_url = (
+                f"{url}/rest/v1/stories?select=id,status,published_at"
+                f"&id=eq.{story_filter}&status=eq.published"
+            )
+            _, verify_raw = call(verify_url, key)
+            rows = json.loads(verify_raw.decode("utf-8") or "[]")
+            if not isinstance(rows, list) or not any(
+                str(row.get("id")) == story_id and row.get("status") == "published"
+                and row.get("published_at") for row in rows if isinstance(row, dict)
+            ):
+                failures.append(f"Publication was not confirmed for story {story_id}.")
+                continue
+            published += 1
+            print(f"publish-scheduled: confirmed published story {story_id}")
+        except (urllib.error.HTTPError, urllib.error.URLError, ValueError, json.JSONDecodeError) as exc:
+            detail = exc.read().decode("utf-8", "replace")[:200] if isinstance(exc, urllib.error.HTTPError) else str(exc)
+            failures.append(f"Story {story_id}: {detail}")
+
+    print(f"publish-scheduled: {published} of {len(due)} due stories confirmed published")
+    for failure in failures:
+        print("::error title=Scheduled publication failed::" + failure)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
