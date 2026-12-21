@@ -8,9 +8,11 @@ Providers, tried in order (each needs a free API key unless noted):
   4. Wikimedia     none                      Commons photos, last resort
 
 Writes:
-  covers/<key>.jpg    16:9 crop, max 1600x900
-  covers.json         per-key credit: provider, creator, license, source page
-  stories.cover_url   (only when SUPABASE_SERVICE_KEY is set and the column is empty)
+  covers/<key>.jpg    local-provider photos only; Unsplash photos stay hotlinked
+  covers.json         per-key credit, photographer profile and source page
+  stories.cover_url   only when blank, unless --force is explicitly supplied
+
+Unsplash API images are hotlinked from photo.urls and are never downloaded/re-hosted.
 
 Run:
   python scripts/fetch-covers.py                    # new research drafts + stories
@@ -128,12 +130,18 @@ def unsplash(query):
     out = []
     for p in get_json(url, {"Authorization": "Client-ID " + key}).get("results", []):
         src = p.get("urls") or {}
+        user = p.get("user") or {}
+        links = p.get("links") or {}
+        profile = user.get("links") or {}
         out.append({
-            "url": src.get("full") or src.get("regular"),
+            "url": src.get("regular") or src.get("full"),
             "width": p.get("width"), "height": p.get("height"),
-            "creator": (p.get("user") or {}).get("name") or "Unsplash contributor",
+            "creator": user.get("name") or "Unsplash contributor",
+            "creator_url": profile.get("html"),
             "license": "Unsplash License", "license_url": "https://unsplash.com/license",
-            "landing": (p.get("links") or {}).get("html"), "provider": "Unsplash",
+            "landing": links.get("html"),
+            "download_location": links.get("download_location"),
+            "provider": "Unsplash",
             "alt": clean(p.get("alt_description")),
         })
     return out
@@ -197,6 +205,19 @@ def wikimedia(query):
             "provider": "Wikimedia Commons", "alt": clean(p.get("title", "").replace("File:", "")),
         })
     return out
+
+
+def track_unsplash_download(candidate):
+    """Notify Unsplash when a selected photo is used as a story cover."""
+    endpoint = candidate.get("download_location")
+    key = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip()
+    if not endpoint or not key:
+        return
+    try:
+        get(endpoint, {"Authorization": "Client-ID " + key})
+    except Exception as exc:
+        # Tracking failures must not prevent a valid cover from being assigned.
+        print("    ! Unsplash download tracking failed: %s" % exc)
 
 
 PROVIDERS = [("Pexels", pexels), ("Unsplash", unsplash),
@@ -398,9 +419,20 @@ def story_targets(url, anon):
         return []
     rows = []
     try:
-        rows = get_json(
-            url + "/rest/v1/published_briefs?select=id,title,category,cover_url&order=published_at.desc&limit=40",
-            {"apikey": anon, "Authorization": "Bearer " + anon})
+        # Read every page; the old limit=40 silently skipped older published stories.
+        page_size = 1000
+        offset = 0
+        while True:
+            page = get_json(
+                url + "/rest/v1/published_briefs?select=id,title,category,cover_url"
+                "&order=published_at.desc&limit=%d&offset=%d" % (page_size, offset),
+                {"apikey": anon, "Authorization": "Bearer " + anon})
+            if not isinstance(page, list) or not page:
+                break
+            rows.extend(page)
+            if len(page) < page_size:
+                break
+            offset += page_size
     except Exception as exc:
         print("  published_briefs unavailable (%s); covering research drafts only." % exc)
     # Stories waiting in the queue get a cover too, so publishing from the
@@ -471,9 +503,13 @@ def main():
     def needs(key):
         if args.force or key not in manifest:
             return True
+        entry = manifest[key]
+        # Unsplash photos are intentionally hotlinked, not downloaded into covers/.
+        if entry.get("provider") == "Unsplash" and entry.get("url"):
+            return False
         if not os.path.exists(os.path.join(COVERS_DIR, key + ".jpg")):
             return True
-        return bool(manifest[key].get("low_res"))   # retry low-res picks
+        return bool(entry.get("low_res"))   # retry low-res picks
 
     todo = [(k, t, q) for k, t, q in targets
             if (not only or k in only) and needs(k)]
@@ -511,14 +547,22 @@ def main():
                 for c in sorted(candidates, key=lambda x: score(x, q), reverse=True):
                     if c.get("landing") and c["landing"] in used:
                         continue
-                    result = save_cover(c, key)
+                    if name == "Unsplash":
+                        result = c.get("url") if usable(c) else None
+                        if result:
+                            track_unsplash_download(c)
+                    else:
+                        result = save_cover(c, key)
                     if result == "blocked":
                         print("    (%s is refusing downloads; next provider)" % name)
                         break
                     if result:
                         c["query"] = q
                         c["fetched"] = date.today().isoformat()
-                        c["file"] = "covers/%s.jpg" % key
+                        if name != "Unsplash":
+                            c["file"] = "covers/%s.jpg" % key
+                        else:
+                            c.pop("file", None)
                         c["alt"] = c.get("alt") or title
                         c["title"] = title
                         manifest[key] = c
@@ -547,22 +591,33 @@ def main():
 
     if service and db_url:
         patched = 0
-        for key, cover in manifest.items():
-            if not key.startswith("story-"):
+        # Only patch stories actually considered in this run. Existing cover URLs
+        # are preserved unless --force was explicitly requested.
+        target_keys = {key for key, _title, _query in targets if key.startswith("story-")}
+        for key in sorted(target_keys):
+            cover = manifest.get(key)
+            if not cover:
                 continue
             sid = key[len("story-"):]
-            # Newer rows carry '' (the column default), older ones NULL.
-            url = ("%s/rest/v1/stories?id=eq.%s&or=(cover_url.is.null,cover_url.eq.)"
-                   % (db_url, urllib.parse.quote(sid)))
+            if cover.get("provider") == "Unsplash":
+                cover_url = cover.get("url")
+            else:
+                cover_url = site_url + "/" + cover["file"] if cover.get("file") else ""
+            if not cover_url:
+                continue
+            query = "id=eq.%s" % urllib.parse.quote(sid)
+            if not args.force:
+                query += "&or=(cover_url.is.null,cover_url.eq.)"
+            url = "%s/rest/v1/stories?%s" % (db_url, query)
             try:
                 get(url, {"apikey": service, "Authorization": "Bearer " + service,
                           "Content-Type": "application/json", "Prefer": "return=minimal"},
-                    data=json.dumps({"cover_url": site_url + "/" + cover["file"]}).encode(),
+                    data=json.dumps({"cover_url": cover_url}).encode(),
                     method="PATCH")
                 patched += 1
             except Exception as exc:
                 print("  ! could not set cover_url for %s: %s" % (sid, exc))
-        print("Set cover_url on %d published stories." % patched)
+        print("Set cover_url on %d targeted stories." % patched)
 
 
 if __name__ == "__main__":
