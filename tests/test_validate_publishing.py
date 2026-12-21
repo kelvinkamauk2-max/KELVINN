@@ -18,7 +18,8 @@ class PublishingBundleTests(unittest.TestCase):
             "items": [{"headline": "Example story", "link": "https://example.com/story"}]
         }), encoding="utf-8")
         (root / "stories" / "story-1.html").write_text(
-            "<html><body><h1>Example story</h1><img src='../thumbs/story-1.png'></body></html>",
+            "<html><body><h1>Example story</h1><p>" + ("Editorial content " * 30) + "</p>" +
+            "<img src='../thumbs/story-1.png'></body></html>",
             encoding="utf-8")
         (root / "thumbs" / "story-1.png").write_bytes(b"image")
         (root / "feed.xml").write_text(
