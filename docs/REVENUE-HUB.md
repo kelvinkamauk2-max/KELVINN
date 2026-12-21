@@ -7,12 +7,12 @@ This branch adds the first advertiser self-service slice without changing `main`
 - `advertiser.html` and `advertiser.js` provide a signed-in advertiser booking dashboard.
 - `advertise.html` links to the dashboard and attaches the signed-in Supabase user ID to new bookings. Guest bookings remain available.
 - `supabase/migration-20-advertiser-portal.sql` adds the nullable owner reference and row-level security policy so an advertiser can read only their own bookings.
-- Existing admin order management remains the operational control point. Only the admin marks orders paid or live.
+- Existing admin order management remains the operational control point. Only the admin marks orders paid or live.\n- `supabase/migration-21-ad-packages.sql` creates the editable public rate card, seeds the three current introductory packages, and restricts package management to admins.\n- `revenue-office.js` adds package creation, editing, price changes, ordering and public visibility controls inside `admin.html` -> Revenue Office.\n- `revenue-public.js` loads active packages into `advertise.html`; public bookings save the selected amount and currency.\n- `supabase/migration-22-order-currency.sql` adds the booking currency field. USD bookings can use the existing PayPal link; KES bookings display the configured M-Pesa payment details.
 
 ## Setup on a test Supabase project
 
 1. Apply the existing advertising-order migration (`supabase/migration-15-ad-orders.sql`) if it has not already been applied.
-2. Apply `supabase/migration-20-advertiser-portal.sql`.
+2. Apply `supabase/migration-20-advertiser-portal.sql`.\n3. Apply `supabase/migration-21-ad-packages.sql`.\n4. Apply `supabase/migration-22-order-currency.sql`.
 3. Deploy this branch to a preview environment, not the production branch.
 4. Create or use a normal IronTeal reader account, sign in, and submit a test advertising booking.
 5. Open `advertiser.html` and confirm the signed-in account sees its own booking.
