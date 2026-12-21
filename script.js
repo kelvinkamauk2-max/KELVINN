@@ -518,9 +518,11 @@ function offerCard(o) {
 }
 
 function renderBusiness() {
-  var services = typeof SERVICES !== "undefined" && Array.isArray(SERVICES) && SERVICES.length ? SERVICES : DEFAULT_SERVICES;
+  var services = typeof SERVICES !== "undefined" && Array.isArray(SERVICES) ? SERVICES : DEFAULT_SERVICES;
   var sBox = document.getElementById("services-list");
+  var sSection = document.getElementById("services");
   if (sBox) services.forEach(function (o) { if (o && o.title) sBox.appendChild(offerCard(o)); });
+  if (sSection) sSection.hidden = !services.some(function(o){return o && o.title;});
 
   var adv = typeof ADVERTISE !== "undefined" ? ADVERTISE : null;
   var aBox = document.getElementById("advertise-list");
