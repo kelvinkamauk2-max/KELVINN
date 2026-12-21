@@ -36,7 +36,8 @@ class PublishingBundleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.build_site(root)
-            self.assertEqual(self.run_validator(root).returncode, 0)
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_missing_story_page_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
