@@ -175,15 +175,32 @@
 
   function coverCreditHtml(s) {
     var entry = coverCredits["story-" + s.id];
-    if (!entry || entry.provider !== "Unsplash") return "";
-    var creator = esc(entry.creator || "Unsplash contributor");
-    var profile = /^https:\/\//.test(entry.creator_url || "") ? entry.creator_url : "https://unsplash.com";
-    var photo = /^https:\/\//.test(entry.landing || "") ? entry.landing : "https://unsplash.com";
-    var photoJoin = photo.indexOf("?") > -1 ? "&" : "?";
-    return '<p class="muted photo-credit">Photo: <a href="' + esc(profile) +
-      '?utm_source=ironteal&utm_medium=referral" target="_blank" rel="noopener noreferrer">' +
-      creator + '</a> / <a href="' + esc(photo + photoJoin + "utm_source=ironteal&utm_medium=referral") +
-      '" target="_blank" rel="noopener noreferrer">Unsplash</a> · IronTeal</p>';
+    if (!entry || !entry.provider) return "";
+    var provider = esc(entry.provider);
+    var creator = esc(entry.creator || "Image contributor");
+    var profile = /^https:\/\//.test(entry.creator_url || "") ? entry.creator_url : "";
+    var landing = /^https:\/\//.test(entry.landing || "") ? entry.landing : "";
+    var licenseUrl = /^https:\/\//.test(entry.license_url || "") ? entry.license_url : "";
+    var attribution = profile
+      ? '<a href="' + esc(profile) + '" target="_blank" rel="noopener noreferrer">' + creator + '</a>'
+      : creator;
+    var source = landing
+      ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
+      : provider;
+    var license = licenseUrl
+      ? ' · <a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(entry.license || "Licence") + '</a>'
+      : "";
+    if (entry.provider === "Unsplash") {
+      var photo = landing || "https://unsplash.com";
+      var photoJoin = photo.indexOf("?") > -1 ? "&" : "?";
+      var profileLink = profile || "https://unsplash.com";
+      return '<p class="muted photo-credit">Photo: <a href="' + esc(profileLink) +
+        '?utm_source=ironteal&utm_medium=referral" target="_blank" rel="noopener noreferrer">' +
+        creator + '</a> / <a href="' + esc(photo + photoJoin + "utm_source=ironteal&utm_medium=referral") +
+        '" target="_blank" rel="noopener noreferrer">Unsplash</a> · IronTeal</p>';
+    }
+    return '<p class="muted photo-credit">Photo: ' + attribution + ' · ' + source +
+      license + ' · IronTeal</p>';
   }
 
   function cardHtml(s) {
