@@ -205,11 +205,13 @@
     document.getElementById("ad-amount").textContent = (amount / 100).toFixed(2).replace(/\.00$/, "");
     var pay = currency === "USD" ? payUrl(amount, pkg + " — IronTeal ad order " + ref) : "";
     var payBtn = document.getElementById("ad-paypal");
-    if (pay) payBtn.href = pay; else payBtn.hidden = true;
+    payBtn.hidden = !pay;
+    if (pay) payBtn.href = pay;
     var mpesa = window.DONATE && DONATE.mpesa;
     var mpesaEl = document.getElementById("ad-mpesa");
     if (currency === "KES" && mpesa && (mpesa.till || mpesa.paybill || mpesa.phone)) {
-      mpesaEl.textContent = "Pay " + (currency === "KES" ? "KES " + (amount / 100).toFixed(2).replace(/\\.00$/, "") + " by " : "") + "M-Pesa: " + (mpesa.name ? mpesa.name + ", " : "") +
+      mpesaEl.hidden = false;
+      mpesaEl.textContent = "Pay " + (currency === "KES" ? "KES " + (amount / 100).toFixed(2).replace(/\.00$/, "") + " by " : "") + "M-Pesa: " + (mpesa.name ? mpesa.name + ", " : "") +
         (mpesa.till ? "Till " + mpesa.till : mpesa.paybill ? "Paybill " + mpesa.paybill + (mpesa.account ? " · account " + mpesa.account : "") : mpesa.phone) +
         ". Then email the confirmation code and reference " + ref + ".";
     } else {
