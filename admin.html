@@ -134,7 +134,7 @@
   if (!sb) { box.textContent = "Supabase is not configured."; return; }
   var readySettings = (window.IronSettings && IronSettings.ready) || Promise.resolve();
 
-  function usd(c, currency) { return (currency || "USD") + " " + (Number(c || 0) / 100).toFixed(2).replace(/\\.00$/, ""); }
+  function usd(c, currency) { return (currency || "USD") + " " + (Number(c || 0) / 100).toFixed(2).replace(/\.00$/, ""); }
   function payLink(o) {
     var base = (window.DONATE && DONATE.paypal) || "";
     if (!base) return "";
