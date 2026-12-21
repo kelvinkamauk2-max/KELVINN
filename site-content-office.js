@@ -30,6 +30,7 @@
     servicesFields(Array.isArray(row.services)?row.services:[]);
   }
   async function load(){
+    if(window.IronSettings&&IronSettings.ready)await IronSettings.ready;
     if(!sb){say("Supabase is not configured.");return;}
     say("Loading saved site details…");
     var r=await sb.from("site_content_settings").select("*").eq("id",1).maybeSingle();
