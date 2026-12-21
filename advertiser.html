@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertiser dashboard | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.portal-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin:1.5rem 0}
+.portal-stat{border:1px solid var(--rule);border-radius:14px;padding:1rem;background:var(--panel)}
+.portal-stat strong{display:block;font-size:1.7rem;line-height:1.2;margin-top:.35rem}
+.order-list{display:grid;gap:1rem}
+.order-card{border:1px solid var(--rule);border-radius:14px;padding:1.1rem}
+.order-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.state{display:inline-block;border-radius:999px;padding:.2rem .65rem;background:var(--panel);font-size:.8rem;font-weight:700}
+.state.live{background:#d1fae5;color:#065f46}.state.cancelled{background:#fee2e2;color:#991b1b}
+.portal-note{color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="barbrand" href="index.html"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Advertiser</a>
+    <nav aria-label="Advertiser"><a href="advertise.html">Advertising packages</a> <a href="index.html">Newsroom</a></nav>
+  </header>
+</div>
+<main>
+<section>
+<div class="wrap">
+  <div class="portal-head">
+    <div><p class="kicker">Client area</p><h1 class="page-title">Your campaigns</h1><p class="sub" id="welcome">Loading your advertiser account…</p></div>
+    <a class="btn" href="advertise.html#book">Book another placement</a>
+  </div>
+  <div class="portal-grid" aria-label="Campaign summary">
+    <div class="portal-stat"><span class="muted">Total bookings</span><strong id="total">—</strong></div>
+    <div class="portal-stat"><span class="muted">Awaiting review/payment</span><strong id="pending">—</strong></div>
+    <div class="portal-stat"><span class="muted">Live campaigns</span><strong id="live">—</strong></div>
+  </div>
+  <h2>Booking history</h2>
+  <p class="portal-note">This page shows bookings submitted while signed in to your IronTeal account. Guest bookings are managed through the email address used at checkout. Payment is not considered confirmed until IronTeal verifies it.</p>
+  <div id="orders" class="order-list" aria-live="polite"><p class="muted">Loading bookings…</p></div>
+  <p id="portal-error" class="status" role="status"></p>
+</div>
+</section>
+</main>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Privacy and policies</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="advertiser.js"></script>
+<script src="consent.js" defer></script>
+</body>
+</html>
