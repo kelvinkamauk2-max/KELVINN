@@ -19,7 +19,7 @@ function safeGifUrl(value){
 }
 async function loadProfiles(ids){var missing=ids.filter(function(id){return id&&!profiles[id];});if(!missing.length)return;var r=await db.from("profiles").select("id,full_name,username,avatar_url,role").in("id",missing);if(!r.error)(r.data||[]).forEach(function(p){profiles[p.id]=p;});}
 async function loadConversations(){
- var r=await db.from("member_conversations").select("id,member_one_id,member_two_id,last_message_at,updated_at").order("last_message_at",{ascending:false,nullsFirst:false}).limit(100);
+ var r=await db.from("member_conversations").select("id,member_one_id,member_two_id,last_message_at,updated_at").order("last_message_at",{ascending:false,nullsFirst:false}).limit(500);
  if(r.error){status("Your conversations could not load. Confirm Migration 30 is installed.");return;}
  conversations=r.data||[];await loadProfiles(conversations.map(counterpart));
  var ids=conversations.map(function(c){return c.id;}),latest={},unread={};
@@ -29,11 +29,13 @@ async function loadConversations(){
   if(!m.error)(m.data||[]).forEach(function(x){if(!latest[x.conversation_id])latest[x.conversation_id]=x;if(x.sender_id!==user.id&&!x.read_at)unread[x.conversation_id]=(unread[x.conversation_id]||0)+1;});
  }
  latestMessages=latest;unreadCounts=unread;
- /* conversation rows are rendered below */
- /*
- }
- */
  renderConversationList();
+}
+function conversationBucket(c){
+ var stamp=c.last_message_at||latestMessages[c.id]&&latestMessages[c.id].created_at||c.updated_at;
+ var d=new Date(stamp||Date.now());if(isNaN(d.getTime()))return "Earlier";
+ var today=new Date();today.setHours(0,0,0,0);var day=new Date(d);day.setHours(0,0,0,0);var diff=Math.floor((today-day)/86400000);
+ if(diff<=0)return "Today";if(diff===1)return "Yesterday";if(diff<7)return "Previous 7 days";return "Earlier";
 }
 function renderConversationList(){
  listEl.replaceChildren();
@@ -41,7 +43,17 @@ function renderConversationList(){
  var q=(conversationSearch.value||"").trim().toLowerCase(),mode=conversationFilter.value;
  var rows=conversations.filter(function(c){var pref=preferences[c.id]||{},p=profiles[counterpart(c)]||{},last=latestMessages[c.id],text=[name(p),p.username||"",last&&last.body||""].join(" ").toLowerCase();var archived=!!pref.archived_at,unread=!!unreadCounts[c.id];if(mode==="archived"&&!archived)return false;if(mode==="unread"&&(archived||!unread))return false;if(mode!=="archived"&&archived)return false;return !q||text.includes(q);});
  if(!rows.length){listEl.appendChild(el("p","messages-empty",mode==="unread"?"No unread conversations.":mode==="archived"?"No archived conversations.":"No conversations match your search."));return;}
- rows.forEach(function(c){var p=profiles[counterpart(c)]||{},b=el("button","conversation-item",null);b.type="button";b.setAttribute("aria-current",String(c.id===activeConversation));b.appendChild(el("strong","",name(p)));var last=latestMessages[c.id];b.appendChild(el("small","",last?(last.sender_id===user.id?"You: ":"")+last.body:"Start the conversation"));var flags=[];if(unreadCounts[c.id])flags.push(unreadCounts[c.id]+" unread");if((preferences[c.id]||{}).is_muted)flags.push("Muted");if((preferences[c.id]||{}).archived_at)flags.push("Archived");if(flags.length)b.appendChild(el("small","conversation-flags",flags.join(" · ")));b.addEventListener("click",function(){openConversation(c.id);});listEl.appendChild(b);});
+ rows.sort(function(a,b){return new Date(b.last_message_at||b.updated_at||0)-new Date(a.last_message_at||a.updated_at||0);});
+ var order=["Today","Yesterday","Previous 7 days","Earlier"],lastGroup="";
+ rows.forEach(function(c){
+  var group=conversationBucket(c);if(mode==="history"&&group!==lastGroup){listEl.appendChild(el("div","conversation-group-title",group));lastGroup=group;}
+  var p=profiles[counterpart(c)]||{},b=el("button","conversation-item",null);b.type="button";b.setAttribute("aria-current",String(c.id===activeConversation));
+  b.appendChild(el("strong","",name(p)));var last=latestMessages[c.id];
+  b.appendChild(el("small","conversation-preview",last?(last.sender_id===user.id?"You: ":"")+last.body:"No messages yet"));
+  var stamp=last&&last.created_at||c.last_message_at||c.updated_at;b.appendChild(el("small","conversation-time",time(stamp)));
+  var flags=[];if(unreadCounts[c.id])flags.push(unreadCounts[c.id]+" unread");if((preferences[c.id]||{}).is_muted)flags.push("Muted");if((preferences[c.id]||{}).archived_at)flags.push("Archived");if(flags.length)b.appendChild(el("small","conversation-flags",flags.join(" · ")));
+  b.addEventListener("click",function(){openConversation(c.id);});listEl.appendChild(b);
+ });
 }
 async function saveConversationPreference(patch){if(!activeConversation)return;var current=preferences[activeConversation]||{};var row={conversation_id:activeConversation,user_id:user.id,archived_at:current.archived_at||null,is_muted:!!current.is_muted};Object.keys(patch).forEach(function(k){row[k]=patch[k];});var r=await db.from("member_conversation_preferences").upsert(row,{onConflict:"user_id,conversation_id"});if(r.error){status("Could not update conversation settings. Confirm Migration 34 is installed.");return;}preferences[activeConversation]=row;updateConversationButtons();renderConversationList();status("Conversation settings updated.");}
 function updateConversationButtons(){var pref=preferences[activeConversation]||{};archiveBtn.hidden=!activeConversation;muteBtn.hidden=!activeConversation;archiveBtn.textContent=pref.archived_at?"Unarchive":"Archive";muteBtn.textContent=pref.is_muted?"Unmute":"Mute";}
