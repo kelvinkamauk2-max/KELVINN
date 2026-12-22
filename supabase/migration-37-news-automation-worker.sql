@@ -61,20 +61,22 @@ grant execute on function public.claim_news_automation_jobs(integer) to service_
 -- are already present in Vault. Otherwise add those two secrets and run the
 -- scheduling block in NEWS-AUTOMATION-SETUP.md.
 do $$
-declare project_url text; service_key text;
+declare has_url boolean; has_key boolean;
 begin
-  select decrypted_secret into project_url from vault.decrypted_secrets where name='ironteal_supabase_url' limit 1;
-  select decrypted_secret into service_key from vault.decrypted_secrets where name='ironteal_service_role_key' limit 1;
-  if project_url is not null and service_key is not null then
+  select exists(select 1 from vault.decrypted_secrets where name='ironteal_supabase_url') into has_url;
+  select exists(select 1 from vault.decrypted_secrets where name='ironteal_service_role_key') into has_key;
+  if has_url and has_key then
     perform cron.unschedule(jobid) from cron.job where jobname='ironteal-news-automation';
-    perform cron.schedule('ironteal-news-automation', '*/5 * * * *',
-      format($job$
-        select net.http_post(
-          url := %L || '/functions/v1/news-automation',
-          headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ' || %L),
-          body := '{"action":"run_due"}'::jsonb
-        );
-      $job$, rtrim(project_url, '/'), service_key));
+    perform cron.schedule('ironteal-news-automation', '*/5 * * * *', $job$
+      select net.http_post(
+        url := (select decrypted_secret from vault.decrypted_secrets where name='ironteal_supabase_url' limit 1) || '/functions/v1/news-automation',
+        headers := jsonb_build_object(
+          'Content-Type','application/json',
+          'Authorization','Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name='ironteal_service_role_key' limit 1)
+        ),
+        body := '{"action":"run_due"}'::jsonb
+      );
+    $job$);
   end if;
 end $$;
 
