@@ -95,14 +95,16 @@ async function runWorker() {
     try {
       const { data: sources, error: sourceError } = await admin.from("news_automation_sources").select("*").eq("is_enabled", true).order("last_checked_at", { ascending: true, nullsFirst: true }).limit(12);
       if (sourceError) throw sourceError;
-      const { data: integrations, error: integrationError } = await admin.from("news_automation_integrations").select("*").eq("is_enabled", true);\n      if (integrationError) throw integrationError;\n      const ai = (integrations || []).find((x: any) => x.provider_key === "openai");
-      if (aiError) throw aiError;
+      const { data: integrations, error: integrationError } = await admin.from("news_automation_integrations").select("*").eq("is_enabled", true);
+      if (integrationError) throw integrationError;
+      const ai = (integrations || []).find((x: any) => x.provider_key === "openai");
       if (!ai?.secret_name) throw new Error("Enable an OpenAI integration with a valid Vault secret before running draft generation");
       let seen = 0, made = 0, failures: string[] = [];
       for (const source of sources || []) {
         if (seen >= 20) break;
         try {
-          const provider = (integrations || []).find((x: any) => x.provider_key === source.provider);\n          const articles = await providerArticles(source, provider);
+          const provider = (integrations || []).find((x: any) => x.provider_key === source.provider);
+          const articles = await providerArticles(source, provider);
           await admin.from("news_automation_sources").update({ last_checked_at: new Date().toISOString(), last_success_at: new Date().toISOString(), last_error: null }).eq("id", source.id);
           for (const article of articles) {
             if (seen >= 20) break;
