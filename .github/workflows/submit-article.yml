@@ -29,7 +29,8 @@ jobs:
           DRAFT_FILE: ${{ inputs.file }}
           DRAFT_CATEGORY: ${{ inputs.category }}
         run: |
-          python research-kit/submit_story.py \
-            --site-dir "$GITHUB_WORKSPACE" \
-            --file "$DRAFT_FILE" \
-            --category "$DRAFT_CATEGORY"
+          args=(--site-dir "$GITHUB_WORKSPACE" --category "$DRAFT_CATEGORY")
+          if [ -n "$DRAFT_FILE" ]; then
+            args+=(--file "$DRAFT_FILE")
+          fi
+          python research-kit/submit_story.py "${args[@]}"
