@@ -56,7 +56,7 @@
   function renderIntegrations() {
     list("integrations-list", state.integrations, function (p) {
       var x=item(p.display_name, p.provider_key + " · Vault reference: " + (p.secret_name || "not set") + " · " + (p.is_enabled ? "Enabled" : "Disabled") + (p.last_test_status ? " · Last test: " + p.last_test_status : ""));
-      x.appendChild(button(p.is_enabled ? "Disable" : "Enable", async function(){var r=await sb.from("news_automation_integrations").update({is_enabled:!p.is_enabled,updated_at:new Date().toISOString()}).eq("id",p.id);say(r.error?r.error.message:"Integration updated.");load();}));
+      x.appendChild(button("Test connection", async function(){say("Testing " + p.provider_key + " securely…");try{await callWorker({action:"test_integration",provider_key:p.provider_key});say(p.display_name + " connection verified.");load();}catch(err){say("Connection test failed: " + err.message);load();}}));\n      x.appendChild(button(p.is_enabled ? "Disable" : "Enable", async function(){var r=await sb.from("news_automation_integrations").update({is_enabled:!p.is_enabled,updated_at:new Date().toISOString()}).eq("id",p.id);say(r.error?r.error.message:"Integration updated.");load();}));
       return x;
     }, "No provider integrations configured.");
   }
