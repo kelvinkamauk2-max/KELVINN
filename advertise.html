@@ -72,7 +72,8 @@
         <p class="muted">A banner placement in the newsroom and published pages for seven
           days. You supply the creative (max 1200×300, under 150 KB); we check it fits.</p>
       </div>
-    </div>  </div>
+    </div>
+  </div>
 </section>
 
 <section>
@@ -193,7 +194,7 @@
     if (!r.error && r.data) paintPrices(r.data);
     else paintPrices(null);
   }
-  loadAdPrices();
+  var pricesReady = loadAdPrices();
 
   function payUrl(amountCents, label) {
     var base = (window.DONATE && DONATE.paypal) || "";
@@ -209,6 +210,7 @@
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (window.IronSettings && IronSettings.ready) await IronSettings.ready;
+    await pricesReady;
     var fd = new FormData(form);
     if (String(fd.get("website") || "").trim()) return;
     var business = String(fd.get("business") || "").trim();
