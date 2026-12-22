@@ -132,10 +132,19 @@ const FOOTER =
 const SCRIPTS =
   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n' +
   '<script src="../supabase-config.js"></script>\n' +
+  '<script src="../comments.js"></script>\n' +
   '<script src="../ads.js" defer></script>\n' +
   '<script src="../subscribe.js" defer></script>\n' +
   '<script src="../consent.js" defer></script>\n' +
   '<script src="../analytics.js" defer></script>\n';
+
+function commentInitScript(storyId) {
+  return '<script>\\n(function(){' +
+    'if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||!window.IronTealComments)return;' +
+    'var sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);' +
+    'window.IronTealComments.init(sb,' + JSON.stringify(storyId) + ');' +
+    '})();\\n</script>\\n';
+}
 
 const COPY_SCRIPT =
   '<script>\n(function(){var b=document.getElementById("copy-link");if(!b)return;' +
@@ -400,7 +409,7 @@ async function main() {
       '<button class="btn" type="submit">Subscribe</button></form>' +
       '<p class="status" data-sub-status role="status"></p>\n' +
       "</section>\n" +
-      "</main>\n" + FOOTER + SCRIPTS + COPY_SCRIPT + "</body>\n</html>\n";
+      "</main>\n" + FOOTER + SCRIPTS + COPY_SCRIPT + commentInitScript(s.id) + "</body>\n</html>\n";
     fs.writeFileSync(path.join(storiesDir, file), page);
   }
 
