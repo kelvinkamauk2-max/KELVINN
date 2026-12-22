@@ -74,7 +74,11 @@
           sitekey: window.TURNSTILE_SITE_KEY,
           theme: "auto",
           "expired-callback": function () { el.dataset.expired = "1"; },
-          callback: function () { delete el.dataset.expired; }
+          "error-callback": function () {
+            failedElements[elId] = true;
+            el.textContent = "Cloudflare rejected or could not complete this verification. Reload the page; if the problem continues, the Turnstile site key/domain configuration needs checking.";
+          },
+          callback: function () { delete el.dataset.expired; delete failedElements[elId]; }
         });
       } catch (e) {
         failedElements[elId] = true;
