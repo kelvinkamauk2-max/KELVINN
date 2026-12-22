@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<meta name="robots" content="noindex,follow">
+<title>My reading list | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.reading-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0 3rem}
+.reading-list .storycard{min-width:0;padding:1rem;border:1px solid var(--rule);border-radius:.4rem;background:var(--panel)}
+.reading-list .storycard h2{font-size:1.1rem;line-height:1.35}
+.reading-list .storycard .thumb{width:100%;aspect-ratio:16/9;object-fit:cover}
+@media(max-width:48rem){.reading-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="bar">
+<a class="barbrand" href="index.html" style="text-decoration:none;color:inherit"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Reading list</a>
+<nav aria-label="Reading list"><a href="index.html">Home</a><a href="published.html">Published</a><a href="community.html">Community</a><a href="profile.html">My profile</a></nav>
+</div>
+<h1 class="page-title">My reading list</h1>
+<p class="sub">Keep the stories you want to return to. Sign in to sync your saved articles across devices; without an account, they stay on this device.</p>
+<p id="saved-status" class="status" role="status"></p>
+<div id="saved-list" class="reading-list"><p class="muted">Loading your saved articles…</p></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="saved.js"></script>
+</body>
+</html>
