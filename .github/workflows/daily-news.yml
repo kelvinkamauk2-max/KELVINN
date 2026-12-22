@@ -35,7 +35,7 @@ jobs:
       - name: Fetch the latest headlines
         timeout-minutes: 10
         run: node scripts/fetch-news.js
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Add NewsAPI.org headlines
