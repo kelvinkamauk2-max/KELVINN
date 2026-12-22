@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile publishing validator and cover pipeline
-        run: python -m py_compile scripts/validate-publishing.py scripts/fetch-covers.py
+        run: python -m py_compile scripts/validate-publishing.py scripts/fetch-covers.py scripts/news-bot-runner.py
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
