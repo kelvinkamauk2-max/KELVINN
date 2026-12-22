@@ -139,7 +139,22 @@ def main():
     if phone and apikey:
         channels.append("whatsapp")
     if not channels:
-        print("distribute: no channels configured (set TELEGRAM_* / WHATSAPP_* secrets); nothing sent")
+        missing = []
+        if not token: missing.append("TELEGRAM_BOT_TOKEN")
+        if not chat_id: missing.append("TELEGRAM_CHAT_ID")
+        if not phone: missing.append("WHATSAPP_PHONE")
+        if not apikey: missing.append("WHATSAPP_APIKEY")
+        message = (
+            "## Social distribution not configured\n\n"
+            "No Telegram or WhatsApp messages were sent. Add the following GitHub Actions repository secrets to enable delivery: "
+            + ", ".join("`" + name + "`" for name in missing)
+            + ". Telegram requires a bot token and channel/group chat ID; WhatsApp requires a CallMeBot phone number and API key.\n"
+        )
+        print("distribute: no channels configured; missing secrets: " + ", ".join(missing))
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as out:
+                out.write(message)
         return 0
 
     targets = stories
