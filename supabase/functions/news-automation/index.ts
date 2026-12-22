@@ -77,7 +77,7 @@ async function parseFeed(url: string) {
     const title = tag(block, "title");
     const description = tag(block, "description") || tag(block, "summary") || tag(block, "content");
     const date = tag(block, "pubDate") || tag(block, "published") || tag(block, "updated");
-    try { const parsed = new URL(link, u); if (parsed.protocol !== "https:") return null; return { title, link: parsed.href, description: description.slice(0, 2500), date }; } catch (_) { return null; }
+    try { const parsed = new URL(link, url); if (parsed.protocol !== "https:") return null; return { title, link: parsed.href, description: description.slice(0, 2500), date }; } catch (_) { return null; }
   }).filter((x) => x && x.title && x.link);
 }
 async function providerArticles(source: any, integration: any) {
