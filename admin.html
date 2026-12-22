@@ -46,6 +46,27 @@
   </div>
 </section>
 
+
+<section class="panel" id="advertising-prices">
+  <div class="wrap">
+    <h2>Advertising packages &amp; prices</h2>
+    <p class="sub">Set your public rates here. Prices are saved centrally and update the Advertise page and booking form. Enter whole USD amounts.</p>
+    <form id="ad-prices-form" novalidate>
+      <label class="auth-field">Sponsored story — USD
+        <input type="number" name="ad_story_usd" min="0" max="1000000" step="1" required>
+      </label>
+      <label class="auth-field">Newsletter sponsor — USD per edition
+        <input type="number" name="ad_newsletter_usd" min="0" max="1000000" step="1" required>
+      </label>
+      <label class="auth-field">Display advertisement — USD per week
+        <input type="number" name="ad_display_usd" min="0" max="1000000" step="1" required>
+      </label>
+      <button class="btn" type="submit" id="ad-prices-save">Save advertising prices</button>
+      <p id="ad-prices-status" class="status" role="status"></p>
+    </form>
+  </div>
+</section>
+
 <section class="panel" id="payment-settings">
   <div class="wrap">
     <h2>Payment settings</h2>
@@ -197,6 +218,56 @@
     if (!rows.length) { box.appendChild(el("p", "No orders yet.", "muted")); return; }
     rows.forEach(function (o) { box.appendChild(card(o)); });
   }
+
+
+  var adPricesForm = document.getElementById("ad-prices-form");
+  var adPricesStatus = document.getElementById("ad-prices-status");
+  var adPriceFields = ["ad_story_usd", "ad_newsletter_usd", "ad_display_usd"];
+  async function loadAdPrices() {
+    if (!adPricesForm) return;
+    var r = await sb.from("site_settings")
+      .select("ad_story_cents,ad_newsletter_cents,ad_display_cents")
+      .eq("id", 1).maybeSingle();
+    if (r.error) {
+      adPricesStatus.textContent = /ad_story_cents|column|schema/i.test(r.error.message || "")
+        ? "Run supabase/migration-29-editable-advertising-prices.sql in Supabase SQL Editor to enable editable rates."
+        : "Could not load advertising prices: " + r.error.message;
+      return;
+    }
+    var row = r.data || {};
+    adPricesForm.elements.ad_story_usd.value = Number(row.ad_story_cents == null ? 15000 : row.ad_story_cents) / 100;
+    adPricesForm.elements.ad_newsletter_usd.value = Number(row.ad_newsletter_cents == null ? 6000 : row.ad_newsletter_cents) / 100;
+    adPricesForm.elements.ad_display_usd.value = Number(row.ad_display_cents == null ? 4000 : row.ad_display_cents) / 100;
+  }
+  if (adPricesForm) adPricesForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var values = adPriceFields.map(function (name) {
+      var raw = adPricesForm.elements[name].value.trim();
+      return raw === "" ? NaN : Number(raw);
+    });
+    if (values.some(function (v) { return !Number.isFinite(v) || v < 0 || v > 1000000 || Math.floor(v) !== v; })) {
+      adPricesStatus.textContent = "Enter whole USD amounts between 0 and 1,000,000.";
+      return;
+    }
+    var save = document.getElementById("ad-prices-save");
+    save.disabled = true;
+    adPricesStatus.textContent = "Saving prices…";
+    var r = await sb.from("site_settings").upsert({
+      id: 1,
+      ad_story_cents: values[0] * 100,
+      ad_newsletter_cents: values[1] * 100,
+      ad_display_cents: values[2] * 100,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+    save.disabled = false;
+    if (r.error) {
+      adPricesStatus.textContent = /ad_story_cents|column|schema/i.test(r.error.message || "")
+        ? "Run supabase/migration-29-editable-advertising-prices.sql in Supabase SQL Editor first."
+        : "Could not save prices: " + r.error.message;
+      return;
+    }
+    adPricesStatus.textContent = "Saved. The public Advertise page and booking form will now use these prices.";
+  });
 
   var payForm = document.getElementById("pay-form");
   var payStatus = document.getElementById("pay-status");
