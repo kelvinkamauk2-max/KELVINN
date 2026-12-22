@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var db=window.RMS&&RMS.init(),user=null,activeConversation=null,activeMember=null,channel=null,profiles={},conversations=[];
-var emojiEl=document.getElementById("emoji-tools"),gifEl=document.getElementById("gif-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
+var mediaEl=document.getElementById("media-tools"),fileEl=document.getElementById("message-attachment"),fileNameEl=document.getElementById("attachment-name"),emojiEl=document.getElementById("emoji-tools"),gifEl=document.getElementById("gif-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
 function status(s){statusEl.textContent=s||"";}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
 function name(p){return p&&(p.full_name||p.username)||"IronTeal member";}
@@ -32,7 +32,7 @@ async function loadConversations(){
 async function openConversation(id){
  var c=conversations.find(function(x){return x.id===id;});if(!c)return;
  activeConversation=id;activeMember=counterpart(c);await loadProfiles([activeMember]);var p=profiles[activeMember]||{};
- titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;emojiEl.hidden=false;gifEl.hidden=false;
+ titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;mediaEl.hidden=false;emojiEl.hidden=false;gifEl.hidden=false;
  if(channel){db.removeChannel(channel);channel=null;}
  await renderMessages();
  channel=db.channel("it-private-chat-"+id)
@@ -57,6 +57,17 @@ async function renderMessages(){
  if(!(r.data||[]).length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
  (r.data||[]).forEach(function(m){
   var bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
+  var mediaMatch=/^\\[\\[it-media:([^\\]]+)\\]\\](?:\\n([\\s\\S]*))?$/.exec(m.body||"");
+  if(mediaMatch){
+   var signed=await db.storage.from("member-message-media").createSignedUrl(mediaMatch[1],3600);
+   if(signed.error){bubble.appendChild(el("p","gif-note","Attachment unavailable or access expired."));}
+   else if(/\\.(mp4|webm)$/i.test(mediaMatch[1])){
+    var video=document.createElement("video");video.className="message-attachment";video.src=signed.data.signedUrl;video.controls=true;video.preload="metadata";video.playsInline=true;bubble.appendChild(video);
+   }else{
+    var photo=document.createElement("img");photo.className="message-attachment";photo.src=signed.data.signedUrl;photo.alt="Private image attachment";photo.loading="lazy";photo.referrerPolicy="no-referrer";bubble.appendChild(photo);
+   }
+   if(mediaMatch[2])bubble.appendChild(el("div","media-caption",mediaMatch[2]));
+  }else{
   var gif=safeGifUrl(m.body);
   if(gif){
    var image=document.createElement("img");image.className="message-gif";image.src=gif;image.alt="Shared GIF";image.loading="lazy";image.referrerPolicy="no-referrer";
@@ -64,6 +75,7 @@ async function renderMessages(){
    bubble.appendChild(image);
    var source=document.createElement("a");source.href=gif;source.target="_blank";source.rel="noopener noreferrer nofollow";source.textContent="Open GIF";source.className="gif-note";bubble.appendChild(source);
   }else{bubble.appendChild(el("div","",m.body));}
+  }
   bubble.appendChild(el("time","message-meta",time(m.created_at)+(m.sender_id===user.id?(m.read_at?" · Read":" · Sent"):"")));
   var reactions=reactionMap[m.id]||[];
   if(reactions.length){var group=el("div","reaction-list");var counts={};reactions.forEach(function(x){counts[x.emoji]=(counts[x.emoji]||0)+1;});
@@ -85,12 +97,27 @@ searchEl.addEventListener("input",async function(){
  if(!resultsEl.children.length)resultsEl.appendChild(el("p","messages-empty","No matching active members found."));
 });
 ["😀","👍","❤️","😂","😮","🙏","🎉","🔥","💡","👏"].forEach(function(emoji){var b=el("button","",emoji);b.type="button";b.setAttribute("aria-label","Insert "+emoji);b.addEventListener("click",function(){var start=bodyEl.selectionStart||bodyEl.value.length,end=bodyEl.selectionEnd||bodyEl.value.length;bodyEl.value=bodyEl.value.slice(0,start)+emoji+bodyEl.value.slice(end);bodyEl.focus();bodyEl.setSelectionRange(start+emoji.length,start+emoji.length);});emojiEl.appendChild(b);});
+fileEl.addEventListener("change",function(){fileNameEl.textContent=fileEl.files&&fileEl.files[0]?fileEl.files[0].name:"Images up to 15 MB · Videos up to 50 MB";});
 formEl.addEventListener("submit",async function(e){
- e.preventDefault();var body=bodyEl.value.trim();if(!body||!activeConversation)return;
+ e.preventDefault();var body=bodyEl.value.trim(),file=fileEl.files&&fileEl.files[0];if((!body&&!file)||!activeConversation)return;
  var send=formEl.querySelector("button[type=submit]");send.disabled=true;
- var r=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:body});
- send.disabled=false;if(r.error){status("Message not sent: "+r.error.message);return;}
- bodyEl.value="";status("Message sent.");await renderMessages();await loadConversations();
+ if(file){
+  var imageTypes=["image/jpeg","image/png","image/webp","image/gif"],videoTypes=["video/mp4","video/webm"];
+  var isImage=imageTypes.indexOf(file.type)>=0,isVideo=videoTypes.indexOf(file.type)>=0;
+  if(!isImage&&!isVideo){status("Choose a JPG, PNG, WebP, GIF, MP4 or WebM file.");send.disabled=false;return;}
+  if(file.size>(isImage?15:50)*1024*1024){status(isImage?"Images must be 15 MB or smaller.":"Videos must be 50 MB or smaller.");send.disabled=false;return;}
+  var ext=(file.name.split(".").pop()||"").toLowerCase();if(!/^(jpg|jpeg|png|webp|gif|mp4|webm)$/.test(ext)){status("The file extension is not supported.");send.disabled=false;return;}
+  var path=activeConversation+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;
+  var up=await db.storage.from("member-message-media").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+  if(up.error){status("Upload failed: "+up.error.message+". Confirm Migration 32 is installed.");send.disabled=false;return;}
+  var mediaBody="[[it-media:"+path+"]]"+(body?"\\n"+body:"");
+  var mr=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:mediaBody});
+  if(mr.error){await db.storage.from("member-message-media").remove([path]);status("Attachment message could not be sent: "+mr.error.message);send.disabled=false;return;}
+ }else{
+  var r=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:body});
+  if(r.error){status("Message not sent: "+r.error.message);send.disabled=false;return;}
+ }
+ send.disabled=false;bodyEl.value="";fileEl.value="";fileNameEl.textContent="Images up to 15 MB · Videos up to 50 MB";status("Message sent.");await renderMessages();await loadConversations();
 });
 blockBtn.addEventListener("click",async function(){
  if(!activeMember||!confirm("Block this member? They will not be able to start or send messages to you."))return;
