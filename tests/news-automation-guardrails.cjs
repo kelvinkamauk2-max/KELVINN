@@ -8,6 +8,8 @@ const schema = fs.readFileSync("supabase/migration-36-news-automation-editorial-
 assert(page.includes('data-roles="editor,admin"'), "Control centre must be editor/admin gated");
 assert(page.includes("pending review"), "UI must disclose mandatory editorial review");
 assert(ui.includes('review_news_automation_draft'), "Review actions must use protected editorial RPC");
+assert(ui.includes('test_integration') && ui.includes("Test connection"), "Provider tests must run through the server-side function");
+assert(worker.includes("async function testIntegration"), "Worker must implement provider connection tests");
 assert(ui.includes('p_decision:choice[0]'), "Review decisions must be explicit");
 assert(page.includes("approval is not publication"), "Approval must be distinct from publication");
 assert(worker.includes('review_status: "pending_review"'), "Worker must create pending drafts");
