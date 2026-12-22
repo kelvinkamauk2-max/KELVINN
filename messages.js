@@ -1,6 +1,7 @@
 (function(){
 "use strict";
-var db=window.RMS&&RMS.init(),user=null,activeConversation=null,activeMember=null,channel=null,profiles={},conversations=[];
+var db=window.RMS&&RMS.init(),user=null,activeConversation=null,activeMember=null,channel=null,profiles={},conversations=[],preferences={},latestMessages={},unreadCounts={};
+var conversationSearch=document.getElementById("conversation-search"),conversationFilter=document.getElementById("conversation-filter"),archiveBtn=document.getElementById("archive-conversation"),muteBtn=document.getElementById("mute-conversation");
 var mediaEl=document.getElementById("media-tools"),recordBtn=document.getElementById("record-voice"),recordStatus=document.getElementById("record-status"),recorder=null,recordStream=null,recordChunks=[],recordTimer=null,recordStarted=0,fileEl=document.getElementById("message-attachment"),fileNameEl=document.getElementById("attachment-name"),emojiEl=document.getElementById("emoji-tools"),gifEl=document.getElementById("gif-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
 function status(s){statusEl.textContent=s||"";}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
@@ -22,17 +23,32 @@ async function loadConversations(){
  if(r.error){status("Your conversations could not load. Confirm Migration 30 is installed.");return;}
  conversations=r.data||[];await loadProfiles(conversations.map(counterpart));
  var ids=conversations.map(function(c){return c.id;}),latest={},unread={};
+ preferences={};latestMessages={};unreadCounts={};
+ if(ids.length){var pref=await db.from("member_conversation_preferences").select("conversation_id,archived_at,is_muted").in("conversation_id",ids);if(!pref.error)(pref.data||[]).forEach(function(x){preferences[x.conversation_id]=x;});}
  if(ids.length){var m=await db.from("member_messages").select("conversation_id,sender_id,body,created_at,read_at").in("conversation_id",ids).order("created_at",{ascending:false}).limit(500);
   if(!m.error)(m.data||[]).forEach(function(x){if(!latest[x.conversation_id])latest[x.conversation_id]=x;if(x.sender_id!==user.id&&!x.read_at)unread[x.conversation_id]=(unread[x.conversation_id]||0)+1;});
  }
+ latestMessages=latest;unreadCounts=unread;
+ /* conversation rows are rendered below */
+ /*
+ }
+ */
+ renderConversationList();
+}
+function renderConversationList(){
  listEl.replaceChildren();
  if(!conversations.length){listEl.appendChild(el("p","messages-empty","No conversations yet. Search for a member above to start one."));return;}
- conversations.forEach(function(c){var p=profiles[counterpart(c)]||{},b=el("button","conversation-item",null);b.type="button";b.setAttribute("aria-current",String(c.id===activeConversation));b.appendChild(el("strong","",name(p)));var last=latest[c.id];b.appendChild(el("small","",last?(last.sender_id===user.id?"You: ":"")+last.body: "Start the conversation"));if(unread[c.id])b.appendChild(el("small","",unread[c.id]+" unread"));b.addEventListener("click",function(){openConversation(c.id);});listEl.appendChild(b);});
+ var q=(conversationSearch.value||"").trim().toLowerCase(),mode=conversationFilter.value;
+ var rows=conversations.filter(function(c){var pref=preferences[c.id]||{},p=profiles[counterpart(c)]||{},last=latestMessages[c.id],text=[name(p),p.username||"",last&&last.body||""].join(" ").toLowerCase();var archived=!!pref.archived_at,unread=!!unreadCounts[c.id];if(mode==="archived"&&!archived)return false;if(mode==="unread"&&(archived||!unread))return false;if(mode!=="archived"&&archived)return false;return !q||text.includes(q);});
+ if(!rows.length){listEl.appendChild(el("p","messages-empty",mode==="unread"?"No unread conversations.":mode==="archived"?"No archived conversations.":"No conversations match your search."));return;}
+ rows.forEach(function(c){var p=profiles[counterpart(c)]||{},b=el("button","conversation-item",null);b.type="button";b.setAttribute("aria-current",String(c.id===activeConversation));b.appendChild(el("strong","",name(p)));var last=latestMessages[c.id];b.appendChild(el("small","",last?(last.sender_id===user.id?"You: ":"")+last.body:"Start the conversation"));var flags=[];if(unreadCounts[c.id])flags.push(unreadCounts[c.id]+" unread");if((preferences[c.id]||{}).is_muted)flags.push("Muted");if((preferences[c.id]||{}).archived_at)flags.push("Archived");if(flags.length)b.appendChild(el("small","conversation-flags",flags.join(" · ")));b.addEventListener("click",function(){openConversation(c.id);});listEl.appendChild(b);});
 }
+async function saveConversationPreference(patch){if(!activeConversation)return;var current=preferences[activeConversation]||{};var row={conversation_id:activeConversation,user_id:user.id,archived_at:current.archived_at||null,is_muted:!!current.is_muted};Object.keys(patch).forEach(function(k){row[k]=patch[k];});var r=await db.from("member_conversation_preferences").upsert(row,{onConflict:"user_id,conversation_id"});if(r.error){status("Could not update conversation settings. Confirm Migration 34 is installed.");return;}preferences[activeConversation]=row;updateConversationButtons();renderConversationList();status("Conversation settings updated.");}
+function updateConversationButtons(){var pref=preferences[activeConversation]||{};archiveBtn.hidden=!activeConversation;muteBtn.hidden=!activeConversation;archiveBtn.textContent=pref.archived_at?"Unarchive":"Archive";muteBtn.textContent=pref.is_muted?"Unmute":"Mute";}
 async function openConversation(id){
  var c=conversations.find(function(x){return x.id===id;});if(!c)return;
  activeConversation=id;activeMember=counterpart(c);await loadProfiles([activeMember]);var p=profiles[activeMember]||{};
- titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;mediaEl.hidden=false;emojiEl.hidden=false;gifEl.hidden=false;recordBtn.hidden=false;
+ titleEl.textContent=name(p);blockBtn.hidden=false;updateConversationButtons();formEl.hidden=false;mediaEl.hidden=false;emojiEl.hidden=false;gifEl.hidden=false;recordBtn.hidden=false;
  if(channel){db.removeChannel(channel);channel=null;}
  await renderMessages();
  channel=db.channel("it-private-chat-"+id)
@@ -172,6 +188,9 @@ formEl.addEventListener("submit",async function(e){
  }
  send.disabled=false;bodyEl.value="";fileEl.value="";fileNameEl.textContent="Images up to 15 MB · Videos up to 50 MB";status("Message sent.");await renderMessages();await loadConversations();
 });
+conversationSearch.addEventListener("input",renderConversationList);conversationFilter.addEventListener("change",renderConversationList);
+archiveBtn.addEventListener("click",function(){var p=preferences[activeConversation]||{};saveConversationPreference({archived_at:p.archived_at?null:new Date().toISOString()});});
+muteBtn.addEventListener("click",function(){var p=preferences[activeConversation]||{};saveConversationPreference({is_muted:!p.is_muted});});
 blockBtn.addEventListener("click",async function(){
  if(!activeMember||!confirm("Block this member? They will not be able to start or send messages to you."))return;
  var r=await db.from("member_blocks").insert({blocker_id:user.id,blocked_id:activeMember});
