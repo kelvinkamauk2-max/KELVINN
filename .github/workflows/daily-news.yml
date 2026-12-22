@@ -8,16 +8,6 @@ on:
   schedule:
     - cron: "30 3 * * *"  # 03:30 UTC = 06:30 in Nairobi
   workflow_dispatch:
-  # Run the complete pipeline once after a publication-code release so a fix
-  # is exercised immediately instead of waiting for the next morning's cron.
-  push:
-    branches:
-      - main
-    paths:
-      - "research-kit/daily_desk.py"
-      - "research-kit/auto_publish_gate.py"
-      - "research-kit/submit_story.py"
-      - ".github/workflows/daily-news.yml"
 
 permissions:
   contents: write
@@ -46,8 +36,17 @@ jobs:
         run: |
           python -m pip install --quiet newsapi-python
           python scripts/fetch-newsapi.py
-      - name: Research and submit one article per beat for editorial review
+      - name: Verify the writing provider before generating drafts
+        id: model_preflight
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+        run: python scripts/test_model.py
+      - name: Research, fact-check and publish eligible stories
         id: research_desk
+        if: steps.model_preflight.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 55
         working-directory: research-kit
@@ -111,11 +110,13 @@ jobs:
       - name: Export published stories for search engines
         timeout-minutes: 5
         env:
+          SITE_BASE_URL: https://ironteal.pages.dev
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Build the daily newsletter
         timeout-minutes: 6
         env:
+          SITE_BASE_URL: https://ironteal.pages.dev
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
@@ -172,6 +173,10 @@ jobs:
       - name: Report an unavailable writing model
         if: always()
         run: |
+          if [ "${{ steps.model_preflight.outcome }}" != "success" ]; then
+            echo "::error title=Writing provider unavailable::The writing provider failed its preflight check. No article drafts were generated. Check OPENAI_API_KEY, OPENAI_BASE_URL and OPENAI_MODEL in GitHub Actions secrets, then run Test the writing model."
+            exit 1
+          fi
           if [ -f "$RUNNER_TEMP/desk.log" ] && grep -q "extractive draft" "$RUNNER_TEMP/desk.log"; then
             echo "::error title=Some articles were held back::At least one beat fell back to a bullet draft (model unavailable or out of quota) and was not published. Remaining cover, export and newsletter steps were still allowed to run. Inspect the research desk log and rerun after the writing provider recovers."
             exit 1
