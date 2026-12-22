@@ -14,7 +14,7 @@ create unique index if not exists profiles_username_unique
 drop policy if exists "profiles: public read staff" on public.profiles;
 create policy "profiles: public read staff"
   on public.profiles for select to anon, authenticated
-  using (role in ('journalist', 'editor', 'admin'));
+  using (role in ('reader', 'journalist', 'editor', 'admin'));
 
 -- Each member can edit only profile fields, never role, approval or account metadata.
 revoke update on public.profiles from authenticated;
@@ -57,5 +57,5 @@ create policy "profile avatars: owner delete" on storage.objects
 -- New readers get a predictable handle immediately; existing members can set
 -- or change theirs from profile.html.
 update public.profiles
-set username = lower(regexp_replace(split_part(email, '@', 1), '[^a-zA-Z0-9_]', '', 'g'))
+set username = lower(regexp_replace(split_part(email, '@', 1), '[^a-zA-Z0-9_]', '', 'g')) || '_' || substr(id::text, 1, 6)
 where username = '' and role = 'reader';
