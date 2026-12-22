@@ -144,7 +144,7 @@
   function addAccountLink(role) {
     var navs = navRoots();
     for (var i = 0; i < navs.length; i++) {
-      addNavLink(navs[i], "account.html", "Account");
+      addNavLink(navs[i], "profile.html", "My profile");\n      addNavLink(navs[i], "account.html", "Account");
       if (STAFF[role] && !/security\.html$/.test(location.pathname)) {
         addNavLink(navs[i], "security.html", "Security");
       }
