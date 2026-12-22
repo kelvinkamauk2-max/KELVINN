@@ -60,8 +60,7 @@ async function renderMessages(){
  if(!messageRows.length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
  for(var i=0;i<messageRows.length;i++){
   var m=messageRows[i],bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
-  var mediaMatch=/^\[\[it-media:([^\]]+)\]\](?:
-([\s\S]*))?$/.exec(m.body||"");
+  var mediaMatch=/^\[\[it-media:([^\]]+)\]\](?:\n([\s\S]*))?$/.exec(m.body||"");
   if(mediaMatch){
    var signed=await db.storage.from("member-message-media").createSignedUrl(mediaMatch[1],3600);
    if(signed.error||!signed.data||!signed.data.signedUrl){
@@ -164,8 +163,7 @@ formEl.addEventListener("submit",async function(e){
   var path=activeConversation+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;
   var up=await db.storage.from("member-message-media").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
   if(up.error){status("Upload failed: "+up.error.message+". Confirm Migration 32 is installed.");send.disabled=false;return;}
-  var mediaBody="[[it-media:"+path+"]]"+(body?"
-"+body:"");
+  var mediaBody="[[it-media:"+path+"]]"+(body?"\n"+body:"");
   var mr=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:mediaBody});
   if(mr.error){await db.storage.from("member-message-media").remove([path]);status("Attachment message could not be sent: "+mr.error.message);send.disabled=false;return;}
  }else{
