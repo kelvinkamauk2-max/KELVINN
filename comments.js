@@ -99,6 +99,17 @@
     var session = sessionResult && sessionResult.data && sessionResult.data.session;
     var user = session && session.user;
 
+    // Mirror the reader gate: create a free membership on first signed-in visit.
+    // ON CONFLICT DO NOTHING preserves a previously blocked membership.
+    if (user) {
+      try {
+        await sb.from("reader_memberships").upsert(
+          { user_id: user.id, source: "free" },
+          { onConflict: "user_id", ignoreDuplicates: true }
+        );
+      } catch (e) {}
+    }
+
     async function loadComments() {
       status.textContent = "Loading comments…";
       list.textContent = "";
