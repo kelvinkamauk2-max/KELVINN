@@ -255,7 +255,6 @@ def run(args):
                     else:
                         queued += 1
                 else:
-                    submission_failures += 1
                     pending.append((path, beat, publish_now))
             break
         if not produced:
