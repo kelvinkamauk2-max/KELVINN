@@ -15,6 +15,6 @@ assert.match(notifications, /new_message/);
 assert.match(notifications, /conversation_id/);
 assert.match(migration, /notify_member_new_message/);
 assert.match(migration, /member_unread_conversation_count/);
-assert.match(migration, /sender_id = auth\\.uid\\(\\)/);
+assert.ok(migration.includes("sender_id = auth.uid()"));
 assert.doesNotMatch(migration, /grant insert .*member_notifications/i);
 console.log("Messaging enhancements: privacy, unread badge, edit/delete, and notification safeguards passed.");
