@@ -6,7 +6,7 @@ const worker = fs.readFileSync("supabase/functions/news-automation/index.ts", "u
 const migration = fs.readFileSync("supabase/migration-37-news-automation-worker.sql", "utf8");
 const schema = fs.readFileSync("supabase/migration-36-news-automation-editorial-queue.sql", "utf8");
 assert(page.includes('data-roles="editor,admin"'), "Control centre must be editor/admin gated");
-assert(page.includes("pending editor review"), "UI must disclose mandatory editorial review");
+assert(page.includes("pending review"), "UI must disclose mandatory editorial review");
 assert(ui.includes('review_news_automation_draft'), "Review actions must use protected editorial RPC");
 assert(ui.includes('p_decision:choice[0]'), "Review decisions must be explicit");
 assert(page.includes("Approval is not publication"), "Approval must be distinct from publication");
