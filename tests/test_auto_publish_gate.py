@@ -38,7 +38,7 @@ class PublicationGateTests(unittest.TestCase):
             sources = "\n\n### Sources\n\n1. [Source One](https://one.example.org/a)\n2. [Source Two](https://two.example.org/b)\n3. [Source Three](https://three.example.org/c)\n"
             article.write_text(body + sources, encoding="utf-8")
             (checks / "draft.json").write_text(json.dumps({
-                "claims": [{"claim": "test", "status": "supported"}],
+                "claims": [{"claim": "test", "status": "supported", "source": 1}],
                 "raw_checker_output": "{\"claims\":[{\"status\":\"supported\"}]}"
             }), encoding="utf-8")
             result = auto_publish_gate.evaluate(article)
