@@ -79,7 +79,7 @@ for (const sourceFile of htmlFiles) {
   // runtime-generated href/src values that cannot be resolved statically.
   // Keep script opening tags so literal external/local script src attributes
   // are still validated.
-  const staticMarkup = markup.replace(/<script\\b([^>]*)>[\\s\\S]*?<\\/script\\s*>/gi, "<script $1></script>");
+  const staticMarkup = markup.replace(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi, "<script $1></script>");
   const refs = attributes(staticMarkup);
   for (const ref of refs) {
     const result = resolveLocalReference(sourceFile, ref.value);
