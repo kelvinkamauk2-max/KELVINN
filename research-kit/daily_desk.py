@@ -141,7 +141,7 @@ def beats_published_today(url, key):
     so exact-headline dedupe alone still lets the desk cover one beat twice.
     """
     if not (url and key):
-        return set()
+        raise RuntimeError("Supabase credentials are required to verify existing publications.")
     local_start = datetime.now(ZoneInfo("Africa/Nairobi")).replace(
         hour=0, minute=0, second=0, microsecond=0)
     local_end = local_start + timedelta(days=1)
@@ -157,8 +157,7 @@ def beats_published_today(url, key):
         with urllib.request.urlopen(req, timeout=20) as r:
             rows = json.loads(r.read().decode("utf-8"))
     except Exception as e:
-        print("Daily desk: could not read today's published beats (%s)." % e)
-        return set()
+        raise RuntimeError("Daily desk: could not verify today's published articles; automatic publication stopped (%s)." % e) from e
     return {str(row.get("category")) for row in rows if isinstance(row, dict)}
 
 
@@ -187,12 +186,22 @@ def run(args):
     url, key = ss.credentials(site_dir)
     author_id = ss.admin_id(url, key) if url and key else ""
     if not url or not key:
+        if args.auto_publish:
+            raise SystemExit("Automatic publication is blocked: SUPABASE_SERVICE_KEY or SUPABASE_URL is missing.")
         print("Daily desk: SUPABASE_SERVICE_KEY is not set; drafts will be written but not queued.")
     elif not author_id:
+        if args.auto_publish:
+            raise SystemExit("Automatic publication is blocked: no admin profile exists in Supabase.")
         print("Daily desk: no admin profile found; drafts will be written but not queued.")
 
-    written = queued = extractive = published = held = 0
-    covered = beats_published_today(url, key)
+    written = queued = extractive = published = held = submission_failures = 0
+    try:
+        covered = beats_published_today(url, key) if url and key else set()
+    except RuntimeError as e:
+        if args.auto_publish:
+            raise SystemExit(str(e))
+        print(str(e))
+        covered = set()
     if covered:
         print("Already published today: %s" % ", ".join(sorted(covered)))
     pending = []
@@ -217,7 +226,7 @@ def run(args):
                 print("  no usable draft; trying the next headline.")
                 continue
             written += 1
-            seen[item["headline"]] = date.today().isoformat()
+            seen[item["headline"]] = nairobi_today().isoformat()
             save_seen(seen)
             produced = True
             with open(path, encoding="utf-8") as f:
@@ -246,6 +255,7 @@ def run(args):
                     else:
                         queued += 1
                 else:
+                    submission_failures += 1
                     pending.append((path, beat, publish_now))
             break
         if not produced:
@@ -266,16 +276,20 @@ def run(args):
                 published += 1
             else:
                 queued += 1
+        else:
+            submission_failures += 1
 
     if args.auto_publish:
         print("\nDaily desk: %d draft(s) written; %d published, %d sent to editorial review, %d held as extractive, %d failed submission(s)." % (
-            written, published, queued, extractive, len(pending)))
+            written, published, queued, extractive, submission_failures))
     else:
         print("\nDaily desk: %d draft(s) written, %d queued for editorial review." % (written, queued))
     if extractive and not queued:
         print("WARNING: the writing model returned no prose today. Top up OpenAI billing at "
               "platform.openai.com -> Billing, or switch the model secrets to a free "
               "OpenAI-compatible provider (see EDITORIAL-SETUP.md section 17), then run again.")
+    if submission_failures:
+        return 1
     return 0
 
 
