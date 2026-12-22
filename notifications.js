@@ -1,6 +1,7 @@
 (function () {
   "use strict";
-  var sb = null;\n  var realtimeChannel = null;
+  var sb = null;
+  var realtimeChannel = null;
   function client() {
     if (sb) return sb;
     if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
