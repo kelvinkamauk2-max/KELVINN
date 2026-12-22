@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<title>IronTeal Community | Meet our members</title>
+<meta name="description" content="Discover the readers, writers and contributors who make up the IronTeal community.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://ironteal.pages.dev/community.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.community-hero{padding:2.4rem 0 1.7rem;border-bottom:1px solid var(--rule)}
+.community-hero h1{font-family:var(--serif);font-size:clamp(2rem,5vw,3.2rem);margin:.25rem 0 .5rem}
+.community-hero p{max-width:46rem;color:var(--muted);line-height:1.65}
+.community-toolbar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:1.4rem 0}
+.community-toolbar input{flex:1;min-width:min(100%,16rem);padding:.8rem 1rem;border:1px solid var(--rule);border-radius:.35rem;background:var(--panel);color:var(--ink);font:inherit}
+.community-count{color:var(--muted);font-size:.88rem;margin:.3rem 0 1rem}
+.member-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.member-card{min-width:0;padding:1.15rem;border:1px solid var(--rule);border-radius:.45rem;background:var(--panel);display:flex;gap:.9rem;align-items:flex-start}
+.member-avatar{width:3.4rem;height:3.4rem;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--mark);background:#0b2926;color:#5eead4;display:grid;place-items:center;font-weight:800}
+.member-avatar-fallback{width:3.4rem;height:3.4rem;border-radius:50%;flex:none;border:2px solid var(--mark);background:#0b2926;color:#5eead4;display:grid;place-items:center;font-weight:800}
+.member-info{min-width:0}.member-info h2{font-size:1rem;margin:.05rem 0 .2rem;overflow-wrap:anywhere}
+.member-info h2 a{color:var(--ink);text-decoration:none}.member-info h2 a:hover{text-decoration:underline}
+.member-handle,.member-location{font-size:.8rem;color:var(--muted);margin:.1rem 0}
+.member-bio{font-size:.88rem;line-height:1.5;margin:.55rem 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.member-role{display:inline-block;margin-top:.45rem;font-size:.67rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-text)}
+.community-empty{padding:2rem 1rem;text-align:center;color:var(--muted);border:1px dashed var(--rule);border-radius:.4rem}
+@media(max-width:58rem){.member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:38rem){.member-grid{grid-template-columns:1fr}.member-card{padding:1rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar">
+  <a class="barbrand" href="index.html" style="text-decoration:none;color:inherit"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Community</a>
+  <nav aria-label="Community"><a href="index.html">Home</a><a href="published.html">Published</a><a href="profile.html" id="my-profile" hidden>My profile</a><a href="members.html" id="join-link">Join free</a></nav>
+ </div>
+ <header class="community-hero">
+  <p class="role">THE PEOPLE BEHIND THE CONVERSATION</p>
+  <h1>Meet the IronTeal community.</h1>
+  <p>Discover fellow readers, writers and contributors. Visit a member’s profile to learn more about their interests and work.</p>
+ </header>
+</div>
+<main><section><div class="wrap">
+ <div class="community-toolbar">
+  <input id="member-search" type="search" autocomplete="off" placeholder="Search names, usernames or locations…" aria-label="Search members">
+  <button class="btn alt" id="clear-search" type="button" hidden>Clear</button>
+ </div>
+ <p class="community-count" id="community-count" role="status">Loading members…</p>
+ <div class="member-grid" id="member-grid"></div>
+ <div class="community-empty" id="community-empty" hidden>No members match that search. Try another name or location.</div>
+ <p class="status" id="community-error" role="status"></p>
+</div></section></main>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="index.html">Home</a> · <a href="policies.html">Policies</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="community.js"></script>
+</body></html>
