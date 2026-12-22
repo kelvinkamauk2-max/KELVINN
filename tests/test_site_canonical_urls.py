@@ -18,6 +18,8 @@ PUBLIC_URL_FILES = (
     "sitemap.xml",
     "scripts/export-stories.js",
     "scripts/build-newsletter.py",
+    "newsletter/index.html",
+    *(f"newsletter/2026-12-{day:02d}.html" for day in range(10, 23)),
 )
 
 
