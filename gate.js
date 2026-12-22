@@ -141,7 +141,50 @@
     for (var x = auth.length - 1; x >= 0; x--) removeLink(auth[x]);
   }
 
+  // Keep the unread notification badge live across signed-in member pages.
+  function decorateNotificationBadge(sb, userId) {
+    if (!sb || !userId) return;
+    var links = document.querySelectorAll('a[href$="notifications.html"]');
+    if (!links.length) return;
+    var badges = [];
+    links.forEach(function (link) {
+      var badge = link.querySelector(".it-notification-badge");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "it-notification-badge";
+        badge.setAttribute("aria-label", "Unread notifications");
+        link.appendChild(badge);
+      }
+      badges.push(badge);
+    });
+    function paint(value) {
+      var n = Number(value) || 0;
+      badges.forEach(function (badge) {
+        badge.textContent = n > 99 ? "99+" : String(n);
+        badge.hidden = n < 1;
+      });
+    }
+    async function refresh() {
+      var result = await sb.from("member_notifications").select("id", { count: "exact", head: true })
+        .eq("recipient_id", userId).is("read_at", null);
+      if (!result.error) paint(result.count || 0);
+    }
+    refresh();
+    if (!window.__itNotificationChannels) window.__itNotificationChannels = {};
+    if (window.__itNotificationChannels[userId]) return;
+    window.__itNotificationChannels[userId] = sb.channel("it-notification-badge-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "member_notifications", filter: "recipient_id=eq." + userId }, refresh)
+      .subscribe();
+    if (!document.getElementById("it-notification-badge-style")) {
+      var style = document.createElement("style");
+      style.id = "it-notification-badge-style";
+      style.textContent = '.it-notification-badge{display:inline-grid;place-items:center;min-width:1.2rem;height:1.2rem;padding:0 .25rem;margin-left:.35rem;border-radius:99px;background:#0f766e;color:#fff;font-size:.68rem;font-weight:800;line-height:1}.it-notification-badge[hidden]{display:none}';
+      document.head.appendChild(style);
+    }
+  }
+
   function addAccountLink(role, sb, userId) {
+    decorateNotificationBadge(sb, userId);
     var navs = navRoots();
     for (var i = 0; i < navs.length; i++) {
       addNavLink(navs[i], "profile.html", "My profile");

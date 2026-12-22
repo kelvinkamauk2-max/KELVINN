@@ -2,8 +2,23 @@
 // newsletter_subscribers, with a status line right after the form.
 (function () {
   var forms = document.querySelectorAll("form[data-subscribe]");
-  if (!forms.length) return;
   var client = null;
+  // Public social-proof number: expose only the aggregate, never subscriber emails.
+  var countTargets = document.querySelectorAll("[data-subscriber-count]");
+  if (countTargets.length && window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+    var countClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    countClient.rpc("newsletter_subscriber_count").then(function (result) {
+      if (result.error) return;
+      var total = Number(result.data);
+      if (!Number.isFinite(total) || total < 1) return;
+      countTargets.forEach(function (node) {
+        node.textContent = "Join " + total.toLocaleString() + " newsletter " + (total === 1 ? "subscriber" : "subscribers") + " receiving The IronTeal Daily.";
+        node.hidden = false;
+      });
+    });
+  }
+  if (!forms.length) return;
+
 
   function sb() {
     if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return null;
