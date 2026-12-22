@@ -61,6 +61,18 @@ def main():
             try:
                 with urllib.request.urlopen(req, timeout=90) as r:
                     return json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                # Retry temporary provider overloads before trying the Lite fallback.
+                if e.code not in (429, 500, 502, 503, 504, 529) or attempt == 2:
+                    raise
+                detail = e.read().decode("utf-8", "replace")[:300]
+                if e.code == 429 and ("insufficient_quota" in detail.lower()
+                                      or "exceeded your current quota" in detail.lower()):
+                    raise
+                wait = (8, 20)[attempt]
+                print("Provider returned HTTP %s; retrying in %d seconds (attempt %d of 3)." %
+                      (e.code, wait, attempt + 2), flush=True)
+                time.sleep(wait)
             except (TimeoutError, socket.timeout, urllib.error.URLError) as e:
                 reason = getattr(e, "reason", e)
                 if not isinstance(reason, (TimeoutError, socket.timeout, OSError)):
@@ -83,16 +95,18 @@ def main():
             and any(word in detail.lower() for word in
                     ("no longer available", "not found", "not supported", "does not exist"))
         )
-        if model_unavailable and fallback:
-            print("Configured model is unavailable; checking the same fallback used by the daily desk: %s" % fallback)
+        transient_provider_error = e.code in (429, 500, 502, 503, 504, 529)
+        if (model_unavailable or transient_provider_error) and fallback:
+            reason = "temporarily overloaded" if transient_provider_error else "unavailable"
+            print("Configured model is %s; checking the same fallback used by the daily desk: %s" %
+                  (reason, fallback))
             try:
                 body = ask(fallback)
                 used_model = fallback
-            except urllib.error.HTTPError as fallback_error:
-                detail = fallback_error.read().decode("utf-8", "replace")[:300]
+            except Exception as fallback_error:
                 ks, kerr = key_state()
                 print("Key check: /models answered %s%s" % (ks, (" — " + kerr) if kerr else ""))
-                print("::error title=Gemini fallback unavailable::The configured model and daily-desk fallback both failed. HTTP %s: %s" % (fallback_error.code, detail))
+                print("::error title=Gemini fallback unavailable::The configured model and daily-desk fallback both failed: %s" % fallback_error)
                 return 1
         else:
             ks, kerr = key_state()
