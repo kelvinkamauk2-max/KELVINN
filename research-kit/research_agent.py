@@ -469,8 +469,12 @@ def _retry_delay(err, attempt):
 
 
 def _fallback_worthy(err):
-    """Quota exhaustion or a retired/missing model: another model can take over."""
+    """Quota exhaustion, provider overload, or a retired model: another model can take over."""
     detail = (err.detail or "").lower()
+    # A provider may remain overloaded after all retry attempts. Switch models
+    # rather than letting an otherwise publishable story fall back to extractive.
+    if err.status in (500, 502, 503, 504, 529):
+        return True
     if err.status == 429:
         return ("quota" in detail or "insufficient_quota" in detail
                 or "resource_exhausted" in detail or "rate limit" in detail)
