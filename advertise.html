@@ -52,28 +52,27 @@
     <h2>Placements and rates</h2>
     <p class="sub">Introductory rates in USD. Every paid placement is labelled and kept
       separate from editorial decisions.</p>
-    <div class="grid3">
+    <div class="grid3" id="ad-packages">
       <div class="storycard">
         <p class="kicker">Sponsored story</p>
-        <h3>USD 150 per story</h3>
+        <h3 id="ad-story-price">USD 150 per story</h3>
         <p class="muted">A clearly labelled partner story written to your brief, edited by
           our board, published on the site and listed in the feed. One round of revisions
           included.</p>
       </div>
       <div class="storycard">
         <p class="kicker">Newsletter</p>
-        <h3>USD 60 per edition</h3>
+        <h3 id="ad-newsletter-price">USD 60 per edition</h3>
         <p class="muted">A short sponsor block in the IronTeal Daily email: one headline,
           two lines of copy and a link. Booked per edition, weekday runs.</p>
       </div>
       <div class="storycard">
         <p class="kicker">Display</p>
-        <h3>USD 40 per week</h3>
+        <h3 id="ad-display-price">USD 40 per week</h3>
         <p class="muted">A banner placement in the newsroom and published pages for seven
           days. You supply the creative (max 1200×300, under 150 KB); we check it fits.</p>
       </div>
-    </div>
-  </div>
+    </div>  </div>
 </section>
 
 <section>
@@ -111,9 +110,9 @@
       </label>
       <label class="auth-field">Placement
         <select name="package">
-          <option value="15000">Sponsored story — USD 150</option>
-          <option value="6000">Newsletter sponsor block — USD 60 per edition</option>
-          <option value="4000">Display, one week — USD 40</option>
+          <option value="15000" data-package="story">Sponsored story — USD 150</option>
+          <option value="6000" data-package="newsletter">Newsletter sponsor block — USD 60 per edition</option>
+          <option value="4000" data-package="display">Display, one week — USD 40</option>
         </select>
       </label>
       <label class="auth-field">Preferred start date (optional)
@@ -160,6 +159,41 @@
   var statusEl = document.getElementById("ad-status");
   var done = document.getElementById("ad-done");
   if (!sb) { form.hidden = true; statusEl.textContent = "Online ordering is not switched on yet. Email kelvinkamauk2@gmail.com with the placement you want and we will reply with payment details."; return; }
+
+
+  var packageDefaults = { story: 15000, newsletter: 6000, display: 4000 };
+  var packageSelect = form.querySelector('select[name="package"]');
+  function paintPrices(row) {
+    var values = {
+      story: Number(row && row.ad_story_cents != null ? row.ad_story_cents : packageDefaults.story),
+      newsletter: Number(row && row.ad_newsletter_cents != null ? row.ad_newsletter_cents : packageDefaults.newsletter),
+      display: Number(row && row.ad_display_cents != null ? row.ad_display_cents : packageDefaults.display)
+    };
+    var labels = {
+      story: "Sponsored story — USD " + (values.story / 100).toLocaleString("en-US") + " per story",
+      newsletter: "Newsletter sponsor block — USD " + (values.newsletter / 100).toLocaleString("en-US") + " per edition",
+      display: "Display, one week — USD " + (values.display / 100).toLocaleString("en-US")
+    };
+    var headings = {
+      story: "USD " + (values.story / 100).toLocaleString("en-US") + " per story",
+      newsletter: "USD " + (values.newsletter / 100).toLocaleString("en-US") + " per edition",
+      display: "USD " + (values.display / 100).toLocaleString("en-US") + " per week"
+    };
+    ["story", "newsletter", "display"].forEach(function (key) {
+      var option = packageSelect.querySelector('option[data-package="' + key + '"]');
+      var heading = document.getElementById("ad-" + key + "-price");
+      if (option) { option.value = String(values[key]); option.textContent = labels[key]; }
+      if (heading) heading.textContent = headings[key];
+    });
+  }
+  async function loadAdPrices() {
+    var r = await sb.from("site_settings")
+      .select("ad_story_cents,ad_newsletter_cents,ad_display_cents")
+      .eq("id", 1).maybeSingle();
+    if (!r.error && r.data) paintPrices(r.data);
+    else paintPrices(null);
+  }
+  loadAdPrices();
 
   function payUrl(amountCents, label) {
     var base = (window.DONATE && DONATE.paypal) || "";
