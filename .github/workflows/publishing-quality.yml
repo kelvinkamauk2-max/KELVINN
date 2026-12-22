@@ -24,7 +24,12 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
         run: node --check mind-games.js
-      - uses: denoland/setup-deno@v2\n        with:\n          deno-version: v2.x\n      - name: Type-check server-side news automation worker\n        run: deno check supabase/functions/news-automation/index.ts\n      - name: Check news automation JavaScript syntax\n        run: node --check news-bots.js\n      - name: Test news automation safety gates\n        run: node tests/news-automation-guardrails.cjs\n      - name: Check messaging JavaScript syntax
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check server-side news automation worker
+        run: deno check supabase/functions/news-automation/index.ts
+      - name: Check news automation JavaScript syntax\n        run: node --check news-bots.js\n      - name: Test news automation safety gates\n        run: node tests/news-automation-guardrails.cjs\n      - name: Check messaging JavaScript syntax
         run: node --check messages.js && node --check gate.js && node --check notifications.js
       - name: Test messaging enhancement safeguards
         run: node tests/messaging-enhancements.cjs
