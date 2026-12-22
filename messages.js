@@ -226,6 +226,7 @@ async function init(){
  await loadConversations();
  var requested=new URLSearchParams(location.search).get("conversation_id");
  if(requested&&conversations.some(function(c){return c.id===requested;}))await openConversation(requested);
+ if(requested)await db.from("member_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",user.id).eq("kind","new_message").eq("conversation_id",requested).is("read_at",null);
  status("Private messaging is ready. Messages are visible only to conversation participants.");
  document.getElementById("logout").addEventListener("click",function(e){e.preventDefault();RMS.logout();});
 }
