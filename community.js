@@ -9,7 +9,7 @@
  var error=document.getElementById("community-error");
  var clear=document.getElementById("clear-search");
  var rows=[];
- function initials(name){return String(name||"IT").trim().split(/\\s+/).slice(0,2).map(function(x){return x.charAt(0).toUpperCase();}).join("")||"IT";}
+ function initials(name){return String(name||"IT").trim().split(" ").filter(Boolean).slice(0,2).map(function(x){return x.charAt(0).toUpperCase();}).join("")||"IT";}
  function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
  function render(){
   var q=search.value.trim().toLowerCase();
@@ -21,7 +21,7 @@
   filtered.forEach(function(p){
    var card=el("article","member-card");
    var name=p.full_name||p.username||"IronTeal member";
-   if(p.avatar_url&&/^https?:\\/\\//i.test(p.avatar_url)){
+   if(p.avatar_url&&(p.avatar_url.indexOf("https://")===0||p.avatar_url.indexOf("http://")===0)){
     var img=el("img","member-avatar");img.src=p.avatar_url;img.alt="";img.loading="lazy";img.onerror=function(){var f=el("span","member-avatar-fallback",initials(name));img.replaceWith(f);};card.appendChild(img);
    }else card.appendChild(el("span","member-avatar-fallback",initials(name)));
    var info=el("div","member-info");
