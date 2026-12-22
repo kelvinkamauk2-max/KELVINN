@@ -71,15 +71,18 @@ def md_to_plain(md):
 
 
 def newsroom_body(md):
-    """Draft markdown -> readable article body.
-
-    The research Sources block and the inline [n] citation markers stay in the
-    audit copy in articles/; readers get clean prose.
-    """
-    text = re.split(r"\n\s*---\s*\n\s*###\s+Sources\s*\n", md, maxsplit=1)[0]
-    text = re.split(r"\n\s*###\s+Sources\s*\n", text, maxsplit=1)[0]
-    text = re.sub(r"[ \t]*\[\d+(?:\s*[,–—-]\s*\d+)*\]", "", text)
-    return md_to_plain(text)
+    """Render clean prose and retain source links for readers."""
+    parts = re.split(
+        r"\n\s*---\s*\n\s*###\s+Sources\s*\n|\n\s*###\s+Sources\s*\n",
+        md, maxsplit=1)
+    article = parts[0]
+    sources = parts[1] if len(parts) > 1 else ""
+    sources = re.split(r"\n\s*---\s*\n\s*\*Drafting notes", sources, maxsplit=1)[0]
+    article = re.sub(r"[ \t]*\[\d+(?:\s*[,–—-]\s*\d+)*\]", "", article)
+    rendered = md_to_plain(article)
+    if sources.strip():
+        rendered += "\n\n## Sources\n\n" + md_to_plain(sources)
+    return rendered
 
 
 def read_setting(site_dir, name):
@@ -170,7 +173,7 @@ def submit_file(url, key, author_id, src, category, publish=False):
         "author_id": author_id,
         "author_name": read_author(),
         "status": "published" if publish else "submitted",
-        "editor_note": NOTE,
+        "editor_note": ("Automatically published after passing the newsroom source, length, citation and claim-verification gate." if publish else NOTE),
         "fee_cents": 0,
         "fee_paid": True,
     }

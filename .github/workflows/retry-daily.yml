@@ -22,20 +22,46 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check today's digest and headline feed, retry the daily update if either is missing
+      - name: Check today's digest, headline feed and published stories; retry if needed
         env:
           GH_TOKEN: ${{ github.token }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -euo pipefail
-          today=$(date -u +%F)
+          read today tomorrow <<< "$(python3 - <<'PY'
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          now = datetime.now(ZoneInfo("Africa/Nairobi"))
+          print(now.strftime("%Y-%m-%d"), (now.date() + timedelta(days=1)).isoformat())
+          PY
+          )"
           site="https://ironteal.pages.dev"
           digest_ok=0
           if curl -sf -o /dev/null --max-time 25 "$site/newsletter/$today.html"; then digest_ok=1; fi
           updated=$(curl -s --max-time 25 "$site/news.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated','')[:10])" 2>/dev/null || true)
           feed_ok=0
           if [ "$updated" = "$today" ]; then feed_ok=1; fi
-          if [ "$digest_ok" = "1" ] && [ "$feed_ok" = "1" ]; then
-            echo "Today's digest and headline feed ($updated) are both live; nothing to retry."
+          if [ -z "$SUPABASE_SERVICE_KEY" ]; then
+            echo "::error title=Missing publication verification key::SUPABASE_SERVICE_KEY is required."
+            exit 1
+          fi
+          URL=$(grep -o 'SUPABASE_URL *= *"[^"]*"' supabase-config.js | head -1 | sed 's/.*"\(.*\)"/\1/')
+          if [ -z "$URL" ]; then
+            echo "::error title=Missing Supabase URL::Could not read SUPABASE_URL."
+            exit 1
+          fi
+          headers=(-H "apikey: $SUPABASE_SERVICE_KEY")
+          if [[ "$SUPABASE_SERVICE_KEY" != sb_secret_* ]]; then
+            headers+=(-H "Authorization: Bearer $SUPABASE_SERVICE_KEY")
+          fi
+          published_json=$(curl -fsS --max-time 30 -G "$URL/rest/v1/stories" "${headers[@]}" \
+            --data-urlencode "select=id" \
+            --data-urlencode "status=eq.published" \
+            --data-urlencode "published_at=gte.${today}T00:00:00+03:00" \
+            --data-urlencode "published_at=lt.${tomorrow}T00:00:00+03:00")
+          published_count=$(printf '%s' "$published_json" | jq 'length')
+          if [ "$digest_ok" = "1" ] && [ "$feed_ok" = "1" ] && [ "$published_count" -gt 0 ]; then
+            echo "Today's digest, headline feed and $published_count published article(s) are live; nothing to retry."
             exit 0
           fi
           running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Update news daily" \
@@ -44,5 +70,5 @@ jobs:
             echo "A daily update run is still active; leaving it to finish."
             exit 0
           fi
-          echo "Missing today: digest=$([ "$digest_ok" = "1" ] && echo ok || echo missing), headline feed=$([ "$feed_ok" = "1" ] && echo ok || echo stale). Dispatching the daily update."
+          echo "Publishing bundle incomplete: digest=$digest_ok, headline feed=$feed_ok, published articles=$published_count. Dispatching recovery."
           gh workflow run "Update news daily" --repo "$GITHUB_REPOSITORY" --ref main
