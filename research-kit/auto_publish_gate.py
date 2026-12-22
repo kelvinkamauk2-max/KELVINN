@@ -22,13 +22,13 @@ def evaluate(article_path):
         reasons.append("article exceeds the 1,300-word maximum (%d words)" % words)
     if not re.search(r"^\*By .+\*$", article, re.M):
         reasons.append("missing byline")
-    inline_citations = [int(n) for n in re.findall(r"\\[(\\d+)\\]", article)]
+    inline_citations = [int(n) for n in re.findall(r"\[(\d+)\]", article)]
     if len(inline_citations) < 5:
         reasons.append("insufficient inline source citations")
-    source_section = re.split(r"^###\\s+Sources\\s*$", raw, maxsplit=1, flags=re.M)
+    source_section = re.split(r"^###\s+Sources\s*$", raw, maxsplit=1, flags=re.M)
     source_text = source_section[1] if len(source_section) == 2 else ""
     source_rows = re.findall(
-        r"^\\s*(\\d+)\\.\\s+\\[[^\\]]+\\]\\((https://[^)\\s]+)\\)",
+        r"^\s*(\d+)\.\s+\[[^\]]+\]\((https://[^)\s]+)\)",
         source_text, re.M)
     source_ids = {int(number) for number, _ in source_rows}
     urls = [url for _, url in source_rows]
