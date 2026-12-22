@@ -8,11 +8,24 @@
   if (countTargets.length && window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
     var countClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
     countClient.rpc("newsletter_subscriber_count").then(function (result) {
-      if (result.error) return;
-      var total = Number(result.data);
-      if (!Number.isFinite(total) || total < 1) return;
       countTargets.forEach(function (node) {
-        node.textContent = "Join " + total.toLocaleString() + " newsletter " + (total === 1 ? "subscriber" : "subscribers") + " receiving The IronTeal Daily.";
+        if (result.error) {
+          node.textContent = "Subscriber count is temporarily unavailable.";
+        } else {
+          var total = Number(result.data);
+          if (!Number.isFinite(total) || total < 0) {
+            node.textContent = "Subscriber count is temporarily unavailable.";
+          } else if (total === 0) {
+            node.textContent = "Be the first to subscribe to The IronTeal Daily.";
+          } else {
+            node.textContent = "Join " + total.toLocaleString() + " newsletter " + (total === 1 ? "subscriber" : "subscribers") + " receiving The IronTeal Daily.";
+          }
+        }
+        node.hidden = false;
+      });
+    }).catch(function () {
+      countTargets.forEach(function (node) {
+        node.textContent = "Subscriber count is temporarily unavailable.";
         node.hidden = false;
       });
     });
