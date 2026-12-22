@@ -1,12 +1,21 @@
 (function(){
 "use strict";
 var db=window.RMS&&RMS.init(),user=null,activeConversation=null,activeMember=null,channel=null,profiles={},conversations=[];
-var emojiEl=document.getElementById("emoji-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
+var emojiEl=document.getElementById("emoji-tools"),gifEl=document.getElementById("gif-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
 function status(s){statusEl.textContent=s||"";}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
 function name(p){return p&&(p.full_name||p.username)||"IronTeal member";}
 function counterpart(c){return c.member_one_id===user.id?c.member_two_id:c.member_one_id;}
 function time(s){return s?new Date(s).toLocaleString(undefined,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";}
+function safeGifUrl(value){
+ try{
+  var u=new URL(value.trim());
+  var host=u.hostname.toLowerCase();
+  var allowed=["media.giphy.com","i.giphy.com","media.tenor.com","c.tenor.com"];
+  if(u.protocol!=="https:"||u.username||u.password||allowed.indexOf(host)<0||!/\\.gif$/i.test(u.pathname))return null;
+  return u.href;
+ }catch(_){return null;}
+}
 async function loadProfiles(ids){var missing=ids.filter(function(id){return id&&!profiles[id];});if(!missing.length)return;var r=await db.from("profiles").select("id,full_name,username,avatar_url,role").in("id",missing);if(!r.error)(r.data||[]).forEach(function(p){profiles[p.id]=p;});}
 async function loadConversations(){
  var r=await db.from("member_conversations").select("id,member_one_id,member_two_id,last_message_at,updated_at").order("last_message_at",{ascending:false,nullsFirst:false}).limit(100);
@@ -23,7 +32,7 @@ async function loadConversations(){
 async function openConversation(id){
  var c=conversations.find(function(x){return x.id===id;});if(!c)return;
  activeConversation=id;activeMember=counterpart(c);await loadProfiles([activeMember]);var p=profiles[activeMember]||{};
- titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;emojiEl.hidden=false;
+ titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;emojiEl.hidden=false;gifEl.hidden=false;
  if(channel){db.removeChannel(channel);channel=null;}
  await renderMessages();
  channel=db.channel("it-private-chat-"+id)
@@ -48,7 +57,13 @@ async function renderMessages(){
  if(!(r.data||[]).length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
  (r.data||[]).forEach(function(m){
   var bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
-  bubble.appendChild(el("div","",m.body));
+  var gif=safeGifUrl(m.body);
+  if(gif){
+   var image=document.createElement("img");image.className="message-gif";image.src=gif;image.alt="Shared GIF";image.loading="lazy";image.referrerPolicy="no-referrer";
+   image.addEventListener("error",function(){image.replaceWith(el("p","gif-note","This GIF could not be loaded. Open the source link below."));});
+   bubble.appendChild(image);
+   var source=document.createElement("a");source.href=gif;source.target="_blank";source.rel="noopener noreferrer nofollow";source.textContent="Open GIF";source.className="gif-note";bubble.appendChild(source);
+  }else{bubble.appendChild(el("div","",m.body));}
   bubble.appendChild(el("time","message-meta",time(m.created_at)+(m.sender_id===user.id?(m.read_at?" · Read":" · Sent"):"")));
   var reactions=reactionMap[m.id]||[];
   if(reactions.length){var group=el("div","reaction-list");var counts={};reactions.forEach(function(x){counts[x.emoji]=(counts[x.emoji]||0)+1;});
