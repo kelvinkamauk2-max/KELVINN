@@ -3,6 +3,7 @@ name: Automatic publication gate tests
 on:
   push:
     branches:
+      - main
       - feature/guarded-auto-publication
     paths:
       - "research-kit/auto_publish_gate.py"
