@@ -2,8 +2,8 @@
 // newsletter_subscribers, with a status line right after the form.
 (function () {
   var forms = document.querySelectorAll("form[data-subscribe]");
-  if (!forms.length) return;
-  var client = null;\n  // Public social-proof number: expose only the aggregate, never subscriber emails.
+  var client = null;
+  // Public social-proof number: expose only the aggregate, never subscriber emails.
   var countTargets = document.querySelectorAll("[data-subscriber-count]");
   if (countTargets.length && window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
     var countClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
