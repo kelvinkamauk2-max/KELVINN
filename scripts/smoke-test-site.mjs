@@ -52,6 +52,24 @@ async function main() {
     const homeLinks = await page.locator("#lead-story h3 a, #top-side h3 a, #latest-list h3 a").count();
     if (homeLinks < 1) throw new Error("Homepage story cards did not render.");
 
+    const reportingLinks = page.locator("#my-reporting .reporting-list a");
+    const reportingCount = await reportingLinks.count();
+    if (reportingCount < 4) throw new Error("Homepage My Reporting section did not render its KNA articles.");
+    const reportingLinksValid = await reportingLinks.evaluateAll((links) => links.every((a) =>
+      a.href.startsWith("https://www.kenyanews.go.ke/") && a.target === "_blank"
+    ));
+    if (!reportingLinksValid) throw new Error("A My Reporting link is missing its verified KNA destination.");
+
+    const globalHeadlines = page.locator("#headlines-list a");
+    await page.waitForFunction(() => document.querySelectorAll("#headlines-list a[href^='http']").length > 0, null, { timeout: 30000 });
+    const globalHeadlineCount = await globalHeadlines.count();
+    if (globalHeadlineCount < 1) throw new Error("Global headlines did not load from news.json.");
+    const globalOutletCount = await globalHeadlines.evaluateAll((links) => new Set(links.map((a) => {
+      const meta = a.parentElement?.querySelector(".muted");
+      return meta?.textContent?.trim() || "";
+    })).size);
+    if (globalOutletCount < 1) throw new Error("Global headlines have no source attribution.");
+
     const archive = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await archive.goto(base + "/published.html?smoke=" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
     await archive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='stories/']").length > 0, null, { timeout: 45000 });
@@ -123,7 +141,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length }, null, 2));
   } finally {
     await browser.close();
   }
