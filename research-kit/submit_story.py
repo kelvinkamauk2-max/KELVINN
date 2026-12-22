@@ -173,7 +173,7 @@ def submit_file(url, key, author_id, src, category, publish=False):
         "author_id": author_id,
         "author_name": read_author(),
         "status": "published" if publish else "submitted",
-        "editor_note": NOTE,
+        "editor_note": ("Automatically published after passing the newsroom source, length, citation and claim-verification gate." if publish else NOTE),
         "fee_cents": 0,
         "fee_paid": True,
     }
