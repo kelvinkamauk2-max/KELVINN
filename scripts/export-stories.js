@@ -114,7 +114,7 @@ const BAR =
   '<header><div class="wrap"><div class="bar">' +
   '<span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal</span>' +
   '<nav aria-label="Site"><a href="../index.html">Home</a><a href="../newsroom.html">Newsroom</a>' +
-  '<a href="../published.html">Published</a><a href="../write.html">Write for us</a>' +
+  '<a href="../published.html">Published</a><a href="../community.html">Community</a><a href="../write.html">Write for us</a>' +
   '<a href="../advertise.html">Advertise</a></nav>' +
   "</div></div></header>\n";
 
