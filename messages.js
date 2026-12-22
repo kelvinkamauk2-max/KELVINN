@@ -135,6 +135,7 @@ async function renderMessages(){
  chatEl.scrollTop=chatEl.scrollHeight;
  var read=await db.from("member_messages").update({read_at:new Date().toISOString()}).eq("conversation_id",activeConversation).neq("sender_id",user.id).is("read_at",null);
  if(read.error)console.warn("Could not mark messages read",read.error.message);
+ await db.from("member_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",user.id).eq("kind","new_message").eq("conversation_id",activeConversation).is("read_at",null);
  await loadConversations();
 }
 
