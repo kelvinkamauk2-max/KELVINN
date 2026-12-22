@@ -79,6 +79,30 @@ create policy "member messages: read own conversations"
     )
   );
 
+-- SECURITY DEFINER is used so the block check can see blocks created by
+-- either participant, without exposing another member's block list.
+create or replace function public.can_message_conversation(target_conversation uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select public.has_reading_access()
+    and exists (
+      select 1 from public.member_conversations c
+      where c.id = target_conversation
+        and auth.uid() in (c.member_one_id, c.member_two_id)
+        and not exists (
+          select 1 from public.member_blocks b
+          where (b.blocker_id = c.member_one_id and b.blocked_id = c.member_two_id)
+             or (b.blocker_id = c.member_two_id and b.blocked_id = c.member_one_id)
+        )
+    );
+$;
+revoke all on function public.can_message_conversation(uuid) from public, anon;
+grant execute on function public.can_message_conversation(uuid) to authenticated;
+
 -- A member may send only as themselves, to a conversation they belong to,
 -- while both members remain eligible and neither has blocked the other.
 drop policy if exists "member messages: send to own conversations" on public.member_messages;
@@ -92,11 +116,7 @@ create policy "member messages: send to own conversations"
       from public.member_conversations c
       where c.id = conversation_id
         and auth.uid() in (c.member_one_id, c.member_two_id)
-        and not exists (
-          select 1 from public.member_blocks b
-          where (b.blocker_id = c.member_one_id and b.blocked_id = c.member_two_id)
-             or (b.blocker_id = c.member_two_id and b.blocked_id = c.member_one_id)
-        )
+        and public.can_message_conversation(c.id)
     )
   );
 
@@ -174,10 +194,13 @@ revoke all on public.member_blocks from anon, authenticated;
 revoke all on public.member_message_reports from anon, authenticated;
 
 grant select on public.member_conversations to authenticated;
-grant select, insert on public.member_messages to authenticated;
+grant select on public.member_messages to authenticated;
+grant insert (conversation_id, sender_id, body) on public.member_messages to authenticated;
 grant update (read_at) on public.member_messages to authenticated;
-grant select, insert, delete on public.member_blocks to authenticated;
-grant select, insert on public.member_message_reports to authenticated;
+grant select, delete on public.member_blocks to authenticated;
+grant insert (blocker_id, blocked_id) on public.member_blocks to authenticated;
+grant select on public.member_message_reports to authenticated;
+grant insert (reporter_id, message_id, reason, details) on public.member_message_reports to authenticated;
 grant update (status) on public.member_message_reports to authenticated;
 
 -- No direct conversation inserts are granted. The RPC validates the target,
