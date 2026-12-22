@@ -5,7 +5,8 @@ on:
     inputs:
       file:
         description: "Markdown draft path, e.g. research-kit/articles/2026-12-13-....md"
-        required: true
+        required: false
+        default: ""
       category:
         description: "Beat: World, Business, Technology, Football, Music, Arts, Health"
         required: true
