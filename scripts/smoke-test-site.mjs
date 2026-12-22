@@ -63,6 +63,23 @@ async function main() {
     const href = await firstLink.getAttribute("href");
     if (!href || !href.includes("stories/")) throw new Error("Published story card has no valid story destination.");
 
+    // A visible href is not enough: open the first published story and verify
+    // that the deployed static page contains the actual article body, not the
+    // temporary "full text will be archived" placeholder.
+    const storyPage = await browser.newPage();
+    const storyUrl = new URL(href, archive.url()).toString();
+    const storyResponse = await storyPage.goto(storyUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+    if (!storyResponse?.ok()) {
+      throw new Error("Published story link did not open (HTTP " + (storyResponse?.status() || "no response") + "): " + storyUrl);
+    }
+    const storyTitle = (await storyPage.locator("article h1").first().textContent() || "").trim();
+    const storyBody = (await storyPage.locator(".storybody").innerText().catch(() => "")).trim();
+    if (!storyTitle) throw new Error("Published story page has no article headline: " + storyUrl);
+    if (storyBody.length < 200 || /full text will be archived here shortly/i.test(storyBody)) {
+      throw new Error("Published story page is missing its full article text: " + storyUrl);
+    }
+    await storyPage.close();
+
     const images = archive.locator(".storycard img.thumb");
     const imageCount = await images.count();
     let loadedImages = 0;
@@ -106,7 +123,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, javascriptErrors: errors.length }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length }, null, 2));
   } finally {
     await browser.close();
   }
