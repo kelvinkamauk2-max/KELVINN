@@ -11,6 +11,7 @@ assert(ui.includes('review_news_automation_draft'), "Review actions must use pro
 assert(ui.includes('test_integration') && ui.includes("Test connection"), "Provider tests must run through the server-side function");
 assert(worker.includes("async function testIntegration"), "Worker must implement provider connection tests");
 assert(worker.includes('redirect: "manual"'), "RSS fetches must validate every redirect target");
+assert(worker.includes("new URL(link, url)"), "RSS relative links must resolve against the configured feed URL");
 assert(worker.includes("redirects <= 3"), "RSS fetches must enforce a bounded redirect count");
 assert(worker.includes("response exceeds the 1.5 MB size limit"), "RSS fetches must enforce a streamed response size limit");
 assert(worker.includes('raw.replaceAll(key, "[REDACTED]")'), "Provider API keys must be redacted from upstream error messages");
