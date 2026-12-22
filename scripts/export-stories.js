@@ -139,11 +139,11 @@ const SCRIPTS =
   '<script src="../analytics.js" defer></script>\n';
 
 function commentInitScript(storyId) {
-  return '<script>\\n(function(){' +
+  return '<script>\n(function(){' +
     'if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||!window.IronTealComments)return;' +
     'var sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);' +
     'window.IronTealComments.init(sb,' + JSON.stringify(storyId) + ');' +
-    '})();\\n</script>\\n';
+    '})();\n</script>\n';
 }
 
 const COPY_SCRIPT =
