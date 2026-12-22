@@ -24,6 +24,26 @@ async function main() {
     }
     if (!deployed) throw new Error("Cloudflare Pages did not serve the expected latest homepage code within the retry window.");
 
+    // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
+    // routes. Authentication remains enforced by each page's Supabase role gate.
+    const protectedRoutes = ["/login.html", "/admin.html", "/dashboard.html", "/board.html"];
+    const routeChecks = [];
+    for (const route of protectedRoutes) {
+      const check = await browser.newPage();
+      const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
+        waitUntil: "domcontentloaded", timeout: 45000
+      });
+      const routeTitle = await check.title();
+      if (!routeResponse?.ok()) {
+        throw new Error("Cloudflare Pages did not serve " + route + " (HTTP " + (routeResponse?.status() || "no response") + ").");
+      }
+      if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
+        throw new Error("Cloudflare challenge or error page intercepted " + route + " (title: " + routeTitle + ").");
+      }
+      routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
+      await check.close();
+    }
+
     await page.waitForFunction(() => {
       const links = document.querySelectorAll("#lead-story h3 a, #top-side h3 a, #latest-list h3 a");
       return links.length > 0;
@@ -86,7 +106,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), homepageStoryCards: homeLinks, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, javascriptErrors: errors.length }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, javascriptErrors: errors.length }, null, 2));
   } finally {
     await browser.close();
   }
