@@ -1,0 +1,44 @@
+name: IronTeal scheduled news bots
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  news-bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional NewsAPI client
+        run: python -m pip install --quiet newsapi-python
+      - name: Poll schedule and run eligible news bots
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: python scripts/news-bot-runner.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Save research drafts and deduplication state
+        if: always()
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add -A research-kit/articles research-kit/factcheck research-kit/desk_seen.json research-kit/article_log.csv 2>/dev/null || true
+          git diff --staged --quiet || (git commit -m "Save automated editorial drafts" && git push)
