@@ -75,7 +75,12 @@ let checked = 0;
 for (const sourceFile of htmlFiles) {
   const markup = fs.readFileSync(sourceFile, "utf8");
   const sourceName = path.relative(root, sourceFile).split(path.sep).join("/");
-  const refs = attributes(markup);
+  // Ignore JavaScript/template source: it may contain HTML strings with
+  // runtime-generated href/src values that cannot be resolved statically.
+  // Keep script opening tags so literal external/local script src attributes
+  // are still validated.
+  const staticMarkup = markup.replace(/<script\\b([^>]*)>[\\s\\S]*?<\\/script\\s*>/gi, "<script $1></script>");
+  const refs = attributes(staticMarkup);
   for (const ref of refs) {
     const result = resolveLocalReference(sourceFile, ref.value);
     if (!result) continue;
