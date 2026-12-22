@@ -141,7 +141,7 @@
     for (var x = auth.length - 1; x >= 0; x--) removeLink(auth[x]);
   }
 
-  // Keep the unread notification badge live across signed-in member pages.
+  // Keep unread notification and conversation badges live across member pages.
   function decorateNotificationBadge(sb, userId) {
     if (!sb || !userId) return;
     var links = document.querySelectorAll('a[href$="notifications.html"]');
@@ -183,8 +183,50 @@
     }
   }
 
+  // Count unread conversations separately from the general activity feed.
+  function decorateMessageBadge(sb, userId) {
+    if (!sb || !userId) return;
+    var links = document.querySelectorAll('a[href$="messages.html"]');
+    if (!links.length) return;
+    var badges = [];
+    links.forEach(function (link) {
+      var badge = link.querySelector(".it-message-badge");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "it-message-badge";
+        badge.setAttribute("aria-label", "Unread conversations");
+        link.appendChild(badge);
+      }
+      badges.push(badge);
+    });
+    function paint(value) {
+      var n = Number(value) || 0;
+      badges.forEach(function (badge) {
+        badge.textContent = n > 99 ? "99+" : String(n);
+        badge.hidden = n < 1;
+      });
+    }
+    async function refresh() {
+      var result = await sb.rpc("member_unread_conversation_count");
+      if (!result.error) paint(result.data || 0);
+    }
+    refresh();
+    if (!window.__itMessageBadgeChannels) window.__itMessageBadgeChannels = {};
+    if (window.__itMessageBadgeChannels[userId]) return;
+    window.__itMessageBadgeChannels[userId] = sb.channel("it-message-badge-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "member_messages" }, refresh)
+      .subscribe();
+    if (!document.getElementById("it-message-badge-style")) {
+      var style = document.createElement("style");
+      style.id = "it-message-badge-style";
+      style.textContent = '.it-message-badge{display:inline-grid;place-items:center;min-width:1.2rem;height:1.2rem;padding:0 .25rem;margin-left:.35rem;border-radius:99px;background:#b45309;color:#fff;font-size:.68rem;font-weight:800;line-height:1}.it-message-badge[hidden]{display:none}';
+      document.head.appendChild(style);
+    }
+  }
+
   function addAccountLink(role, sb, userId) {
     decorateNotificationBadge(sb, userId);
+    decorateMessageBadge(sb, userId);
     var navs = navRoots();
     for (var i = 0; i < navs.length; i++) {
       addNavLink(navs[i], "profile.html", "My profile");
@@ -197,6 +239,8 @@
         addNavLink(navs[i], "security.html", "Security");
       }
     }
+    // Links are injected above, so attach the badge after navigation is complete.
+    decorateMessageBadge(sb, userId);
 
     // Show the signed-in member's avatar in place of the "My profile" label
     // throughout the account navigation, not only on the public homepage.

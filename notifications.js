@@ -44,7 +44,7 @@
     }
     status("Loading your notifications…");
     var result = await db.from("member_notifications")
-      .select("id,actor_id,kind,story_id,comment_id,created_at,read_at")
+      .select("id,actor_id,kind,story_id,comment_id,conversation_id,created_at,read_at")
       .eq("recipient_id", user.id)
       .order("created_at", { ascending: false })
       .limit(100);
@@ -97,9 +97,12 @@
       var body = el("div", "notification-copy");
       var message = row.kind === "new_follower"
         ? actorName + " started following you."
-        : actorName + " commented on your story" + (stories[row.story_id] && stories[row.story_id].title ? ": " + stories[row.story_id].title : ".");
+        : row.kind === "new_message"
+          ? actorName + " sent you a private message."
+          : actorName + " commented on your story" + (stories[row.story_id] && stories[row.story_id].title ? ": " + stories[row.story_id].title : ".");
       var link = el("a", "notification-message", message);
       if (row.kind === "new_follower" && row.actor_id) link.href = "profile-view.html?id=" + encodeURIComponent(row.actor_id);
+      else if (row.kind === "new_message" && row.conversation_id) link.href = "messages.html?conversation_id=" + encodeURIComponent(row.conversation_id);
       else if (row.story_id) link.href = storyHref(row.story_id);
       else link.href = "published.html";
       body.appendChild(link);
