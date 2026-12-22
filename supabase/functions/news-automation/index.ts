@@ -41,6 +41,28 @@ async function parseFeed(url: string) {
     try { const parsed = new URL(link, u); if (parsed.protocol !== "https:") return null; return { title, link: parsed.href, description: description.slice(0, 2500), date }; } catch (_) { return null; }
   }).filter((x) => x && x.title && x.link);
 }
+async function providerArticles(source: any, integration: any) {
+  if (source.provider === "rss" || source.provider === "custom") return await parseFeed(source.feed_url);
+  if (!integration?.secret_name) throw new Error("Enable the " + source.provider + " integration and configure its Vault secret");
+  const key = await secret(integration.secret_name);
+  const query = (source.keywords || []).join(" ") || source.feed_url || source.name;
+  let endpoint: URL;
+  const headers: Record<string,string> = { "Accept": "application/json", "User-Agent": "IronTealNewsBot/1.0" };
+  if (source.provider === "newsapi") { endpoint = new URL("https://newsapi.org/v2/everything"); endpoint.searchParams.set("q", query); endpoint.searchParams.set("language", source.language_code || "en"); endpoint.searchParams.set("pageSize", "10"); headers["X-Api-Key"] = key; }
+  else if (source.provider === "gnews") { endpoint = new URL("https://gnews.io/api/v4/search"); endpoint.searchParams.set("q", query); endpoint.searchParams.set("lang", source.language_code || "en"); endpoint.searchParams.set("max", "10"); endpoint.searchParams.set("apikey", key); }
+  else if (source.provider === "guardian") { endpoint = new URL("https://content.guardianapis.com/search"); endpoint.searchParams.set("q", query); endpoint.searchParams.set("show-fields", "trailText"); endpoint.searchParams.set("page-size", "10"); endpoint.searchParams.set("api-key", key); }
+  else if (source.provider === "mediastack") { endpoint = new URL("https://api.mediastack.com/v1/news"); endpoint.searchParams.set("keywords", query); endpoint.searchParams.set("languages", source.language_code || "en"); endpoint.searchParams.set("limit", "10"); endpoint.searchParams.set("access_key", key); }
+  else throw new Error("Unsupported news provider: " + source.provider);
+  const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(15000) });
+  const raw = await response.text();
+  if (!response.ok) throw new Error(source.provider + " returned HTTP " + response.status + ": " + raw.slice(0, 180));
+  const data = JSON.parse(raw);
+  const rows = source.provider === "guardian" ? data.response?.results || [] : data.articles || data.data || [];
+  return rows.slice(0,10).map((a: any) => {
+    const link = a.url || a.webUrl;
+    try { const u = new URL(link); if (u.protocol !== "https:") return null; return { title: String(a.title || a.webTitle || ""), link: u.href, description: String(a.description || a.content || a.fields?.trailText || "").slice(0,2500), date: a.publishedAt || a.published_at || a.webPublicationDate || "" }; } catch (_) { return null; }
+  }).filter((a: any) => a && a.title && a.link);
+}
 async function createAiDraft(article: {title:string;link:string;description:string;date:string}, source: any, integration: any) {
   const key = await secret(integration.secret_name);
   const endpoint = integration.endpoint_url || "https://api.openai.com/v1/chat/completions";
@@ -73,14 +95,14 @@ async function runWorker() {
     try {
       const { data: sources, error: sourceError } = await admin.from("news_automation_sources").select("*").eq("is_enabled", true).order("last_checked_at", { ascending: true, nullsFirst: true }).limit(12);
       if (sourceError) throw sourceError;
-      const { data: ai, error: aiError } = await admin.from("news_automation_integrations").select("*").eq("provider_key", "openai").eq("is_enabled", true).maybeSingle();
+      const { data: integrations, error: integrationError } = await admin.from("news_automation_integrations").select("*").eq("is_enabled", true);\n      if (integrationError) throw integrationError;\n      const ai = (integrations || []).find((x: any) => x.provider_key === "openai");
       if (aiError) throw aiError;
       if (!ai?.secret_name) throw new Error("Enable an OpenAI integration with a valid Vault secret before running draft generation");
       let seen = 0, made = 0, failures: string[] = [];
       for (const source of sources || []) {
         if (seen >= 20) break;
         try {
-          const articles = await parseFeed(source.feed_url);
+          const provider = (integrations || []).find((x: any) => x.provider_key === source.provider);\n          const articles = await providerArticles(source, provider);
           await admin.from("news_automation_sources").update({ last_checked_at: new Date().toISOString(), last_success_at: new Date().toISOString(), last_error: null }).eq("id", source.id);
           for (const article of articles) {
             if (seen >= 20) break;
