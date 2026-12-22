@@ -38,10 +38,10 @@ def evaluate(article_path):
         if not isinstance(claims, list) or not claims:
             reasons.append("claim-level fact-check is missing")
         else:
-            unsupported = [c for c in claims if not isinstance(c, dict) or c.get("status") != "supported"]
+            unsupported = [c for c in claims if not isinstance(c, dict) or c.get("status") != "supported" or c.get("source") is None]
             supported = len(claims) - len(unsupported)
             if unsupported:
-                reasons.append("%d claim(s) are unsupported or unverified" % len(unsupported))
+                reasons.append("%d claim(s) are unsupported or lack a source-level verification" % len(unsupported))
         if not isinstance(check.get("raw_checker_output"), str) or not check["raw_checker_output"].strip():
             reasons.append("fact-checker did not return a verifiable report")
     except (OSError, ValueError, AttributeError):
