@@ -174,20 +174,18 @@ Deno.serve(async (req) => {
     const { data: role } = await userClient.rpc("current_role");
     if (!["editor", "admin"].includes(String(role))) return json({ error: "Only editors and admins may run automation" }, 403);
   }
+  let actionBody: any = {};
   try {
-    const body = await req.json().catch(() => ({}));
-    if (body.action === "test_integration") return json(await testIntegration(String(body.provider_key || "")));
-    if (body.action !== "run_due") return json({ error: "Unsupported action" }, 400);
+    actionBody = await req.json().catch(() => ({}));
+    if (actionBody.action === "test_integration") return json(await testIntegration(String(actionBody.provider_key || "")));
+    if (actionBody.action !== "run_due") return json({ error: "Unsupported action" }, 400);
     const result = await runWorker();
     return json(result);
   } catch (e) {
     const message = e instanceof Error ? e.message : "Automation worker failed";
-    try {
-      const body = await req.clone().json();
-      if (body.action === "test_integration" && body.provider_key) {
-        await admin.from("news_automation_integrations").update({ last_tested_at: new Date().toISOString(), last_test_status: "failed", last_error: message.slice(0, 500) }).eq("provider_key", body.provider_key);
-      }
-    } catch (_) {}
+    if (actionBody.action === "test_integration" && actionBody.provider_key) {
+      await admin.from("news_automation_integrations").update({ last_tested_at: new Date().toISOString(), last_test_status: "failed", last_error: message.slice(0, 500) }).eq("provider_key", actionBody.provider_key);
+    }
     return json({ error: message }, 500);
   }
 });
