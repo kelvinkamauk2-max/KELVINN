@@ -151,10 +151,9 @@
       }
     }
 
-    // On the public homepage, show the signed-in member's avatar instead
-    // of the "My profile" label. Other pages retain their descriptive link.
-    var isHome = location.pathname === "/" || /(?:^|\/)index\.html$/.test(location.pathname);
-    if (!isHome || !sb || !userId) return;
+    // Show the signed-in member's avatar in place of the "My profile" label
+    // throughout the account navigation, not only on the public homepage.
+    if (!sb || !userId) return;
 
     sb.from("profiles").select("avatar_url, full_name").eq("id", userId).maybeSingle()
       .then(function (result) {
@@ -192,7 +191,7 @@
           var style = document.createElement("style");
           style.id = "it-nav-avatar-style";
           style.textContent =
-            '.mainnav .it-profile-avatar-link{display:inline-flex;align-items:center;justify-content:center;padding:.25rem!important;min-width:2.5rem;min-height:2.5rem;vertical-align:middle}' +
+            '.it-profile-avatar-link{display:inline-flex;align-items:center;justify-content:center;padding:.25rem!important;min-width:2.5rem;min-height:2.5rem;vertical-align:middle}' +
             '.it-nav-avatar,.it-nav-avatar-fallback{width:2.15rem;height:2.15rem;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;border:2px solid #14B8A6;box-sizing:border-box}' +
             '.it-nav-avatar-fallback{background:#0b2926;color:#5eead4;font-weight:800;font-size:1rem}';
           document.head.appendChild(style);
