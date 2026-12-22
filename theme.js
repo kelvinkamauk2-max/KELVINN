@@ -36,6 +36,32 @@
     b.innerHTML = '<span class="ico-sun">' + sunSvg() + '</span><span class="ico-moon">' + moonSvg() + "</span>";
     return b;
   }
+  function brandHome() {
+    var script = document.querySelector('script[src$="theme.js"]');
+    var home = script ? new URL("index.html", script.src).href : new URL("index.html", location.href).href;
+    document.querySelectorAll(".barbrand").forEach(function (brand) {
+      if (brand.tagName === "A") { brand.href = home; return; }
+      var link = document.createElement("a");
+      link.className = brand.className;
+      link.href = home;
+      link.setAttribute("aria-label", "IronTeal home");
+      while (brand.firstChild) link.appendChild(brand.firstChild);
+      brand.parentNode.replaceChild(link, brand);
+    });
+    document.querySelectorAll(".auth-top > a").forEach(function (link) {
+      link.href = home;
+      link.setAttribute("aria-label", "IronTeal home");
+    });
+    var mark = document.querySelector(".mark-badge");
+    if (mark && mark.parentNode && mark.parentNode.tagName !== "A") {
+      var a = document.createElement("a");
+      a.href = home;
+      a.setAttribute("aria-label", "IronTeal home");
+      mark.parentNode.insertBefore(a, mark);
+      a.appendChild(mark);
+    }
+  }
+
   function start() {
     var btn = document.getElementById("theme-toggle");
     if (!btn) {

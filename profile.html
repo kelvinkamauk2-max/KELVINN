@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071A18">
+<title>My profile | IronTeal</title><link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.profile-wrap{max-width:58rem}.profile-hero{display:flex;gap:1.4rem;align-items:center;padding:1.5rem;background:var(--panel);border:1px solid var(--rule);margin-bottom:1.5rem}
+.profile-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;background:var(--rule);border:3px solid var(--mark)}
+.profile-placeholder{display:grid;place-items:center;font-size:2.3rem;font-weight:800;color:var(--accent-text)}
+.profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.profile-fields label{display:grid;gap:.35rem;font-weight:700;font-size:.9rem}
+.profile-fields input,.profile-fields textarea{width:100%;font:inherit;padding:.75rem;border:1px solid var(--rule);border-radius:.25rem;background:var(--bg);color:var(--ink)}
+.profile-fields .wide{grid-column:1/-1}.profile-fields textarea{min-height:110px;resize:vertical}
+.profile-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.2rem}
+.profile-handle{color:var(--muted);margin:.2rem 0}
+@media(max-width:600px){.profile-fields{grid-template-columns:1fr}.profile-fields .wide{grid-column:auto}.profile-hero{align-items:flex-start;flex-direction:column}}
+</style><script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap"><div class="bar"><span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> My profile</span><nav aria-label="Profile"><a href="index.html">Home</a><a href="account.html">Account</a><a href="#" id="logout">Log out</a></nav></div></div>
+<main><section><div class="wrap profile-wrap">
+<h1 class="page-title">Your IronTeal profile</h1>
+<p class="sub">Set up how you appear to other members and readers. Your email and account permissions remain private.</p>
+<div id="profile-status" class="status" role="status">Loading your profile…</div>
+<div id="profile-editor" hidden>
+<div class="profile-hero"><img id="avatar-preview" class="profile-avatar" alt="Profile picture" hidden><div id="avatar-placeholder" class="profile-avatar profile-placeholder" aria-hidden="true">IT</div><div><h2 id="preview-name">Your name</h2><p class="profile-handle" id="preview-handle">@username</p><label for="avatar-file" class="btn alt">Upload profile picture</label><input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><p class="muted">JPG, PNG or WebP · maximum 5 MB</p></div></div>
+<form id="profile-form">
+<div class="profile-fields">
+<label>Display name<input name="full_name" maxlength="80" required></label>
+<label>Username<input name="username" maxlength="30" pattern="[A-Za-z0-9_]+" required placeholder="yourname"></label>
+<label>Location<input name="location" maxlength="100" placeholder="City, Country"></label>
+<label>Website<input name="website" type="url" maxlength="250" placeholder="https://example.com"></label>
+<label class="wide">About you<textarea name="about" maxlength="500" placeholder="A short introduction…"></textarea></label>
+<label class="wide">Social links<textarea name="social_links" maxlength="500" placeholder="Add public social profile links, one per line"></textarea></label>
+</div>
+<div class="profile-actions"><button class="btn" type="submit">Save profile</button><a class="btn alt" id="public-profile" href="profile-view.html">View public profile</a></div>
+</form></div>
+</div></section></main>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="index.html">Home</a> · <a href="policies.html">Policies</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="rms.js"></script><script src="gate.js"></script>
+<script>
+(function(){
+var sb=RMS.init(),status=document.getElementById("profile-status"),form=document.getElementById("profile-form"),editor=document.getElementById("profile-editor"),user=null,profile={};
+function setStatus(t){status.textContent=t}
+function paint(){var name=profile.full_name||user.email.split("@")[0],handle=profile.username||"member";document.getElementById("preview-name").textContent=name;document.getElementById("preview-handle").textContent="@"+handle;document.getElementById("avatar-placeholder").textContent=(name.trim().charAt(0)||"I").toUpperCase();var img=document.getElementById("avatar-preview");if(profile.avatar_url){img.src=profile.avatar_url;img.hidden=false;document.getElementById("avatar-placeholder").hidden=true}else{img.hidden=true;document.getElementById("avatar-placeholder").hidden=false}document.getElementById("public-profile").href="profile-view.html?id="+encodeURIComponent(user.id)}
+async function load(){if(!sb){setStatus("Profile service is unavailable.");return}var s=await sb.auth.getSession(),session=s.data&&s.data.session;if(!session){location.replace("login.html?next=profile.html");return}user=session.user;var r=await sb.from("profiles").select("id,full_name,about,username,avatar_url,location,website,social_links,role").eq("id",user.id).maybeSingle();if(r.error){setStatus("Could not load profile: "+r.error.message);return}profile=r.data||{};form.elements.full_name.value=profile.full_name||user.user_metadata.full_name||"";form.elements.username.value=profile.username||user.email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,30);form.elements.location.value=profile.location||"";form.elements.website.value=profile.website||"";form.elements.about.value=profile.about||"";form.elements.social_links.value=profile.social_links||"";editor.hidden=false;setStatus("Your profile is ready.");paint()}
+document.getElementById("avatar-file").addEventListener("change",async function(){var f=this.files&&this.files[0];if(!f||!user)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>5242880){setStatus("Choose a JPG, PNG or WebP image under 5 MB.");this.value="";return}setStatus("Uploading picture…");var ext=f.type==="image/png"?"png":f.type==="image/webp"?"webp":"jpg",path=user.id+"/avatar."+ext;var up=await sb.storage.from("profile-avatars").upload(path,f,{upsert:true,cacheControl:"3600",contentType:f.type});if(up.error){setStatus("Upload failed: "+up.error.message+" — confirm migration 21 has been run.");return}var pub=sb.storage.from("profile-avatars").getPublicUrl(path);profile.avatar_url=pub.data.publicUrl;var saved=await sb.from("profiles").update({avatar_url:profile.avatar_url}).eq("id",user.id);if(saved.error){setStatus("Picture uploaded, but profile could not be updated: "+saved.error.message);return}paint();setStatus("Profile picture updated.")});
+form.addEventListener("submit",async function(e){e.preventDefault();var fd=new FormData(form),name=String(fd.get("full_name")||"").trim(),handle=String(fd.get("username")||"").trim().toLowerCase(),website=String(fd.get("website")||"").trim();if(!name||!/^[a-z0-9_]{3,30}$/.test(handle)){setStatus("Enter a name and a username of 3–30 letters, numbers or underscores.");return}if(website&&!/^https:\/\//i.test(website)){setStatus("Website must start with https://");return}setStatus("Saving profile…");var patch={full_name:name,username:handle,location:String(fd.get("location")||"").trim(),website:website,about:String(fd.get("about")||"").trim(),social_links:String(fd.get("social_links")||"").trim()};var r=await sb.from("profiles").update(patch).eq("id",user.id);if(r.error){setStatus(/unique|duplicate/i.test(r.error.message)?"That username is already taken. Choose another.":"Could not save profile: "+r.error.message);return}profile=Object.assign(profile,patch);paint();setStatus("Profile saved successfully.")});
+document.getElementById("logout").addEventListener("click",function(e){e.preventDefault();RMS.logout()});
+load();
+})();
+</script><script src="consent.js" defer></script>
+</body></html>
