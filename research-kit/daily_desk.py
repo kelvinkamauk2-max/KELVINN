@@ -241,17 +241,26 @@ def run(args):
                     else:
                         queued += 1
                 else:
-                    pending.append((path, beat))
+                    pending.append((path, beat, publish_now))
             break
         if not produced:
             print("%s: headlines had no readable sources today; skipping." % beat)
 
-    for path, beat in pending:
+    for path, beat, publish_now in pending:
         print("\nRetrying submission of %s ..." % os.path.basename(path))
-        ok, msg = submit(url, key, author_id, path, beat, args.auto_publish)
+        if args.auto_publish and publish_now:
+            retry_gate = gate.evaluate(path)
+            if not retry_gate["passed"]:
+                publish_now = False
+                held += 1
+                print("  QUALITY GATE: HOLD FOR EDITORIAL REVIEW — " + "; ".join(retry_gate["reasons"]))
+        ok, msg = submit(url, key, author_id, path, beat, publish_now)
         print("  " + msg)
         if ok:
-            queued += 1
+            if publish_now:
+                published += 1
+            else:
+                queued += 1
 
     if args.auto_publish:
         print("\nDaily desk: %d draft(s) written; %d published, %d sent to editorial review, %d held as extractive, %d failed submission(s)." % (
