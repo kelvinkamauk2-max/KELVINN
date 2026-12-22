@@ -1,0 +1,104 @@
+{
+  "topic": "The intense FA camps turning young ‘hobby referees’ into future professionals",
+  "angle": "Reported by The Guardian: As governing body pushes for refereeing reshape, intense camps teach next generation skills and resilience for elite game After an agonising 60-second maximum-effort run to finish, the group attempts… Explain the background, the numbers behind it, and what happens next for a global audience.",
+  "generated": "2026-12-22T08:44:20",
+  "claims": [
+    {
+      "claim": "As governing bodies look to reshape officiating, intense training camps are being utilized to teach the next generation essential skills and resilience for the elite game.",
+      "status": "unsupported",
+      "source": null,
+      "note": "The source only mentions the AHL holding a training camp, not a broad trend by governing bodies to reshape officiating or teach resilience for the elite game."
+    },
+    {
+      "claim": "Intense training camps are currently being deployed as part of efforts by governing bodies to reshape refereeing and develop the next generation of professionals for the elite game.",
+      "status": "unsupported",
+      "source": null,
+      "note": "Unsupported extrapolation beyond the specific AHL camp mention in source [1]."
+    },
+    {
+      "claim": "These programs focus on teaching critical skills and building resilience among participants who are transitioning into higher levels of officiating.",
+      "status": "unsupported",
+      "source": null,
+      "note": "Not stated in source [1]."
+    },
+    {
+      "claim": "A notable example of this type of development initiative is managed by the American Hockey League, which holds its annual in-person training events to prepare officials [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Source [1] states the American Hockey League is holding its 6th annual in-person Officials' Training Camp."
+    },
+    {
+      "claim": "The American Hockey League holds its 6th annual in-person Officials' Training Camp on Thursday and Friday at the Tim Honots Iceplex in Rochester, according to the source covering the event [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Note: source says 'Tim Hortons Iceplex', draft has a typo 'Tim Honots', but the claim is supported by [1]."
+    },
+    {
+      "claim": "This program brings together about 91 members of the officiating community to undergo rigorous preparation [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Source states 'About 91 members of the ...'"
+    },
+    {
+      "claim": "These specialized sessions are designed to handle the demands of the sport and ensure that officials are properly equipped for the pressures of professional matches [1].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Source [1] snippet does not mention handling demands or pressures of professional matches."
+    },
+    {
+      "claim": "The scale of these training operations involves significant numbers of participants who gather for specialized instruction.",
+      "status": "unsupported",
+      "source": null,
+      "note": "Unsupported generalization."
+    },
+    {
+      "claim": "At the American Hockey League's 6th annual in-person Officials' Training Camp at the Tim Honots Iceplex in Rochester, about 91 members of the group are in attendance [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by [1]."
+    },
+    {
+      "claim": "These camps serve as a crucial bridge for individuals moving through the ranks, providing them with structured environments to hone their craft over dedicated schedules such as Thursday and Friday sessions [1].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Unsupported editorializing."
+    },
+    {
+      "claim": "The background of these initiatives lies in the ongoing need by governing bodies to modernize and strengthen the talent pipeline for elite sports.",
+      "status": "unsupported",
+      "source": null,
+      "note": "Not found in source [1]."
+    },
+    {
+      "claim": "By gathering approximately 91 members for intensive multi-day camps, organizations can standardize officiating mechanics, improve decision-making under pressure, and foster physical resilience among developing referees [1].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Not found in source [1]."
+    },
+    {
+      "claim": "Such concentrated training environments are critical for addressing the rigorous physical and mental challenges encountered during professional games [1].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Not found in source [1]."
+    },
+    {
+      "claim": "Looking ahead, the participants who successfully navigate these intense training camps are positioned to advance within the professional officiating ranks.",
+      "status": "unsupported",
+      "source": null,
+      "note": "Not found in source [1]."
+    },
+    {
+      "claim": "Events like the American Hockey League's 6th annual in-person Officials' Training Camp at the Tim Honots Iceplex in Rochester act as key evaluation and development milestones [1].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Source [1] only mentions the camp is being held, not that it acts as an evaluation/development milestone."
+    },
+    {
+      "claim": "As governing bodies continue their broader pushes to reshape refereeing standards, the approximately 91 members who take part in these structured Thursday and Friday programs represent the future pool of talent for elite competition [1].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Not found in source [1]."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\"claim\": \"As governing bodies look to reshape officiating, intense training camps are being utilized to teach the next generation essential skills and resilience for the elite game.\", \"status\": \"unsupported\", \"source\": null, \"note\": \"The source only mentions the AHL holding a training camp, not a broad trend by governing bodies to reshape officiating or teach resilience for the elite game.\"},\n    {\"claim\": \"Intense training camps are currently being deployed as part of efforts by governing bodies to reshape refereeing and develop the next generation of professionals for the elite game.\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Unsupported extrapolation beyond the specific AHL camp mention in source [1].\"},\n    {\"claim\": \"These programs focus on teaching critical skills and building resilience among participants who are transitioning into higher levels of officiating.\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Not stated in source [1].\"},\n    {\"claim\": \"A notable example of this type of development initiative is managed by the American Hockey League, which holds its annual in-person training events to prepare officials [1].\", \"status\": \"supported\", \"source\": 1, \"note\": \"Source [1] states the American Hockey League is holding its 6th annual in-person Officials' Training Camp.\"},\n    {\"claim\": \"The American Hockey League holds its 6th annual in-person Officials' Training Camp on Thursday and Friday at the Tim Honots Iceplex in Rochester, according to the source covering the event [1].\", \"status\": \"supported\", \"source\": 1, \"note\": \"Note: source says 'Tim Hortons Iceplex', draft has a typo 'Tim Honots', but the claim is supported by [1].\"},\n    {\"claim\": \"This program brings together about 91 members of the officiating community to undergo rigorous preparation [1].\", \"status\": \"supported\", \"source\": 1, \"note\": \"Source states 'About 91 members of the ...'\"},\n    {\"claim\": \"These specialized sessions are designed to handle the demands of the sport and ensure that officials are properly equipped for the pressures of professional matches [1].\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Source [1] snippet does not mention handling demands or pressures of professional matches.\"},\n    {\"claim\": \"The scale of these training operations involves significant numbers of participants who gather for specialized instruction.\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Unsupported generalization.\"},\n    {\"claim\": \"At the American Hockey League's 6th annual in-person Officials' Training Camp at the Tim Honots Iceplex in Rochester, about 91 members of the group are in attendance [1].\", \"status\": \"supported\", \"source\": 1, \"note\": \"Supported by [1].\"},\n    {\"claim\": \"These camps serve as a crucial bridge for individuals moving through the ranks, providing them with structured environments to hone their craft over dedicated schedules such as Thursday and Friday sessions [1].\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Unsupported editorializing.\"},\n    {\"claim\": \"The background of these initiatives lies in the ongoing need by governing bodies to modernize and strengthen the talent pipeline for elite sports.\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Not found in source [1].\"},\n    {\"claim\": \"By gathering approximately 91 members for intensive multi-day camps, organizations can standardize officiating mechanics, improve decision-making under pressure, and foster physical resilience among developing referees [1].\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Not found in source [1].\"},\n    {\"claim\": \"Such concentrated training environments are critical for addressing the rigorous physical and mental challenges encountered during professional games [1].\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Not found in source [1].\"},\n    {\"claim\": \"Looking ahead, the participants who successfully navigate these intense training camps are positioned to advance within the professional officiating ranks.\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Not found in source [1].\"},\n    {\"claim\": \"Events like the American Hockey League's 6th annual in-person Officials' Training Camp at the Tim Honots Iceplex in Rochester act as key evaluation and development milestones [1].\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Source [1] only mentions the camp is being held, not that it acts as an evaluation/development milestone.\"},\n    {\"claim\": \"As governing bodies continue their broader pushes to reshape refereeing standards, the approximately 91 members who take part in these structured Thursday and Friday programs represent the future pool of talent for elite competition [1].\", \"status\": \"unsupported\", \"source\": null, \"note\": \"Not found in source [1].\"}\n  ],\n  \"corrected_article\": \"# Training Camp for Officials\\n\\n**Dek:** The American Hockey League holds its annual training camp.\\n\\n## Training Camps for Officials\\n\\nThe American Hockey League holds its 6th annual in-person Officials' Training Camp on Thursday and Friday at the Tim Hortons Iceplex in Rochester [1]. This program brings together about 91 members of the officiating community [1].\\n\\n## Numbers and Background\\n\\nAt the American Hockey League's 6th annual in-person Officials' Training Camp at the Tim Hortons Iceplex in Rochester, about 91 members of the group are in attendance [1] during the Thursday and Friday sessions [1].\"\n}"
+}
