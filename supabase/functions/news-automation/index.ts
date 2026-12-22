@@ -168,10 +168,18 @@ Deno.serve(async (req) => {
   }
   try {
     const body = await req.json().catch(() => ({}));
+    if (body.action === "test_integration") return json(await testIntegration(String(body.provider_key || "")));
     if (body.action !== "run_due") return json({ error: "Unsupported action" }, 400);
     const result = await runWorker();
     return json(result);
   } catch (e) {
-    return json({ error: e instanceof Error ? e.message : "Automation worker failed" }, 500);
+    const message = e instanceof Error ? e.message : "Automation worker failed";
+    try {
+      const body = await req.clone().json();
+      if (body.action === "test_integration" && body.provider_key) {
+        await admin.from("news_automation_integrations").update({ last_tested_at: new Date().toISOString(), last_test_status: "failed", last_error: message.slice(0, 500) }).eq("provider_key", body.provider_key);
+      }
+    } catch (_) {}
+    return json({ error: message }, 500);
   }
 });
