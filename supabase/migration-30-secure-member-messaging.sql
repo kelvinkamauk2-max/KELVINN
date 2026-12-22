@@ -76,7 +76,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $fn$
   select public.has_reading_access()
     and exists (
       select 1 from public.member_conversations c
@@ -88,7 +88,7 @@ as $
              or (b.blocker_id = c.member_two_id and b.blocked_id = c.member_one_id)
         )
     );
-$;
+$fn$;
 revoke all on function public.can_message_conversation(uuid) from public, anon;
 grant execute on function public.can_message_conversation(uuid) to authenticated;
 
