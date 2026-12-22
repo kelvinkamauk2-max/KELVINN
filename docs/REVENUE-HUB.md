@@ -15,18 +15,27 @@ This branch adds the first advertiser self-service slice without changing `main`
 
 ## Setup on a test Supabase project
 
-1. Apply the existing advertising-order migration (`supabase/migration-15-ad-orders.sql`) if it has not already been applied.
-2. Apply `supabase/migration-19-site-settings.sql` if Payment Settings has not already been enabled.
+Apply migrations in this order on a **test Supabase project first**:
+
+1. Apply `supabase/migration-15-ad-orders.sql` if advertising orders are not already enabled.
+2. Apply `supabase/migration-19-site-settings.sql` if Payment Settings are not already enabled.
 3. Apply `supabase/migration-20-advertiser-portal.sql`.
 4. Apply `supabase/migration-21-ad-packages.sql`.
 5. Apply `supabase/migration-22-order-currency.sql`.
-6. Apply `supabase/migration-24-site-content-settings.sql` for the editable business profile.
-7. Deploy this branch to a preview environment, not the production branch.
-6. Sign in as the administrator and test create, edit, hide and publish in `admin.html` -> Revenue Office.
-7. Open `advertise.html` and confirm the live packages and prices match the admin rate card. Submit a test USD and KES booking and verify the stored currency and amount.
-8. Open `advertiser.html` and confirm the signed-in advertiser sees its own booking.
-9. Sign in with a second test account and confirm it cannot see the first account's booking.
-10. Confirm an administrator can still see and manage all orders in `admin.html`.
+6. Apply `supabase/migration-24-site-content-settings.sql`.
+
+Then deploy this branch to a **preview environment**, not the production branch. Test:
+
+- Admin sign-in and access denial for a non-admin account.
+- Add, edit, hide and republish a rate package.
+- Confirm the public Advertise page shows the same active rates and currency.
+- Submit one test USD booking and one KES booking; verify amount and currency are stored correctly.
+- Confirm the correct PayPal or M-Pesa instructions appear after booking.
+- Edit the About profile, services/prices, contact email, social links, sponsor block and Advertise introduction; confirm the public portfolio and Advertise pages update after reload.
+- Confirm payment settings save and load after signing out and back in.
+- Confirm an advertiser sees only their own linked orders and an admin can manage all orders.
+
+Do not apply these migrations to production until the test project passes and the production schema has been checked.
 
 ## Payment safety
 
@@ -46,3 +55,8 @@ The dashboard is read-only. It does not accept payment callbacks, trust browser 
 The Admin page now includes a Site Details Office alongside Revenue Office and Payment Settings. It provides editable fields for the public contact email and WhatsApp number, About biography and credentials, four service titles/descriptions/prices, social profile URLs, sponsor details, and the Advertise-page introduction. Values are stored in `public.site_content_settings` and read by the public site through `site-settings.js`. The portfolio/services page refreshes its service cards, About section, sponsor block, social links, and contact links after the saved profile loads.
 
 Apply `supabase/migration-24-site-content-settings.sql` after migrations 20–22. Only the authenticated IronTeal admin can insert or update the singleton settings row; public visitors can read the fields needed to render the site. The admin editor is on the isolated development branch and is not live until deployment.
+
+
+## Release status and branch safety
+
+The Revenue Hub remains isolated on `feature/ironteal-revenue-hub`. The branch has accumulated its own development commits while `main` has continued receiving daily newsroom content. The histories have diverged, so do not merge this branch directly or deploy it as-is. Reconcile the four newer `main` commits with the feature branch first, preserving the daily news feed, archive, newsletter and research-kit updates. Keep production unchanged until the reconciled preview passes the test list above.
