@@ -8,7 +8,7 @@
 
 create extension if not exists supabase_vault with schema vault;
 create extension if not exists pg_cron;
-create extension if not exists pg_net with schema extensions;
+create extension if not exists pg_net;
 
 create or replace function public.get_news_automation_secret(p_secret_name text)
 returns text
