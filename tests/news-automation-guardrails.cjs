@@ -16,7 +16,7 @@ assert(worker.includes('review_status: "pending_review"'), "Worker must create p
 assert(worker.includes('enqueue_due_news_automation_jobs'), "Worker must enqueue due schedules");
 assert(worker.includes('claim_news_automation_jobs'), "Worker must atomically claim queued jobs");
 assert(worker.includes('status: retry ? "queued" : "failed"'), "Worker must retry transient failures with a bounded attempt count");
-assert(migration.includes("limit p_limit\\n       for update skip locked"), "Job claim must use valid SKIP LOCKED query ordering");
+assert(/limit p_limit\\s+for update skip locked/.test(migration), "Job claim must use valid SKIP LOCKED query ordering");
 assert(worker.includes('get_news_automation_secret'), "Provider credentials must come from Vault");
 assert(worker.includes('"Authorization": "Bearer " + key'), "AI provider credential must be server-side");
 assert(!/from\(["']stories["']\)\.(insert|upsert)/.test(worker), "Worker must never insert public stories");
