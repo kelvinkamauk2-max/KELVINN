@@ -63,7 +63,7 @@
 (function () {
   var qs = new URLSearchParams(location.search);
   var nextParam = qs.get("next") || "";
-  var dest = "index.html";
+  var dest = "profile.html";
   if (nextParam && /^[\w.-]+\.html$/.test(nextParam)) dest = nextParam;
   else if (nextParam && /^\/(?!\/)/.test(nextParam)) dest = nextParam;
 
