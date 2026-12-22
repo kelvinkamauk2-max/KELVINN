@@ -141,7 +141,7 @@
     for (var x = auth.length - 1; x >= 0; x--) removeLink(auth[x]);
   }
 
-  function addAccountLink(role) {
+  function addAccountLink(role, sb, userId) {
     var navs = navRoots();
     for (var i = 0; i < navs.length; i++) {
       addNavLink(navs[i], "profile.html", "My profile");
@@ -150,6 +150,54 @@
         addNavLink(navs[i], "security.html", "Security");
       }
     }
+
+    // On the public homepage, show the signed-in member's avatar instead
+    // of the "My profile" label. Other pages retain their descriptive link.
+    var isHome = location.pathname === "/" || /(?:^|\/)index\.html$/.test(location.pathname);
+    if (!isHome || !sb || !userId) return;
+
+    sb.from("profiles").select("avatar_url, full_name").eq("id", userId).maybeSingle()
+      .then(function (result) {
+        if (result.error) return;
+        var profile = result.data || {};
+        var links = document.querySelectorAll('a[href$="profile.html"]');
+        links.forEach(function (link) {
+          link.classList.add("it-profile-avatar-link");
+          link.setAttribute("aria-label", "My profile");
+          link.setAttribute("title", "My profile");
+          link.textContent = "";
+
+          if (profile.avatar_url) {
+            var img = document.createElement("img");
+            img.src = profile.avatar_url;
+            img.alt = "";
+            img.className = "it-nav-avatar";
+            img.loading = "eager";
+            img.onerror = function () {
+              var fallback = document.createElement("span");
+              fallback.className = "it-nav-avatar-fallback";
+              fallback.textContent = (profile.full_name || "I").trim().charAt(0).toUpperCase();
+              link.replaceChildren(fallback);
+            };
+            link.appendChild(img);
+          } else {
+            var fallback = document.createElement("span");
+            fallback.className = "it-nav-avatar-fallback";
+            fallback.textContent = (profile.full_name || "I").trim().charAt(0).toUpperCase();
+            link.appendChild(fallback);
+          }
+        });
+
+        if (!document.getElementById("it-nav-avatar-style")) {
+          var style = document.createElement("style");
+          style.id = "it-nav-avatar-style";
+          style.textContent =
+            '.mainnav .it-profile-avatar-link{display:inline-flex;align-items:center;justify-content:center;padding:.25rem!important;min-width:2.5rem;min-height:2.5rem;vertical-align:middle}' +
+            '.it-nav-avatar,.it-nav-avatar-fallback{width:2.15rem;height:2.15rem;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;border:2px solid #14B8A6;box-sizing:border-box}' +
+            '.it-nav-avatar-fallback{background:#0b2926;color:#5eead4;font-weight:800;font-size:1rem}';
+          document.head.appendChild(style);
+        }
+      });
   }
 
   // Staff who turned on an authenticator must pass the code check before any staff page opens.
@@ -220,7 +268,7 @@
           }
         }
         decorateNav(role);
-        addAccountLink(role);
+        addAccountLink(role, sb, s.user.id);
         logVisit(sb, s.user.id);
         return show();
       }
@@ -229,7 +277,7 @@
         if (role !== "admin") { go(homeFor(role, approval)); return; }
         if (role !== "admin" && await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
-        addAccountLink(role);
+        addAccountLink(role, sb, s.user.id);
         logVisit(sb, s.user.id);
         return show();
       }
@@ -239,7 +287,7 @@
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
         if (role !== "admin" && await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
-        addAccountLink(role);
+        addAccountLink(role, sb, s.user.id);
         logVisit(sb, s.user.id);
         return show();
       }
@@ -248,7 +296,7 @@
         if (role !== "admin" && approval !== "approved") { go("pending.html"); return; }
         if (role !== "admin" && await needsMfa(sb)) { toMfa(); return; }
         decorateNav(role);
-        addAccountLink(role);
+        addAccountLink(role, sb, s.user.id);
         logVisit(sb, s.user.id);
         return show();
       }
@@ -283,7 +331,7 @@
       }
 
       decorateNav(role);
-      addAccountLink(role);
+      addAccountLink(role, sb, s.user.id);
       logVisit(sb, s.user.id);
       show();
     } catch (e) {
