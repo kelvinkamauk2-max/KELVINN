@@ -114,7 +114,7 @@ const BAR =
   '<header><div class="wrap"><div class="bar">' +
   '<span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal</span>' +
   '<nav aria-label="Site"><a href="../index.html">Home</a><a href="../newsroom.html">Newsroom</a>' +
-  '<a href="../published.html">Published</a><a href="../community.html">Community</a><a href="../write.html">Write for us</a>' +
+  ' <a href="../published.html">Published</a><a href="../community.html">Community</a><a href="../saved.html">Saved</a><a href="../write.html">Write for us</a>' +
   '<a href="../advertise.html">Advertise</a></nav>' +
   "</div></div></header>\n";
 
@@ -132,6 +132,7 @@ const FOOTER =
 const SCRIPTS =
   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n' +
   '<script src="../supabase-config.js"></script>\n' +
+  '<script src="../saved.js"></script>\n' +
   '<script src="../comments.js"></script>\n' +
   '<script src="../ads.js" defer></script>\n' +
   '<script src="../subscribe.js" defer></script>\n' +
@@ -338,7 +339,8 @@ async function main() {
       '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '" target="_blank" rel="noopener">LinkedIn</a> · ' +
       '<a href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '" target="_blank" rel="noopener">Telegram</a> · ' +
       '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
-      '<button type="button" class="copy-link" id="copy-link">Copy link</button></p>\n';
+      ' <button type="button" class="copy-link" id="copy-link">Copy link</button> · ' +
+      '<button type="button" class="copy-link" id="save-story" data-story-id="' + s.id + '" aria-pressed="false">Save for later</button></p>\n';
 
     let heroHtml = "";
     if (heroSrc) {
