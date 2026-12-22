@@ -122,7 +122,7 @@ formEl.addEventListener("submit",async function(e){
   var path=activeConversation+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;
   var up=await db.storage.from("member-message-media").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
   if(up.error){status("Upload failed: "+up.error.message+". Confirm Migration 32 is installed.");send.disabled=false;return;}
-  var mediaBody="[[it-media:"+path+"]]"+(body?"\\n"+body:"");
+  var mediaBody="[[it-media:"+path+"]]"+(body?"\n"+body:"");
   var mr=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:mediaBody});
   if(mr.error){await db.storage.from("member-message-media").remove([path]);status("Attachment message could not be sent: "+mr.error.message);send.disabled=false;return;}
  }else{
