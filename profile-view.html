@@ -1,9 +1,113 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Member profile | IronTeal</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script src="theme.js"></script><style>.public-profile{max-width:48rem;margin:2rem auto;padding:2rem;background:var(--panel);border:1px solid var(--rule)}.public-avatar{width:128px;height:128px;object-fit:cover;border-radius:50%;border:3px solid var(--mark)}.public-profile .muted{white-space:pre-line}</style></head>
-<body><div class="wrap"><div class="bar"><span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal member</span><nav><a href="index.html">Home</a><a href="published.html">Published</a><a href="community.html">Community</a></nav></div></div>
-<main><section><div class="wrap"><div id="public-profile" class="public-profile"><p id="status" class="status">Loading profile…</p><img id="avatar" class="public-avatar" alt="Profile picture" hidden><h1 id="name"></h1><p id="handle" class="muted"></p><p id="location" class="muted"></p><p id="about"></p><p id="website"></p><p id="social" class="muted"></p></div></div></section></main>
-<footer class="site-footer"><div class="wrap"><a href="index.html">IronTeal home</a></div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="rms.js"></script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071A18">
+<title>Member profile | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.public-profile{max-width:48rem;margin:2rem auto;padding:clamp(1.2rem,4vw,2rem);background:var(--panel);border:1px solid var(--rule);border-radius:.4rem}
+.public-avatar{width:128px;height:128px;object-fit:cover;border-radius:50%;border:3px solid var(--mark);background:#0b2926}
+.public-profile .muted{white-space:pre-line}
+.public-follow{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:1.2rem 0}
+.public-follow button{min-width:7.5rem}
+.public-follow-status{font-size:.85rem;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="bar"><span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal member</span><nav><a href="index.html">Home</a><a href="published.html">Published</a><a href="community.html">Community</a></nav></div></div>
+<main><section><div class="wrap"><div id="public-profile" class="public-profile">
+<p id="status" class="status" role="status">Loading profile…</p>
+<img id="avatar" class="public-avatar" alt="Profile picture" hidden>
+<h1 id="name"></h1><p id="handle" class="muted"></p><p id="location" class="muted"></p><p id="about"></p><p id="website"></p><p id="social" class="muted"></p>
+<div class="public-follow" id="follow-wrap" hidden>
+<button class="btn" id="follow-button" type="button">Follow</button>
+<p class="public-follow-status" id="follow-status" role="status"></p>
+</div>
+</div></div></section></main>
+<footer class="site-footer"><div class="wrap"><a href="community.html">Back to IronTeal Community</a> · <a href="index.html">Home</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script><script src="rms.js"></script>
 <script>
-(function(){var sb=RMS.init(),id=new URLSearchParams(location.search).get("id"),status=document.getElementById("status");if(!sb||!id){status.textContent="Profile not found.";return}sb.from("profiles").select("id,full_name,about,username,avatar_url,location,website,social_links,role").eq("id",id).maybeSingle().then(function(r){if(r.error||!r.data){status.textContent="This profile is private or unavailable.";return}var p=r.data;document.getElementById("name").textContent=p.full_name||"IronTeal member";document.getElementById("handle").textContent=p.username?"@"+p.username:"";document.getElementById("location").textContent=p.location||"";document.getElementById("about").textContent=p.about||"";if(p.avatar_url){var a=document.getElementById("avatar");a.src=p.avatar_url;a.hidden=false}var w=document.getElementById("website");if(p.website&&/^https:\/\//i.test(p.website)){var link=document.createElement("a");link.href=p.website;link.rel="noopener noreferrer";link.target="_blank";link.textContent=p.website;w.appendChild(link)}var social=document.getElementById("social");social.textContent=p.social_links||"";status.textContent=""})})();
-</script></body></html>
+(function(){
+ "use strict";
+ var sb=RMS.init(),id=new URLSearchParams(location.search).get("id");
+ var status=document.getElementById("status"),followWrap=document.getElementById("follow-wrap");
+ var followButton=document.getElementById("follow-button"),followStatus=document.getElementById("follow-status");
+ var profile=null,user=null,isFollowing=false,busy=false;
+ if(!sb||!id){status.textContent="Profile not found.";return;}
+ function setFollowState(){
+  followButton.textContent=isFollowing?"Following":"Follow";
+  followButton.classList.toggle("alt",isFollowing);
+  followButton.setAttribute("aria-pressed",isFollowing?"true":"false");
+ }
+ function showFollow(){
+  if(!user||!profile||user.id===profile.id)return;
+  followWrap.hidden=false;
+  setFollowState();
+ }
+ async function toggleFollow(){
+  if(busy)return;
+  busy=true;followButton.disabled=true;followStatus.textContent=isFollowing?"Unfollowing…":"Following member…";
+  var result;
+  if(isFollowing){
+   result=await sb.from("member_follows").delete().eq("follower_id",user.id).eq("followed_id",profile.id);
+  }else{
+   result=await sb.from("member_follows").insert({follower_id:user.id,followed_id:profile.id});
+  }
+  if(result.error){
+   followStatus.textContent=/member_follows|permission|policy|schema cache/i.test(result.error.message||"")
+    ?"Following is not available yet. Please try again shortly."
+    :"Could not update your following list. Please try again.";
+  }else{
+   isFollowing=!isFollowing;setFollowState();followStatus.textContent=isFollowing?"You are now following this member.":"You unfollowed this member.";
+  }
+  busy=false;followButton.disabled=false;
+ }
+ followButton.addEventListener("click",toggleFollow);
+ Promise.all([
+  sb.auth.getSession(),
+  sb.from("profiles").select("id,full_name,about,username,avatar_url,location,website,social_links,role").eq("id",id).maybeSingle()
+ ]).then(async function(results){
+  var sessionResult=results[0],profileResult=results[1];
+  user=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user;
+  if(profileResult.error||!profileResult.data){status.textContent="This profile is private or unavailable.";return;}
+  profile=profileResult.data;
+  document.getElementById("name").textContent=profile.full_name||"IronTeal member";
+  document.getElementById("handle").textContent=profile.username?"@"+profile.username:"";
+  document.getElementById("location").textContent=profile.location||"";
+  document.getElementById("about").textContent=profile.about||"";
+  if(profile.avatar_url&&/^https?:\/\//i.test(profile.avatar_url)){
+   var avatar=document.getElementById("avatar");avatar.src=profile.avatar_url;avatar.hidden=false;
+   avatar.onerror=function(){avatar.hidden=true;};
+  }
+  var website=document.getElementById("website");
+  if(profile.website&&/^https:\/\//i.test(profile.website)){
+   var link=document.createElement("a");link.href=profile.website;link.rel="noopener noreferrer";link.target="_blank";link.textContent=profile.website;website.appendChild(link);
+  }
+  document.getElementById("social").textContent=profile.social_links||"";
+  status.textContent="";
+  if(!user){
+   followWrap.hidden=false;
+   var login=document.createElement("a");
+   login.className="btn";
+   login.href="login.html?next="+encodeURIComponent("profile-view.html?id="+profile.id);
+   login.textContent="Sign in to follow";
+   followButton.replaceWith(login);
+   return;
+  }
+  if(user.id===profile.id)return;
+  var followed=await sb.from("member_follows").select("followed_id").eq("follower_id",user.id).eq("followed_id",profile.id).maybeSingle();
+  if(followed.error){
+   followStatus.textContent="Following is not available yet.";
+   followWrap.hidden=false;followButton.disabled=true;return;
+  }
+  isFollowing=!!followed.data;showFollow();
+ });
+})();
+</script>
+</body></html>
