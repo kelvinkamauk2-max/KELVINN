@@ -20,4 +20,5 @@ assert(!/SUPABASE_SERVICE_ROLE_KEY\s*=\s*["']/.test(worker), "Service role key m
 assert(migration.includes("grant execute on function public.claim_news_automation_jobs(integer) to service_role"), "Only service role may claim jobs");
 assert(migration.includes("grant execute on function public.get_news_automation_secret(text) to service_role"), "Only service role may read Vault secrets");
 assert(schema.includes("Only an authenticated editor can review automated drafts"), "Editorial decision RPC must enforce editor role");
+assert(migration.includes("Authorization','Bearer ' || (select decrypted_secret"), "Cron must resolve its bearer credential from Vault at runtime");
 console.log("News automation guardrails passed.");
