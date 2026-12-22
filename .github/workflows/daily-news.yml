@@ -8,6 +8,16 @@ on:
   schedule:
     - cron: "30 3 * * *"  # 03:30 UTC = 06:30 in Nairobi
   workflow_dispatch:
+  # Re-run the newsroom when its writing/publishing engine is repaired.
+  # This is deliberately path-scoped; ordinary content and site commits do not
+  # start another full daily publishing cycle.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/daily-news.yml"
+      - "research-kit/research_agent.py"
+      - "research-kit/daily_desk.py"
+      - "scripts/test_model.py"
 
 permissions:
   contents: write
