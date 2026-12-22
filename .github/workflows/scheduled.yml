@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "*/15 * * * *"   # every 15 minutes
   workflow_dispatch:
+  # Run immediately when the publishing/export workflow itself changes, so
+  # the newly deployed automation can reconcile any published pages at once.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/scheduled.yml"
 
 # This workflow creates the public HTML pages for newly published stories.
 # Serialize it with the daily newsroom build so neither workflow can overwrite
