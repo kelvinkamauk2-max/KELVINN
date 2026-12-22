@@ -12,6 +12,9 @@ create table if not exists public.news_bot_settings (
   keywords text[] not null default '{}'::text[],
   max_articles_per_run integer not null default 4
     check (max_articles_per_run between 1 and 7),
+  newsapi_interval_minutes integer not null default 360
+    check (newsapi_interval_minutes between 60 and 1440),
+  newsapi_last_fetch_at timestamptz,
   force_run boolean not null default false,
   last_run_at timestamptz,
   updated_at timestamptz not null default now(),
