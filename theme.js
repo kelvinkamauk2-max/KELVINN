@@ -63,6 +63,7 @@
   }
 
   function start() {
+    brandHome();
     var btn = document.getElementById("theme-toggle");
     if (!btn) {
       var nav = document.querySelector(".bar nav");
