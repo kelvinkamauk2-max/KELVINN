@@ -42,6 +42,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="rms.js"></script>
+<script src="comments.js"></script>
 <script src="ads.js"></script>
 <script>
 (function () {
@@ -449,6 +450,7 @@
     setupProgress();
     setupCopy();
     setupSave(id);
+    if (window.IronTealComments) IronTealComments.init(sb, id);
     loadExtras(sb, s, id);
     loadSponsor(sb);
   })();
