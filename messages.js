@@ -60,12 +60,15 @@ async function renderMessages(){
  if(!messageRows.length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
  for(var i=0;i<messageRows.length;i++){
   var m=messageRows[i],bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
-  var mediaMatch=/^\[\[it-media:([^\]]+)\]\](?:\n([\s\S]*))?$/.exec(m.body||"");
+  var mediaMatch=/^\[\[it-media:([^\]]+)\]\](?:
+([\s\S]*))?$/.exec(m.body||"");
   if(mediaMatch){
    var signed=await db.storage.from("member-message-media").createSignedUrl(mediaMatch[1],3600);
    if(signed.error||!signed.data||!signed.data.signedUrl){
     bubble.appendChild(el("p","gif-note","Attachment unavailable or access expired."));
-   }else if(/\.(webm|ogg|m4a|mp3|wav)$/i.test(mediaMatch[1])){\n    var audio=document.createElement("audio");audio.className="message-audio";audio.src=signed.data.signedUrl;audio.controls=true;audio.preload="metadata";bubble.appendChild(audio);\n   }else if(/\.(mp4|webm)$/i.test(mediaMatch[1])){
+   }else if(/\.(webm|ogg|m4a|mp3|wav)$/i.test(mediaMatch[1])){
+    var audio=document.createElement("audio");audio.className="message-audio";audio.src=signed.data.signedUrl;audio.controls=true;audio.preload="metadata";bubble.appendChild(audio);
+   }else if(/\.(mp4|webm)$/i.test(mediaMatch[1])){
     var video=document.createElement("video");video.className="message-attachment";video.src=signed.data.signedUrl;video.controls=true;video.preload="metadata";video.playsInline=true;bubble.appendChild(video);
    }else{
     var photo=document.createElement("img");photo.className="message-attachment";photo.src=signed.data.signedUrl;photo.alt="Private image attachment";photo.loading="lazy";photo.referrerPolicy="no-referrer";bubble.appendChild(photo);
@@ -161,7 +164,8 @@ formEl.addEventListener("submit",async function(e){
   var path=activeConversation+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;
   var up=await db.storage.from("member-message-media").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
   if(up.error){status("Upload failed: "+up.error.message+". Confirm Migration 32 is installed.");send.disabled=false;return;}
-  var mediaBody="[[it-media:"+path+"]]"+(body?"\n"+body:"");
+  var mediaBody="[[it-media:"+path+"]]"+(body?"
+"+body:"");
   var mr=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:mediaBody});
   if(mr.error){await db.storage.from("member-message-media").remove([path]);status("Attachment message could not be sent: "+mr.error.message);send.disabled=false;return;}
  }else{
