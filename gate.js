@@ -183,7 +183,8 @@
     }
   }
 
-  function addAccountLink(role, sb, userId) {\n    decorateNotificationBadge(sb, userId);
+  function addAccountLink(role, sb, userId) {
+    decorateNotificationBadge(sb, userId);
     var navs = navRoots();
     for (var i = 0; i < navs.length; i++) {
       addNavLink(navs[i], "profile.html", "My profile");
