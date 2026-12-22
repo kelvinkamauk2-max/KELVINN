@@ -351,7 +351,7 @@
     fetch("stories/" + id + ".html", { method: "HEAD" }).then(function (res) {
       if (res.ok) {
         document.getElementById("canonical").href =
-          "https://kelvinkamauk2-max.github.io/KELVINN/stories/" + id + ".html";
+          "https://ironteal.pages.dev/stories/" + id + ".html";
       }
     }).catch(function () {});
     var meta = document.querySelector('meta[name="description"]');
@@ -362,7 +362,7 @@
     }
     meta.content = s.dek || s.title;
 
-    var base = "https://kelvinkamauk2-max.github.io/KELVINN/";
+    var base = "https://ironteal.pages.dev/";
     function setMeta(key, content, attr) {
       var sel = "meta[" + (attr || "property") + '="' + key + '"]';
       var m = document.querySelector(sel);

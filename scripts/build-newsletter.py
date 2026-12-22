@@ -21,7 +21,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-BASE_URL = os.environ.get("SITE_BASE_URL", "https://kelvinkamauk2-max.github.io/KELVINN").rstrip("/")
+BASE_URL = os.environ.get("SITE_BASE_URL", "https://ironteal.pages.dev").rstrip("/")
 CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"]
 PER_CATEGORY = 2
 MAX_HEADLINES = 14

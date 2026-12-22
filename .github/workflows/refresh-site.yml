@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "20 */2 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/export-stories.js"
+      - ".github/workflows/refresh-site.yml"
 
 permissions:
   contents: write
@@ -30,6 +35,7 @@ jobs:
         run: python3 scripts/fix-titles.py
       - name: Rebuild story, contributor and sitemap pages
         env:
+          SITE_BASE_URL: https://ironteal.pages.dev
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Commit when something changed

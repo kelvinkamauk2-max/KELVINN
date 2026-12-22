@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SITE = (process.env.SITE_BASE_URL || "https://kelvinkamauk2-max.github.io/KELVINN").replace(/\/+$/, "");
+const SITE = (process.env.SITE_BASE_URL || "https://ironteal.pages.dev").replace(/\/+$/, "");
 const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
 
