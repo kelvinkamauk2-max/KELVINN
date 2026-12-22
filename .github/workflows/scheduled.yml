@@ -5,27 +5,55 @@ on:
     - cron: "*/15 * * * *"   # every 15 minutes
   workflow_dispatch:
 
+# This workflow creates the public HTML pages for newly published stories.
+# Serialize it with the daily newsroom build so neither workflow can overwrite
+# the other's generated sitemap, RSS feed, or story pages.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: scheduled-publish
+  group: site-writes
   cancel-in-progress: false
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Publish editor-approved stories that are due
+        id: publish
         timeout-minutes: 5
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/publish-scheduled.py
+      - name: Generate full article pages for every published story
+        timeout-minutes: 5
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: node scripts/export-stories.js
+      - name: Validate story pages and public article links
+        timeout-minutes: 3
+        run: python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Deploy generated article pages
+        timeout-minutes: 5
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add stories contributors sitemap.xml feed.xml
+          if git diff --cached --quiet; then
+            echo "No new published pages or feed changes to deploy."
+          else
+            git commit -m "Publish full story pages"
+            git push
+          fi
       - name: Send due Telegram queue items
         continue-on-error: true
         timeout-minutes: 5
