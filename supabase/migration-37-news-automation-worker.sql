@@ -46,7 +46,8 @@ begin
       select id from public.news_automation_jobs
        where status = 'queued' and scheduled_for <= now()
        order by scheduled_for, created_at
-       for update skip locked limit p_limit
+       limit p_limit
+       for update skip locked
     )
     update public.news_automation_jobs j
        set status = 'running', started_at = now(), attempt_count = attempt_count + 1, updated_at = now()
