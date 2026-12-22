@@ -9,7 +9,7 @@ assert(page.includes('data-roles="editor,admin"'), "Control centre must be edito
 assert(page.includes("pending editor review"), "UI must disclose mandatory editorial review");
 assert(ui.includes('review_news_automation_draft'), "Review actions must use protected editorial RPC");
 assert(ui.includes('p_decision:choice[0]'), "Review decisions must be explicit");
-assert(ui.includes("Approval does not publish"), "Approval must be distinct from publication");
+assert(page.includes("Approval is not publication"), "Approval must be distinct from publication");
 assert(worker.includes('review_status: "pending_review"'), "Worker must create pending drafts");
 assert(worker.includes('enqueue_due_news_automation_jobs'), "Worker must enqueue due schedules");
 assert(worker.includes('claim_news_automation_jobs'), "Worker must atomically claim queued jobs");
