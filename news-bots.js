@@ -5,23 +5,49 @@
   var $ = function (id) { return document.getElementById(id); };
   var status = $("bot-status");
   var state = { sources: [], schedules: [], integrations: [], drafts: [] };
-  function say(message) { status.textContent = message || ""; }
+  function say(message) { if (status) status.textContent = message || ""; }
+  function setControlsAvailable(available) {
+    ["source-form", "schedule-form", "integration-form"].forEach(function (id) {
+      var form = $(id);
+      if (form) form.querySelectorAll("input,select,textarea,button").forEach(function (control) {
+        control.disabled = !available;
+      });
+    });
+    var run = $("run-now");
+    if (run) run.disabled = !available;
+    document.documentElement.setAttribute("data-news-bots-backend", available ? "online" : "offline");
+  }
+  function unavailable(message) {
+    setControlsAvailable(false);
+    say(message || "The control centre is available, but Supabase cannot be reached. Your existing newsroom and public pages are unaffected. Reconnect and refresh to manage automation.");
+  }
   function node(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function button(label, action, cls) { var b = node("button", label, "bot-btn " + (cls || "")); b.type = "button"; b.addEventListener("click", action); return b; }
   function safeExternal(url) { try { var u = new URL(url); return u.protocol === "https:" ? u.href : ""; } catch (_) { return ""; } }
   function list(id, rows, render, empty) { var box = $(id); box.replaceChildren(); if (!rows.length) { box.appendChild(node("p", empty, "bot-meta")); return; } rows.forEach(function (r) { box.appendChild(render(r)); }); }
   function item(title, detail) { var x = node("article", null, "bot-item"); x.appendChild(node("h3", title)); x.appendChild(node("p", detail, "bot-meta")); return x; }
   async function load() {
-    if (!sb) { say("Supabase is not configured."); return; }
+    if (!sb) { unavailable("Supabase is not configured. The control centre remains viewable, but database actions are paused."); return; }
     say("Loading automation controls…");
-    var results = await Promise.all([
+    var results;
+    try { results = await Promise.all([
       sb.from("news_automation_sources").select("*").order("created_at", { ascending: false }),
       sb.from("news_automation_schedules").select("*").order("created_at", { ascending: false }),
       sb.from("news_automation_integrations").select("id,provider_key,display_name,is_enabled,secret_name,endpoint_url,last_tested_at,last_test_status,last_error").order("provider_key"),
       sb.from("news_automation_drafts").select("id,headline,dek,body,suggested_category,source_urls,attribution,ai_provider,model_name,fact_check_notes,review_status,created_at").eq("review_status", "pending_review").order("created_at", { ascending: false }).limit(100)
-    ]);
+    ]); } catch (error) {
+      unavailable("Supabase is temporarily unavailable. The control centre is still open, but changes are paused. Please refresh when the connection returns.");
+      return;
+    }
     var labels = ["sources", "schedules", "integrations", "drafts"];
-    for (var i=0;i<results.length;i++) { if (results[i].error) { say("Could not load " + labels[i] + ": " + results[i].error.message + ". Confirm Migration 36 is installed and your account is an editor/admin."); return; } state[labels[i]] = results[i].data || []; }
+    for (var i=0;i<results.length;i++) {
+      if (results[i].error) {
+        unavailable("Could not load " + labels[i] + ": " + results[i].error.message + ". The page remains available; database actions are paused until the service recovers.");
+        return;
+      }
+      state[labels[i]] = results[i].data || [];
+    }
+    setControlsAvailable(true);
     $("kpi-sources").textContent = state.sources.filter(function(x){return x.is_enabled;}).length;
     $("kpi-schedules").textContent = state.schedules.filter(function(x){return x.is_enabled;}).length;
     $("kpi-integrations").textContent = state.integrations.filter(function(x){return x.is_enabled;}).length;
@@ -78,5 +104,5 @@
   $("run-now").addEventListener("click",async function(){var out=$("run-status");out.textContent="Starting secure worker…";try{var data=await callWorker({action:"run_due"});out.textContent="Worker completed: "+(data.processed||0)+" job(s), "+(data.drafts_created||0)+" draft(s) created. All drafts remain pending editor review.";load();}catch(err){out.textContent="Worker unavailable: "+err.message+". Confirm the Edge Function is deployed and its secrets are configured.";}});
   $("refresh-all").addEventListener("click",load);
   document.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll("[data-tab]").forEach(function(x){x.setAttribute("aria-selected",String(x===b));});document.querySelectorAll(".bot-panel").forEach(function(p){p.hidden=p.id!=="panel-"+b.dataset.tab;});});});
-  if(!sb){say("Supabase is not configured.");return;}load();
+  if(!sb){unavailable("Supabase is not configured. The control centre remains viewable, but database actions are paused.");return;}load();
 })();
