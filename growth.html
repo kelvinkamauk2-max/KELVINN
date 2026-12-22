@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<title>Member Growth | IronTeal Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.growth-wrap{max-width:1120px;margin:0 auto;padding:2rem 1.2rem 4rem}
+.growth-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.5rem 0 2rem}
+.growth-head h1{font-family:"Source Serif 4",serif;font-size:clamp(2rem,5vw,3.2rem);margin:0}
+.growth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.growth-card{padding:1.35rem;border:1px solid var(--line,rgba(128,128,128,.25));border-radius:16px;background:var(--card,rgba(128,128,128,.06));min-height:145px}
+.growth-card .metric-label{font-size:.82rem;opacity:.72;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.growth-card .metric-value{font-size:clamp(2rem,5vw,3rem);font-weight:800;letter-spacing:-.04em;margin:.45rem 0}
+.growth-card .metric-note{font-size:.85rem;opacity:.7}
+.growth-section{margin-top:2rem}
+.growth-section h2{font-family:"Source Serif 4",serif}
+.growth-note{padding:1rem 1.2rem;border-left:3px solid #14b8a6;background:rgba(20,184,166,.08);border-radius:0 10px 10px 0}
+#growth-status{min-height:1.5rem}
+@media(max-width:560px){.growth-wrap{padding:1.3rem .9rem 3rem}.growth-card{min-height:125px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Growth</span>
+    <nav aria-label="Admin"><a href="admin.html">Admin office</a> <a href="dashboard.html">Editorial command centre</a> <a href="revenue.html">Revenue Hub</a> <a href="index.html">View site</a></nav>
+  </div>
+</div>
+<main class="growth-wrap">
+  <div class="growth-head">
+    <div><p class="kicker">Audience intelligence</p><h1>Member growth</h1><p class="sub">A private, aggregate view of IronTeal's community and newsletter growth.</p></div>
+    <button class="btn" id="growth-refresh" type="button">Refresh figures</button>
+  </div>
+  <p id="growth-status" class="muted" role="status" aria-live="polite">Loading verified figures…</p>
+  <section class="growth-grid" aria-label="Community totals">
+    <article class="growth-card"><div class="metric-label">Registered members</div><div class="metric-value" id="g-members">—</div><div class="metric-note">All registered profiles</div></article>
+    <article class="growth-card"><div class="metric-label">Newsletter subscribers</div><div class="metric-value" id="g-subscribers">—</div><div class="metric-note">The IronTeal Daily mailing list</div></article>
+    <article class="growth-card"><div class="metric-label">Follower connections</div><div class="metric-value" id="g-follows">—</div><div class="metric-note">Member-to-member follows</div></article>
+    <article class="growth-card"><div class="metric-label">Story comments</div><div class="metric-value" id="g-comments">—</div><div class="metric-note">Comments across published stories</div></article>
+  </section>
+  <section class="growth-section">
+    <h2>Recent growth</h2>
+    <div class="growth-grid">
+      <article class="growth-card"><div class="metric-label">New members · 7 days</div><div class="metric-value" id="g-new7">—</div><div class="metric-note">New registrations in the last 7 days</div></article>
+      <article class="growth-card"><div class="metric-label">New members · 30 days</div><div class="metric-value" id="g-new30">—</div><div class="metric-note">New registrations in the last 30 days</div></article>
+      <article class="growth-card"><div class="metric-label">Engagement · 30 days</div><div class="metric-value" id="g-engagement">—</div><div class="metric-note">New follows plus story comments</div></article>
+      <article class="growth-card"><div class="metric-label">Follows · 30 days</div><div class="metric-value" id="g-follows30">—</div><div class="metric-note">New follow connections</div></article>
+    </div>
+  </section>
+  <section class="growth-section">
+    <h2>How to read these figures</h2>
+    <div class="growth-note"><p><strong>Registered members</strong> counts all profiles, including editorial accounts. <strong>Newsletter subscribers</strong> counts active rows on the mailing list. <strong>Engagement</strong> is the combined number of new follows and story comments over 30 days; it is an activity count, not a unique-person count.</p><p class="muted">Figures are aggregate only. This dashboard does not display member names, email addresses or private profile information.</p></div>
+  </section>
+  <p class="muted" id="growth-updated"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-role="admin"></script>
+<script src="rms.js"></script>
+<script>
+(function(){
+  var sb = window.RMS && RMS.init();
+  var status = document.getElementById("growth-status");
+  var refresh = document.getElementById("growth-refresh");
+  var fields = {
+    "g-members":"registered_members","g-subscribers":"newsletter_subscribers",
+    "g-follows":"follower_connections","g-comments":"story_comments",
+    "g-new7":"new_registrations_7d","g-new30":"new_registrations_30d",
+    "g-engagement":"engagement_actions_30d","g-follows30":"follows_30d"
+  };
+  function number(v){return Number(v||0).toLocaleString();}
+  async function load(){
+    if(!sb){status.textContent="Supabase is not configured.";return;}
+    refresh.disabled=true;status.textContent="Refreshing figures…";
+    try{
+      var r=await sb.rpc("admin_member_growth_metrics");
+      if(r.error) throw r.error;
+      var data=r.data||{};
+      Object.keys(fields).forEach(function(id){
+        document.getElementById(id).textContent=number(data[fields[id]]);
+      });
+      var date=data.generated_at?new Date(data.generated_at):new Date();
+      document.getElementById("growth-updated").textContent="Last updated: "+date.toLocaleString();
+      status.textContent="Figures loaded successfully.";
+    }catch(e){
+      status.textContent=/admin_member_growth_metrics|function|schema cache/i.test(e.message||"")
+        ?"The dashboard database function is not installed yet. Run supabase/migration-28-member-growth-dashboard.sql in Supabase SQL Editor."
+        :"Could not load growth figures. Check your admin sign-in and database permissions.";
+    }finally{refresh.disabled=false;}
+  }
+  refresh.addEventListener("click",load);
+  load();
+})();
+</script>
+</body>
+</html>
