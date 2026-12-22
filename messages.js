@@ -57,11 +57,11 @@ async function renderMessages(){
  if(!(r.data||[]).length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
  (r.data||[]).forEach(function(m){
   var bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
-  var mediaMatch=/^\\[\\[it-media:([^\\]]+)\\]\\](?:\\n([\\s\\S]*))?$/.exec(m.body||"");
+  var mediaMatch=/^\[\[it-media:([^\]]+)\]\](?:\n([\s\S]*))?$/.exec(m.body||"");
   if(mediaMatch){
    var signed=await db.storage.from("member-message-media").createSignedUrl(mediaMatch[1],3600);
    if(signed.error){bubble.appendChild(el("p","gif-note","Attachment unavailable or access expired."));}
-   else if(/\\.(mp4|webm)$/i.test(mediaMatch[1])){
+   else if(/\.(mp4|webm)$/i.test(mediaMatch[1]))
     var video=document.createElement("video");video.className="message-attachment";video.src=signed.data.signedUrl;video.controls=true;video.preload="metadata";video.playsInline=true;bubble.appendChild(video);
    }else{
     var photo=document.createElement("img");photo.className="message-attachment";photo.src=signed.data.signedUrl;photo.alt="Private image attachment";photo.loading="lazy";photo.referrerPolicy="no-referrer";bubble.appendChild(photo);
