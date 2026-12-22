@@ -8,6 +8,16 @@ on:
   schedule:
     - cron: "30 3 * * *"  # 03:30 UTC = 06:30 in Nairobi
   workflow_dispatch:
+  # Run the complete pipeline once after a publication-code release so a fix
+  # is exercised immediately instead of waiting for the next morning's cron.
+  push:
+    branches:
+      - main
+    paths:
+      - "research-kit/daily_desk.py"
+      - "research-kit/auto_publish_gate.py"
+      - "research-kit/submit_story.py"
+      - ".github/workflows/daily-news.yml"
 
 permissions:
   contents: write
