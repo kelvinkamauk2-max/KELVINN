@@ -68,17 +68,6 @@ create policy "member conversations: read own"
   using (auth.uid() = member_one_id or auth.uid() = member_two_id);
 
 -- Messages are visible only to participants in the associated conversation.
-drop policy if exists "member messages: read own conversations" on public.member_messages;
-create policy "member messages: read own conversations"
-  on public.member_messages for select to authenticated
-  using (
-    exists (
-      select 1 from public.member_conversations c
-      where c.id = conversation_id
-        and auth.uid() in (c.member_one_id, c.member_two_id)
-    )
-  );
-
 -- SECURITY DEFINER is used so the block check can see blocks created by
 -- either participant, without exposing another member's block list.
 create or replace function public.can_message_conversation(target_conversation uuid)
@@ -102,6 +91,17 @@ as $
 $;
 revoke all on function public.can_message_conversation(uuid) from public, anon;
 grant execute on function public.can_message_conversation(uuid) to authenticated;
+
+drop policy if exists "member messages: read own conversations" on public.member_messages;
+create policy "member messages: read own conversations"
+  on public.member_messages for select to authenticated
+  using (
+    exists (
+      select 1 from public.member_conversations c
+      where c.id = conversation_id
+        and auth.uid() in (c.member_one_id, c.member_two_id)
+    )
+  );
 
 -- A member may send only as themselves, to a conversation they belong to,
 -- while both members remain eligible and neither has blocked the other.
