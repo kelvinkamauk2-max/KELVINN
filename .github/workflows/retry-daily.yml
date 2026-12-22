@@ -24,8 +24,8 @@ jobs:
     steps:
       - name: Check today's digest, headline feed and published stories; retry if needed
         env:
-          GH_TOKEN: \${{ github.token }}
-          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -euo pipefail
           read today tomorrow <<< "$(python3 - <<'PY'
@@ -54,11 +54,11 @@ jobs:
           if [[ "$SUPABASE_SERVICE_KEY" != sb_secret_* ]]; then
             headers+=(-H "Authorization: Bearer $SUPABASE_SERVICE_KEY")
           fi
-          published_json=$(curl -fsS --max-time 30 -G "$URL/rest/v1/stories" "\${headers[@]}" \
+          published_json=$(curl -fsS --max-time 30 -G "$URL/rest/v1/stories" "${headers[@]}" \
             --data-urlencode "select=id" \
             --data-urlencode "status=eq.published" \
-            --data-urlencode "published_at=gte.\${today}T00:00:00+03:00" \
-            --data-urlencode "published_at=lt.\${tomorrow}T00:00:00+03:00")
+            --data-urlencode "published_at=gte.${today}T00:00:00+03:00" \
+            --data-urlencode "published_at=lt.${tomorrow}T00:00:00+03:00")
           published_count=$(printf '%s' "$published_json" | jq 'length')
           if [ "$digest_ok" = "1" ] && [ "$feed_ok" = "1" ] && [ "$published_count" -gt 0 ]; then
             echo "Today's digest, headline feed and $published_count published article(s) are live; nothing to retry."
