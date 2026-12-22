@@ -189,6 +189,7 @@
     for (var i = 0; i < navs.length; i++) {
       addNavLink(navs[i], "profile.html", "My profile");
       addNavLink(navs[i], "account.html", "Account");
+      if (role === "admin") addNavLink(navs[i], "admin.html", "Admin Office");
       if (STAFF[role] && !/security\.html$/.test(location.pathname)) {
         addNavLink(navs[i], "security.html", "Security");
       }
