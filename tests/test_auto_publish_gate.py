@@ -34,8 +34,8 @@ class PublicationGateTests(unittest.TestCase):
             articles.mkdir(parents=True)
             checks.mkdir()
             article = articles / "draft.md"
-            body = "# A sufficiently descriptive newsroom headline\\n\\n*By Test Writer · December 2026*\\n\\n" + ("A reported sentence [9] supports this account. " * 125)
-            sources = "\\n\\n### Sources\\n\\n1. [Source One](https://one.example.org/a)\\n2. [Source Two](https://two.example.org/b)\\n3. [Source Three](https://three.example.org/c)\\n"
+            body = "# A sufficiently descriptive newsroom headline\n\n*By Test Writer · December 2026*\n\n" + ("A reported sentence [9] supports this account. " * 125)
+            sources = "\n\n### Sources\n\n1. [Source One](https://one.example.org/a)\n2. [Source Two](https://two.example.org/b)\n3. [Source Three](https://three.example.org/c)\n"
             article.write_text(body + sources, encoding="utf-8")
             (checks / "draft.json").write_text(json.dumps({
                 "claims": [{"claim": "test", "status": "supported", "source": 99}],
