@@ -10,6 +10,8 @@ on:
       - "research-kit/submit_story.py"
       - "tests/**"
       - ".github/workflows/auto-publication-tests.yml"
+      - ".github/workflows/daily-news.yml"
+      - ".github/workflows/retry-daily.yml"
   workflow_dispatch:
 
 permissions:
@@ -26,5 +28,7 @@ jobs:
       - name: Compile newsroom publication modules
         run: |
           python -m py_compile research-kit/auto_publish_gate.py research-kit/daily_desk.py research-kit/submit_story.py
+      - name: Validate workflow YAML syntax
+        run: ruby -e "require 'yaml'; ARGV.each { |file| YAML.load_file(file); puts file }" .github/workflows/daily-news.yml .github/workflows/retry-daily.yml
       - name: Run publication gate tests
         run: python -m unittest discover -s tests -v
