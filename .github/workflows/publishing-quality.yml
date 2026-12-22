@@ -2,8 +2,7 @@ name: Publishing pipeline quality gate
 
 on:
   push:
-    branches:
-      - automation/publishing-pipeline-validation
+    branches: [main, feat/site-automation-forms-quality]
   pull_request:
     branches: [main]
 
@@ -41,3 +40,12 @@ jobs:
         run: node tests/mind-games-interactions.cjs
       - name: Validate committed publishing bundle
         run: python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Validate local links and assets
+        run: node scripts/check-links.mjs
+      - name: Check all site JavaScript syntax
+        shell: bash
+        run: |
+          set -e
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' -print0)
