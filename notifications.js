@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var sb = null;
+  var sb = null;\n  var realtimeChannel = null;
   function client() {
     if (sb) return sb;
     if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
@@ -52,6 +52,14 @@
       return;
     }
     var rows = result.data || [];
+    if (!realtimeChannel) {
+      realtimeChannel = db.channel("it-notifications-live-" + user.id)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "member_notifications", filter: "recipient_id=eq." + user.id }, function () {
+          status("A new notification just arrived.");
+          init().catch(function () { status("A new notification arrived. Refresh to view it."); });
+        })
+        .subscribe();
+    }
     var actorIds = Array.from(new Set(rows.map(function (r) { return r.actor_id; }).filter(Boolean)));
     var storyIds = Array.from(new Set(rows.map(function (r) { return r.story_id; }).filter(Boolean)));
     var profiles = {}, stories = {};
