@@ -147,7 +147,15 @@ async function runWorker() {
       await admin.from("news_automation_jobs").update({ status: "succeeded", finished_at: new Date().toISOString(), result_summary: { sources_checked: sources?.length || 0, articles_seen: seen, drafts_created: made, warnings: failures.slice(0, 10) }, updated_at: new Date().toISOString() }).eq("id", job.id);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
-      await admin.from("news_automation_jobs").update({ status: "failed", finished_at: new Date().toISOString(), error_message: message.slice(0, 1000), updated_at: new Date().toISOString() }).eq("id", job.id);
+      const { data: jobState } = await admin.from("news_automation_jobs").select("attempt_count,max_attempts").eq("id", job.id).maybeSingle();
+      const retry = !!jobState && jobState.attempt_count < jobState.max_attempts;
+      await admin.from("news_automation_jobs").update({
+        status: retry ? "queued" : "failed",
+        scheduled_for: retry ? new Date(Date.now() + Math.min(30, Math.pow(2, jobState.attempt_count)) * 60000).toISOString() : job.scheduled_for,
+        finished_at: retry ? null : new Date().toISOString(),
+        error_message: message.slice(0, 1000),
+        updated_at: new Date().toISOString()
+      }).eq("id", job.id);
     }
   }
   return { enqueued: enqueue.data || 0, processed: jobs.length, drafts_created: draftsCreated };
