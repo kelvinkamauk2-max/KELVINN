@@ -84,6 +84,25 @@ async function createAiDraft(article: {title:string;link:string;description:stri
     body: String(draft.body).slice(0, 12000), suggested_category: String(draft.category || "World").slice(0, 80),
     fact_check_notes: String(draft.fact_check_notes || "Verify all claims independently before publication.").slice(0, 4000) };
 }
+async function testIntegration(providerKey: string) {
+  const { data: integration, error } = await admin.from("news_automation_integrations").select("*").eq("provider_key", providerKey).maybeSingle();
+  if (error) throw error;
+  if (!integration?.secret_name) throw new Error("Save a Vault secret reference before testing this provider");
+  const key = await secret(integration.secret_name);
+  let endpoint: URL;
+  const headers: Record<string,string> = { "Accept": "application/json" };
+  if (providerKey === "openai") { endpoint = new URL("https://api.openai.com/v1/models"); headers.Authorization = "Bearer " + key; }
+  else if (providerKey === "newsapi") { endpoint = new URL("https://newsapi.org/v2/top-headlines?country=us&pageSize=1"); headers["X-Api-Key"] = key; }
+  else if (providerKey === "gnews") { endpoint = new URL("https://gnews.io/api/v4/search?q=Kenya&max=1&apikey=" + encodeURIComponent(key)); }
+  else if (providerKey === "guardian") { endpoint = new URL("https://content.guardianapis.com/search?q=Kenya&page-size=1&api-key=" + encodeURIComponent(key)); }
+  else if (providerKey === "mediastack") { endpoint = new URL("https://api.mediastack.com/v1/news?keywords=Kenya&limit=1&access_key=" + encodeURIComponent(key)); }
+  else throw new Error("Connection test is not available for this provider yet");
+  const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(15000) });
+  const textBody = await response.text();
+  if (!response.ok) throw new Error(providerKey + " returned HTTP " + response.status + ": " + textBody.slice(0,180));
+  await admin.from("news_automation_integrations").update({ last_tested_at: new Date().toISOString(), last_test_status: "success", last_error: null }).eq("id", integration.id);
+  return { provider: providerKey, status: "success" };
+}
 async function runWorker() {
   const enqueue = await admin.rpc("enqueue_due_news_automation_jobs", { p_limit: 25 });
   if (enqueue.error) throw enqueue.error;
