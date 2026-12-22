@@ -120,12 +120,13 @@ def main():
     if newsapi_due:
         newsapi = run_command([sys.executable, str(site_dir / "scripts" / "fetch-newsapi.py")], site_dir, env)
         print(newsapi.stdout[-3000:])
+        # Record the attempt even on provider errors so a bad key or rate
+        # limit does not cause another API request on every 15-minute poll.
+        api(base, key, "news_bot_settings?id=eq.1", "PATCH", {
+            "newsapi_last_fetch_at": now.isoformat(), "updated_at": now.isoformat()
+        }, "return=minimal")
         if newsapi.returncode:
             print("NewsAPI returned an error; continuing with available RSS headlines: " + newsapi.stderr[-1000:])
-        else:
-            api(base, key, "news_bot_settings?id=eq.1", "PATCH", {
-                "newsapi_last_fetch_at": now.isoformat(), "updated_at": now.isoformat()
-            }, "return=minimal")
     else:
         print("NewsAPI refresh is not due or NEWSAPI_KEY is not configured; using RSS headlines.")
 
