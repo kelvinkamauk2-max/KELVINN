@@ -94,7 +94,7 @@ async function providerArticles(source: any, integration: any) {
   else throw new Error("Unsupported news provider: " + source.provider);
   const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(15000) });
   const raw = await response.text();
-  if (!response.ok) throw new Error(source.provider + " returned HTTP " + response.status + ": " + raw.slice(0, 180));
+  if (!response.ok) throw new Error(source.provider + " returned HTTP " + response.status + ": " + raw.replaceAll(key, "[REDACTED]").slice(0, 180));
   const data = JSON.parse(raw);
   const rows = source.provider === "guardian" ? data.response?.results || [] : data.articles || data.data || [];
   return rows.slice(0,10).map((a: any) => {
