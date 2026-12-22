@@ -3,13 +3,13 @@
   "use strict";
 
   function initials(name) {
-    return String(name || "IT").trim().split(/\\s+/).slice(0, 2)
+    return String(name || "IT").trim().split(/\s+/).slice(0, 2)
       .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "IT";
   }
 
   function safeAvatar(value) {
     var url = String(value || "").trim();
-    return /^https?:\\/\\//i.test(url) ? url : "";
+    return /^https?:\/\//i.test(url) ? url : "";
   }
 
   function formatDate(value) {
