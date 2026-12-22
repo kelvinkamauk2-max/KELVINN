@@ -24,7 +24,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
         run: node --check mind-games.js
-      - name: Check messaging JavaScript syntax
+      - name: Check news automation JavaScript syntax\n        run: node --check news-bots.js\n      - name: Test news automation safety gates\n        run: node tests/news-automation-guardrails.cjs\n      - name: Check messaging JavaScript syntax
         run: node --check messages.js && node --check gate.js && node --check notifications.js
       - name: Test messaging enhancement safeguards
         run: node tests/messaging-enhancements.cjs
