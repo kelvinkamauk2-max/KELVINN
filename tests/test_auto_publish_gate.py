@@ -26,6 +26,26 @@ class PublicationGateTests(unittest.TestCase):
             self.assertFalse(result["passed"])
             self.assertTrue(any("placeholder" in reason for reason in result["reasons"]))
 
+    def test_rejects_citations_and_claims_not_in_source_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "research-kit"
+            articles = root / "articles"
+            checks = root / "factcheck"
+            articles.mkdir(parents=True)
+            checks.mkdir()
+            article = articles / "draft.md"
+            body = "# A sufficiently descriptive newsroom headline\\n\\n*By Test Writer · December 2026*\\n\\n" + ("A reported sentence [9] supports this account. " * 125)
+            sources = "\\n\\n### Sources\\n\\n1. [Source One](https://one.example.org/a)\\n2. [Source Two](https://two.example.org/b)\\n3. [Source Three](https://three.example.org/c)\\n"
+            article.write_text(body + sources, encoding="utf-8")
+            (checks / "draft.json").write_text(json.dumps({
+                "claims": [{"claim": "test", "status": "supported", "source": 99}],
+                "raw_checker_output": "checker report"
+            }), encoding="utf-8")
+            result = auto_publish_gate.evaluate(article)
+            self.assertFalse(result["passed"])
+            self.assertTrue(any("missing from the source list" in reason for reason in result["reasons"]))
+            self.assertTrue(any("source-level verification" in reason for reason in result["reasons"]))
+
     def test_verified_well_sourced_article_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "research-kit"
