@@ -2,7 +2,7 @@ name: Publishing pipeline quality gate
 
 on:
   push:
-    branches: [main, feat/site-automation-forms-quality]
+    branches: [main]
   pull_request:
     branches: [main]
 

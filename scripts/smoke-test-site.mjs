@@ -44,6 +44,46 @@ async function main() {
       await check.close();
     }
 
+    // Public-facing pages are checked as well as the protected HTML shells.
+    // This catches missing routes without attempting to sign in or mutate data.
+    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html"];
+    for (const route of publicRoutes) {
+      const check = await browser.newPage();
+      check.on("pageerror", (error) => errors.push(route + ": " + error.message));
+      const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
+        waitUntil: "domcontentloaded", timeout: 45000
+      });
+      const routeTitle = await check.title();
+      if (!routeResponse?.ok()) {
+        throw new Error("Cloudflare Pages did not serve public route " + route + " (HTTP " + (routeResponse?.status() || "no response") + ").");
+      }
+      if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
+        throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
+      }
+
+      if (route === "/work.html") {
+        const contactForm = check.locator("#iron-contact-form");
+        if (await contactForm.count() !== 1) throw new Error("Work page contact form is missing or duplicated.");
+        if (await check.locator('a[href^="mailto:"]').count() < 1 || await check.locator('a[href*="wa.me"]').count() < 1) {
+          throw new Error("Work page email/WhatsApp fallback contacts are missing.");
+        }
+        // Exercise the unconfigured state only. This must not send a network
+        // request or pretend a message was delivered before Formspree is set.
+        await check.locator("#contact-name").fill("IronTeal smoke test");
+        await check.locator("#contact-email").fill("smoke-test@example.com");
+        await check.locator("#contact-topic").selectOption({ label: "General feedback" });
+        await check.locator("#contact-message").fill("Automated form readiness check. This is not a real enquiry.");
+        await contactForm.locator('button[type="submit"]').click();
+        const formStatus = await check.locator("#contact-form-status").innerText();
+        if (!/being connected|email or whatsapp/i.test(formStatus)) {
+          throw new Error("Contact form did not show its safe unconfigured fallback state: " + formStatus);
+        }
+      }
+
+      routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
+      await check.close();
+    }
+
     await page.waitForFunction(() => {
       const links = document.querySelectorAll("#lead-story h3 a, #top-side h3 a, #latest-list h3 a");
       return links.length > 0;
