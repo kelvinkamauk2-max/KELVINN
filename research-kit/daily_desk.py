@@ -22,7 +22,8 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -30,6 +31,11 @@ sys.path.insert(0, HERE)
 import auto_writer  # noqa: E402
 import research_agent as ra  # noqa: E402
 import submit_story as ss  # noqa: E402
+import auto_publish_gate as gate  # noqa: E402
+
+
+def nairobi_today():
+    return datetime.now(ZoneInfo('Africa/Nairobi')).date()
 
 # Must match the stories_category_check constraint in Supabase.
 CATEGORIES = {"World", "Business", "Technology", "Football", "Music", "Arts", "Health"}
@@ -66,7 +72,7 @@ def load_seen():
 
 
 def save_seen(seen):
-    cutoff = (date.today() - timedelta(days=SEEN_DAYS)).isoformat()
+    cutoff = (nairobi_today() - timedelta(days=SEEN_DAYS)).isoformat()
     pruned = {k: v for k, v in seen.items() if isinstance(v, str) and v >= cutoff}
     with open(os.path.join(HERE, SEEN_FILE), "w", encoding="utf-8") as f:
         json.dump(pruned, f, indent=2, sort_keys=True)
@@ -136,7 +142,7 @@ def beats_published_today(url, key):
     """
     if not (url and key):
         return set()
-    day = date.today().isoformat()
+    day = nairobi_today().isoformat()
     req = urllib.request.Request(
         url + "/rest/v1/stories?select=category&status=eq.published"
         "&published_at=gte." + day,
@@ -166,7 +172,7 @@ def run(args):
     if not items:
         return 0
     seen = load_seen()
-    cutoff = (date.today() - timedelta(days=max(0, args.max_age_days))).isoformat()
+    cutoff = (nairobi_today() - timedelta(days=max(0, args.max_age_days))).isoformat()
 
     cfg = ra.llm_config() if hasattr(ra, "llm_config") else None
     author = auto_writer.load_author()
@@ -180,7 +186,7 @@ def run(args):
     elif not author_id:
         print("Daily desk: no admin profile found; drafts will be written but not queued.")
 
-    written = queued = extractive = 0
+    written = queued = extractive = published = held = 0
     covered = beats_published_today(url, key)
     if covered:
         print("Already published today: %s" % ", ".join(sorted(covered)))
@@ -213,13 +219,27 @@ def run(args):
                 raw = f.read()
             if is_extractive(raw):
                 extractive += 1
-                print("  extractive draft (writing model unavailable); kept in articles/ but NOT published or queued.")
+                print("  extractive draft (writing model unavailable); kept in articles/ for editorial recovery, NOT published.")
                 break
             if author_id:
-                ok, msg = submit(url, key, author_id, path, beat, args.auto_publish)
+                publish_now = False
+                gate_result = {"passed": False, "reasons": ["automatic publication disabled"]}
+                if args.auto_publish:
+                    gate_result = gate.evaluate(path)
+                    publish_now = gate_result["passed"]
+                    if not publish_now:
+                        held += 1
+                        print("  QUALITY GATE: HOLD FOR EDITORIAL REVIEW — " + "; ".join(gate_result["reasons"]))
+                    else:
+                        print("  QUALITY GATE: PASS — %d words, %d independent sources, %d supported claims." % (
+                            gate_result["word_count"], gate_result["source_count"], gate_result["supported_claims"]))
+                ok, msg = submit(url, key, author_id, path, beat, publish_now)
                 print("  " + msg)
                 if ok:
-                    queued += 1
+                    if publish_now:
+                        published += 1
+                    else:
+                        queued += 1
                 else:
                     pending.append((path, beat))
             break
@@ -233,9 +253,11 @@ def run(args):
         if ok:
             queued += 1
 
-    done = "published automatically" if args.auto_publish else "queued for review"
-    print("\nDaily desk: %d draft(s) written, %d %s%s." % (
-        written, queued, done, ", %d extractive draft(s) held back" % extractive if extractive else ""))
+    if args.auto_publish:
+        print("\nDaily desk: %d draft(s) written; %d published, %d sent to editorial review, %d held as extractive, %d failed submission(s)." % (
+            written, published, queued, extractive, len(pending)))
+    else:
+        print("\nDaily desk: %d draft(s) written, %d queued for editorial review." % (written, queued))
     if extractive and not queued:
         print("WARNING: the writing model returned no prose today. Top up OpenAI billing at "
               "platform.openai.com -> Billing, or switch the model secrets to a free "
