@@ -47,9 +47,9 @@ async function renderMessages(){
 }
 searchEl.addEventListener("input",async function(){
  var q=searchEl.value.trim().toLowerCase();resultsEl.replaceChildren();if(q.length<2)return;
- var r=await db.from("profiles").select("id,full_name,username,role,account_status").in("role",["reader","journalist","editor","admin"]).limit(200);
+ var r=await db.from("profiles").select("id,full_name,username,role").in("role",["reader","journalist","editor","admin"]).limit(200);
  if(r.error){status("Member search is temporarily unavailable.");return;}
- (r.data||[]).filter(function(p){return p.id!==user.id&&((p.full_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q))&&(p.role==="admin"||p.account_status==="approved");}).slice(0,8).forEach(function(p){
+ (r.data||[]).filter(function(p){return p.id!==user.id&&((p.full_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q));}).slice(0,8).forEach(function(p){
   var b=el("button","member-result",null);b.type="button";b.appendChild(el("span","",name(p)+(p.username?" · @"+p.username:"")));b.appendChild(el("strong","","Message"));b.addEventListener("click",async function(){b.disabled=true;status("Opening private conversation…");var created=await db.rpc("create_direct_conversation",{target_user:p.id});if(created.error){status(created.error.message||"Could not start conversation.");b.disabled=false;return;}profiles[p.id]=p;await loadConversations();await openConversation(created.data);searchEl.value="";resultsEl.replaceChildren();status("Private conversation ready.");});resultsEl.appendChild(b);
  });
  if(!resultsEl.children.length)resultsEl.appendChild(el("p","messages-empty","No matching active members found."));
