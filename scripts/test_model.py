@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
-"""Make one tiny call to the writing model and report whether it can spend.
-
-Used by .github/workflows/test-model.yml so "is the desk able to write prose?"
-is one click instead of a whole daily run. Works with any OpenAI-compatible
-provider (OpenAI, Google Gemini, Groq, OpenRouter) named by the three secrets.
-
-Environment: OPENAI_API_KEY (required), OPENAI_BASE_URL, OPENAI_MODEL (optional).
-"""
+"""Check the writing provider, including the same Gemini fallback as the desk."""
 import hashlib
 import json
 import os
 import sys
+import time
+import socket
 import urllib.error
 import urllib.request
 
@@ -22,12 +17,13 @@ def main():
         return 1
     base = (os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip().rstrip("/")
     model = (os.environ.get("OPENAI_MODEL") or "").strip() or "gpt-4o-mini"
+    is_gemini = "generativelanguage.googleapis.com" in base
+    # Keep this identical to research-kit/research_agent.py's Gemini fallback.
+    fallback = "gemini-flash-lite-latest" if is_gemini and model != "gemini-flash-lite-latest" else ""
     fingerprint = hashlib.sha256(key.encode("utf-8")).hexdigest()[:8]
     print("Endpoint %s, model %s, key fingerprint %s" % (base, model, fingerprint))
 
     def key_state():
-        """Does the key authenticate at all? /models ignores quota, so a 200
-        here with a 429 on chat means billing, not a broken secret."""
         try:
             req = urllib.request.Request(base + "/models",
                                          headers={"Authorization": "Bearer " + key})
@@ -39,65 +35,99 @@ def main():
             return 0, str(e)
 
     def visible_models():
-        """Model ids the key can actually call, to catch typos in OPENAI_MODEL."""
         try:
             req = urllib.request.Request(base + "/models",
                                          headers={"Authorization": "Bearer " + key})
             with urllib.request.urlopen(req, timeout=20) as r:
                 data = json.loads(r.read().decode("utf-8", "replace"))
-            ids = [str(m.get("id") or "") for m in (data.get("data") or []) if isinstance(m, dict)]
-            return [i for i in ids if i][:25]
+            return [str(m.get("id") or "") for m in (data.get("data") or [])
+                    if isinstance(m, dict) and m.get("id")][:25]
         except Exception:
             return []
 
-    req = urllib.request.Request(
-        base + "/chat/completions",
-        data=json.dumps({
-            "model": model,
-            "max_tokens": 64,
-            "messages": [{"role": "user", "content": "Reply with the single word: ready"}],
-        }).encode("utf-8"),
-        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
-    )
+    def ask(selected):
+        req = urllib.request.Request(
+            base + "/chat/completions",
+            data=json.dumps({
+                "model": selected,
+                "max_tokens": 64,
+                "messages": [{"role": "user", "content": "Reply with the single word: ready"}],
+            }).encode("utf-8"),
+            headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+        )
+        # Gemini can occasionally take longer than the original 30-second test
+        # window. Retry transient connection/read timeouts before declaring failure.
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=90) as r:
+                    return json.loads(r.read())
+            except (TimeoutError, socket.timeout, urllib.error.URLError) as e:
+                reason = getattr(e, "reason", e)
+                if not isinstance(reason, (TimeoutError, socket.timeout, OSError)):
+                    raise
+                if attempt == 2:
+                    raise TimeoutError("provider request timed out after three 90-second attempts") from e
+                wait = (5, 15)[attempt]
+                print("Provider request timed out; retrying in %d seconds (attempt %d of 3)." %
+                      (wait, attempt + 2), flush=True)
+                time.sleep(wait)
+
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            body = json.loads(r.read())
+        body = ask(model)
+        used_model = model
     except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:300]
-        ks, kerr = key_state()
-        print("Key check: /models answered %s%s" % (ks, (" — " + kerr) if kerr else ""))
-        if e.code == 429 and "insufficient_quota" in detail:
-            if ks == 200:
-                print("::error title=No API credits::The key itself is valid, but the "
-                      "organisation behind it has no API credit balance. ChatGPT Plus/Pro "
-                      "subscriptions do not fund the API. Fix: confirm platform.openai.com -> "
-                      "Billing shows a credit balance, or point the three model secrets at a "
-                      "free OpenAI-compatible provider (setup steps in EDITORIAL-SETUP.md "
-                      "section 17), then re-run. Detail: %s" % detail[:120])
-            else:
-                print("::error title=Key rejected::The stored key does not authenticate "
-                      "(%s). Regenerate it and update the OPENAI_API_KEY repository secret." % ks)
-        elif e.code == 429:
-            print("::error title=Rate limited::The provider answered HTTP 429 without a "
-                  "billing flag, usually a free-tier requests-per-minute limit. Wait a "
-                  "minute and re-run, or switch OPENAI_MODEL to a model with a higher "
-                  "free limit. Detail: %s" % detail[:160])
-        elif e.code in (400, 404) and ("model" in detail.lower() or "not found" in detail.lower()):
-            ids = visible_models()
-            hint = (" Models available to this key: " + ", ".join(ids) + ". Set the "
-                    "OPENAI_MODEL repository secret to one of them.") if ids else (
-                    " Check the OPENAI_MODEL secret; the provider's /models endpoint did "
-                    "not list any models for this key.")
-            print("::error title=Model not found::HTTP %s: %s.%s" % (e.code, detail, hint))
+        detail = e.read().decode("utf-8", "replace")[:500]
+        model_unavailable = (
+            e.code in (400, 404)
+            and "model" in detail.lower()
+            and any(word in detail.lower() for word in
+                    ("no longer available", "not found", "not supported", "does not exist"))
+        )
+        if model_unavailable and fallback:
+            print("Configured model is unavailable; checking the same fallback used by the daily desk: %s" % fallback)
+            try:
+                body = ask(fallback)
+                used_model = fallback
+            except urllib.error.HTTPError as fallback_error:
+                detail = fallback_error.read().decode("utf-8", "replace")[:300]
+                ks, kerr = key_state()
+                print("Key check: /models answered %s%s" % (ks, (" — " + kerr) if kerr else ""))
+                print("::error title=Gemini fallback unavailable::The configured model and daily-desk fallback both failed. HTTP %s: %s" % (fallback_error.code, detail))
+                return 1
         else:
-            print("::error title=Model call failed::HTTP %s: %s" % (e.code, detail))
-        return 1
+            ks, kerr = key_state()
+            print("Key check: /models answered %s%s" % (ks, (" — " + kerr) if kerr else ""))
+            if e.code == 429 and "insufficient_quota" in detail:
+                print("::error title=No API credits::The API key authenticates, but the provider reports insufficient quota. Check provider billing/limits.")
+            elif e.code == 429:
+                print("::error title=Rate limited::The provider returned HTTP 429. Wait and retry or use a model with a higher request limit. Detail: %s" % detail[:160])
+            elif model_unavailable:
+                ids = visible_models()
+                print("::error title=Model not found::HTTP %s: %s. Models visible to this key: %s" %
+                      (e.code, detail, ", ".join(ids) if ids else "not listed"))
+            else:
+                print("::error title=Model call failed::HTTP %s: %s" % (e.code, detail))
+            return 1
+    except (TimeoutError, socket.timeout, urllib.error.URLError) as e:
+        if fallback and model != fallback:
+            print("Primary model timed out; testing the daily desk fallback: %s" % fallback)
+            try:
+                body = ask(fallback)
+                used_model = fallback
+            except Exception as fallback_error:
+                print("::error title=Provider timeout::Primary and fallback model requests timed out or failed. Last error: %s" % fallback_error)
+                return 1
+        else:
+            print("::error title=Provider timeout::The provider did not answer after retries: %s" % e)
+            return 1
     except Exception as e:
         print("::error title=Model call failed::%s" % e)
         return 1
 
     reply = ((body.get("choices") or [{}])[0].get("message") or {}).get("content", "").strip()
-    print("OK: %s answered %r" % (model, reply))
+    print("OK: %s answered %r" % (used_model, reply))
+    if used_model != model:
+        print("The daily desk is configured to use this same fallback when the primary model is retired or unavailable.")
     return 0
 
 
