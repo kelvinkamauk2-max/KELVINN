@@ -28,22 +28,24 @@ Run `supabase/migration-37-news-automation-worker.sql` in Supabase SQL Editor af
 If they were added after the migration, run:
 
 ```sql
-do $$
-declare project_url text; service_key text;
+do $
+declare has_url boolean; has_key boolean;
 begin
-  select decrypted_secret into project_url from vault.decrypted_secrets where name='ironteal_supabase_url' limit 1;
-  select decrypted_secret into service_key from vault.decrypted_secrets where name='ironteal_service_role_key' limit 1;
-  if project_url is null or service_key is null then
+  select exists(select 1 from vault.decrypted_secrets where name='ironteal_supabase_url') into has_url;
+  select exists(select 1 from vault.decrypted_secrets where name='ironteal_service_role_key') into has_key;
+  if not has_url or not has_key then
     raise exception 'Add ironteal_supabase_url and ironteal_service_role_key to Vault first';
   end if;
   perform cron.unschedule(jobid) from cron.job where jobname='ironteal-news-automation';
-  perform cron.schedule('ironteal-news-automation', '*/5 * * * *',
-    format($job$
-      select net.http_post(url := %L || '/functions/v1/news-automation',
-        headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ' || %L),
-        body := '{"action":"run_due"}'::jsonb);
-    $job$, rtrim(project_url, '/'), service_key));
-end $$;
+  perform cron.schedule('ironteal-news-automation', '*/5 * * * *', $job$
+    select net.http_post(
+      url := (select decrypted_secret from vault.decrypted_secrets where name='ironteal_supabase_url' limit 1) || '/functions/v1/news-automation',
+      headers := jsonb_build_object('Content-Type','application/json',
+        'Authorization','Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name='ironteal_service_role_key' limit 1)),
+      body := '{"action":"run_due"}'::jsonb
+    );
+  $job$);
+end $;
 ```
 
 ## 3. Deploy the Edge Function
