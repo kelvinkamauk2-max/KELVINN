@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var db=window.RMS&&RMS.init(),user=null,activeConversation=null,activeMember=null,channel=null,profiles={},conversations=[];
-var mediaEl=document.getElementById("media-tools"),fileEl=document.getElementById("message-attachment"),fileNameEl=document.getElementById("attachment-name"),emojiEl=document.getElementById("emoji-tools"),gifEl=document.getElementById("gif-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
+var mediaEl=document.getElementById("media-tools"),recordBtn=document.getElementById("record-voice"),recordStatus=document.getElementById("record-status"),recorder=null,recordStream=null,recordChunks=[],recordTimer=null,recordStarted=0,fileEl=document.getElementById("message-attachment"),fileNameEl=document.getElementById("attachment-name"),emojiEl=document.getElementById("emoji-tools"),gifEl=document.getElementById("gif-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
 function status(s){statusEl.textContent=s||"";}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
 function name(p){return p&&(p.full_name||p.username)||"IronTeal member";}
@@ -32,7 +32,7 @@ async function loadConversations(){
 async function openConversation(id){
  var c=conversations.find(function(x){return x.id===id;});if(!c)return;
  activeConversation=id;activeMember=counterpart(c);await loadProfiles([activeMember]);var p=profiles[activeMember]||{};
- titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;mediaEl.hidden=false;emojiEl.hidden=false;gifEl.hidden=false;
+ titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;mediaEl.hidden=false;emojiEl.hidden=false;gifEl.hidden=false;recordBtn.hidden=false;
  if(channel){db.removeChannel(channel);channel=null;}
  await renderMessages();
  channel=db.channel("it-private-chat-"+id)
@@ -65,7 +65,7 @@ async function renderMessages(){
    var signed=await db.storage.from("member-message-media").createSignedUrl(mediaMatch[1],3600);
    if(signed.error||!signed.data||!signed.data.signedUrl){
     bubble.appendChild(el("p","gif-note","Attachment unavailable or access expired."));
-   }else if(/\.(mp4|webm)$/i.test(mediaMatch[1])){
+   }else if(/\.(webm|ogg|m4a|mp3|wav)$/i.test(mediaMatch[1])){\n    var audio=document.createElement("audio");audio.className="message-audio";audio.src=signed.data.signedUrl;audio.controls=true;audio.preload="metadata";bubble.appendChild(audio);\n   }else if(/\.(mp4|webm)$/i.test(mediaMatch[1])){
     var video=document.createElement("video");video.className="message-attachment";video.src=signed.data.signedUrl;video.controls=true;video.preload="metadata";video.playsInline=true;bubble.appendChild(video);
    }else{
     var photo=document.createElement("img");photo.className="message-attachment";photo.src=signed.data.signedUrl;photo.alt="Private image attachment";photo.loading="lazy";photo.referrerPolicy="no-referrer";bubble.appendChild(photo);
@@ -99,6 +99,45 @@ async function renderMessages(){
  var read=await db.from("member_messages").update({read_at:new Date().toISOString()}).eq("conversation_id",activeConversation).neq("sender_id",user.id).is("read_at",null);
  if(read.error)console.warn("Could not mark messages read",read.error.message);
 }
+
+async function uploadVoiceNote(blob,mime){
+ if(!activeConversation||!user)return;
+ if(blob.size>10*1024*1024){status("Voice notes must be 10 MB or smaller. Try a shorter recording.");return;}
+ var ext=mime.indexOf("ogg")>=0?"ogg":mime.indexOf("mp4")>=0?"m4a":"webm";
+ var path=activeConversation+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;
+ status("Uploading your voice note…");
+ var up=await db.storage.from("member-message-media").upload(path,blob,{contentType:mime,cacheControl:"3600",upsert:false});
+ if(up.error){status("Voice note upload failed: "+up.error.message+". Confirm Migration 33 is installed.");return;}
+ var sent=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:"[[it-media:"+path+"]]" });
+ if(sent.error){await db.storage.from("member-message-media").remove([path]);status("Voice note could not be sent: "+sent.error.message);return;}
+ status("Voice note sent.");await renderMessages();await loadConversations();
+}
+async function startVoiceRecording(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){status("Voice recording is not supported by this browser. Try a current version of Chrome or Edge over HTTPS.");return;}
+ try{
+  recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  var types=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4"];
+  var chosen=types.find(function(t){return MediaRecorder.isTypeSupported(t);});
+  recorder=chosen?new MediaRecorder(recordStream,{mimeType:chosen}):new MediaRecorder(recordStream);
+  recordChunks=[];recordStarted=Date.now();
+  recorder.ondataavailable=function(e){if(e.data&&e.data.size)recordChunks.push(e.data);};
+  recorder.onstop=async function(){
+   clearInterval(recordTimer);recordTimer=null;
+   var mime=recorder.mimeType||"audio/webm",blob=new Blob(recordChunks,{type:mime});
+   if(recordStream)recordStream.getTracks().forEach(function(t){t.stop();});recordStream=null;
+   recordBtn.textContent="🎙 Record voice note";recordBtn.setAttribute("aria-pressed","false");recordBtn.disabled=false;recordStatus.textContent="";
+   if(blob.size)try{await uploadVoiceNote(blob,mime);}catch(e){status("Could not send voice note: "+(e.message||"Please try again."));}
+  };
+  recorder.start(500);recordBtn.textContent="■ Stop and send";recordBtn.setAttribute("aria-pressed","true");
+  recordStatus.textContent="Recording · 0:00 / 2:00";
+  recordTimer=setInterval(function(){var seconds=Math.floor((Date.now()-recordStarted)/1000);recordStatus.textContent="Recording · "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")+" / 2:00";if(seconds>=120&&recorder&&recorder.state==="recording")recorder.stop();},500);
+ }catch(e){if(recordStream)recordStream.getTracks().forEach(function(t){t.stop();});recordStream=null;status(e&&e.name==="NotAllowedError"?"Microphone permission was denied. Allow microphone access in your browser and try again.":"Could not access the microphone: "+(e.message||"Please try again."));}
+}
+recordBtn.addEventListener("click",function(){
+ if(recorder&&recorder.state==="recording"){recordBtn.disabled=true;recorder.stop();return;}
+ startVoiceRecording();
+});
+
 searchEl.addEventListener("input",async function(){
  var q=searchEl.value.trim().toLowerCase();resultsEl.replaceChildren();if(q.length<2)return;
  var r=await db.from("profiles").select("id,full_name,username,role").in("role",["reader","journalist","editor","admin"]).limit(200);
