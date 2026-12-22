@@ -189,7 +189,9 @@
     e.preventDefault();
     var cap = Captcha.token("turnstile");
     if (Captcha.enabled() && !cap) {
-      loginStatus.textContent = "Please complete the human check below the password, then submit again.";
+      loginStatus.textContent = Captcha.failed("turnstile")
+        ? "Cloudflare's human check did not load. Reload the page, disable any content blocker for this site, and try again. If it still fails, contact the site administrator."
+        : "Please complete the Cloudflare human check below the password, then submit again.";
       return;
     }
     loginStatus.textContent = "Signing in…";
