@@ -4,6 +4,8 @@ import hashlib
 import json
 import os
 import sys
+import time
+import socket
 import urllib.error
 import urllib.request
 
@@ -53,8 +55,22 @@ def main():
             }).encode("utf-8"),
             headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
         )
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.loads(r.read())
+        # Gemini can occasionally take longer than the original 30-second test
+        # window. Retry transient connection/read timeouts before declaring failure.
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=90) as r:
+                    return json.loads(r.read())
+            except (TimeoutError, socket.timeout, urllib.error.URLError) as e:
+                reason = getattr(e, "reason", e)
+                if not isinstance(reason, (TimeoutError, socket.timeout, OSError)):
+                    raise
+                if attempt == 2:
+                    raise TimeoutError("provider request timed out after three 90-second attempts") from e
+                wait = (5, 15)[attempt]
+                print("Provider request timed out; retrying in %d seconds (attempt %d of 3)." %
+                      (wait, attempt + 2), flush=True)
+                time.sleep(wait)
 
     try:
         body = ask(model)
@@ -91,6 +107,18 @@ def main():
                       (e.code, detail, ", ".join(ids) if ids else "not listed"))
             else:
                 print("::error title=Model call failed::HTTP %s: %s" % (e.code, detail))
+            return 1
+    except (TimeoutError, socket.timeout, urllib.error.URLError) as e:
+        if fallback and model != fallback:
+            print("Primary model timed out; testing the daily desk fallback: %s" % fallback)
+            try:
+                body = ask(fallback)
+                used_model = fallback
+            except Exception as fallback_error:
+                print("::error title=Provider timeout::Primary and fallback model requests timed out or failed. Last error: %s" % fallback_error)
+                return 1
+        else:
+            print("::error title=Provider timeout::The provider did not answer after retries: %s" % e)
             return 1
     except Exception as e:
         print("::error title=Model call failed::%s" % e)
