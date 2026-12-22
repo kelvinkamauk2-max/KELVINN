@@ -2,9 +2,7 @@
 """Scheduled IronTeal news-bot runner.
 
 The runner polls Supabase-controlled settings, collects fresh RSS/NewsAPI
-headlines, and invokes the existing research/fact-checking desk. It never
-passes --auto-publish: every generated article is submitted as status= submitted
-to the editor review queue.
+headlines, and invokes the existing research/fact-checking desk. Every generated article is submitted with status='submitted' to the editor review queue.
 """
 import argparse
 import json
