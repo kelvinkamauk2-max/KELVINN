@@ -46,6 +46,16 @@
   .band-dark a{color:#5EEAD4}
   .offer .price{font-weight:800;color:var(--ink);margin:0 0 1rem}
   .section-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 1rem}
+  .my-reporting{background:#0D1117;color:#F0F3F6;padding:2.8rem 0 2rem}
+  .my-reporting h2{border-top:4px solid #14B8A6;padding-top:.65rem;color:#F0F3F6}
+  .my-reporting .sub{color:#9AA4B2}
+  .reporting-list{border-top:1px solid #2B323C}
+  .reporting-list article{padding:.85rem 0;border-bottom:1px solid #2B323C}
+  .reporting-list article a{display:block;color:#F0F3F6;font-family:var(--serif);font-size:1.08rem;font-weight:700;text-decoration:none}
+  .reporting-list article a:hover{color:#5EEAD4;text-decoration:underline}
+  .reporting-list article span{display:block;color:#9AA4B2;font-size:.78rem;margin-top:.2rem}
+  .reporting-note{margin:1rem 0 0;color:#9AA4B2;font-size:.86rem}
+  .reporting-note a{color:#5EEAD4}
   @media (max-width:60rem){.front{grid-template-columns:1fr}}
 </style>
 <script type="application/ld+json">
@@ -78,23 +88,24 @@
     </div>
   </div>
   <div class="wrap brand">
-    <p class="role"><span>Independent global newsroom</span><span class="dot" aria-hidden="true"></span><span>Reporting from accredited contributors</span></p>
+    <p class="role"><span>Independent freelance newsroom</span><span class="dot" aria-hidden="true"></span><span>Media Council of Kenya accredited</span></p>
     <h1 class="wordmark">
       <span class="mark-badge"><img class="logo" src="logo.svg" alt="" width="112" height="112"></span>
       <span class="word">Iron<span class="word-teal">Teal</span></span>
     </h1>
     <p class="brandline">The world, in focus.</p>
-    <p class="lead">World affairs, business, technology, football, health, music and the arts — reported, edited and published by the IronTeal newsroom. Every story is free to read.</p>
+    <p class="lead">Reporting on county government, public health, security, tourism, football, technology, music and the arts, and writing for businesses worldwide.</p>
     <div class="btns">
-      <a class="btn" href="#latest">Read the latest</a>
-      <a class="btn alt" href="#subscribe">Get the daily brief</a>
-      <a class="btn alt" href="write.html">Write for us</a>
-      <a class="btn alt" href="advertise.html">Advertise</a>
+      <a class="btn" href="#latest">Read today's news</a>
+      <a class="btn alt" href="#my-reporting">My reporting</a>
+      <a class="btn alt" href="work.html#services">Hire me</a>
+      <a class="btn alt" href="mailto:kelvinkamauk2@gmail.com?subject=Project%20enquiry">Email me</a>
+      <a class="btn alt" href="#support">Support my work</a>
     </div>
     <ul class="hero-facts" aria-label="At a glance">
-      <li>Free to read</li>
+      <li>Accredited in Kenya</li>
       <li>Seven beats covered</li>
-      <li>Daily digest by email</li>
+      <li>Contributors worldwide</li>
     </ul>
   </div>
   <div class="ticker" id="hero-ticker" hidden aria-label="Latest headlines">
@@ -104,24 +115,40 @@
   <nav class="mainnav" aria-label="Site sections">
     <div class="wrap">
       <a href="index.html" aria-current="page">Home</a>
-      <a href="#latest">Latest</a>
-      <a href="#headlines">Headlines</a>
+      <a href="#my-reporting">Reporting</a>
+      <a href="following.html">Following</a>
+      <a href="newsroom.html">Newsroom</a>
       <a href="published.html">Published</a>
+      <a href="write.html">Write for us</a>
+      <a href="published.html">Archive</a>
+      <a href="newsroom.html#categories">Beats</a>
+      <a href="work.html#services">Services</a>
+      <a href="#support">Support</a>
+      <a href="help.html">Help</a>
+      <a href="work.html#contact">Contact</a>
       <a href="community.html">Community</a>
       <a href="saved.html">Saved</a>
       <a href="notifications.html">Notifications</a>
       <a href="newsletter.html">Newsletter</a>
-      <a href="write.html">Write for us</a>
       <a href="advertise.html">Advertise</a>
-      <a href="#support">Support</a>
-      <a href="work.html">Portfolio</a>
-      <a href="masthead.html">About</a>
-      <a href="help.html">Help</a>
     </div>
   </nav>
 </header>
 
 <main>
+
+<section id="my-reporting" class="my-reporting">
+  <div class="wrap">
+    <h2>My reporting</h2>
+    <p class="sub">Reports co-written and published at the Kenya News Agency. Each headline opens the original story.</p>
+    <div class="reporting-list">
+      <article><a href="https://www.kenyanews.go.ke/proliferation-of-oral-nicotine-products-enhancing-access-to-minors/" target="_blank" rel="noopener noreferrer">Proliferation of oral nicotine products enhancing access to minors</a><span>Kenya News Agency · 30 May 2022 · By Anne Mwale and Kelvin Kamau</span></article>
+      <article><a href="https://www.kenyanews.go.ke/nakuru-moves-to-promote-conference-tourism/" target="_blank" rel="noopener noreferrer">Nakuru moves to promote conference tourism</a><span>Kenya News Agency · 27 June 2022 · By Esther Mwangi and Kelvin Kamau</span></article>
+    </div>
+    <p class="reporting-note">More reporting and current work: <a href="work.html">view my portfolio</a>.</p>
+  </div>
+</section>
+
 <section id="latest">
   <div class="wrap">
     <div class="section-foot">
@@ -140,12 +167,12 @@
   </div>
 </section>
 
-<section class="panel" id="headlines" hidden>
+<section class="panel" id="headlines">
   <div class="wrap">
     <div class="section-foot">
       <div>
-        <h2>Today in headlines</h2>
-        <p class="sub">The stories shaping the day, gathered from public feeds. Every headline links to the original report.</p>
+        <h2>Global headlines</h2>
+        <p class="sub">The latest reporting from trusted news outlets across Africa and the world. Headlines open at their original publishers.</p>
       </div>
       <a class="more-link" href="newsroom.html">Full newsroom →</a>
     </div>
