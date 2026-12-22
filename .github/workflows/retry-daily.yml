@@ -64,11 +64,19 @@ jobs:
             echo "Today's digest, headline feed and $published_count published article(s) are live; nothing to retry."
             exit 0
           fi
-          running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Update news daily" \
-            --json status -q '[.[] | select(.status != "completed")] | length')
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Update news daily" \
+            --branch main --limit 20 --json createdAt,status)
+          running=$(printf '%s' "$runs" | jq --arg today "$today" \
+            '[.[] | select(.createdAt[0:10] == $today and .status != "completed")] | length')
           if [ "$running" -gt 0 ]; then
             echo "A daily update run is still active; leaving it to finish."
             exit 0
           fi
-          echo "Publishing bundle incomplete: digest=$digest_ok, headline feed=$feed_ok, published articles=$published_count. Dispatching recovery."
+          attempts_today=$(printf '%s' "$runs" | jq --arg today "$today" \
+            '[.[] | select(.createdAt[0:10] == $today)] | length')
+          if [ "$attempts_today" -ge 2 ]; then
+            echo "::error title=Automatic publishing needs attention::Two daily publishing attempts ran today, but no published article is visible. Check the daily research desk logs, the Supabase admin author profile and the article quality-gate holds."
+            exit 1
+          fi
+          echo "Publishing bundle incomplete: digest=$digest_ok, headline feed=$feed_ok, published articles=$published_count. Starting recovery attempt $((attempts_today + 1)) of 2."
           gh workflow run "Update news daily" --repo "$GITHUB_REPOSITORY" --ref main
