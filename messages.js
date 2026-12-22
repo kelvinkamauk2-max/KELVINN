@@ -52,37 +52,49 @@ async function renderMessages(){
  var r=await db.from("member_messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",activeConversation).order("created_at",{ascending:true}).limit(300);
  if(r.error){status("Messages could not load. Check Migration 30 and your connection.");return;}
  var messageRows=r.data||[],reactionMap={};
- if(messageRows.length){var rr=await db.from("member_message_reactions").select("id,message_id,user_id,emoji").in("message_id",messageRows.map(function(x){return x.id;}));if(!rr.error)(rr.data||[]).forEach(function(x){(reactionMap[x.message_id]||(reactionMap[x.message_id]=[])).push(x);});}
+ if(messageRows.length){
+  var rr=await db.from("member_message_reactions").select("id,message_id,user_id,emoji").in("message_id",messageRows.map(function(x){return x.id;}));
+  if(!rr.error)(rr.data||[]).forEach(function(x){(reactionMap[x.message_id]||(reactionMap[x.message_id]=[])).push(x);});
+ }
  chatEl.replaceChildren();
- if(!(r.data||[]).length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
- (r.data||[]).forEach(function(m){
-  var bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
+ if(!messageRows.length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
+ for(var i=0;i<messageRows.length;i++){
+  var m=messageRows[i],bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
   var mediaMatch=/^\[\[it-media:([^\]]+)\]\](?:\n([\s\S]*))?$/.exec(m.body||"");
   if(mediaMatch){
    var signed=await db.storage.from("member-message-media").createSignedUrl(mediaMatch[1],3600);
-   if(signed.error){bubble.appendChild(el("p","gif-note","Attachment unavailable or access expired."));}
-   else if(/\.(mp4|webm)$/i.test(mediaMatch[1]))
+   if(signed.error||!signed.data||!signed.data.signedUrl){
+    bubble.appendChild(el("p","gif-note","Attachment unavailable or access expired."));
+   }else if(/\.(mp4|webm)$/i.test(mediaMatch[1])){
     var video=document.createElement("video");video.className="message-attachment";video.src=signed.data.signedUrl;video.controls=true;video.preload="metadata";video.playsInline=true;bubble.appendChild(video);
    }else{
     var photo=document.createElement("img");photo.className="message-attachment";photo.src=signed.data.signedUrl;photo.alt="Private image attachment";photo.loading="lazy";photo.referrerPolicy="no-referrer";bubble.appendChild(photo);
    }
    if(mediaMatch[2])bubble.appendChild(el("div","media-caption",mediaMatch[2]));
   }else{
-  var gif=safeGifUrl(m.body);
-  if(gif){
-   var image=document.createElement("img");image.className="message-gif";image.src=gif;image.alt="Shared GIF";image.loading="lazy";image.referrerPolicy="no-referrer";
-   image.addEventListener("error",function(){image.replaceWith(el("p","gif-note","This GIF could not be loaded. Open the source link below."));});
-   bubble.appendChild(image);
-   var source=document.createElement("a");source.href=gif;source.target="_blank";source.rel="noopener noreferrer nofollow";source.textContent="Open GIF";source.className="gif-note";bubble.appendChild(source);
-  }else{bubble.appendChild(el("div","",m.body));}
+   var gif=safeGifUrl(m.body);
+   if(gif){
+    var image=document.createElement("img");image.className="message-gif";image.src=gif;image.alt="Shared GIF";image.loading="lazy";image.referrerPolicy="no-referrer";
+    image.addEventListener("error",function(){image.replaceWith(el("p","gif-note","This GIF could not be loaded. Open the source link below."));});
+    bubble.appendChild(image);
+    var source=document.createElement("a");source.href=gif;source.target="_blank";source.rel="noopener noreferrer nofollow";source.textContent="Open GIF";source.className="gif-note";bubble.appendChild(source);
+   }else{bubble.appendChild(el("div","",m.body));}
   }
   bubble.appendChild(el("time","message-meta",time(m.created_at)+(m.sender_id===user.id?(m.read_at?" · Read":" · Sent"):"")));
   var reactions=reactionMap[m.id]||[];
-  if(reactions.length){var group=el("div","reaction-list");var counts={};reactions.forEach(function(x){counts[x.emoji]=(counts[x.emoji]||0)+1;});
-   Object.keys(counts).forEach(function(emoji){var mine=reactions.some(function(x){return x.user_id===user.id&&x.emoji===emoji;});var chip=el("button","reaction-chip",emoji+" "+counts[emoji]);chip.type="button";chip.setAttribute("aria-pressed",String(mine));chip.setAttribute("aria-label",emoji+" reaction, "+counts[emoji]+" total");chip.addEventListener("click",function(){toggleReaction(m.id,emoji);});group.appendChild(chip);});bubble.appendChild(group);}
-  var actions=el("div","message-actions");["👍","❤️","😂","🎉"].forEach(function(emoji){var react=el("button","",emoji);react.type="button";react.setAttribute("aria-label","React with "+emoji);react.addEventListener("click",function(){toggleReaction(m.id,emoji);});actions.appendChild(react);});
+  if(reactions.length){
+   var group=el("div","reaction-list"),counts={};
+   reactions.forEach(function(x){counts[x.emoji]=(counts[x.emoji]||0)+1;});
+   Object.keys(counts).forEach(function(emoji){
+    var mine=reactions.some(function(x){return x.user_id===user.id&&x.emoji===emoji;});
+    var chip=el("button","reaction-chip",emoji+" "+counts[emoji]);chip.type="button";chip.setAttribute("aria-pressed",String(mine));chip.setAttribute("aria-label",emoji+" reaction, "+counts[emoji]+" total");chip.addEventListener("click",function(){toggleReaction(m.id,emoji);});group.appendChild(chip);
+   });
+   bubble.appendChild(group);
+  }
+  var actions=el("div","message-actions");
+  ["👍","❤️","😂","🎉"].forEach(function(emoji){var react=el("button","",emoji);react.type="button";react.setAttribute("aria-label","React with "+emoji);react.addEventListener("click",function(){toggleReaction(m.id,emoji);});actions.appendChild(react);});
   var report=el("button","","Report");report.type="button";report.addEventListener("click",async function(){if(!confirm("Report this message to the IronTeal moderation team?"))return;var q=await db.from("member_message_reports").insert({reporter_id:user.id,message_id:m.id,reason:"other",details:""});status(q.error?"Could not submit report.":"Message reported for review.");});actions.appendChild(report);bubble.appendChild(actions);chatEl.appendChild(bubble);
- });
+ }
  chatEl.scrollTop=chatEl.scrollHeight;
  var read=await db.from("member_messages").update({read_at:new Date().toISOString()}).eq("conversation_id",activeConversation).neq("sender_id",user.id).is("read_at",null);
  if(read.error)console.warn("Could not mark messages read",read.error.message);
@@ -110,7 +122,7 @@ formEl.addEventListener("submit",async function(e){
   var path=activeConversation+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;
   var up=await db.storage.from("member-message-media").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
   if(up.error){status("Upload failed: "+up.error.message+". Confirm Migration 32 is installed.");send.disabled=false;return;}
-  var mediaBody="[[it-media:"+path+"]]"+(body?"\\n"+body:"");
+  var mediaBody="[[it-media:"+path+"]]"+(body?"\n"+body:"");
   var mr=await db.from("member_messages").insert({conversation_id:activeConversation,sender_id:user.id,body:mediaBody});
   if(mr.error){await db.storage.from("member-message-media").remove([path]);status("Attachment message could not be sent: "+mr.error.message);send.disabled=false;return;}
  }else{
