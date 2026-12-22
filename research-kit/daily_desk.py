@@ -22,7 +22,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -142,10 +142,15 @@ def beats_published_today(url, key):
     """
     if not (url and key):
         return set()
-    day = nairobi_today().isoformat()
+    local_start = datetime.now(ZoneInfo("Africa/Nairobi")).replace(
+        hour=0, minute=0, second=0, microsecond=0)
+    local_end = local_start + timedelta(days=1)
+    start = local_start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    end = local_end.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     req = urllib.request.Request(
         url + "/rest/v1/stories?select=category&status=eq.published"
-        "&published_at=gte." + day,
+        + "&published_at=gte." + urllib.parse.quote(start, safe="")
+        + "&published_at=lt." + urllib.parse.quote(end, safe=""),
         headers=({"apikey": key, **({"Authorization": "Bearer " + key} if not key.startswith("sb_secret_") else {}),
                  "Accept": "application/json"}))
     try:
