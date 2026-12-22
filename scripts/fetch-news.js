@@ -21,7 +21,7 @@ const FEEDS = [
   // ---- Football ----
   { category: "Football", outlet: "BBC Sport",        url: "https://feeds.bbci.co.uk/sport/football/rss.xml" },
   { category: "Football", outlet: "The Guardian",     url: "https://www.theguardian.com/football/rss" },
-  { category: "Football", outlet: "ESPN",             url: "https://www.espn.com/espn/rss/soccer/news" },
+  { category: "Football", outlet: "ESPN",             url: "https://www.espn.com/espn/rss/soccer/news", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Aespn.com%2Fsoccer&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
   { category: "Football", outlet: "Sky Sports",       url: "https://www.skysports.com/rss/12040" },
   { category: "Football", outlet: "CBS Sports",       url: "https://www.cbssports.com/rss/headlines/soccer/" },
   { category: "Football", outlet: "The Standard (Kenya)",  url: "https://www.standardmedia.co.ke/rss/sports.php", include: FOOTBALL_WORDS },
@@ -36,8 +36,8 @@ const FEEDS = [
   { category: "Technology", outlet: "Engadget",       url: "https://www.engadget.com/rss.xml" },
   { category: "Technology", outlet: "The Guardian",   url: "https://www.theguardian.com/technology/rss" },
   { category: "Technology", outlet: "TechCabal",      url: "https://techcabal.com/feed/" },
-  { category: "Technology", outlet: "Techpoint Africa", url: "https://techpoint.africa/feed/" },
-  { category: "Technology", outlet: "Techweez",       url: "https://techweez.com/feed/" },
+  { category: "Technology", outlet: "Techpoint Africa", url: "https://techpoint.africa/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Atechpoint.africa&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
+  { category: "Technology", outlet: "Techweez",       url: "https://techweez.com/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Atechweez.com&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
   { category: "Technology", outlet: "TechTrends KE",  url: "https://techtrendske.co.ke/feed/" },
 
   // ---- Health ----
@@ -46,7 +46,7 @@ const FEEDS = [
   { category: "Health", outlet: "NPR",            url: "https://feeds.npr.org/1128/rss.xml" },
   { category: "Health", outlet: "STAT",           url: "https://www.statnews.com/feed/" },
   { category: "Health", outlet: "Medical Xpress", url: "https://medicalxpress.com/rss-feed/" },
-  { category: "Health", outlet: "WHO",            url: "https://www.who.int/rss-feeds/news-english.xml" },
+  { category: "Health", outlet: "WHO",            url: "https://www.who.int/rss-feeds/news-english.xml", fallbackUrls: ["https://www.afro.who.int/rss/featured-news.xml"] },
 
   // ---- Music ----
   { category: "Music", outlet: "The Guardian",   url: "https://www.theguardian.com/music/rss" },
@@ -60,7 +60,7 @@ const FEEDS = [
   // ---- Arts ----
   { category: "Arts", outlet: "The Guardian",   url: "https://www.theguardian.com/artanddesign/rss" },
   { category: "Arts", outlet: "ARTnews",        url: "https://www.artnews.com/feed/" },
-  { category: "Arts", outlet: "Hyperallergic",  url: "https://hyperallergic.com/feed/" },
+  { category: "Arts", outlet: "Hyperallergic",  url: "https://hyperallergic.com/latest/rss/", fallbackUrls: ["https://hyperallergic.com/feed/"] },
   { category: "Arts", outlet: "The New York Times", url: "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml" },
   { category: "Arts", outlet: "Artsy",          url: "https://www.artsy.net/rss/news" },
   { category: "Arts", outlet: "BBC News",       url: "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml", exclude: MUSIC_WORDS },
@@ -85,10 +85,10 @@ const FEEDS = [
   { category: "World", outlet: "Capital FM (Kenya)", url: "https://www.capitalfm.co.ke/news/feed/" },
   { category: "World", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/headlines.php" },
   { category: "World", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/kenya.php" },
-  { category: "World", outlet: "Kenya News Agency", url: "https://www.kenyanews.go.ke/feed/" },
+  { category: "World", outlet: "Kenya News Agency", url: "https://www.kenyanews.go.ke/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Akenyanews.go.ke&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
   { category: "World", outlet: "Nation (Kenya)",   url: "https://nation.africa/kenya/rss.xml" },
-  { category: "World", outlet: "KBC (Kenya)",      url: "https://www.kbc.co.ke/feed/" },
-  { category: "World", outlet: "K24 (Kenya)",      url: "https://k24.digital/feed/" },
+  { category: "World", outlet: "KBC (Kenya)",      url: "https://www.kbc.co.ke/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Akbc.co.ke&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
+  { category: "World", outlet: "K24 (Kenya)",      url: "https://k24.digital/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Ak24.digital&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
   { category: "World", outlet: "BBC Africa",       url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml" },
 
   // ---- Business ----
@@ -185,16 +185,30 @@ function parseFeed(xml, feed) {
 }
 
 async function getFeed(feed) {
-  const res = await fetch(feed.url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (compatible; KelvinPortfolioNewsBot/1.0; headline links only)",
-      "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
-    },
-    signal: AbortSignal.timeout(20000),
-    redirect: "follow"
-  });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  return parseFeed(await res.text(), feed);
+  const urls = [feed.url].concat(feed.fallbackUrls || []);
+  let lastError = null;
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; KelvinPortfolioNewsBot/1.0; headline links only)",
+          "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
+        },
+        signal: AbortSignal.timeout(20000),
+        redirect: "follow"
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status + " at " + new URL(url).hostname);
+      const items = parseFeed(await res.text(), feed);
+      if (items.length) {
+        if (url !== feed.url) console.log("FALLBACK  " + feed.category + " / " + feed.outlet + " via " + new URL(url).hostname);
+        return items;
+      }
+      lastError = new Error("no matching headlines");
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error("feed unavailable");
 }
 
 async function getGdelt(feed) {
