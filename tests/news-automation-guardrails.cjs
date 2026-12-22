@@ -14,7 +14,7 @@ assert(worker.includes('review_status: "pending_review"'), "Worker must create p
 assert(worker.includes('enqueue_due_news_automation_jobs'), "Worker must enqueue due schedules");
 assert(worker.includes('claim_news_automation_jobs'), "Worker must atomically claim queued jobs");
 assert(worker.includes('get_news_automation_secret'), "Provider credentials must come from Vault");
-assert(worker.includes('Authorization: "Bearer " + key'), "AI provider credential must be server-side");
+assert(worker.includes('"Authorization": "Bearer " + key'), "AI provider credential must be server-side");
 assert(!/from\(["']stories["']\)\.(insert|upsert)/.test(worker), "Worker must never insert public stories");
 assert(!/SUPABASE_SERVICE_ROLE_KEY\s*=\s*["']/.test(worker), "Service role key must not be hard-coded");
 assert(migration.includes("grant execute on function public.claim_news_automation_jobs(integer) to service_role"), "Only service role may claim jobs");
