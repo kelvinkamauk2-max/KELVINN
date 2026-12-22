@@ -22,14 +22,23 @@ def evaluate(article_path):
         reasons.append("article exceeds the 1,300-word maximum (%d words)" % words)
     if not re.search(r"^\*By .+\*$", article, re.M):
         reasons.append("missing byline")
-    if len(re.findall(r"\[(\d+)\]", article)) < 5:
+    inline_citations = [int(n) for n in re.findall(r"\[(\d+)\]", article)]
+    if len(inline_citations) < 5:
         reasons.append("insufficient inline source citations")
     source_section = re.split(r"^###\s+Sources\s*$", raw, maxsplit=1, flags=re.M)
     source_text = source_section[1] if len(source_section) == 2 else ""
-    urls = re.findall(r"\]\((https://[^)\s]+)\)", source_text)
+    source_rows = re.findall(
+        r"^\s*(\d+)\.\s+\[[^\]]+\]\((https://[^)\s]+)\)",
+        source_text, re.M)
+    source_ids = {int(number) for number, _ in source_rows}
+    urls = [url for _, url in source_rows]
     hosts = {urlparse(url).netloc.lower().removeprefix("www.") for url in urls if urlparse(url).scheme == "https"}
     if len(hosts) < 3:
         reasons.append("fewer than three independent HTTPS source domains (%d)" % len(hosts))
+    if inline_citations and source_ids and not set(inline_citations).issubset(source_ids):
+        reasons.append("inline citations refer to source numbers missing from the source list")
+    if not source_ids:
+        reasons.append("numbered HTTPS source list is missing or unreadable")
     check_path = path.parent.parent / "factcheck" / (path.stem + ".json")
     supported = 0
     try:
@@ -38,7 +47,18 @@ def evaluate(article_path):
         if not isinstance(claims, list) or not claims:
             reasons.append("claim-level fact-check is missing")
         else:
-            unsupported = [c for c in claims if not isinstance(c, dict) or c.get("status") != "supported" or c.get("source") is None]
+            unsupported = []
+            for claim in claims:
+                if not isinstance(claim, dict) or claim.get("status") != "supported":
+                    unsupported.append(claim)
+                    continue
+                try:
+                    source_number = int(claim.get("source"))
+                except (TypeError, ValueError):
+                    unsupported.append(claim)
+                    continue
+                if source_number not in source_ids:
+                    unsupported.append(claim)
             supported = len(claims) - len(unsupported)
             if unsupported:
                 reasons.append("%d claim(s) are unsupported or lack a source-level verification" % len(unsupported))
