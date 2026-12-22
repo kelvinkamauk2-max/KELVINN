@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/guarded-auto-publication
+      - fix/reliable-auto-publication
     paths:
       - "research-kit/auto_publish_gate.py"
       - "research-kit/daily_desk.py"
