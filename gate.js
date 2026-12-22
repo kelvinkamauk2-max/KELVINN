@@ -191,6 +191,7 @@
       addNavLink(navs[i], "account.html", "Account");
       if (role === "reader" || role === "journalist" || role === "editor" || role === "admin") addNavLink(navs[i], "following.html", "Following");
       if (role === "reader" || role === "journalist" || role === "editor" || role === "admin") addNavLink(navs[i], "messages.html", "Messages");
+      if (role === "reader" || role === "journalist" || role === "editor" || role === "admin") addNavLink(navs[i], "mind-games.html", "Mind Games");
       if (role === "admin") addNavLink(navs[i], "admin.html", "Admin Office");
       if (STAFF[role] && !/security\.html$/.test(location.pathname)) {
         addNavLink(navs[i], "security.html", "Security");
