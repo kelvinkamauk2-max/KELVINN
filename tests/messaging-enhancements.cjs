@@ -7,6 +7,7 @@ const migration = fs.readFileSync("supabase/migration-35-message-notifications-e
 assert.match(messages, /member_message_reactions/);
 assert.match(messages, /edited_at/);
 assert.match(messages, /deleted_at/);
+assert.match(messages, /storage\.from\("member-message-media"\)\.remove/);
 assert.match(messages, /React with/);
 assert.match(messages, /This message was deleted/);
 assert.match(gate, /member_unread_conversation_count/);
