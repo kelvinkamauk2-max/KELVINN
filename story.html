@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Newsroom</span>
-    <nav aria-label="Story"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="published.html">Published</a><a href="community.html">Community</a><a href="search.html">Search</a><a href="write.html">Write for us</a></nav>
+    <nav aria-label="Story"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="published.html">Published</a><a href="community.html">Community</a><a href="saved.html">Saved</a><a href="search.html">Search</a><a href="write.html">Write for us</a></nav>
   </div>
 </div>
 
@@ -42,6 +42,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="rms.js"></script>
+<script src="saved.js"></script>
 <script src="comments.js"></script>
 <script src="ads.js"></script>
 <script>
@@ -112,27 +113,6 @@
       } else {
         fallback();
       }
-    });
-  }
-
-  function savedIds() {
-    try { var a = JSON.parse(localStorage.getItem("ironteal-saved") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
-  }
-
-  function setupSave(id) {
-    var btn = document.getElementById("save-story");
-    if (!btn) return;
-    function paint(on) {
-      btn.textContent = on ? "Saved ✓" : "Save for later";
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.classList.toggle("is-copied", on);
-    }
-    paint(savedIds().indexOf(id) > -1);
-    btn.addEventListener("click", function () {
-      var a = savedIds(), i = a.indexOf(id);
-      if (i > -1) a.splice(i, 1); else a.push(id);
-      try { localStorage.setItem("ironteal-saved", JSON.stringify(a.slice(-100))); } catch (e) {}
-      paint(i < 0);
     });
   }
 
@@ -434,7 +414,7 @@
         '<a href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareText + '" target="_blank" rel="noopener">Telegram</a> · ' +
         '<a href="https://wa.me/?text=' + shareText + "%20" + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
         '<button type="button" class="copy-link" id="copy-link">Copy link</button> · ' +
-        '<button type="button" class="copy-link" id="save-story" aria-pressed="false">Save for later</button></p>' +
+        '<button type="button" class="copy-link" id="save-story" data-story-id="' + id + '" aria-pressed="false">Save for later</button></p>' +
       '<div class="storybody">' + (briefOnly
         ? '<p class="muted">The full text for this story is temporarily unavailable. <a href="published.html">Browse other stories</a>.</p>'
         : bodyHtml(s.body)) + "</div>" +
@@ -449,7 +429,6 @@
       '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
     setupProgress();
     setupCopy();
-    setupSave(id);
     if (window.IronTealComments) IronTealComments.init(sb, id);
     loadExtras(sb, s, id);
     loadSponsor(sb);
