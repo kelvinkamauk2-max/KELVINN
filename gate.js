@@ -239,6 +239,8 @@
         addNavLink(navs[i], "security.html", "Security");
       }
     }
+    // Links are injected above, so attach the badge after navigation is complete.
+    decorateMessageBadge(sb, userId);
 
     // Show the signed-in member's avatar in place of the "My profile" label
     // throughout the account navigation, not only on the public homepage.
