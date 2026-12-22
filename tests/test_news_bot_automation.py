@@ -1,0 +1,43 @@
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+class NewsBotEditorialSafetyTests(unittest.TestCase):
+    def test_existing_daily_desk_no_longer_auto_publishes(self):
+        workflow = (ROOT / ".github/workflows/daily-news.yml").read_text(encoding="utf-8")
+        self.assertNotIn("--auto-publish", workflow)
+        self.assertIn("daily_desk.py --site-dir", workflow)
+
+    def test_bot_runner_never_requests_direct_publication(self):
+        runner = (ROOT / "scripts/news-bot-runner.py").read_text(encoding="utf-8")
+        self.assertNotIn("--auto-publish", runner)
+        self.assertIn('"--beats"', runner)
+        self.assertIn('"--attempts"', runner)
+
+    def test_bot_dashboard_keeps_api_credentials_server_side(self):
+        page = (ROOT / "news-automation.html").read_text(encoding="utf-8")
+        self.assertIn('gate.js" data-role="admin"', page)
+        self.assertIn("news_bot_settings", page)
+        self.assertIn("GitHub", page)
+        self.assertNotRegex(page, r"(?:sk-[A-Za-z0-9]{12,}|sb_secret_[A-Za-z0-9_-]{12,})")
+
+    def test_migration_restricts_settings_to_admin(self):
+        migration = (ROOT / "supabase/migration-36-news-bot-automation.sql").read_text(encoding="utf-8")
+        self.assertIn("public.current_role() = 'admin'", migration)
+        self.assertIn("news_bot_seen_sources", migration)
+        self.assertIn("create table if not exists public.news_bot_runs", migration)
+
+    def test_runner_logs_and_keyword_deduplication(self):
+        runner = (ROOT / "scripts/news-bot-runner.py").read_text(encoding="utf-8")
+        self.assertIn("news_bot_runs", runner)
+        self.assertIn("news_bot_seen_sources", runner)
+        self.assertIn("No new headline matched", runner)
+        self.assertIn('status": "success"', runner)
+        self.assertIn('status": "failed"', runner)
+
+
+if __name__ == "__main__":
+    unittest.main()
