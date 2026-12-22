@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var db=window.RMS&&RMS.init(),user=null,activeConversation=null,activeMember=null,channel=null,profiles={},conversations=[];
-var statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
+var emojiEl=document.getElementById("emoji-tools"),statusEl=document.getElementById("messages-status"),listEl=document.getElementById("conversation-list"),searchEl=document.getElementById("member-search"),resultsEl=document.getElementById("member-results"),chatEl=document.getElementById("chat-messages"),titleEl=document.getElementById("chat-title"),formEl=document.getElementById("message-form"),bodyEl=document.getElementById("message-body"),blockBtn=document.getElementById("block-member");
 function status(s){statusEl.textContent=s||"";}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
 function name(p){return p&&(p.full_name||p.username)||"IronTeal member";}
@@ -23,23 +23,38 @@ async function loadConversations(){
 async function openConversation(id){
  var c=conversations.find(function(x){return x.id===id;});if(!c)return;
  activeConversation=id;activeMember=counterpart(c);await loadProfiles([activeMember]);var p=profiles[activeMember]||{};
- titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;
+ titleEl.textContent=name(p);blockBtn.hidden=false;formEl.hidden=false;emojiEl.hidden=false;
  if(channel){db.removeChannel(channel);channel=null;}
  await renderMessages();
- channel=db.channel("it-private-chat-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"member_messages",filter:"conversation_id=eq."+id},function(){renderMessages();loadConversations();}).subscribe();
+ channel=db.channel("it-private-chat-"+id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"member_messages",filter:"conversation_id=eq."+id},function(){renderMessages();loadConversations();})
+  .on("postgres_changes",{event:"*",schema:"public",table:"member_message_reactions"},function(){renderMessages();}).subscribe();
  loadConversations();
+}
+async function toggleReaction(messageId,emoji){
+ var existing=await db.from("member_message_reactions").select("id").eq("message_id",messageId).eq("user_id",user.id).eq("emoji",emoji).maybeSingle();
+ if(existing.error){status("Reactions are not ready. Run Migration 31.");return;}
+ var result=existing.data?await db.from("member_message_reactions").delete().eq("id",existing.data.id):await db.from("member_message_reactions").insert({message_id:messageId,user_id:user.id,emoji:emoji});
+ if(result.error){status("Could not save reaction: "+result.error.message);return;}
+ await renderMessages();
 }
 async function renderMessages(){
  if(!activeConversation)return;
  var r=await db.from("member_messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",activeConversation).order("created_at",{ascending:true}).limit(300);
  if(r.error){status("Messages could not load. Check Migration 30 and your connection.");return;}
+ var messageRows=r.data||[],reactionMap={};
+ if(messageRows.length){var rr=await db.from("member_message_reactions").select("id,message_id,user_id,emoji").in("message_id",messageRows.map(function(x){return x.id;}));if(!rr.error)(rr.data||[]).forEach(function(x){(reactionMap[x.message_id]||(reactionMap[x.message_id]=[])).push(x);});}
  chatEl.replaceChildren();
  if(!(r.data||[]).length)chatEl.appendChild(el("p","messages-empty","Say hello and start the conversation."));
  (r.data||[]).forEach(function(m){
   var bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
   bubble.appendChild(el("div","",m.body));
   bubble.appendChild(el("time","message-meta",time(m.created_at)+(m.sender_id===user.id?(m.read_at?" · Read":" · Sent"):"")));
-  var actions=el("div","message-actions");var report=el("button","","Report");report.type="button";report.addEventListener("click",async function(){if(!confirm("Report this message to the IronTeal moderation team?"))return;var q=await db.from("member_message_reports").insert({reporter_id:user.id,message_id:m.id,reason:"other",details:""});status(q.error?"Could not submit report.":"Message reported for review.");});actions.appendChild(report);bubble.appendChild(actions);chatEl.appendChild(bubble);
+  var reactions=reactionMap[m.id]||[];
+  if(reactions.length){var group=el("div","reaction-list");var counts={};reactions.forEach(function(x){counts[x.emoji]=(counts[x.emoji]||0)+1;});
+   Object.keys(counts).forEach(function(emoji){var mine=reactions.some(function(x){return x.user_id===user.id&&x.emoji===emoji;});var chip=el("button","reaction-chip",emoji+" "+counts[emoji]);chip.type="button";chip.setAttribute("aria-pressed",String(mine));chip.setAttribute("aria-label",emoji+" reaction, "+counts[emoji]+" total");chip.addEventListener("click",function(){toggleReaction(m.id,emoji);});group.appendChild(chip);});bubble.appendChild(group);}
+  var actions=el("div","message-actions");["👍","❤️","😂","🎉"].forEach(function(emoji){var react=el("button","",emoji);react.type="button";react.setAttribute("aria-label","React with "+emoji);react.addEventListener("click",function(){toggleReaction(m.id,emoji);});actions.appendChild(react);});
+  var report=el("button","","Report");report.type="button";report.addEventListener("click",async function(){if(!confirm("Report this message to the IronTeal moderation team?"))return;var q=await db.from("member_message_reports").insert({reporter_id:user.id,message_id:m.id,reason:"other",details:""});status(q.error?"Could not submit report.":"Message reported for review.");});actions.appendChild(report);bubble.appendChild(actions);chatEl.appendChild(bubble);
  });
  chatEl.scrollTop=chatEl.scrollHeight;
  var read=await db.from("member_messages").update({read_at:new Date().toISOString()}).eq("conversation_id",activeConversation).neq("sender_id",user.id).is("read_at",null);
@@ -54,6 +69,7 @@ searchEl.addEventListener("input",async function(){
  });
  if(!resultsEl.children.length)resultsEl.appendChild(el("p","messages-empty","No matching active members found."));
 });
+["😀","👍","❤️","😂","😮","🙏","🎉","🔥","💡","👏"].forEach(function(emoji){var b=el("button","",emoji);b.type="button";b.setAttribute("aria-label","Insert "+emoji);b.addEventListener("click",function(){var start=bodyEl.selectionStart||bodyEl.value.length,end=bodyEl.selectionEnd||bodyEl.value.length;bodyEl.value=bodyEl.value.slice(0,start)+emoji+bodyEl.value.slice(end);bodyEl.focus();bodyEl.setSelectionRange(start+emoji.length,start+emoji.length);});emojiEl.appendChild(b);});
 formEl.addEventListener("submit",async function(e){
  e.preventDefault();var body=bodyEl.value.trim();if(!body||!activeConversation)return;
  var send=formEl.querySelector("button[type=submit]");send.disabled=true;
