@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071A18">
+<title>Revenue Hub | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.rh-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin:2rem 0 1rem}
+.rh-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:1.25rem 0 2rem}
+.rh-kpi{background:var(--card,#fff);border:1px solid var(--rule);border-radius:14px;padding:1.1rem}
+.rh-kpi strong{display:block;font-size:1.65rem;line-height:1.2;margin-top:.35rem}
+.rh-kpi span{font-size:.82rem;color:var(--muted)}
+.rh-toolbar{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.rh-toolbar input,.rh-toolbar select{min-height:44px;padding:.65rem .8rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);flex:1;min-width:180px}
+.rh-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.rh-card{border:1px solid var(--rule);border-radius:14px;padding:1rem;background:var(--card,#fff);min-width:0}
+.rh-card h3{margin:.25rem 0}
+.rh-card .muted{overflow-wrap:anywhere}
+.rh-card label{display:block;font-size:.82rem;font-weight:700;margin:.8rem 0 .3rem}
+.rh-card input,.rh-card select,.rh-card textarea{width:100%;box-sizing:border-box;padding:.65rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.rh-card textarea{min-height:72px;resize:vertical}
+.rh-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;align-items:center}
+.rh-status{display:inline-block;border-radius:20px;padding:.2rem .6rem;background:var(--panel,#eef2f1);font-size:.75rem;font-weight:700;text-transform:uppercase}
+.rh-empty{padding:2rem;border:1px dashed var(--rule);border-radius:12px;text-align:center}
+@media(max-width:850px){.rh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-list{grid-template-columns:1fr}}
+</style>
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Revenue Hub</span>
+    <nav aria-label="Revenue navigation"><a href="admin.html">Admin home</a> <a href="advertise.html">Public booking page</a> <a href="index.html">View site</a></nav>
+  </div>
+  <div class="rh-head">
+    <div><p class="kicker">Commercial operations</p><h1 class="page-title">Revenue Hub</h1><p class="sub">Advertiser relationships, campaign pipeline and payment follow-up in one place.</p></div>
+    <button class="btn alt" type="button" id="refresh">Refresh records</button>
+  </div>
+  <p id="rh-status" class="status" role="status">Checking your admin session…</p>
+  <section class="rh-kpis" aria-label="Revenue overview">
+    <div class="rh-kpi"><span>Unique advertisers</span><strong id="kpi-advertisers">—</strong></div>
+    <div class="rh-kpi"><span>New enquiries</span><strong id="kpi-new">—</strong></div>
+    <div class="rh-kpi"><span>Quoted pipeline</span><strong id="kpi-pipeline">—</strong></div>
+    <div class="rh-kpi"><span>Collected / confirmed</span><strong id="kpi-collected">—</strong></div>
+  </section>
+  <section>
+    <div class="section-foot"><div><h2>Advertiser CRM & campaigns</h2><p class="sub">Each booking is tracked from enquiry through quotation, payment and live placement. Internal notes are private to the admin team.</p></div><span id="record-count" class="muted"></span></div>
+    <div class="rh-toolbar">
+      <input id="search" type="search" placeholder="Search business, contact, email or campaign…" aria-label="Search advertiser records">
+      <select id="filter-status" aria-label="Filter by campaign status">
+        <option value="all">All campaign statuses</option><option value="new">New enquiries</option><option value="quoted">Quoted</option><option value="paid">Paid</option><option value="live">Live</option><option value="done">Completed</option><option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div id="rh-list" class="rh-list"><p class="rh-empty muted">Loading advertiser records…</p></div>
+  </section>
+  <section class="panel" style="margin-top:2rem"><div class="wrap">
+    <h2>Workflow</h2>
+    <p class="sub">Use the public <a href="advertise.html">advertising booking form</a> to capture new leads. Update each record here: New → Quoted → Paid → Live → Completed. Mark payment only after verifying the transaction in your payment account or M-Pesa statement.</p>
+    <p class="muted">Current release uses the existing secure advertising-order records. Automated Safaricom Daraja confirmation, invoices and newsletter inventory scheduling are planned as later modules and are not represented as active.</p>
+  </div></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-role="admin"></script>
+<script src="rms.js"></script>
+<script src="settings.js"></script>
+<script>
+(function(){
+  var sb=RMS.init(), rows=[];
+  var statusEl=document.getElementById("rh-status"), list=document.getElementById("rh-list");
+  var search=document.getElementById("search"), filter=document.getElementById("filter-status");
+  function money(c){return "USD "+(Number(c||0)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:0});}
+  function node(tag,txt,cls){var n=document.createElement(tag);if(txt!==undefined&&txt!==null)n.textContent=txt;if(cls)n.className=cls;return n;}
+  function uniqueAdvertisers(data){var seen={};data.forEach(function(o){var k=String(o.email||"").trim().toLowerCase()||String(o.business||"").trim().toLowerCase();if(k)seen[k]=1;});return Object.keys(seen).length;}
+  function metrics(data){
+    document.getElementById("kpi-advertisers").textContent=String(uniqueAdvertisers(data));
+    document.getElementById("kpi-new").textContent=String(data.filter(function(o){return o.status==="new";}).length);
+    document.getElementById("kpi-pipeline").textContent=money(data.filter(function(o){return o.status==="new"||o.status==="quoted";}).reduce(function(a,o){return a+Number(o.amount_cents||0);},0));
+    document.getElementById("kpi-collected").textContent=money(data.filter(function(o){return ["paid","live","done"].indexOf(o.status)>=0;}).reduce(function(a,o){return a+Number(o.amount_cents||0);},0));
+  }
+  function payLink(o){
+    var base=(window.DONATE&&DONATE.paypal)||"";
+    if(!base)return "";
+    try{var u=new URL(base);u.searchParams.set("amount",(Number(o.amount_cents||0)/100).toFixed(2));u.searchParams.set("item_name",(o.package+" — "+o.business).slice(0,120));return u.toString();}catch(e){return "";}
+  }
+  async function update(id,patch,button){
+    if(button)button.disabled=true;
+    var result=await sb.from("ad_orders").update(patch).eq("id",id);
+    if(button)button.disabled=false;
+    if(result.error){statusEl.textContent="Could not save this record: "+result.error.message;return;}
+    statusEl.textContent="Saved.";
+    await load();
+  }
+  function card(o){
+    var c=node("article",null,"rh-card");
+    c.appendChild(node("span",o.status+" · "+money(o.amount_cents),"rh-status"));
+    c.appendChild(node("h3",o.business));
+    c.appendChild(node("p",o.package+" · booked "+new Date(o.created_at).toLocaleDateString("en-GB")+(o.start_date?" · requested start "+o.start_date:""),"muted"));
+    var contact=node("p",null,"muted");
+    if(o.contact_name)contact.appendChild(document.createTextNode(o.contact_name+" · "));
+    var mail=node("a",o.email);mail.href="mailto:"+o.email+"?subject="+encodeURIComponent("IronTeal campaign — "+o.business);contact.appendChild(mail);c.appendChild(contact);
+    if(o.message)c.appendChild(node("p",o.message));
+    if(/^https?:\/\//i.test(o.link_url||"")){var p=node("p",null,"muted"),a=node("a",o.link_url);a.href=o.link_url;a.target="_blank";a.rel="noopener noreferrer";p.appendChild(a);c.appendChild(p);}
+    var label=node("label","Campaign status");c.appendChild(label);
+    var select=node("select");["new","quoted","paid","live","done","cancelled"].forEach(function(s){var opt=node("option",s);opt.value=s;opt.selected=s===o.status;select.appendChild(opt);});label.appendChild(select);
+    select.addEventListener("change",function(){var patch={status:select.value};if(select.value==="paid"&&!o.paid_at)patch.paid_at=new Date().toISOString();update(o.id,patch,select);});
+    var noteLabel=node("label","Private follow-up note");c.appendChild(noteLabel);
+    var note=node("textarea");note.maxLength=1000;note.value=o.admin_note||"";note.placeholder="Call back, agreed rate, creative needed, next follow-up…";noteLabel.appendChild(note);
+    var actions=node("div",null,"rh-actions");
+    var save=node("button","Save note","btn-xs");save.type="button";save.addEventListener("click",function(){update(o.id,{admin_note:note.value.trim()},save);});actions.appendChild(save);
+    var payment=payLink(o);if(payment&&o.status!=="paid"&&o.status!=="live"&&o.status!=="done"){var pay=node("a","Payment link","btn-xs");pay.href=payment;pay.target="_blank";pay.rel="noopener noreferrer";actions.appendChild(pay);}
+    c.appendChild(actions);
+    return c;
+  }
+  function render(){
+    var q=search.value.trim().toLowerCase(), st=filter.value;
+    var data=rows.filter(function(o){
+      var hay=[o.business,o.contact_name,o.email,o.package,o.message,o.admin_note].join(" ").toLowerCase();
+      return (!q||hay.indexOf(q)>=0)&&(st==="all"||o.status===st);
+    });
+    document.getElementById("record-count").textContent=data.length+" of "+rows.length+" bookings";
+    list.textContent="";
+    if(!data.length){list.appendChild(node("p","No advertiser records match this filter.","rh-empty muted"));return;}
+    data.forEach(function(o){list.appendChild(card(o));});
+  }
+  async function load(){
+    if(!sb){statusEl.textContent="Supabase is not configured.";return;}
+    statusEl.textContent="Loading advertiser records…";
+    var result=await sb.from("ad_orders").select("id,created_at,business,contact_name,email,package,amount_cents,start_date,message,link_url,status,paid_at,admin_note").order("created_at",{ascending:false}).limit(500);
+    if(result.error){statusEl.textContent=/ad_orders|relation|schema/i.test(result.error.message||"")?"Apply supabase/migration-15-ad-orders.sql to enable the advertiser CRM.":"Could not load records: "+result.error.message;list.textContent="";return;}
+    rows=result.data||[];metrics(rows);render();statusEl.textContent="Revenue Hub ready · "+rows.length+" booking records loaded.";
+  }
+  search.addEventListener("input",render);filter.addEventListener("change",render);
+  document.getElementById("refresh").addEventListener("click",load);
+  RMS.session().then(function(s){if(!s){statusEl.textContent="Admin sign-in required.";return;}load();}).catch(function(){statusEl.textContent="Could not verify your admin session.";});
+})();
+</script>
+</body>
+</html>
