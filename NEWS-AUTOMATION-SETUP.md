@@ -68,7 +68,7 @@ Open `https://ironteal.pages.dev/news-bots.html` while signed in as an editor or
 4. Use Run due automation now to test the worker.
 5. Review each generated draft in the Editor review queue. Approval does not publish it.
 
-The worker currently supports RSS/Atom source ingestion and OpenAI draft generation. Provider registry entries for NewsAPI, GNews, Mediastack, Guardian and Unsplash are reserved for subsequent provider-specific adapters; do not enable them expecting ingestion until those adapters are implemented.
+The worker supports RSS/Atom feeds plus NewsAPI, GNews, Mediastack and The Guardian search APIs, with OpenAI draft generation. Unsplash is registered for a later cover-image adapter; do not enable it expecting image ingestion yet. API provider source rows use the Feed URL or search phrase field as the search query when the selected provider is not RSS.
 
 ## 5. Verify scheduled execution
 
