@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<meta name="robots" content="noindex,follow">
+<title>Notifications | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.notifications-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}
+.notification-list{display:grid;gap:.75rem;margin:1rem 0 3rem}
+.notification-item{display:flex;align-items:flex-start;gap:.85rem;padding:1rem;border:1px solid var(--rule);border-radius:.45rem;background:var(--panel)}
+.notification-item.is-unread{border-left:4px solid var(--mark)}
+.notification-item.is-read{opacity:.78}
+.notification-avatar{width:2.8rem;height:2.8rem;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;background:#0b2926;color:#5eead4;font-weight:800}
+.notification-avatar img{width:100%;height:100%;object-fit:cover}
+.notification-copy{display:grid;gap:.3rem;min-width:0;flex:1}
+.notification-message{color:var(--ink);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.notification-message:hover{text-decoration:underline}
+.notification-time{font-size:.8rem;color:var(--muted)}
+.notification-read{border:0;background:none;color:var(--accent-text);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+@media(max-width:38rem){.notification-item{flex-wrap:wrap}.notification-read{margin-left:3.65rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar"><a class="barbrand" href="index.html" style="text-decoration:none;color:inherit"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Notifications</a>
+ <nav aria-label="Notifications"><a href="index.html">Home</a><a href="community.html">Community</a><a href="saved.html">Saved</a><a href="profile.html">My profile</a></nav></div>
+ <div class="notifications-head"><div><h1 class="page-title">Notifications</h1><p class="sub" id="notification-count">Your community activity.</p></div>
+ <button class="btn alt" id="mark-all-read" type="button" hidden>Mark all as read</button></div>
+ <p class="status" id="notifications-status" role="status"></p>
+ <div class="notification-list" id="notification-list"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="notifications.js"></script>
+</body>
+</html>
