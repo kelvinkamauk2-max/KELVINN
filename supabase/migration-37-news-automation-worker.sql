@@ -6,7 +6,7 @@
 --   ironteal_openai_api_key     = OpenAI API key
 -- The first two enable the five-minute scheduled trigger. The OpenAI secret is used by the worker.
 
-create extension if not exists supabase_vault with schema vault;
+create schema if not exists vault;\ncreate extension if not exists supabase_vault with schema vault;
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
