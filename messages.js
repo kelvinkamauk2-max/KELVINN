@@ -12,7 +12,7 @@ function safeGifUrl(value){
   var u=new URL(value.trim());
   var host=u.hostname.toLowerCase();
   var allowed=["media.giphy.com","i.giphy.com","media.tenor.com","c.tenor.com"];
-  if(u.protocol!=="https:"||u.username||u.password||allowed.indexOf(host)<0||!/\\.gif$/i.test(u.pathname))return null;
+  if(u.protocol!=="https:"||u.username||u.password||allowed.indexOf(host)<0||!/\.gif$/i.test(u.pathname))return null;
   return u.href;
  }catch(_){return null;}
 }
