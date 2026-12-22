@@ -1,6 +1,6 @@
 # Guarded automatic publication
 
-The daily research desk runs with \`--auto-publish\` on this branch. This flag does not bypass editorial checks: every generated prose draft is evaluated by \`research-kit/auto_publish_gate.py\`.
+The daily research desk runs with `--auto-publish` on this branch. This flag does not bypass editorial checks: every generated prose draft is evaluated by `research-kit/auto_publish_gate.py`.
 
 ## Publication requirements
 
@@ -13,7 +13,7 @@ A draft is published only when all checks pass:
 - A claim-level fact-check report exists, contains claims, and every claim is marked supported with a source number.
 - The fact-checker returned a non-empty raw report.
 
-Any failed or missing check fails closed. The draft is submitted as \`submitted\` for editorial review; extractive fallback drafts remain in the research archive and are never published automatically.
+Any failed or missing check fails closed. The draft is submitted as `submitted` for editorial review; extractive fallback drafts remain in the research archive and are never published automatically.
 
 ## Publication safeguards
 
@@ -26,8 +26,8 @@ Any failed or missing check fails closed. The draft is submitted as \`submitted\
 
 ## Editorial operation
 
-A story held by the gate appears in the editorial queue for a human decision. Review the Markdown draft and its matching \`research-kit/factcheck/<draft-name>.json\` report before approving it. Do not weaken the gate merely to meet a daily article quota.
+A story held by the gate appears in the editorial queue for a human decision. Review the Markdown draft and its matching `research-kit/factcheck/<draft-name>.json` report before approving it. Do not weaken the gate merely to meet a daily article quota.
 
 ## Rollout
 
-This feature is isolated on \`feature/guarded-auto-publication\`. It has not been merged into \`main\` or deployed to the live newsroom. Merge only after reviewing the branch and confirming the connected Supabase service key can read and write the stories table.
+This feature is isolated on `feature/guarded-auto-publication`. It has not been merged into `main` or deployed to the live newsroom. Merge only after reviewing the branch and confirming the connected Supabase service key can read and write the stories table.
