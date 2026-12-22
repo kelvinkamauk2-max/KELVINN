@@ -65,9 +65,32 @@ alter table public.member_message_reports enable row level security;
 drop policy if exists "member conversations: read own" on public.member_conversations;
 create policy "member conversations: read own"
   on public.member_conversations for select to authenticated
-  using (auth.uid() = member_one_id or auth.uid() = member_two_id);
+  using (public.has_reading_access() and (auth.uid() = member_one_id or auth.uid() = member_two_id));
 
 -- Messages are visible only to participants in the associated conversation.
+-- Re-check the recipient's current membership/approval state on every send.
+create or replace function public.member_messaging_eligible(target_member uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $elig$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = target_member
+      and (
+        p.role = 'admin'
+        or (p.role = 'reader' and p.account_status = 'approved'
+            and exists (select 1 from public.reader_memberships rm
+                        where rm.user_id = p.id and rm.status = 'active'))
+        or (p.role in ('journalist', 'editor') and p.account_status = 'approved')
+      )
+  );
+$elig$;
+revoke all on function public.member_messaging_eligible(uuid) from public, anon;
+grant execute on function public.member_messaging_eligible(uuid) to authenticated;
+
 -- SECURITY DEFINER is used so the block check can see blocks created by
 -- either participant, without exposing another member's block list.
 create or replace function public.can_message_conversation(target_conversation uuid)
@@ -82,6 +105,8 @@ as $fn$
       select 1 from public.member_conversations c
       where c.id = target_conversation
         and auth.uid() in (c.member_one_id, c.member_two_id)
+        and public.member_messaging_eligible(c.member_one_id)
+        and public.member_messaging_eligible(c.member_two_id)
         and not exists (
           select 1 from public.member_blocks b
           where (b.blocker_id = c.member_one_id and b.blocked_id = c.member_two_id)
@@ -96,7 +121,8 @@ drop policy if exists "member messages: read own conversations" on public.member
 create policy "member messages: read own conversations"
   on public.member_messages for select to authenticated
   using (
-    exists (
+    public.has_reading_access()
+    and exists (
       select 1 from public.member_conversations c
       where c.id = conversation_id
         and auth.uid() in (c.member_one_id, c.member_two_id)
@@ -126,7 +152,8 @@ drop policy if exists "member messages: recipient marks read" on public.member_m
 create policy "member messages: recipient marks read"
   on public.member_messages for update to authenticated
   using (
-    sender_id <> auth.uid()
+    public.has_reading_access()
+    and sender_id <> auth.uid()
     and exists (
       select 1 from public.member_conversations c
       where c.id = conversation_id
@@ -134,7 +161,8 @@ create policy "member messages: recipient marks read"
     )
   )
   with check (
-    sender_id <> auth.uid()
+    public.has_reading_access()
+    and sender_id <> auth.uid()
     and read_at is not null
     and exists (
       select 1 from public.member_conversations c
@@ -147,7 +175,7 @@ create policy "member messages: recipient marks read"
 drop policy if exists "member blocks: read own" on public.member_blocks;
 create policy "member blocks: read own"
   on public.member_blocks for select to authenticated
-  using (blocker_id = auth.uid());
+  using (public.has_reading_access() and blocker_id = auth.uid());
 drop policy if exists "member blocks: create own" on public.member_blocks;
 create policy "member blocks: create own"
   on public.member_blocks for insert to authenticated
@@ -181,7 +209,7 @@ create policy "member message reports: submit own"
 drop policy if exists "member message reports: reporter or admin read" on public.member_message_reports;
 create policy "member message reports: reporter or admin read"
   on public.member_message_reports for select to authenticated
-  using (reporter_id = auth.uid() or public.current_role() = 'admin');
+  using ((public.has_reading_access() and reporter_id = auth.uid()) or public.current_role() = 'admin');
 drop policy if exists "member message reports: admin review" on public.member_message_reports;
 create policy "member message reports: admin review"
   on public.member_message_reports for update to authenticated
@@ -228,18 +256,7 @@ begin
     raise exception 'Your account does not have messaging access';
   end if;
 
-  select exists (
-    select 1
-    from public.profiles p
-    where p.id = target_user
-      and (
-        p.role = 'admin'
-        or (p.role = 'reader' and p.account_status = 'approved'
-            and exists (select 1 from public.reader_memberships rm
-                        where rm.user_id = p.id and rm.status = 'active'))
-        or (p.role in ('journalist', 'editor') and p.account_status = 'approved')
-      )
-  ) into target_ok;
+  target_ok := public.member_messaging_eligible(target_user);
 
   if not target_ok then
     raise exception 'That member is not available for messaging';
