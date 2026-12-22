@@ -23,6 +23,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
+  .account-avatar-link{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;vertical-align:middle;text-decoration:none;border-radius:50%;overflow:hidden;border:2px solid var(--mark);background:var(--panel);margin:0 .25rem}
+  .account-avatar{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .account-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:.85rem;font-weight:800;color:var(--accent-text)}
   .lead-story .thumb{aspect-ratio:16/8;margin-bottom:1rem}
   .lead-story h3{font-family:var(--serif);font-weight:700;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12;margin:.2rem 0 .6rem}
   .lead-story h3 a{text-decoration:none}
@@ -506,7 +509,27 @@
       var box = document.getElementById("account-links");
       if (!box) return;
       var acc = document.createElement("a");
-      acc.href = "profile.html"; acc.textContent = "My profile";
+      acc.href = "profile.html";
+      acc.setAttribute("aria-label", "My profile");
+      acc.title = "My profile";
+      acc.className = "account-avatar-link";
+      var fallback = document.createElement("span");
+      fallback.className = "account-avatar-fallback";
+      fallback.textContent = "IT";
+      acc.appendChild(fallback);
+      sb.from("profiles").select("full_name,avatar_url").eq("id", r.data.session.user.id).maybeSingle().then(function (pr) {
+        var profile = pr.data || {};
+        var name = profile.full_name || r.data.session.user.email || "IronTeal member";
+        fallback.textContent = (name.trim().charAt(0) || "I").toUpperCase();
+        if (profile.avatar_url) {
+          var img = document.createElement("img");
+          img.src = profile.avatar_url;
+          img.alt = "My profile";
+          img.className = "account-avatar";
+          img.onerror = function () { img.replaceWith(fallback); };
+          acc.replaceChildren(img);
+        }
+      });
       var out = document.createElement("a");
       out.href = "#"; out.textContent = "Log out";
       out.addEventListener("click", function (e) { e.preventDefault(); RMS.logout(); });
