@@ -25,7 +25,7 @@ async function loadConversations(){
  var ids=conversations.map(function(c){return c.id;}),latest={},unread={};
  preferences={};latestMessages={};unreadCounts={};
  if(ids.length){var pref=await db.from("member_conversation_preferences").select("conversation_id,archived_at,is_muted").in("conversation_id",ids);if(!pref.error)(pref.data||[]).forEach(function(x){preferences[x.conversation_id]=x;});}
- if(ids.length){var m=await db.from("member_messages").select("conversation_id,sender_id,body,created_at,read_at").in("conversation_id",ids).order("created_at",{ascending:false}).limit(500);
+ if(ids.length){var m=await db.from("member_messages").select("conversation_id,sender_id,body,created_at,read_at,edited_at,deleted_at").in("conversation_id",ids).order("created_at",{ascending:false}).limit(500);
   if(!m.error)(m.data||[]).forEach(function(x){if(!latest[x.conversation_id])latest[x.conversation_id]=x;if(x.sender_id!==user.id&&!x.read_at)unread[x.conversation_id]=(unread[x.conversation_id]||0)+1;});
  }
  latestMessages=latest;unreadCounts=unread;
@@ -49,7 +49,7 @@ function renderConversationList(){
   var group=conversationBucket(c);if(mode==="history"&&group!==lastGroup){listEl.appendChild(el("div","conversation-group-title",group));lastGroup=group;}
   var p=profiles[counterpart(c)]||{},b=el("button","conversation-item",null);b.type="button";b.setAttribute("aria-current",String(c.id===activeConversation));
   b.appendChild(el("strong","",name(p)));var last=latestMessages[c.id];
-  b.appendChild(el("small","conversation-preview",last?(last.sender_id===user.id?"You: ":"")+last.body:"No messages yet"));
+  b.appendChild(el("small","conversation-preview",last?(last.deleted_at?"Message deleted":(last.sender_id===user.id?"You: ":"")+last.body):"No messages yet"));
   var stamp=last&&last.created_at||c.last_message_at||c.updated_at;b.appendChild(el("small","conversation-time",time(stamp)));
   var flags=[];if(unreadCounts[c.id])flags.push(unreadCounts[c.id]+" unread");if((preferences[c.id]||{}).is_muted)flags.push("Muted");if((preferences[c.id]||{}).archived_at)flags.push("Archived");if(flags.length)b.appendChild(el("small","conversation-flags",flags.join(" · ")));
   b.addEventListener("click",function(){openConversation(c.id);});listEl.appendChild(b);
@@ -64,7 +64,7 @@ async function openConversation(id){
  if(channel){db.removeChannel(channel);channel=null;}
  await renderMessages();
  channel=db.channel("it-private-chat-"+id)
-  .on("postgres_changes",{event:"INSERT",schema:"public",table:"member_messages",filter:"conversation_id=eq."+id},function(){renderMessages();loadConversations();})
+  .on("postgres_changes",{event:"*",schema:"public",table:"member_messages",filter:"conversation_id=eq."+id},function(){renderMessages();loadConversations();})
   .on("postgres_changes",{event:"*",schema:"public",table:"member_message_reactions"},function(){renderMessages();}).subscribe();
  loadConversations();
 }
@@ -77,7 +77,7 @@ async function toggleReaction(messageId,emoji){
 }
 async function renderMessages(){
  if(!activeConversation)return;
- var r=await db.from("member_messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",activeConversation).order("created_at",{ascending:true}).limit(300);
+ var r=await db.from("member_messages").select("id,sender_id,body,created_at,read_at,edited_at,deleted_at").eq("conversation_id",activeConversation).order("created_at",{ascending:true}).limit(300);
  if(r.error){status("Messages could not load. Check Migration 30 and your connection.");return;}
  var messageRows=r.data||[],reactionMap={};
  if(messageRows.length){
@@ -89,7 +89,8 @@ async function renderMessages(){
  for(var i=0;i<messageRows.length;i++){
   var m=messageRows[i],bubble=el("article","message-bubble"+(m.sender_id===user.id?" mine":""));
   var mediaMatch=/^\[\[it-media:([^\]]+)\]\](?:\n([\s\S]*))?$/.exec(m.body||"");
-  if(mediaMatch){
+  if(m.deleted_at){bubble.appendChild(el("div","message-deleted","This message was deleted."));}
+  else if(mediaMatch){
    var signed=await db.storage.from("member-message-media").createSignedUrl(mediaMatch[1],3600);
    if(signed.error||!signed.data||!signed.data.signedUrl){
     bubble.appendChild(el("p","gif-note","Attachment unavailable or access expired."));
@@ -110,9 +111,9 @@ async function renderMessages(){
     var source=document.createElement("a");source.href=gif;source.target="_blank";source.rel="noopener noreferrer nofollow";source.textContent="Open GIF";source.className="gif-note";bubble.appendChild(source);
    }else{bubble.appendChild(el("div","",m.body));}
   }
-  bubble.appendChild(el("time","message-meta",time(m.created_at)+(m.sender_id===user.id?(m.read_at?" · Read":" · Sent"):"")));
+  bubble.appendChild(el("time","message-meta",time(m.created_at)+(m.edited_at?" · Edited":"")+(m.sender_id===user.id?(m.read_at?" · Read":" · Sent"):"")));
   var reactions=reactionMap[m.id]||[];
-  if(reactions.length){
+  if(reactions.length&&!m.deleted_at){
    var group=el("div","reaction-list"),counts={};
    reactions.forEach(function(x){counts[x.emoji]=(counts[x.emoji]||0)+1;});
    Object.keys(counts).forEach(function(emoji){
@@ -122,12 +123,19 @@ async function renderMessages(){
    bubble.appendChild(group);
   }
   var actions=el("div","message-actions");
-  ["👍","❤️","😂","🎉"].forEach(function(emoji){var react=el("button","",emoji);react.type="button";react.setAttribute("aria-label","React with "+emoji);react.addEventListener("click",function(){toggleReaction(m.id,emoji);});actions.appendChild(react);});
-  var report=el("button","","Report");report.type="button";report.addEventListener("click",async function(){if(!confirm("Report this message to the IronTeal moderation team?"))return;var q=await db.from("member_message_reports").insert({reporter_id:user.id,message_id:m.id,reason:"other",details:""});status(q.error?"Could not submit report.":"Message reported for review.");});actions.appendChild(report);bubble.appendChild(actions);chatEl.appendChild(bubble);
+  if(!m.deleted_at){
+   ["👍","❤️","😂","😮","😢","🎉","👏","🙏","🔥","💡"].forEach(function(emoji){var react=el("button","",emoji);react.type="button";react.setAttribute("aria-label","React with "+emoji);react.addEventListener("click",(function(id){return function(){toggleReaction(id,emoji);};})(m.id));actions.appendChild(react);});
+   if(m.sender_id===user.id){
+    if(!mediaMatch){var edit=el("button","","Edit");edit.type="button";edit.addEventListener("click",(function(row){return async function(){var next=prompt("Edit your message:",row.body||"");if(next===null)return;next=next.trim();if(!next){status("A message cannot be empty.");return;}if(next.length>4000){status("Messages must be 4,000 characters or fewer.");return;}var saved=await db.from("member_messages").update({body:next,edited_at:new Date().toISOString()}).eq("id",row.id).eq("sender_id",user.id).is("deleted_at",null);if(saved.error){status("Message could not be edited: "+saved.error.message);return;}status("Message updated.");await renderMessages();await loadConversations();};})(m));actions.appendChild(edit);}
+    var remove=el("button","","Delete");remove.type="button";remove.addEventListener("click",(function(row){return async function(){if(!confirm("Delete this message for everyone in the conversation?"))return;var gone=await db.from("member_messages").update({body:"This message was deleted.",deleted_at:new Date().toISOString()}).eq("id",row.id).eq("sender_id",user.id).is("deleted_at",null);if(gone.error){status("Message could not be deleted: "+gone.error.message);return;}status("Message deleted.");await renderMessages();await loadConversations();};})(m));actions.appendChild(remove);
+   }
+  }
+  var report=el("button","","Report");report.type="button";report.addEventListener("click",(function(id){return async function(){if(!confirm("Report this message to the IronTeal moderation team?"))return;var q=await db.from("member_message_reports").insert({reporter_id:user.id,message_id:id,reason:"other",details:""});status(q.error?"Could not submit report.":"Message reported for review.");};})(m.id));actions.appendChild(report);bubble.appendChild(actions);chatEl.appendChild(bubble);
  }
  chatEl.scrollTop=chatEl.scrollHeight;
  var read=await db.from("member_messages").update({read_at:new Date().toISOString()}).eq("conversation_id",activeConversation).neq("sender_id",user.id).is("read_at",null);
  if(read.error)console.warn("Could not mark messages read",read.error.message);
+ await loadConversations();
 }
 
 async function uploadVoiceNote(blob,mime){
@@ -215,7 +223,10 @@ async function init(){
  if(!user){location.replace("login.html?next=messages.html");return;}
  var access=await db.rpc("has_reading_access");
  if(access.error||!access.data){status("Messaging is available to approved IronTeal members. Check your account access.");formEl.hidden=true;return;}
- await loadConversations();status("Private messaging is ready. Messages are visible only to conversation participants.");
+ await loadConversations();
+ var requested=new URLSearchParams(location.search).get("conversation_id");
+ if(requested&&conversations.some(function(c){return c.id===requested;}))await openConversation(requested);
+ status("Private messaging is ready. Messages are visible only to conversation participants.");
  document.getElementById("logout").addEventListener("click",function(e){e.preventDefault();RMS.logout();});
 }
 document.addEventListener("DOMContentLoaded",function(){init().catch(function(e){status("Messaging could not start: "+(e&&e.message||"Please refresh."));});});
