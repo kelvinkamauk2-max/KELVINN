@@ -112,10 +112,22 @@ def main():
     print(rss.stdout[-5000:])
     if rss.returncode:
         raise SystemExit("RSS source collection failed: " + rss.stderr[-1500:])
-    newsapi = run_command([sys.executable, str(site_dir / "scripts" / "fetch-newsapi.py")], site_dir, env)
-    print(newsapi.stdout[-3000:])
-    if newsapi.returncode:
-        print("NewsAPI returned an error; continuing with available RSS headlines: " + newsapi.stderr[-1000:])
+    newsapi_last = parse_time(settings.get("newsapi_last_fetch_at"))
+    newsapi_interval = max(60, min(1440, int(settings.get("newsapi_interval_minutes") or 360)))
+    newsapi_due = bool(env.get("NEWSAPI_KEY")) and (
+        newsapi_last is None or now >= newsapi_last + timedelta(minutes=newsapi_interval)
+    )
+    if newsapi_due:
+        newsapi = run_command([sys.executable, str(site_dir / "scripts" / "fetch-newsapi.py")], site_dir, env)
+        print(newsapi.stdout[-3000:])
+        if newsapi.returncode:
+            print("NewsAPI returned an error; continuing with available RSS headlines: " + newsapi.stderr[-1000:])
+        else:
+            api(base, key, "news_bot_settings?id=eq.1", "PATCH", {
+                "newsapi_last_fetch_at": now.isoformat(), "updated_at": now.isoformat()
+            }, "return=minimal")
+    else:
+        print("NewsAPI refresh is not due or NEWSAPI_KEY is not configured; using RSS headlines.")
 
     news_path = site_dir / "news.json"
     data = json.loads(news_path.read_text(encoding="utf-8"))
