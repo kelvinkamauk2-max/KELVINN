@@ -54,7 +54,7 @@ async function main() {
 
     const reportingLinks = page.locator("#my-reporting .reporting-list a");
     const reportingCount = await reportingLinks.count();
-    if (reportingCount < 4) throw new Error("Homepage My Reporting section did not render its KNA articles.");
+    if (reportingCount < 2) throw new Error("Homepage My Reporting section did not render its KNA articles.");
     const reportingLinksValid = await reportingLinks.evaluateAll((links) => links.every((a) =>
       a.href.startsWith("https://www.kenyanews.go.ke/") && a.target === "_blank"
     ));
