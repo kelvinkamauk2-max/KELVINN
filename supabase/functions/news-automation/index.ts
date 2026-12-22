@@ -26,11 +26,50 @@ async function secret(name: string): Promise<string> {
   if (error || !data) throw new Error("Missing server-side Vault secret: " + name);
   return String(data);
 }
+async function fetchFeedText(rawUrl: string, maxBytes = 1_500_000): Promise<string> {
+  let current = safeFeed(rawUrl);
+  const headers = { "User-Agent": "IronTealNewsBot/1.0 (+https://ironteal.pages.dev)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" };
+  for (let redirects = 0; redirects <= 3; redirects++) {
+    const response = await fetch(current, { headers, redirect: "manual", signal: AbortSignal.timeout(15000) });
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("location");
+      if (!location || redirects === 3) throw new Error("Feed redirect is missing a location or exceeds the redirect limit");
+      current = safeFeed(new URL(location, current).href);
+      continue;
+    }
+    if (!response.ok) throw new Error("Feed returned HTTP " + response.status);
+    const declaredLength = Number(response.headers.get("content-length") || 0);
+    if (declaredLength > maxBytes) {
+      await response.body?.cancel();
+      throw new Error("Feed response exceeds the 1.5 MB size limit");
+    }
+    if (!response.body) return "";
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel();
+          throw new Error("Feed response exceeds the 1.5 MB size limit");
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return new TextDecoder().decode(bytes);
+  }
+  throw new Error("Feed redirect limit exceeded");
+}
 async function parseFeed(url: string) {
-  const u = safeFeed(url);
-  const response = await fetch(u, { headers: { "User-Agent": "IronTealNewsBot/1.0 (+https://ironteal.pages.dev)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error("Feed returned HTTP " + response.status);
-  const xml = (await response.text()).slice(0, 1500000);
+  const xml = await fetchFeedText(url);
   const blocks = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)\s*>/gi) || [];
   return blocks.slice(0, 15).map((block) => {
     const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
