@@ -28,12 +28,15 @@ class NewsBotEditorialSafetyTests(unittest.TestCase):
         migration = (ROOT / "supabase/migration-36-news-bot-automation.sql").read_text(encoding="utf-8")
         self.assertIn("public.current_role() = 'admin'", migration)
         self.assertIn("news_bot_seen_sources", migration)
+        self.assertIn("newsapi_interval_minutes", migration)
         self.assertIn("create table if not exists public.news_bot_runs", migration)
 
     def test_runner_logs_and_keyword_deduplication(self):
         runner = (ROOT / "scripts/news-bot-runner.py").read_text(encoding="utf-8")
         self.assertIn("news_bot_runs", runner)
         self.assertIn("news_bot_seen_sources", runner)
+        self.assertIn("newsapi_last_fetch_at", runner)
+        self.assertIn("newsapi_interval_minutes", runner)
         self.assertIn("No new headline matched", runner)
         self.assertIn('status": "success"', runner)
         self.assertIn('status": "failed"', runner)
