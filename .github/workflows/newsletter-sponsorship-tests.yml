@@ -1,0 +1,34 @@
+name: Newsletter sponsorship checks
+
+on:
+  pull_request:
+    paths:
+      - "revenue.html"
+      - "revenue-newsletters.js"
+      - "supabase/migration-39-newsletter-sponsorship-manager.sql"
+      - "tests/newsletter-sponsorships.cjs"
+      - ".github/workflows/newsletter-sponsorship-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "revenue.html"
+      - "revenue-newsletters.js"
+      - "supabase/migration-39-newsletter-sponsorship-manager.sql"
+      - "tests/newsletter-sponsorships.cjs"
+      - ".github/workflows/newsletter-sponsorship-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  newsletter-sponsorships:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check revenue-newsletters.js
+      - name: Check newsletter inventory and security guardrails
+        run: node tests/newsletter-sponsorships.cjs
