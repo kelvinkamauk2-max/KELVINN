@@ -54,7 +54,7 @@
     var w=window.open("","_blank","width=760,height=900");
     if(!w){say("Allow pop-ups to open the newsletter preview.");return;}
     function safe(v){return String(v||"").replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
-    var paragraphs=String(c.body_text||"").split(/\\n{2,}/).map(function(p){return "<p>"+safe(p).replace(/\\n/g,"<br>")+"</p>";}).join("");
+    var paragraphs=String(c.body_text||"").split(String.fromCharCode(10)+String.fromCharCode(10)).map(function(p){return "<p>"+safe(p).split(String.fromCharCode(10)).join("<br>")+"</p>";}).join("");
     w.document.write("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>"+safe(c.subject)+" · IronTeal preview</title><style>body{margin:0;background:#f1f5f3;color:#172b26;font:15px/1.7 Arial,sans-serif}.mail{max-width:640px;margin:32px auto;background:#fff;padding:32px;border-radius:12px}.brand{font-size:12px;letter-spacing:.12em;color:#58716a;font-weight:bold}.preview{color:#667771;font-size:13px}.content p{margin:0 0 18px}@media(max-width:680px){.mail{margin:0;padding:22px;border-radius:0}}</style></head><body><main class='mail'><div class='brand'>IRONTEAL NEWSLETTER</div><p class='preview'>"+safe(c.preview_text)+"</p><h1>"+safe(c.subject)+"</h1><div class='content'>"+paragraphs+"</div><hr><small>This is an administrator preview. No email has been sent.</small></main></body></html>");
     w.document.close();
   }
