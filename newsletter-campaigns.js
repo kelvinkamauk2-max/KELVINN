@@ -64,7 +64,7 @@
         var prepare=document.createElement("button");prepare.type="button";prepare.className="btn alt";prepare.textContent="Prepare audience";prepare.addEventListener("click",function(){prepareAudience(c,prepare);});actions.appendChild(prepare);
       }
       if(c.status==="queued"||c.status==="sending"||c.status==="failed"){
-        var send=document.createElement("button");send.type="button";send.className="btn";send.textContent="Send next batch";send.addEventListener("click",function(){sendBatch(c,send);});actions.appendChild(send);
+        var send=document.createElement("button");send.type="button";send.className="btn";var waiting=c.scheduled_at&&new Date(c.scheduled_at).getTime()>Date.now();send.disabled=!!waiting;send.textContent=waiting?"Scheduled · waiting":"Send next batch";send.addEventListener("click",function(){sendBatch(c,send);});actions.appendChild(send);
       }
       if(c.status==="draft"||c.status==="queued"){
         var cancel=document.createElement("button");cancel.type="button";cancel.className="btn-xs";cancel.textContent="Cancel";cancel.addEventListener("click",async function(){cancel.disabled=true;var r=await sb.from("newsletter_campaigns").update({status:"cancelled"}).eq("id",c.id);if(r.error)say(r.error.message);else await load();});actions.appendChild(cancel);
