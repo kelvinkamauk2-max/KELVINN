@@ -50,6 +50,14 @@
     if(subscribers.length>150)root.appendChild(document.createTextNode("Showing first 150 matches. Use search to narrow the list."));
   }
   function pct(a,b){return b?Math.min(100,100*a/b).toFixed(1)+"%":"—";}
+  function previewCampaign(c){
+    var w=window.open("","_blank","width=760,height=900");
+    if(!w){say("Allow pop-ups to open the newsletter preview.");return;}
+    function safe(v){return String(v||"").replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+    var paragraphs=String(c.body_text||"").split(/\\n{2,}/).map(function(p){return "<p>"+safe(p).replace(/\\n/g,"<br>")+"</p>";}).join("");
+    w.document.write("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>"+safe(c.subject)+" · IronTeal preview</title><style>body{margin:0;background:#f1f5f3;color:#172b26;font:15px/1.7 Arial,sans-serif}.mail{max-width:640px;margin:32px auto;background:#fff;padding:32px;border-radius:12px}.brand{font-size:12px;letter-spacing:.12em;color:#58716a;font-weight:bold}.preview{color:#667771;font-size:13px}.content p{margin:0 0 18px}@media(max-width:680px){.mail{margin:0;padding:22px;border-radius:0}}</style></head><body><main class='mail'><div class='brand'>IRONTEAL NEWSLETTER</div><p class='preview'>"+safe(c.preview_text)+"</p><h1>"+safe(c.subject)+"</h1><div class='content'>"+paragraphs+"</div><hr><small>This is an administrator preview. No email has been sent.</small></main></body></html>");
+    w.document.close();
+  }
   function renderCampaigns(){
     var root=$("nc-campaigns");root.textContent="";
     if(!campaigns.length){root.textContent="No campaigns created yet.";return;}
@@ -60,11 +68,13 @@
         "<div class='nc-table-wrap'><table class='nc-table'><tr><th>Recipients</th><th>Sent</th><th>Delivered</th><th>Bounced</th><th>Opens</th><th>Clicks</th></tr><tr><td>"+Number(c.recipients_count||0)+"</td><td>"+Number(c.sent_count||0)+"</td><td>"+Number(c.delivered_count||0)+"</td><td>"+Number(c.bounced_count||0)+"</td><td>"+Number(c.opened_count||0)+" ("+openRate+")</td><td>"+Number(c.clicked_count||0)+" ("+clickRate+")</td></tr></table></div>"+
         "<p class='nc-muted'>Scheduled: "+dateLabel(c.scheduled_at)+" · Sent: "+dateLabel(c.sent_at)+"</p>"+(c.last_error?"<p class='nc-muted'>Last error: "+esc(c.last_error)+"</p>":"");
       var actions=document.createElement("div");actions.className="nc-actions";
+      var preview=document.createElement("button");preview.type="button";preview.className="btn alt";preview.textContent="Preview email";preview.addEventListener("click",function(){previewCampaign(c);});actions.appendChild(preview);
       if(c.status==="draft"){
         var prepare=document.createElement("button");prepare.type="button";prepare.className="btn alt";prepare.textContent="Prepare audience";prepare.addEventListener("click",function(){prepareAudience(c,prepare);});actions.appendChild(prepare);
       }
       if(c.status==="queued"||c.status==="sending"||c.status==="failed"){
-        var send=document.createElement("button");send.type="button";send.className="btn";var waiting=c.scheduled_at&&new Date(c.scheduled_at).getTime()>Date.now();send.disabled=!!waiting;send.textContent=waiting?"Scheduled · waiting":"Send next batch";send.addEventListener("click",function(){sendBatch(c,send);});actions.appendChild(send);
+        var send=document.createElement("button");send.type="button";send.className="btn";send.disabled=true;send.textContent="Delivery paused · verified domain required";send.title="Email sending remains disabled until IronTeal has a verified sending domain and administrator enables delivery.";
+        actions.appendChild(send);
       }
       if(c.status==="draft"||c.status==="queued"){
         var cancel=document.createElement("button");cancel.type="button";cancel.className="btn-xs";cancel.textContent="Cancel";cancel.addEventListener("click",async function(){cancel.disabled=true;var r=await sb.from("newsletter_campaigns").update({status:"cancelled"}).eq("id",c.id);if(r.error)say(r.error.message);else await load();});actions.appendChild(cancel);
