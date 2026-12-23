@@ -12,6 +12,8 @@ on:
       - ".github/workflows/auto-publication-tests.yml"
       - ".github/workflows/daily-news.yml"
       - ".github/workflows/retry-daily.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +30,16 @@ jobs:
       - name: Compile newsroom publication modules
         run: |
           python -m py_compile research-kit/auto_publish_gate.py research-kit/daily_desk.py research-kit/submit_story.py
-      - name: Validate workflow YAML syntax
-        run: ruby -e "require 'yaml'; ARGV.each { |file| YAML.load_file(file); puts file }" .github/workflows/daily-news.yml .github/workflows/retry-daily.yml
+      - name: Validate safe publishing helper and workflow YAML syntax
+        run: |
+          bash -n scripts/safe-publish-commit.sh
+          ruby -e "require 'yaml'; ARGV.each { |file| YAML.load_file(file); puts file }" \
+            .github/workflows/daily-news.yml \
+            .github/workflows/retry-daily.yml \
+            .github/workflows/refresh-site.yml \
+            .github/workflows/refresh-headlines.yml \
+            .github/workflows/scheduled.yml \
+            .github/workflows/dedupe-desk.yml \
+            .github/workflows/refresh-story-covers.yml
       - name: Run publication gate tests
         run: python -m unittest discover -s tests -v

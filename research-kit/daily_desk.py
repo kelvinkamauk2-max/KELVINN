@@ -135,10 +135,11 @@ def is_extractive(md):
 
 
 def beats_published_today(url, key):
-    """Beats that already have a published story today.
+    """Beats already covered by a published story OR a submitted draft today.
 
-    Guards against a second run on the same day: outlet headlines get reworded,
-    so exact-headline dedupe alone still lets the desk cover one beat twice.
+    The daily workflow may be retried after a deployment/commit failure. Treat
+    submitted drafts as occupied beats too, otherwise a retry creates duplicate
+    editorial submissions while the first run's stories are already in review.
     """
     if not (url and key):
         raise RuntimeError("Supabase credentials are required to verify existing publications.")
@@ -147,18 +148,32 @@ def beats_published_today(url, key):
     local_end = local_start + timedelta(days=1)
     start = local_start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     end = local_end.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    req = urllib.request.Request(
-        url + "/rest/v1/stories?select=category&status=eq.published"
-        + "&published_at=gte." + urllib.parse.quote(start, safe="")
-        + "&published_at=lt." + urllib.parse.quote(end, safe=""),
-        headers=({"apikey": key, **({"Authorization": "Bearer " + key} if not key.startswith("sb_secret_") else {}),
-                 "Accept": "application/json"}))
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            rows = json.loads(r.read().decode("utf-8"))
-    except Exception as e:
-        raise RuntimeError("Daily desk: could not verify today's published articles; automatic publication stopped (%s)." % e) from e
-    return {str(row.get("category")) for row in rows if isinstance(row, dict)}
+    headers = {"apikey": key,
+               **({"Authorization": "Bearer " + key} if not key.startswith("sb_secret_") else {}),
+               "Accept": "application/json"}
+
+    # Published rows are keyed by published_at; submitted drafts are keyed by
+    # created_at. Separate queries avoid relying on a mixed PostgREST OR filter.
+    queries = (
+        ("status=eq.published", "published_at"),
+        ("status=eq.submitted", "created_at"),
+    )
+    covered = set()
+    for status_filter, date_field in queries:
+        req = urllib.request.Request(
+            url + "/rest/v1/stories?select=category&" + status_filter
+            + "&" + date_field + "=gte." + urllib.parse.quote(start, safe="")
+            + "&" + date_field + "=lt." + urllib.parse.quote(end, safe=""),
+            headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                rows = json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            raise RuntimeError(
+                "Daily desk: could not verify today's published/submitted articles; "
+                "automatic publication stopped (%s)." % e) from e
+        covered.update(str(row.get("category")) for row in rows if isinstance(row, dict))
+    return covered
 
 
 def run(args):

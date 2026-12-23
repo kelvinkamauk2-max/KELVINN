@@ -61,8 +61,16 @@ jobs:
             --data-urlencode "published_at=gte.${today}T00:00:00+03:00" \
             --data-urlencode "published_at=lt.${tomorrow}T00:00:00+03:00")
           published_count=$(printf '%s' "$published_json" | jq 'length')
-          if [ "$digest_ok" = "1" ] && [ "$feed_ok" = "1" ] && [ "$published_count" -gt 0 ]; then
-            echo "Today's digest, headline feed and $published_count published article(s) are live; nothing to retry."
+          pages_ok=1
+          while IFS= read -r story_id; do
+            [ -z "$story_id" ] && continue
+            if ! curl -fsS -o /dev/null --max-time 20 "$site/stories/$story_id.html"; then
+              echo "Live story page is missing: $story_id"
+              pages_ok=0
+            fi
+          done < <(printf '%s' "$published_json" | jq -r '.[].id')
+          if [ "$digest_ok" = "1" ] && [ "$feed_ok" = "1" ] && [ "$published_count" -gt 0 ] && [ "$pages_ok" = "1" ]; then
+            echo "Today's digest, headline feed and all $published_count published article page(s) are live; nothing to retry."
             exit 0
           fi
           runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Update news daily" \
@@ -71,6 +79,18 @@ jobs:
             '[.[] | select(.createdAt[0:10] == $today and .status != "completed")] | length')
           if [ "$running" -gt 0 ]; then
             echo "A daily update run is still active; leaving it to finish."
+            exit 0
+          fi
+          if [ "$published_count" -gt 0 ] && [ "$pages_ok" = "0" ]; then
+            echo "Published Supabase records exist but one or more live pages are missing; retrying export/deployment only."
+            gh workflow run "Refresh published story pages" --repo "$GITHUB_REPOSITORY" --ref main
+            sleep 5
+            repair_run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Refresh published story pages" --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+            if [ -z "$repair_run" ] || [ "$repair_run" = "null" ]; then
+              echo "::error title=Story export recovery did not start::Could not find the dispatched story export recovery run."
+              exit 1
+            fi
+            gh run watch "$repair_run" --exit-status
             exit 0
           fi
           attempts_today=$(printf '%s' "$runs" | jq --arg today "$today" \
