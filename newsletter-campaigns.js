@@ -32,6 +32,23 @@
     if(!segments.length){root.textContent="No saved segments yet.";return;}
     segments.forEach(function(s){var n=document.createElement("div");n.className="nc-row";n.innerHTML="<strong>"+esc(s.name)+"</strong><p class='nc-muted'>"+esc(s.description||"")+"</p><p class='nc-muted'>"+audience(s).length+" currently eligible subscribers</p>";root.appendChild(n);});
   }
+  function renderSubscribers(){
+    var root=$("nc-subscriber-list"), q=($("nc-subscriber-search").value||"").trim().toLowerCase();
+    var rows=subscribers.filter(function(s){return [s.email,s.first_name,s.region,(s.tags||[]).join(" "),s.status].join(" ").toLowerCase().includes(q);}).slice(0,150);
+    root.textContent="";
+    if(!rows.length){root.textContent="No subscribers match this search.";return;}
+    rows.forEach(function(s){
+      var row=document.createElement("div");row.className="nc-row";
+      row.innerHTML="<div class='nc-row-head'><strong>"+esc(s.first_name||s.email)+"</strong><span class='nc-pill'>"+esc(s.status)+"</span></div><p class='nc-muted'>"+esc(s.email)+" · "+esc(s.region||"Region not set")+"</p><p class='nc-muted'>Tags: "+esc((s.tags||[]).join(", ")||"None")+" · Consent: "+dateLabel(s.consent_at)+" · Source: "+esc(s.consent_source||"")+"</p>";
+      if(s.status==="subscribed"){
+        var btn=document.createElement("button");btn.type="button";btn.className="btn-xs";btn.textContent="Unsubscribe";
+        btn.addEventListener("click",async function(){if(!window.confirm("Unsubscribe "+s.email+" from future IronTeal newsletters?"))return;btn.disabled=true;var r=await sb.from("newsletter_subscribers").update({status:"unsubscribed"}).eq("id",s.id);if(r.error){say("Could not update subscriber: "+r.error.message);btn.disabled=false;return;}say("Subscriber unsubscribed.");await load();});
+        row.appendChild(btn);
+      }
+      root.appendChild(row);
+    });
+    if(subscribers.length>150)root.appendChild(document.createTextNode("Showing first 150 matches. Use search to narrow the list."));
+  }
   function pct(a,b){return b?Math.min(100,100*a/b).toFixed(1)+"%":"—";}
   function renderCampaigns(){
     var root=$("nc-campaigns");root.textContent="";
@@ -90,7 +107,7 @@
     ]);
     for(var i=0;i<results.length;i++){if(results[i].error){say("Could not load campaign data: "+results[i].error.message);return;}}
     subscribers=results[0].data||[];segments=results[1].data||[];editions=results[2].data||[];campaigns=results[3].data||[];
-    renderKpis();fillSelectors();renderSegments();renderCampaigns();say("Newsletter Studio ready · "+subscribers.length+" subscriber records · "+campaigns.length+" campaigns.");
+    renderKpis();fillSelectors();renderSegments();renderSubscribers();renderCampaigns();say("Newsletter Studio ready · "+subscribers.length+" subscriber records · "+campaigns.length+" campaigns.");
   }
   $("nc-subscriber-form").addEventListener("submit",async function(e){
     e.preventDefault();if(!$("nc-consent").checked){say("Explicit opt-in confirmation is required.");return;}
@@ -130,6 +147,7 @@
     var r=await sb.from("newsletter_campaigns").insert({name:$("nc-campaign-name").value.trim(),edition_id:$("nc-edition").value||null,segment_id:segment,subject:$("nc-subject").value.trim(),preview_text:$("nc-preview").value.trim(),body_text:body,status:"draft",scheduled_at:scheduled,created_by:session.user.id});
     btn.disabled=false;if(r.error){say("Could not save campaign: "+r.error.message);return;}e.currentTarget.reset();say("Campaign draft saved. Prepare the audience to create a fixed send list.");await load();
   });
+  $("nc-subscriber-search").addEventListener("input",renderSubscribers);
   $("nc-refresh").addEventListener("click",load);
   RMS.session().then(async function(s){if(!s){say("Admin sign-in required.");return;}session=s;var p=await RMS.profile(s.user.id);if(!p||p.role!=="admin"){say("Administrator access is required.");return;}await load();}).catch(function(e){say("Could not verify admin session: "+e.message);});
 })();
