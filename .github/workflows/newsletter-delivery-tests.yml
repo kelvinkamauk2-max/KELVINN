@@ -1,0 +1,44 @@
+name: Newsletter delivery checks
+
+on:
+  pull_request:
+    paths:
+      - "newsletter-campaigns.html"
+      - "newsletter-campaigns.js"
+      - "revenue.html"
+      - "supabase/config.toml"
+      - "supabase/functions/newsletter-delivery/**"
+      - "supabase/functions/newsletter-webhook/**"
+      - "supabase/migration-40-newsletter-delivery-campaigns.sql"
+      - "supabase/migration-41-newsletter-recipient-skip-status.sql"
+      - "tests/newsletter-delivery.cjs"
+      - ".github/workflows/newsletter-delivery-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "newsletter-campaigns.html"
+      - "newsletter-campaigns.js"
+      - "revenue.html"
+      - "supabase/config.toml"
+      - "supabase/functions/newsletter-delivery/**"
+      - "supabase/functions/newsletter-webhook/**"
+      - "supabase/migration-40-newsletter-delivery-campaigns.sql"
+      - "supabase/migration-41-newsletter-recipient-skip-status.sql"
+      - "tests/newsletter-delivery.cjs"
+      - ".github/workflows/newsletter-delivery-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  newsletter-delivery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check browser JavaScript syntax
+        run: node --check newsletter-campaigns.js
+      - name: Check campaign delivery and consent guardrails
+        run: node tests/newsletter-delivery.cjs
