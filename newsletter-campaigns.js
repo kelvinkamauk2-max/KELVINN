@@ -1,5 +1,5 @@
 (function(){
-  var sb=RMS.init(), session=null, subscribers=[], segments=[], editions=[], campaigns=[];
+  var sb=RMS.init(), session=null, subscribers=[], segments=[], editions=[], campaigns=[], benchmarkState=null;\n  var benchmarkOffsets={sync_subscribers:0,sync_unsubscribes:0};\n  try{benchmarkOffsets.sync_subscribers=Number(localStorage.getItem("it-benchmark-subscribers-offset")||0);benchmarkOffsets.sync_unsubscribes=Number(localStorage.getItem("it-benchmark-unsubscribes-offset")||0);}catch(e){}
   var $=function(id){return document.getElementById(id);};
   function say(s){$("nc-status").textContent=s;}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -13,9 +13,32 @@
   function hasConsent(s){return !!(s&&s.status==="subscribed"&&s.consent_at&&String(s.consent_source||"").trim()&&s.token);}
   function matches(sub, rules){var region=String(rules.region||"").toLowerCase(), tag=String(rules.tag||"").toLowerCase();return hasConsent(sub)&&(!region||String(sub.region||"").toLowerCase().includes(region))&&(!tag||(sub.tags||[]).map(function(x){return String(x).toLowerCase();}).includes(tag));}
   function consentAudit(){var active=subscribers.filter(function(s){return s.status==="subscribed";}), eligible=active.filter(hasConsent);return {active:active.length,eligible:eligible.length,missing:active.length-eligible.length,excluded:subscribers.length-active.length};}
-  function renderReadiness(){var a=consentAudit(),root=$("nc-readiness");if(!root)return;root.innerHTML="";var items=[["Provider","Benchmark Email shared-domain option · account connection required"],["Consent-cleared subscribers",a.eligible+" of "+a.active+" subscribed records"],["Missing consent evidence",String(a.missing)+" · excluded from every audience"],["Bulk delivery","Paused until provider setup, test checks and administrator release"]];items.forEach(function(item){var p=document.createElement("p");p.className="nc-muted";p.innerHTML="<strong>"+esc(item[0])+":</strong> "+esc(item[1]);root.appendChild(p);});}
+  function renderReadiness(){var a=consentAudit(),root=$("nc-readiness");if(!root)return;root.innerHTML="";var providerText=benchmarkState&&benchmarkState.connected?"Connected · "+benchmarkState.list:(benchmarkState&&benchmarkState.missing?"Not connected · API credentials/configuration required":"Benchmark API connection not yet checked");var items=[["Provider",providerText],["Consent-cleared subscribers",a.eligible+" of "+a.active+" subscribed records"],["Missing consent evidence",String(a.missing)+" · excluded from every audience"],["Bulk delivery","Paused until provider setup, test checks and administrator release"]];items.forEach(function(item){var p=document.createElement("p");p.className="nc-muted";p.innerHTML="<strong>"+esc(item[0])+":</strong> "+esc(item[1]);root.appendChild(p);});}
   function audience(segment){var r=rulesFor(segment);return subscribers.filter(function(s){return matches(s,r);});}
   function dateLabel(v){return v?new Date(v).toLocaleString():"—";}
+  async function benchmarkAction(action){
+    var statusRoot=$("nc-benchmark-status"), buttons=[$("nc-benchmark-check"),$("nc-benchmark-sync"),$("nc-benchmark-unsubs")];
+    buttons.forEach(function(b){if(b)b.disabled=true;});
+    if(statusRoot)statusRoot.textContent=action==="status"?"Checking Benchmark connection…":"Processing a maximum of 25 records…";
+    try{
+      var offset=benchmarkOffsets[action]||0;
+      var result=await sb.functions.invoke("benchmark-integration",{body:{action:action,offset:offset,limit:25}});
+      if(result.error)throw result.error;
+      var data=result.data||{};
+      if(action==="status"){
+        benchmarkState=data;
+        if(statusRoot)statusRoot.textContent=data.connected?"Connected to Benchmark · "+data.contactStructure+" · list: "+data.list+". Final campaign editing, test sends and release stay in Benchmark.":(data.missing&&data.missing.length?"Not connected. Supabase secrets needed: "+data.missing.join(", "):data.error||"Benchmark connection could not be verified.");
+        renderReadiness();
+      }else{
+        var count=Number(data.processed||0), next=Number(data.nextOffset||offset);
+        benchmarkOffsets[action]=data.hasMore?next:0;
+        try{localStorage.setItem(action==="sync_subscribers"?"it-benchmark-subscribers-offset":"it-benchmark-unsubscribes-offset",String(benchmarkOffsets[action]));}catch(e){}
+        var summary=action==="sync_subscribers"?"Added "+(data.created||0)+" · already present "+(data.alreadyPresent||0)+" · processed "+count:"Unsubscribed in Benchmark "+(data.suppressed||0)+" · already inactive "+(data.alreadyInactive||0)+" · not found "+(data.notFound||0);
+        if(statusRoot)statusRoot.textContent=summary+(data.hasMore?". Select the same action again to process the next batch.":" · batch complete.")+((data.errors||[]).length?" Errors: "+data.errors.join(" | "):"");
+      }
+    }catch(e){if(statusRoot)statusRoot.textContent="Benchmark action failed: "+(e.message||String(e));}
+    finally{buttons.forEach(function(b){if(b)b.disabled=false;});}
+  }
   function prepareBenchmarkTest(){
     var c=campaigns.find(function(x){return x.id===$("nc-test-campaign").value;});
     var email=$("nc-test-email").value.trim();
@@ -173,6 +196,6 @@
   });
   $("nc-subscriber-search").addEventListener("input",renderSubscribers);
   $("nc-refresh").addEventListener("click",load);
-  if($("nc-test-send"))$("nc-test-send").addEventListener("click",prepareBenchmarkTest);
-  RMS.session().then(async function(s){if(!s){say("Admin sign-in required.");return;}session=s;var p=await RMS.profile(s.user.id);if(!p||p.role!=="admin"){say("Administrator access is required.");return;}await load();}).catch(function(e){say("Could not verify admin session: "+e.message);});
+  if($("nc-test-send"))$("nc-test-send").addEventListener("click",prepareBenchmarkTest);\n  if($("nc-benchmark-check"))$("nc-benchmark-check").addEventListener("click",function(){benchmarkAction("status");});\n  if($("nc-benchmark-sync"))$("nc-benchmark-sync").addEventListener("click",function(){benchmarkAction("sync_subscribers");});\n  if($("nc-benchmark-unsubs"))$("nc-benchmark-unsubs").addEventListener("click",function(){if(window.confirm("Sync IronTeal unsubscribes to Benchmark? Active Benchmark contacts will be marked inactive and cannot be reactivated through its API."))benchmarkAction("sync_unsubscribes");});
+  RMS.session().then(async function(s){if(!s){say("Admin sign-in required.");return;}session=s;var p=await RMS.profile(s.user.id);if(!p||p.role!=="admin"){say("Administrator access is required.");return;}await load();benchmarkAction("status");}).catch(function(e){say("Could not verify admin session: "+e.message);});
 })();
