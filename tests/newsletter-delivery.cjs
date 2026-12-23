@@ -39,6 +39,7 @@ assert.match(delivery, /NEWSLETTER_FROM_EMAIL/);
 assert.match(delivery, /Idempotency-Key/);
 assert.match(delivery, /status: "skipped"/);
 assert.match(delivery, /newsletter_sponsorships/);
+assert.match(delivery, /campaign\.preview_text/);
 assert.doesNotMatch(delivery, /SUPABASE_SERVICE_ROLE_KEY\s*=\s*["']/);
 assert.match(webhook, /svix-signature/);
 assert.match(webhook, /crypto\.subtle\.sign/);
