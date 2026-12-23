@@ -10,7 +10,10 @@
     row.push(cell);if(row.some(function(x){return x.trim();}))rows.push(row);return rows;
   }
   function rulesFor(segment){return segment&&segment.rules?segment.rules:{};}
-  function matches(sub, rules){var region=String(rules.region||"").toLowerCase(), tag=String(rules.tag||"").toLowerCase();return sub.status==="subscribed"&&(!region||String(sub.region||"").toLowerCase().includes(region))&&(!tag||(sub.tags||[]).map(function(x){return String(x).toLowerCase();}).includes(tag));}
+  function hasConsent(s){return !!(s&&s.status==="subscribed"&&s.consent_at&&String(s.consent_source||"").trim()&&s.token);}
+  function matches(sub, rules){var region=String(rules.region||"").toLowerCase(), tag=String(rules.tag||"").toLowerCase();return hasConsent(sub)&&(!region||String(sub.region||"").toLowerCase().includes(region))&&(!tag||(sub.tags||[]).map(function(x){return String(x).toLowerCase();}).includes(tag));}
+  function consentAudit(){var active=subscribers.filter(function(s){return s.status==="subscribed";}), eligible=active.filter(hasConsent);return {active:active.length,eligible:eligible.length,missing:active.length-eligible.length,excluded:subscribers.length-active.length};}
+  function renderReadiness(){var a=consentAudit(),root=$("nc-readiness");if(!root)return;root.innerHTML="";var items=[["Provider","Benchmark Email shared-domain option · account connection required"],["Consent-cleared subscribers",a.eligible+" of "+a.active+" subscribed records"],["Missing consent evidence",String(a.missing)+" · excluded from every audience"],["Bulk delivery","Paused until provider setup, test checks and administrator release"]];items.forEach(function(item){var p=document.createElement("p");p.className="nc-muted";p.innerHTML="<strong>"+esc(item[0])+":</strong> "+esc(item[1]);root.appendChild(p);});}
   function audience(segment){var r=rulesFor(segment);return subscribers.filter(function(s){return matches(s,r);});}
   function dateLabel(v){return v?new Date(v).toLocaleString():"—";}
   function renderKpis(){
@@ -73,7 +76,7 @@
         var prepare=document.createElement("button");prepare.type="button";prepare.className="btn alt";prepare.textContent="Prepare audience";prepare.addEventListener("click",function(){prepareAudience(c,prepare);});actions.appendChild(prepare);
       }
       if(c.status==="queued"||c.status==="sending"||c.status==="failed"){
-        var send=document.createElement("button");send.type="button";send.className="btn";send.disabled=true;send.textContent="Delivery paused · verified domain required";send.title="Email sending remains disabled until IronTeal has a verified sending domain and administrator enables delivery.";
+        var send=document.createElement("button");send.type="button";send.className="btn";send.disabled=true;send.textContent="Delivery paused · provider setup required";send.title="Email sending remains disabled until an approved provider is connected, consent audit passes and the administrator enables delivery.";
         actions.appendChild(send);
       }
       if(c.status==="draft"||c.status==="queued"){
@@ -110,14 +113,14 @@
   async function load(){
     say("Loading subscribers, segments, editions and campaign history…");
     var results=await Promise.all([
-      sb.from("newsletter_subscribers").select("id,email,first_name,region,tags,status,consent_at,consent_source,created_at").order("created_at",{ascending:false}).limit(10000),
+      sb.from("newsletter_subscribers").select("id,email,first_name,region,tags,status,consent_at,consent_source,token,created_at").order("created_at",{ascending:false}).limit(10000),
       sb.from("newsletter_segments").select("*").order("created_at",{ascending:false}),
       sb.from("newsletter_editions").select("id,edition_date,title,status").order("edition_date",{ascending:false}).limit(200),
       sb.from("newsletter_campaigns").select("*").order("created_at",{ascending:false}).limit(100)
     ]);
     for(var i=0;i<results.length;i++){if(results[i].error){say("Could not load campaign data: "+results[i].error.message);return;}}
     subscribers=results[0].data||[];segments=results[1].data||[];editions=results[2].data||[];campaigns=results[3].data||[];
-    renderKpis();fillSelectors();renderSegments();renderSubscribers();renderCampaigns();say("Newsletter Studio ready · "+subscribers.length+" subscriber records · "+campaigns.length+" campaigns.");
+    renderKpis();renderReadiness();fillSelectors();renderSegments();renderSubscribers();renderCampaigns();say("Newsletter Studio ready · "+subscribers.length+" subscriber records · "+campaigns.length+" campaigns.");
   }
   $("nc-subscriber-form").addEventListener("submit",async function(e){
     e.preventDefault();if(!$("nc-consent").checked){say("Explicit opt-in confirmation is required.");return;}
