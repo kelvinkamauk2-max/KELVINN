@@ -19,6 +19,7 @@ assert.ok(js.includes('from("newsletter_campaign_recipients")'));
 assert.ok(js.includes('status:"subscribed"'));
 assert.ok(js.includes("consent_at"));
 assert.ok(js.includes("consent_source"));
+assert.ok(js.includes("Confirm the imported list consists only of explicitly opted-in contacts."));
 assert.ok(js.includes("Prepare audience"));
 assert.ok(js.includes("newsletter-delivery"));
 assert.ok(js.includes("Unsubscribe"));
