@@ -120,7 +120,7 @@
   });
   $("nc-import").addEventListener("click",async function(){
     var file=$("nc-csv").files[0];if(!file){say("Choose a CSV file first.");return;}
-    if(!$("nc-consent").checked && !$("nc-consent-source").value.trim()){say("Confirm the imported list is permission-based and provide its consent source in the form.");return;}
+    if(!$("nc-consent").checked){say("Confirm the imported list consists only of explicitly opted-in contacts.");return;}
     if(!window.confirm("Import only contacts who explicitly opted in to IronTeal newsletters? Non-consenting, purchased or scraped contacts must not be imported."))return;
     var btn=$("nc-import");btn.disabled=true;
     try{
