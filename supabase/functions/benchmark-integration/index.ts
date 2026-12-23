@@ -230,11 +230,13 @@ async function syncUnsubscribes(offset: number, limit: number) {
 }
 
 Deno.serve(async (req) => {
+  let requestedAction = "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   try {
     await requireAdmin(req);
     const input = await req.json();
+    requestedAction = String(input.action || "");
     const cfg = providerConfig();
     if (input.action === "status") {
       if (cfg.missingCredentials.length) return reply({ connected: false, missing: cfg.missingCredentials, note: "Add the API key and base URL as Supabase Edge Function secrets. The API key is never returned to the browser." });
@@ -262,6 +264,11 @@ Deno.serve(async (req) => {
     return reply({ ok: true, action: input.action, ...result });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+    // Return discovery failures as structured status data so the admin UI can
+    // show the upstream Benchmark error instead of a generic FunctionsHttpError.
+    if (requestedAction === "status") {
+      return reply({ connected: false, credentialsValid: true, setupRequired: true, diagnosticError: message, note: "Benchmark discovery failed. No contacts were changed." }, 200);
+    }
     return reply({ error: message }, /administrator|session/i.test(message) ? 401 : 500);
   }
 });
