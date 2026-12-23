@@ -158,7 +158,7 @@
   var sb = RMS.init();
   var form = document.getElementById("ad-form");
   var statusEl = document.getElementById("ad-status");
-  var done = document.getElementById("ad-done");
+  var done = document.getElementById("ad-done");\n  var currentOrderId = null;
   if (!sb) { form.hidden = true; statusEl.textContent = "Online ordering is not switched on yet. Email kelvinkamauk2@gmail.com with the placement you want and we will reply with payment details."; return; }
 
 
@@ -258,7 +258,7 @@
     if (mpesa && (mpesa.till || mpesa.paybill || mpesa.phone)) {
       mpesaEl.textContent = "Or M-Pesa: " + (mpesa.name ? mpesa.name + ", " : "") +
         (mpesa.till ? "Till " + mpesa.till : mpesa.paybill ? "Paybill " + mpesa.paybill + (mpesa.account ? " · account " + mpesa.account : "") : mpesa.phone) +
-        ". Then email the confirmation code and reference " + ref + ".";
+        ". Enter your transaction code in the secure verification form below.";
     } else {
       mpesaEl.hidden = true;
     }
@@ -266,6 +266,39 @@
     done.hidden = false;
     statusEl.textContent = "";
     document.getElementById("ad-done").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  var paymentForm = document.getElementById("payment-submit-form");
+  paymentForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var fd = new FormData(paymentForm);
+    var reference = String(fd.get("transaction_reference") || "").trim();
+    var method = String(fd.get("payment_method") || "mpesa");
+    var paymentStatus = document.getElementById("payment-submit-status");
+    if (!currentOrderId || !/^[A-Za-z0-9._/-]{5,80}$/.test(reference)) {
+      paymentStatus.textContent = "Enter a valid transaction reference (5–80 letters or numbers).";
+      return;
+    }
+    var button = document.getElementById("payment-submit");
+    button.disabled = true;
+    paymentStatus.textContent = "Submitting reference securely…";
+    var result = await sb.from("ad_payment_submissions").insert({
+      order_id: currentOrderId,
+      method: method,
+      transaction_reference: reference,
+      amount_cents: Number(document.getElementById("ad-amount").textContent || 0) * 100,
+      payer_phone: String(fd.get("payer_phone") || "").trim(),
+      status: "pending"
+    });
+    button.disabled = false;
+    if (result.error) {
+      paymentStatus.textContent = /ad_payment_submissions|relation|schema/i.test(result.error.message || "")
+        ? "Payment reference submission is being enabled. Please email the reference and booking ID to kelvinkamauk2@gmail.com."
+        : "Could not submit the reference: " + result.error.message;
+      return;
+    }
+    paymentForm.hidden = true;
+    paymentStatus.textContent = "Reference received. It is pending verification; your booking will be marked paid only after confirmation.";
   });
 
   document.getElementById("ad-again").addEventListener("click", function () {
