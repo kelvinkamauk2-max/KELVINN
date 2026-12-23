@@ -12,7 +12,7 @@ assert.match(js, /from\("newsletter_sponsorships"\)/);
 assert.match(js, /ilike\("package","%newsletter%"\)/);
 assert.match(js, /\["paid","live","done"\]/);
 assert.match(js, /slot_position/);
-assert.match(js, /status:"published"/);
+assert.match(js, /value:"published",label:"Published \/ delivered"/);\nassert.match(js, /status: controls\.status\.value/);
 assert.match(sql, /enable row level security/i);
 assert.match(sql, /newsletter editions admin access/i);
 assert.match(sql, /newsletter sponsorships admin access/i);
