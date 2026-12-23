@@ -173,8 +173,14 @@ async function main() {
     await mobileArchive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='stories/']").length > 0, null, { timeout: 45000 });
     const archiveMobileMetrics = await mobileArchive.evaluate(() => ({
       viewportWidth: window.innerWidth,
-      documentWidth: document.documentElement.scrollWidth
+      documentWidth: document.documentElement.scrollWidth,
+      visualViewportWidth: window.visualViewport?.width ?? null,
+      screenWidth: window.screen.width,
+      viewportMeta: document.querySelector('meta[name="viewport"]')?.content || ""
     }));
+    if (archiveMobileMetrics.viewportWidth !== 390) {
+      throw new Error("Mobile published archive did not honour the requested 390px device viewport: " + JSON.stringify(archiveMobileMetrics));
+    }
     if (archiveMobileMetrics.documentWidth > archiveMobileMetrics.viewportWidth) {
       throw new Error("Mobile published archive has horizontal overflow: " + JSON.stringify(archiveMobileMetrics));
     }
