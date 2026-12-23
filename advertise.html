@@ -236,7 +236,7 @@
       message: String(fd.get("message") || "").trim(),
       link_url: String(fd.get("link_url") || "").trim(),
       status: "new"
-    });
+    }).select("id").single();
     submit.disabled = false;
     if (r.error) {
       statusEl.textContent = /ad_orders|relation|schema/i.test(r.error.message || "")
@@ -244,6 +244,8 @@
         : "Could not send the order: " + r.error.message;
       return;
     }
+    currentOrderId = r.data && r.data.id;
+    if (!currentOrderId) { statusEl.textContent = "Order was received, but its reference could not be loaded. Please contact IronTeal before paying."; return; }
     var d = new Date();
     var ref = "IT" +
       String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" +
@@ -303,6 +305,10 @@
 
   document.getElementById("ad-again").addEventListener("click", function () {
     form.reset();
+    paymentForm.reset();
+    paymentForm.hidden = false;
+    document.getElementById("payment-submit-status").textContent = "";
+    currentOrderId = null;
     done.hidden = true;
     form.hidden = false;
     form.querySelector('input[name="business"]').focus();
