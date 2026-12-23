@@ -1,5 +1,6 @@
 (function(){
-  var sb=RMS.init(), session=null, subscribers=[], segments=[], editions=[], campaigns=[], benchmarkState=null;\n  var benchmarkOffsets={sync_subscribers:0,sync_unsubscribes:0};\n  try{benchmarkOffsets.sync_subscribers=Number(localStorage.getItem("it-benchmark-subscribers-offset")||0);benchmarkOffsets.sync_unsubscribes=Number(localStorage.getItem("it-benchmark-unsubscribes-offset")||0);}catch(e){}
+  var sb=RMS.init(), session=null, subscribers=[], segments=[], editions=[], campaigns=[], benchmarkState=null;
+  var benchmarkOffsets={sync_subscribers:0,sync_unsubscribes:0};\n  try{benchmarkOffsets.sync_subscribers=Number(localStorage.getItem("it-benchmark-subscribers-offset")||0);benchmarkOffsets.sync_unsubscribes=Number(localStorage.getItem("it-benchmark-unsubscribes-offset")||0);}catch(e){}
   var $=function(id){return document.getElementById(id);};
   function say(s){$("nc-status").textContent=s;}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -196,6 +197,9 @@
   });
   $("nc-subscriber-search").addEventListener("input",renderSubscribers);
   $("nc-refresh").addEventListener("click",load);
-  if($("nc-test-send"))$("nc-test-send").addEventListener("click",prepareBenchmarkTest);\n  if($("nc-benchmark-check"))$("nc-benchmark-check").addEventListener("click",function(){benchmarkAction("status");});\n  if($("nc-benchmark-sync"))$("nc-benchmark-sync").addEventListener("click",function(){benchmarkAction("sync_subscribers");});\n  if($("nc-benchmark-unsubs"))$("nc-benchmark-unsubs").addEventListener("click",function(){if(window.confirm("Sync IronTeal unsubscribes to Benchmark? Active Benchmark contacts will be marked inactive and cannot be reactivated through its API."))benchmarkAction("sync_unsubscribes");});
+  if($("nc-test-send"))$("nc-test-send").addEventListener("click",prepareBenchmarkTest);
+  if($("nc-benchmark-check"))$("nc-benchmark-check").addEventListener("click",function(){benchmarkAction("status");});
+  if($("nc-benchmark-sync"))$("nc-benchmark-sync").addEventListener("click",function(){benchmarkAction("sync_subscribers");});
+  if($("nc-benchmark-unsubs"))$("nc-benchmark-unsubs").addEventListener("click",function(){if(window.confirm("Sync IronTeal unsubscribes to Benchmark? Active Benchmark contacts will be marked inactive and cannot be reactivated through its API."))benchmarkAction("sync_unsubscribes");});
   RMS.session().then(async function(s){if(!s){say("Admin sign-in required.");return;}session=s;var p=await RMS.profile(s.user.id);if(!p||p.role!=="admin"){say("Administrator access is required.");return;}await load();benchmarkAction("status");}).catch(function(e){say("Could not verify admin session: "+e.message);});
 })();
