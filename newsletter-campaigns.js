@@ -30,7 +30,8 @@
       if(action==="status"){
         benchmarkState=data;
         if(statusRoot){
-          if(data.connected)statusRoot.textContent="Connected to Benchmark · "+data.contactStructure+" · list: "+data.list+". Final campaign editing, test sends and release stay in Benchmark.";
+          if(data.diagnosticError)statusRoot.textContent="Benchmark discovery error: "+data.diagnosticError+" · No contacts were changed.";
+          else if(data.connected)statusRoot.textContent="Connected to Benchmark · "+data.contactStructure+" · list: "+data.list+". Final campaign editing, test sends and release stay in Benchmark.";
           else if(data.credentialsValid&&data.discovered){
             var found=data.discovered;
             statusRoot.textContent="API credentials verified. Add these two Supabase Edge Function secrets: BENCHMARK_CONTACT_STRUCTURE_ID = "+(found.contactStructureId||"NOT FOUND")+"; BENCHMARK_LIST_ID = "+(found.listId||"NOT FOUND")+". Detected lists: "+(data.listOptions||[]).map(function(x){return x.name+" ("+x.id+")";}).join(", ");
