@@ -22,7 +22,7 @@ assert.ok(js.includes("consent_source"));
 assert.ok(js.includes("Prepare audience"));
 assert.ok(js.includes("newsletter-delivery"));
 assert.ok(js.includes("Unsubscribe"));
-assert.ok(js.includes("status === \"subscribed\""));
+assert.ok(js.includes("sub.status===\"subscribed\""));
 
 assert.match(schema, /add column if not exists status/i);
 assert.match(schema, /newsletter_campaign_recipients/i);
