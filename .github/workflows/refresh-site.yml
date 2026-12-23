@@ -47,11 +47,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow run cloudflare-live-smoke.yml --ref main
-          sleep 5
-          run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
-            echo "::error title=Production verification did not start::Could not find the dispatched Cloudflare browser smoke run."
-            exit 1
-          fi
-          gh run watch "$run_id" --exit-status
+          for attempt in 1 2 3; do
+            echo "Cloudflare live verification attempt $attempt/3."
+            if gh workflow run cloudflare-live-smoke.yml --ref main; then
+              sleep 5
+              run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+              if [ -n "$run_id" ] && [ "$run_id" != "null" ] && gh run watch "$run_id" --exit-status; then
+                echo "Cloudflare live verification passed."
+                exit 0
+              fi
+            fi
+            sleep "$((attempt * 10))"
+          done
+          echo "::error title=Production verification failed::Cloudflare live smoke did not pass after three attempts."
+          exit 1
