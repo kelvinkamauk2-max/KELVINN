@@ -262,7 +262,7 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
 
 /* ---------- Admin page ---------- */
 .bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1.5rem;padding:1.1rem 0;border-bottom:1px solid var(--rule);font-size:.9rem;color:var(--muted)}
-.bar nav{display:flex;align-items:center;gap:1.25rem}
+.bar nav{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;min-width:0}
 .bar a{text-decoration:none}
 .bar a:hover{color:var(--accent-text)}
 .page-title{font-family:var(--serif);font-weight:700;font-size:clamp(2.5rem,8vw,4.5rem);line-height:1;margin:2rem 0 .75rem}
@@ -615,3 +615,8 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 .photo-credit{font-size:.75rem;line-height:1.35;margin:.4rem 0 0}
 .photo-credit a{color:var(--accent-text);text-decoration:none;font-weight:600}
 .photo-credit a:hover{text-decoration:underline}
+
+@media (max-width:40rem){
+  .bar{align-items:flex-start}
+  .bar nav{gap:.45rem .8rem;max-width:100%}
+}

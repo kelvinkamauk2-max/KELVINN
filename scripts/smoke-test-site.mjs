@@ -175,13 +175,18 @@ async function main() {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       visualViewportWidth: window.visualViewport?.width ?? null,
+      visualViewportScale: window.visualViewport?.scale ?? null,
       screenWidth: window.screen.width,
-      viewportMeta: document.querySelector('meta[name="viewport"]')?.content || ""
+      viewportMeta: document.querySelector('meta[name="viewport"]')?.content || "",
+      wideElements: Array.from(document.querySelectorAll("body *"))
+        .map((el) => ({ tag: el.tagName.toLowerCase(), className: String(el.className || "").slice(0, 100), width: Math.round(el.getBoundingClientRect().width), right: Math.round(el.getBoundingClientRect().right) }))
+        .filter((el) => el.width > 390 || el.right > 390)
+        .slice(0, 8)
     }));
     if (archiveMobileMetrics.viewportWidth !== 390) {
       throw new Error("Mobile published archive did not honour the requested 390px device viewport: " + JSON.stringify(archiveMobileMetrics));
     }
-    if (archiveMobileMetrics.documentWidth > archiveMobileMetrics.viewportWidth) {
+    if (archiveMobileMetrics.documentWidth > 390 || (archiveMobileMetrics.visualViewportWidth !== null && Math.round(archiveMobileMetrics.visualViewportWidth) !== 390)) {
       throw new Error("Mobile published archive has horizontal overflow: " + JSON.stringify(archiveMobileMetrics));
     }
 
