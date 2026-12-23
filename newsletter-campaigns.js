@@ -1,0 +1,135 @@
+(function(){
+  var sb=RMS.init(), session=null, subscribers=[], segments=[], editions=[], campaigns=[];
+  var $=function(id){return document.getElementById(id);};
+  function say(s){$("nc-status").textContent=s;}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function tags(v){return String(v||"").split(/[;,]/).map(function(x){return x.trim().toLowerCase();}).filter(Boolean);}
+  function csvRows(text){
+    var rows=[], row=[], cell="", quoted=false;
+    for(var i=0;i<text.length;i++){var c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===","&&!quoted){row.push(cell);cell="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(function(x){return x.trim();}))rows.push(row);row=[];cell="";}else cell+=c;}
+    row.push(cell);if(row.some(function(x){return x.trim();}))rows.push(row);return rows;
+  }
+  function rulesFor(segment){return segment&&segment.rules?segment.rules:{};}
+  function matches(sub, rules){var region=String(rules.region||"").toLowerCase(), tag=String(rules.tag||"").toLowerCase();return sub.status==="subscribed"&&(!region||String(sub.region||"").toLowerCase().includes(region))&&(!tag||(sub.tags||[]).map(function(x){return String(x).toLowerCase();}).includes(tag));}
+  function audience(segment){var r=rulesFor(segment);return subscribers.filter(function(s){return matches(s,r);});}
+  function dateLabel(v){return v?new Date(v).toLocaleString():"—";}
+  function renderKpis(){
+    var active=subscribers.filter(function(s){return s.status==="subscribed";}).length;
+    var sent=campaigns.filter(function(c){return c.status==="sent";});
+    var sentTotal=sent.reduce(function(n,c){return n+Number(c.sent_count||0);},0);
+    var opened=sent.reduce(function(n,c){return n+Number(c.opened_count||0);},0);
+    $("nc-total").textContent=subscribers.length;$("nc-active").textContent=active;$("nc-sent").textContent=sent.length;
+    $("nc-open-rate").textContent=sentTotal?Math.min(100,opened/sentTotal*100).toFixed(1)+"%":"—";
+  }
+  function fillSelectors(){
+    $("nc-campaign-segment").innerHTML='<option value="">Choose a segment</option>';
+    segments.forEach(function(s){$("nc-campaign-segment").add(new Option(s.name+" · "+audience(s).length+" eligible",s.id));});
+    $("nc-edition").innerHTML='<option value="">No linked edition</option>';
+    editions.filter(function(e){return e.status!=="cancelled";}).forEach(function(e){$("nc-edition").add(new Option(e.edition_date+" · "+e.title,e.id));});
+  }
+  function renderSegments(){
+    var root=$("nc-segments");root.textContent="";
+    if(!segments.length){root.textContent="No saved segments yet.";return;}
+    segments.forEach(function(s){var n=document.createElement("div");n.className="nc-row";n.innerHTML="<strong>"+esc(s.name)+"</strong><p class='nc-muted'>"+esc(s.description||"")+"</p><p class='nc-muted'>"+audience(s).length+" currently eligible subscribers</p>";root.appendChild(n);});
+  }
+  function pct(a,b){return b?Math.min(100,100*a/b).toFixed(1)+"%":"—";}
+  function renderCampaigns(){
+    var root=$("nc-campaigns");root.textContent="";
+    if(!campaigns.length){root.textContent="No campaigns created yet.";return;}
+    campaigns.forEach(function(c){
+      var card=document.createElement("article");card.className="nc-row";
+      var openRate=pct(c.opened_count,c.delivered_count||c.sent_count), clickRate=pct(c.clicked_count,c.delivered_count||c.sent_count);
+      card.innerHTML="<div class='nc-row-head'><div><strong>"+esc(c.name)+"</strong><p class='nc-muted'>"+esc(c.subject)+" · "+dateLabel(c.created_at)+"</p></div><span class='nc-pill'>"+esc(c.status)+"</span></div>"+
+        "<div class='nc-table-wrap'><table class='nc-table'><tr><th>Recipients</th><th>Sent</th><th>Delivered</th><th>Bounced</th><th>Opens</th><th>Clicks</th></tr><tr><td>"+Number(c.recipients_count||0)+"</td><td>"+Number(c.sent_count||0)+"</td><td>"+Number(c.delivered_count||0)+"</td><td>"+Number(c.bounced_count||0)+"</td><td>"+Number(c.opened_count||0)+" ("+openRate+")</td><td>"+Number(c.clicked_count||0)+" ("+clickRate+")</td></tr></table></div>"+
+        "<p class='nc-muted'>Scheduled: "+dateLabel(c.scheduled_at)+" · Sent: "+dateLabel(c.sent_at)+"</p>"+(c.last_error?"<p class='nc-muted'>Last error: "+esc(c.last_error)+"</p>":"");
+      var actions=document.createElement("div");actions.className="nc-actions";
+      if(c.status==="draft"){
+        var prepare=document.createElement("button");prepare.type="button";prepare.className="btn alt";prepare.textContent="Prepare audience";prepare.addEventListener("click",function(){prepareAudience(c,prepare);});actions.appendChild(prepare);
+      }
+      if(c.status==="queued"||c.status==="sending"||c.status==="failed"){
+        var send=document.createElement("button");send.type="button";send.className="btn";send.textContent="Send next batch";send.addEventListener("click",function(){sendBatch(c,send);});actions.appendChild(send);
+      }
+      if(c.status==="draft"||c.status==="queued"){
+        var cancel=document.createElement("button");cancel.type="button";cancel.className="btn-xs";cancel.textContent="Cancel";cancel.addEventListener("click",async function(){cancel.disabled=true;var r=await sb.from("newsletter_campaigns").update({status:"cancelled"}).eq("id",c.id);if(r.error)say(r.error.message);else await load();});actions.appendChild(cancel);
+      }
+      card.appendChild(actions);root.appendChild(card);
+    });
+  }
+  async function prepareAudience(c,btn){
+    btn.disabled=true;say("Creating a fixed recipient snapshot…");
+    var seg=segments.find(function(s){return s.id===c.segment_id;});if(!seg){say("The campaign segment is missing.");btn.disabled=false;return;}
+    var recipients=audience(seg);
+    if(!recipients.length){say("This segment has no currently subscribed recipients. No email has been sent.");btn.disabled=false;return;}
+    for(var i=0;i<recipients.length;i+=400){
+      var chunk=recipients.slice(i,i+400).map(function(s){return {campaign_id:c.id,subscriber_id:s.id,email_snapshot:s.email,first_name_snapshot:s.first_name||"",status:"pending"};});
+      var ins=await sb.from("newsletter_campaign_recipients").insert(chunk);
+      if(ins.error){say("Could not prepare recipients: "+ins.error.message);btn.disabled=false;return;}
+    }
+    var upd=await sb.from("newsletter_campaigns").update({status:"queued",recipients_count:recipients.length,last_error:""}).eq("id",c.id);
+    if(upd.error){say("Recipients were prepared but campaign status could not be updated: "+upd.error.message);btn.disabled=false;return;}
+    say("Audience snapshot prepared: "+recipients.length+" opted-in subscribers. No email has been sent yet.");await load();
+  }
+  async function sendBatch(c,btn){
+    if(!window.confirm("Send the next batch for '"+c.name+"' to the already prepared, opted-in recipient snapshot?"))return;
+    btn.disabled=true;say("Sending the next newsletter batch…");
+    try{
+      var result=await sb.functions.invoke("newsletter-delivery",{body:{action:"send",campaign_id:c.id}});
+      if(result.error)throw result.error;
+      var data=result.data||{};say(data.message||("Batch processed: "+(data.processed||0)+" · remaining: "+(data.remaining||0)));
+      await load();
+    }catch(e){say("Delivery did not complete: "+(e.message||String(e)));}
+    btn.disabled=false;
+  }
+  async function load(){
+    say("Loading subscribers, segments, editions and campaign history…");
+    var results=await Promise.all([
+      sb.from("newsletter_subscribers").select("id,email,first_name,region,tags,status,consent_at,consent_source,created_at").order("created_at",{ascending:false}).limit(10000),
+      sb.from("newsletter_segments").select("*").order("created_at",{ascending:false}),
+      sb.from("newsletter_editions").select("id,edition_date,title,status").order("edition_date",{ascending:false}).limit(200),
+      sb.from("newsletter_campaigns").select("*").order("created_at",{ascending:false}).limit(100)
+    ]);
+    for(var i=0;i<results.length;i++){if(results[i].error){say("Could not load campaign data: "+results[i].error.message);return;}}
+    subscribers=results[0].data||[];segments=results[1].data||[];editions=results[2].data||[];campaigns=results[3].data||[];
+    renderKpis();fillSelectors();renderSegments();renderCampaigns();say("Newsletter Studio ready · "+subscribers.length+" subscriber records · "+campaigns.length+" campaigns.");
+  }
+  $("nc-subscriber-form").addEventListener("submit",async function(e){
+    e.preventDefault();if(!$("nc-consent").checked){say("Explicit opt-in confirmation is required.");return;}
+    var email=$("nc-email").value.trim().toLowerCase();
+    var exists=subscribers.some(function(s){return s.email.toLowerCase()===email;});
+    if(exists){say("That email is already on the list. Existing consent and unsubscribe status were not changed.");return;}
+    var btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;
+    var r=await sb.from("newsletter_subscribers").insert({email:email,first_name:$("nc-first-name").value.trim(),region:$("nc-region").value.trim(),tags:tags($("nc-tags").value),status:"subscribed",consent_at:new Date().toISOString(),consent_source:$("nc-consent-source").value.trim(),source:$("nc-consent-source").value.trim()});
+    btn.disabled=false;if(r.error){say("Could not add subscriber: "+r.error.message);return;}e.currentTarget.reset();say("Subscriber added with explicit opt-in record.");await load();
+  });
+  $("nc-import").addEventListener("click",async function(){
+    var file=$("nc-csv").files[0];if(!file){say("Choose a CSV file first.");return;}
+    if(!$("nc-consent").checked && !$("nc-consent-source").value.trim()){say("Confirm the imported list is permission-based and provide its consent source in the form.");return;}
+    if(!window.confirm("Import only contacts who explicitly opted in to IronTeal newsletters? Non-consenting, purchased or scraped contacts must not be imported."))return;
+    var btn=$("nc-import");btn.disabled=true;
+    try{
+      var raw=await file.text(), rows=csvRows(raw);if(rows.length<2)throw new Error("CSV needs a header row and at least one subscriber.");
+      var headers=rows.shift().map(function(x){return x.trim().toLowerCase();}), ix={};headers.forEach(function(h,i){ix[h]=i;});
+      if(ix.email===undefined)throw new Error("CSV must contain an email column.");
+      var existing={};subscribers.forEach(function(s){existing[s.email.toLowerCase()]=1;});
+      var prepared=[], skipped=0;
+      rows.forEach(function(row){var email=String(row[ix.email]||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||existing[email]){skipped++;return;}existing[email]=1;prepared.push({email:email,first_name:ix.first_name===undefined?"":String(row[ix.first_name]||"").trim(),region:ix.region===undefined?"":String(row[ix.region]||"").trim(),tags:ix.tags===undefined?[]:tags(row[ix.tags]),status:"subscribed",consent_at:new Date().toISOString(),consent_source:$("nc-consent-source").value.trim(),source:$("nc-consent-source").value.trim()});});
+      for(var i=0;i<prepared.length;i+=300){var ins=await sb.from("newsletter_subscribers").insert(prepared.slice(i,i+300));if(ins.error)throw ins.error;}
+      say("CSV import complete: "+prepared.length+" new subscribers added; "+skipped+" invalid or existing rows skipped.");$("nc-csv").value="";await load();
+    }catch(err){say("CSV import stopped: "+(err.message||String(err)));}finally{btn.disabled=false;}
+  });
+  $("nc-segment-form").addEventListener("submit",async function(e){
+    e.preventDefault();var name=$("nc-segment-name").value.trim();var rules={region:$("nc-segment-region").value.trim(),tag:$("nc-segment-tag").value.trim()};
+    var r=await sb.from("newsletter_segments").insert({name:name,description:$("nc-segment-description").value.trim(),rules:rules});
+    if(r.error){say("Could not save segment: "+r.error.message);return;}e.currentTarget.reset();await load();
+  });
+  $("nc-campaign-form").addEventListener("submit",async function(e){
+    e.preventDefault();var body=$("nc-body").value.trim(),segment=$("nc-campaign-segment").value;
+    if(!segment){say("Choose a saved audience segment.");return;}
+    var scheduled=$("nc-scheduled").value?new Date($("nc-scheduled").value).toISOString():null;
+    var btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;
+    var r=await sb.from("newsletter_campaigns").insert({name:$("nc-campaign-name").value.trim(),edition_id:$("nc-edition").value||null,segment_id:segment,subject:$("nc-subject").value.trim(),preview_text:$("nc-preview").value.trim(),body_text:body,status:"draft",scheduled_at:scheduled,created_by:session.user.id});
+    btn.disabled=false;if(r.error){say("Could not save campaign: "+r.error.message);return;}e.currentTarget.reset();say("Campaign draft saved. Prepare the audience to create a fixed send list.");await load();
+  });
+  $("nc-refresh").addEventListener("click",load);
+  RMS.session().then(async function(s){if(!s){say("Admin sign-in required.");return;}session=s;var p=await RMS.profile(s.user.id);if(!p||p.role!=="admin"){say("Administrator access is required.");return;}await load();}).catch(function(e){say("Could not verify admin session: "+e.message);});
+})();
