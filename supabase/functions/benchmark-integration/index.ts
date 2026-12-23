@@ -109,10 +109,12 @@ async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
   const structureRows = responseRows(structureResponse, ["structures", "contactStructures"]);
   if (!structureRows.length) throw new Error("Benchmark credentials are valid, but no contact structures were returned. Check Contacts Read permission and account setup.");
 
-  const structures = cfg.structureId
-    ? structureRows.filter((x: any) => x._id === cfg.structureId)
-    : structureRows;
-  if (cfg.structureId && !structures.length) throw new Error("Configured Benchmark contact structure was not found. Check BENCHMARK_CONTACT_STRUCTURE_ID.");
+  // Always inspect every contact structure during discovery. A previously saved
+  // structure ID must not hide a named list that belongs to another structure.
+  const structures = structureRows;
+  if (cfg.structureId && !structureRows.some((x: any) => String(x._id) === cfg.structureId)) {
+    console.warn("Configured contact structure was not returned; continuing full list discovery.");
+  }
 
   const discoveredLists: Array<{ id: string; name: string; structureId: string; structureLabel: string }> = [];
   const structureDetails: any[] = [];
@@ -176,7 +178,7 @@ async function syncSubscribers(offset: number, limit: number) {
   for (const subscriber of data || []) {
     if (!subscriber.consent_at || !String(subscriber.consent_source || "").trim() || !subscriber.token) { skipped++; continue; }
     try {
-      const existing = await findContact(subscriber.email, cfg.structureId);
+      const existing = await findContact(subscriber.email, setup.structureId);
       if (existing) {
         alreadyPresent++;
         continue;
@@ -184,9 +186,9 @@ async function syncSubscribers(offset: number, limit: number) {
       const fields = contactFields(setup.structure, subscriber);
       const payload: any = {
         key: subscriber.email,
-        contactStructureId: cfg.structureId,
+        contactStructureId: setup.structureId,
         fields,
-        lists: [{ _id: cfg.listId }],
+        lists: [{ _id: setup.listId }],
       };
       await providerRequest("/api/contact", { method: "POST", body: JSON.stringify(payload) });
       created++;
@@ -212,7 +214,7 @@ async function syncUnsubscribes(offset: number, limit: number) {
   const errors: string[] = [];
   for (const subscriber of data || []) {
     try {
-      const existing = await findContact(subscriber.email, cfg.structureId);
+      const existing = await findContact(subscriber.email, setup.structureId);
       if (!existing) { notFound++; continue; }
       if (existing.contactStatus !== "Active") { alreadyInactive++; continue; }
       await providerRequest("/api/contact/" + encodeURIComponent(existing._id), {
