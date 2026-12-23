@@ -11,6 +11,7 @@ on:
       - "supabase/functions/newsletter-webhook/**"
       - "supabase/migration-40-newsletter-delivery-campaigns.sql"
       - "supabase/migration-41-newsletter-recipient-skip-status.sql"
+      - "supabase/migration-42-newsletter-security-and-fk-indexes.sql"
       - "tests/newsletter-delivery.cjs"
       - "NEWSLETTER-DELIVERY-SETUP.md"
       - ".github/workflows/newsletter-delivery-tests.yml"
