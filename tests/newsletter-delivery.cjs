@@ -1,0 +1,50 @@
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const html = fs.readFileSync("newsletter-campaigns.html", "utf8");
+const js = fs.readFileSync("newsletter-campaigns.js", "utf8");
+const delivery = fs.readFileSync("supabase/functions/newsletter-delivery/index.ts", "utf8");
+const webhook = fs.readFileSync("supabase/functions/newsletter-webhook/index.ts", "utf8");
+const schema = fs.readFileSync("supabase/migration-40-newsletter-delivery-campaigns.sql", "utf8");
+const config = fs.readFileSync("supabase/config.toml", "utf8");
+
+for (const id of ["nc-subscriber-form","nc-csv","nc-segment-form","nc-campaign-form","nc-campaigns","nc-subscriber-list"]) {
+  assert.ok(html.includes('id="' + id + '"'), "Missing newsletter control: " + id);
+}
+assert.ok(html.includes("newsletter-campaigns.js"));
+assert.ok(html.includes("revenue.html"));
+assert.ok(js.includes('from("newsletter_subscribers")'));
+assert.ok(js.includes('from("newsletter_segments")'));
+assert.ok(js.includes('from("newsletter_campaigns")'));
+assert.ok(js.includes('from("newsletter_campaign_recipients")'));
+assert.ok(js.includes('status:"subscribed"'));
+assert.ok(js.includes("consent_at"));
+assert.ok(js.includes("consent_source"));
+assert.ok(js.includes("Prepare audience"));
+assert.ok(js.includes("newsletter-delivery"));
+assert.ok(js.includes("Unsubscribe"));
+assert.ok(js.includes("status === \"subscribed\""));
+
+assert.match(schema, /add column if not exists status/i);
+assert.match(schema, /newsletter_campaign_recipients/i);
+assert.match(schema, /newsletter_campaign_events/i);
+assert.match(schema, /enable row level security/i);
+assert.match(schema, /newsletter subscribers admin access/i);
+assert.match(schema, /newsletter campaigns admin access/i);
+assert.match(schema, /revoke select,update,delete on public\.newsletter_subscribers from anon/i);
+assert.match(delivery, /auth\.getUser/);
+assert.match(delivery, /profile\?\.role !== "admin"/);
+assert.match(delivery, /RESEND_API_KEY/);
+assert.match(delivery, /NEWSLETTER_FROM_EMAIL/);
+assert.match(delivery, /Idempotency-Key/);
+assert.match(delivery, /status: "skipped"/);
+assert.match(delivery, /newsletter_sponsorships/);
+assert.doesNotMatch(delivery, /SUPABASE_SERVICE_ROLE_KEY\s*=\s*["']/);
+assert.match(webhook, /svix-signature/);
+assert.match(webhook, /crypto\.subtle\.sign/);
+assert.match(webhook, /email\.delivered/);
+assert.match(webhook, /email\.opened/);
+assert.match(webhook, /email\.clicked/);
+assert.match(webhook, /action.*unsubscribe/);
+assert.match(config, /\[functions\.newsletter-delivery\]\s*verify_jwt = true/);
+assert.match(config, /\[functions\.newsletter-webhook\]\s*verify_jwt = false/);
+console.log("Newsletter delivery, consent, audience segmentation and analytics checks passed.");
