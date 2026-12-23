@@ -1,0 +1,36 @@
+name: Revenue Hub checks
+
+on:
+  pull_request:
+    paths:
+      - "advertise.html"
+      - "revenue.html"
+      - "revenue-payments.js"
+      - "supabase/migration-38-advertiser-payment-verification.sql"
+      - "tests/revenue-payments.cjs"
+      - ".github/workflows/revenue-hub-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "advertise.html"
+      - "revenue.html"
+      - "revenue-payments.js"
+      - "supabase/migration-38-advertiser-payment-verification.sql"
+      - "tests/revenue-payments.cjs"
+      - ".github/workflows/revenue-hub-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  revenue-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check revenue-payments.js
+      - name: Check payment workflow and database guardrails
+        run: node tests/revenue-payments.cjs

@@ -60,6 +60,11 @@
     </div>
     <div id="rh-list" class="rh-list"><p class="rh-empty muted">Loading advertiser records…</p></div>
   </section>
+  <section class="panel" style="margin-top:2rem" id="payment-review"><div class="wrap">
+    <div class="section-foot"><div><h2>Payment verification</h2><p class="sub">Review customer-submitted M-Pesa, PayPal or bank references. Verify against your actual payment statement before approving.</p></div><button class="btn alt" type="button" id="refresh-payments">Refresh payments</button></div>
+    <p id="payment-list-status" class="status" role="status">Checking payment submissions…</p>
+    <div id="payment-list" class="rh-list"><p class="rh-empty muted">Loading payment submissions…</p></div>
+  </div></section>
   <section class="panel" style="margin-top:2rem"><div class="wrap">
     <h2>Workflow</h2>
     <p class="sub">Use the public <a href="advertise.html">advertising booking form</a> to capture new leads. Update each record here: New → Quoted → Paid → Live → Completed. Mark payment only after verifying the transaction in your payment account or M-Pesa statement.</p>
@@ -142,5 +147,6 @@
   RMS.session().then(function(s){if(!s){statusEl.textContent="Admin sign-in required.";return;}load();}).catch(function(){statusEl.textContent="Could not verify your admin session.";});
 })();
 </script>
+<script src="revenue-payments.js"></script>
 </body>
 </html>
