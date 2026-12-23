@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.newsletter-webhook]
 verify_jwt = false
+
+[functions.benchmark-integration]
+verify_jwt = true
