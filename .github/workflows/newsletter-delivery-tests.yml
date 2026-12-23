@@ -40,5 +40,8 @@ jobs:
           node-version: "22"
       - name: Check browser JavaScript syntax
         run: node --check newsletter-campaigns.js
+      - uses: denoland/setup-deno@v2
+      - name: Type-check newsletter Edge Functions
+        run: deno check supabase/functions/newsletter-delivery/index.ts supabase/functions/newsletter-webhook/index.ts
       - name: Check campaign delivery and consent guardrails
         run: node tests/newsletter-delivery.cjs
