@@ -21,8 +21,13 @@ async function validSignature(req: Request, body: string, secret: string) {
   const keyText = secret.startsWith("whsec_") ? secret.slice(6) : secret;
   let keyBytes: Uint8Array;
   try { keyBytes = decodeBase64(keyText); } catch (_) { return false; }
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(id + "." + timestamp + "." + body)));
+  const keyBuffer = new ArrayBuffer(keyBytes.byteLength);
+  new Uint8Array(keyBuffer).set(keyBytes);
+  const key = await crypto.subtle.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const message = new TextEncoder().encode(id + "." + timestamp + "." + body);
+  const messageBuffer = new ArrayBuffer(message.byteLength);
+  new Uint8Array(messageBuffer).set(message);
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, messageBuffer));
   let binary = ""; digest.forEach((b) => binary += String.fromCharCode(b));
   const expected = btoa(binary);
   return signature.split(" ").some((part) => {
