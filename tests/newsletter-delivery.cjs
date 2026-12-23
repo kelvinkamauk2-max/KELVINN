@@ -86,3 +86,9 @@ assert.match(config,/\[functions\.benchmark-integration\]\s*verify_jwt = true/);
 assert.match(html,/nc-benchmark-sync/);
 console.log("Newsletter delivery, consent, audience segmentation and analytics checks passed.");
 
+
+assert.match(benchmark,/missingCredentials/,"Benchmark API key and base URL are checked separately from target IDs");
+assert.match(benchmark,/credentialsValid/,"Benchmark setup can validate credentials before target IDs are configured");
+assert.match(benchmark,/ironteal newsletter/i,"Benchmark discovers the IronTeal Newsletter list by name");
+assert.match(js,/BENCHMARK_CONTACT_STRUCTURE_ID/,"Newsletter Studio displays discovered contact structure secret");
+assert.match(js,/BENCHMARK_LIST_ID/,"Newsletter Studio displays discovered list secret");
