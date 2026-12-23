@@ -38,9 +38,11 @@ function providerConfig() {
   } catch (_) { /* invalid or missing base URL */ }
   return {
     apiKey, base: base.replace(/\/+$/, ""), structureId, listId, validBase,
-    missing: [
+    missingCredentials: [
       !apiKey ? "BENCHMARK_API_KEY" : "",
       !validBase ? "BENCHMARK_API_BASE_URL" : "",
+    ].filter(Boolean),
+    missingTargets: [
       !structureId ? "BENCHMARK_CONTACT_STRUCTURE_ID" : "",
       !listId ? "BENCHMARK_LIST_ID" : "",
     ].filter(Boolean),
@@ -49,7 +51,7 @@ function providerConfig() {
 
 async function providerRequest(path: string, init: RequestInit = {}) {
   const cfg = providerConfig();
-  if (cfg.missing.length) throw new Error("Benchmark is not configured. Missing: " + cfg.missing.join(", "));
+  if (cfg.missingCredentials.length) throw new Error("Benchmark credentials are not configured. Missing: " + cfg.missingCredentials.join(", "));
   const response = await fetch(cfg.base + path, {
     ...init,
     headers: {
@@ -96,23 +98,35 @@ function contactFields(structure: any, subscriber: any) {
 
 async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
   const structures = await providerRequest("/api/contact-structure");
-  const selected = Array.isArray(structures) ? structures.find((x: any) => x._id === cfg.structureId) : null;
-  if (!selected) throw new Error("Configured Benchmark contact structure was not found. Check BENCHMARK_CONTACT_STRUCTURE_ID.");
-  const listResponse = await providerRequest("/api/contact-structure/" + encodeURIComponent(cfg.structureId) + "/lists/all");
+  const structureRows = Array.isArray(structures) ? structures : (Array.isArray(structures.structures) ? structures.structures : []);
+  const selected = cfg.structureId
+    ? structureRows.find((x: any) => x._id === cfg.structureId)
+    : structureRows.find((x: any) => x.keyType === "email") || structureRows[0];
+  if (!selected) throw new Error("Benchmark returned no contact structures. Check the API key's Contacts Read permission.");
+  const listResponse = await providerRequest("/api/contact-structure/" + encodeURIComponent(selected._id) + "/lists/all");
   const lists = Array.isArray(listResponse) ? listResponse : (Array.isArray(listResponse.lists) ? listResponse.lists : []);
-  const selectedList = lists.find((x: any) => x._id === cfg.listId);
-  if (!selectedList) throw new Error("Configured Benchmark list was not found. Check BENCHMARK_LIST_ID.");
+  const selectedList = cfg.listId
+    ? lists.find((x: any) => x._id === cfg.listId)
+    : lists.find((x: any) => String(x.name || "").trim().toLowerCase() === "ironteal newsletter");
+  if (cfg.structureId && !selected) throw new Error("Configured Benchmark contact structure was not found. Check BENCHMARK_CONTACT_STRUCTURE_ID.");
+  if (cfg.listId && !selectedList) throw new Error("Configured Benchmark list was not found. Check BENCHMARK_LIST_ID.");
   return {
     structure: selected,
+    structureId: selected._id,
     structureLabel: selected.label || "Configured contact structure",
-    listLabel: selectedList.name || selectedList.label || "Configured list",
+    list: selectedList || null,
+    listId: selectedList?._id || "",
+    listLabel: selectedList?.name || selectedList?.label || "IronTeal Newsletter not found",
     listCount: lists.length,
+    listOptions: lists.map((x: any) => ({ id: x._id, name: x.name || x.label || "Unnamed list" })),
   };
 }
 
 async function syncSubscribers(offset: number, limit: number) {
   const cfg = providerConfig();
+  if (cfg.missingCredentials.length || cfg.missingTargets.length) throw new Error("Benchmark sync is blocked until API credentials, contact structure ID and list ID are configured.");
   const setup = await loadProviderSetup(cfg);
+  if (!setup.listId) throw new Error("The configured Benchmark list could not be verified. Subscriber sync is blocked.");
   const { data, error } = await admin.from("newsletter_subscribers")
     .select("id,email,first_name,status,consent_at,consent_source,token")
     .eq("status", "subscribed")
@@ -150,7 +164,9 @@ async function syncSubscribers(offset: number, limit: number) {
 
 async function syncUnsubscribes(offset: number, limit: number) {
   const cfg = providerConfig();
-  await loadProviderSetup(cfg);
+  if (cfg.missingCredentials.length || cfg.missingTargets.length) throw new Error("Benchmark unsubscribe sync is blocked until API credentials, contact structure ID and list ID are configured.");
+  const setup = await loadProviderSetup(cfg);
+  if (!setup.listId) throw new Error("The configured Benchmark list could not be verified. Unsubscribe sync is blocked.");
   const { data, error } = await admin.from("newsletter_subscribers")
     .select("id,email,status")
     .eq("status", "unsubscribed")
@@ -184,9 +200,23 @@ Deno.serve(async (req) => {
     const input = await req.json();
     const cfg = providerConfig();
     if (input.action === "status") {
-      if (cfg.missing.length) return reply({ connected: false, missing: cfg.missing, note: "Add the listed values as Supabase Edge Function secrets. The API key is never returned to the browser." });
+      if (cfg.missingCredentials.length) return reply({ connected: false, missing: cfg.missingCredentials, note: "Add the API key and base URL as Supabase Edge Function secrets. The API key is never returned to the browser." });
       const setup = await loadProviderSetup(cfg);
-      return reply({ connected: true, provider: "Benchmark Email", contactStructure: setup.structureLabel, list: setup.listLabel, availableLists: setup.listCount, sending: "Final campaign design, test sending, scheduling and delivery remain in the Benchmark web app." });
+      const setupRequired = cfg.missingTargets.length > 0 || !setup.listId;
+      return reply({
+        connected: !setupRequired,
+        credentialsValid: true,
+        setupRequired,
+        missing: setupRequired ? cfg.missingTargets : [],
+        discovered: { contactStructureId: setup.structureId, listId: setup.listId },
+        listOptions: setup.listOptions,
+        provider: "Benchmark Email",
+        contactStructure: setup.structureLabel,
+        list: setup.listLabel,
+        availableLists: setup.listCount,
+        note: setupRequired ? "Credentials verified. Add the discovered structure/list IDs as Supabase Edge Function secrets, then check the connection again." : "",
+        sending: "Final campaign design, test sending, scheduling and delivery remain in the Benchmark web app."
+      });
     }
     if (input.action !== "sync_subscribers" && input.action !== "sync_unsubscribes") return reply({ error: "Invalid action" }, 400);
     const offset = Number.isInteger(input.offset) ? Math.max(0, Math.min(input.offset, 1000000)) : 0;
