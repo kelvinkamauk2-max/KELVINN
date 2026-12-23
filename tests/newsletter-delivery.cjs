@@ -97,5 +97,6 @@ assert.match(benchmark,/sync is blocked until API credentials, contact structure
 assert.match(benchmark,/unsubscribe sync is blocked until API credentials, contact structure ID and list ID are configured/i,"Unsubscribe sync is blocked until the Benchmark destination is explicitly configured");
 
 assert.match(benchmark,/listDiscoveryDiagnostics/, "Benchmark list discovery records safe response-shape diagnostics");
+assert.match(benchmark,/\["lists", "items", "records"\]/, "Benchmark list discovery recognises records-wrapped responses");
 assert.match(benchmark,/no recognisable contact lists/i, "Empty or unrecognised Benchmark list responses produce an actionable diagnostic");
 assert.ok(benchmark.includes("list?._id ?? list?.id ?? list?.listId ?? list?.list_id"), "Benchmark list discovery accepts common list ID field variants");
