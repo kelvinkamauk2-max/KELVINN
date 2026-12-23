@@ -226,7 +226,11 @@
     var submit = document.getElementById("ad-submit");
     submit.disabled = true;
     statusEl.textContent = "Sending your order…";
+    var orderId = window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
     var r = await sb.from("ad_orders").insert({
+      id: orderId,
       business: business,
       contact_name: String(fd.get("contact_name") || "").trim(),
       email: email,
@@ -236,7 +240,7 @@
       message: String(fd.get("message") || "").trim(),
       link_url: String(fd.get("link_url") || "").trim(),
       status: "new"
-    }).select("id").single();
+    });
     submit.disabled = false;
     if (r.error) {
       statusEl.textContent = /ad_orders|relation|schema/i.test(r.error.message || "")
@@ -244,8 +248,7 @@
         : "Could not send the order: " + r.error.message;
       return;
     }
-    currentOrderId = r.data && r.data.id;
-    if (!currentOrderId) { statusEl.textContent = "Order was received, but its reference could not be loaded. Please contact IronTeal before paying."; return; }
+    currentOrderId = orderId;
     var d = new Date();
     var ref = "IT" +
       String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" +
