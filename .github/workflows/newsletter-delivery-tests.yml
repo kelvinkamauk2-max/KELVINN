@@ -12,6 +12,7 @@ on:
       - "supabase/migration-40-newsletter-delivery-campaigns.sql"
       - "supabase/migration-41-newsletter-recipient-skip-status.sql"
       - "tests/newsletter-delivery.cjs"
+      - "NEWSLETTER-DELIVERY-SETUP.md"
       - ".github/workflows/newsletter-delivery-tests.yml"
   push:
     branches: [main]
