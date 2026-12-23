@@ -20,20 +20,30 @@ class PublishedBeatLookupTests(unittest.TestCase):
             daily_desk.beats_published_today("https://project.supabase.co", "service-key")
 
     @patch("daily_desk.urllib.request.urlopen")
-    def test_reads_published_categories(self, urlopen):
+    def test_reads_published_and_submitted_categories(self, urlopen):
         class Response:
+            def __init__(self, rows):
+                self.rows = rows
             def __enter__(self):
                 return self
             def __exit__(self, *_args):
                 return False
             def read(self):
-                return json.dumps([{"category": "World"}, {"category": "Business"}]).encode()
+                return json.dumps(self.rows).encode()
 
-        urlopen.return_value = Response()
+        urlopen.side_effect = [
+            Response([{"category": "World"}, {"category": "Business"}]),
+            Response([{"category": "Music"}, {"category": "Football"}]),
+        ]
         self.assertEqual(
             daily_desk.beats_published_today("https://project.supabase.co", "service-key"),
-            {"World", "Business"},
+            {"World", "Business", "Music", "Football"},
         )
+        requests = [call.args[0].full_url for call in urlopen.call_args_list]
+        self.assertIn("status=eq.published", requests[0])
+        self.assertIn("published_at=gte.", requests[0])
+        self.assertIn("status=eq.submitted", requests[1])
+        self.assertIn("created_at=gte.", requests[1])
 
 
 if __name__ == "__main__":
