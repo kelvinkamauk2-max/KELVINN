@@ -53,15 +53,8 @@ jobs:
           --budget 240
       - name: Publish cover files and attribution manifest first
         run: |
-          git config user.name "ironteal-cover-bot"
-          git config user.email "actions@users.noreply.github.com"
           git add -A -- covers covers.json
-          if git diff --cached --quiet; then
-            echo "No new cover assets to publish."
-          else
-            git commit -m "Add sourced story cover photos"
-            git push origin HEAD:main
-          fi
+          GIT_COMMIT_NAME="ironteal-cover-bot" GIT_COMMIT_EMAIL="actions@users.noreply.github.com" bash scripts/safe-publish-commit.sh "Add sourced story cover photos"
       - name: Update only blank story cover URLs after assets are published
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
