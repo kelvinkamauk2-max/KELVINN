@@ -35,7 +35,7 @@ assert.match(delivery, /NEWSLETTER_DELIVERY_ENABLED/);
 assert.match(delivery, /Newsletter email delivery is paused/);
 assert.ok(!/NEWSLETTER_DELIVERY_ENABLED\s*=\s*["']true["']/.test(delivery), "Delivery must not be enabled by a source-code default");
 
-assert.ok(js.includes("sub.status===\\"subscribed\\""));
+assert.ok(js.includes('sub.status==="subscribed"'));
 assert.match(js,/function hasConsent/);
 assert.match(js,/function consentAudit/);
 assert.match(js,/function prepareBenchmarkTest/);
