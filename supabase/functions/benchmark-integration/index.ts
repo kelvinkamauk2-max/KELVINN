@@ -96,32 +96,67 @@ function contactFields(structure: any, subscriber: any) {
   return fields;
 }
 
-async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
-  const structures = await providerRequest("/api/contact-structure");
-  const structureRows = Array.isArray(structures) ? structures : (Array.isArray(structures.structures) ? structures.structures : []);
-  const selected = cfg.structureId
-    ? structureRows.find((x: any) => x._id === cfg.structureId)
-    : structureRows.find((x: any) => x.keyType === "email") || structureRows[0];
-  if (!selected) throw new Error("Benchmark returned no contact structures. Check the API key's Contacts Read permission.");
-  const listResponse = await providerRequest("/api/contact-structure/" + encodeURIComponent(selected._id) + "/lists/all");
-  const lists = Array.isArray(listResponse) ? listResponse : (Array.isArray(listResponse.lists) ? listResponse.lists : []);
-  const selectedList = cfg.listId
-    ? lists.find((x: any) => x._id === cfg.listId)
-    : lists.find((x: any) => String(x.name || "").trim().toLowerCase() === "ironteal newsletter");
-  if (cfg.structureId && !selected) throw new Error("Configured Benchmark contact structure was not found. Check BENCHMARK_CONTACT_STRUCTURE_ID.");
-  if (cfg.listId && !selectedList) throw new Error("Configured Benchmark list was not found. Check BENCHMARK_LIST_ID.");
-  return {
-    structure: selected,
-    structureId: selected._id,
-    structureLabel: selected.label || "Configured contact structure",
-    list: selectedList || null,
-    listId: selectedList?._id || "",
-    listLabel: selectedList?.name || selectedList?.label || "IronTeal Newsletter not found",
-    listCount: lists.length,
-    listOptions: lists.map((x: any) => ({ id: x._id, name: x.name || x.label || "Unnamed list" })),
-  };
+function responseRows(value: any, keys: string[]) {
+  if (Array.isArray(value)) return value;
+  for (const key of keys) if (Array.isArray(value?.[key])) return value[key];
+  if (Array.isArray(value?.data)) return value.data;
+  if (Array.isArray(value?.Response?.Data)) return value.Response.Data;
+  return [];
 }
 
+async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
+  const structureResponse = await providerRequest("/api/contact-structure");
+  const structureRows = responseRows(structureResponse, ["structures", "contactStructures"]);
+  if (!structureRows.length) throw new Error("Benchmark credentials are valid, but no contact structures were returned. Check Contacts Read permission and account setup.");
+
+  const structures = cfg.structureId
+    ? structureRows.filter((x: any) => x._id === cfg.structureId)
+    : structureRows;
+  if (cfg.structureId && !structures.length) throw new Error("Configured Benchmark contact structure was not found. Check BENCHMARK_CONTACT_STRUCTURE_ID.");
+
+  const discoveredLists: Array<{ id: string; name: string; structureId: string; structureLabel: string }> = [];
+  const structureDetails: any[] = [];
+  for (const structure of structures) {
+    const response = await providerRequest("/api/contact-structure/" + encodeURIComponent(structure._id) + "/lists/all");
+    const lists = responseRows(response, ["lists", "items"]);
+    const label = structure.label || structure.name || "Contact structure";
+    structureDetails.push({ structure, lists });
+    for (const list of lists) {
+      if (list?._id) discoveredLists.push({
+        id: String(list._id),
+        name: String(list.name || list.label || "Unnamed list"),
+        structureId: String(structure._id),
+        structureLabel: label,
+      });
+    }
+  }
+
+  const chosenList = cfg.listId
+    ? discoveredLists.find((x) => x.id === cfg.listId)
+    : discoveredLists.find((x) => x.name.trim().toLowerCase() === "ironteal newsletter");
+  if (cfg.listId && !chosenList) throw new Error("Configured Benchmark list was not found in the selected contact structure(s). Check BENCHMARK_LIST_ID and BENCHMARK_CONTACT_STRUCTURE_ID.");
+
+  const chosenStructure = chosenList
+    ? structureDetails.find((x) => String(x.structure._id) === chosenList.structureId)?.structure
+    : (cfg.structureId
+      ? structureDetails[0]?.structure
+      : structureRows.find((x: any) => x.keyType === "email") || structureRows[0]);
+  if (!chosenStructure) throw new Error("Benchmark did not return a usable contact structure.");
+
+  const chosenStructureLists = discoveredLists.filter((x) => x.structureId === String(chosenStructure._id));
+  const selectedList = chosenList || null;
+  return {
+    structure: chosenStructure,
+    structureId: String(chosenStructure._id),
+    structureLabel: chosenStructure.label || chosenStructure.name || "Configured contact structure",
+    list: selectedList,
+    listId: selectedList?.id || "",
+    listLabel: selectedList?.name || "IronTeal Newsletter not found",
+    listCount: discoveredLists.length,
+    listOptions: discoveredLists.map((x) => ({ id: x.id, name: x.name, structureId: x.structureId, structure: x.structureLabel })),
+    structureOptions: structureRows.map((x: any) => ({ id: String(x._id), name: x.label || x.name || "Contact structure" })),
+  };
+}
 async function syncSubscribers(offset: number, limit: number) {
   const cfg = providerConfig();
   if (cfg.missingCredentials.length || cfg.missingTargets.length) throw new Error("Benchmark sync is blocked until API credentials, contact structure ID and list ID are configured.");
