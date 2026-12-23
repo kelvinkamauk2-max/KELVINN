@@ -42,3 +42,16 @@ jobs:
         run: |
           git add stories contributors sitemap.xml feed.xml
           bash scripts/safe-publish-commit.sh "Refresh published story pages"
+      - name: Verify the live Cloudflare deployment
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run cloudflare-live-smoke.yml --ref main
+          sleep 5
+          run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
+            echo "::error title=Production verification did not start::Could not find the dispatched Cloudflare browser smoke run."
+            exit 1
+          fi
+          gh run watch "$run_id" --exit-status
