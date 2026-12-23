@@ -9,7 +9,6 @@ alter table public.newsletter_subscribers
   add column if not exists consent_source text not null default 'existing_signup',
   add column if not exists updated_at timestamptz not null default now();
 update public.newsletter_subscribers set consent_at=created_at, consent_source=coalesce(nullif(source,''),'legacy_signup') where consent_source='existing_signup';
-create unique index if not exists newsletter_subscribers_email_lower_uidx on public.newsletter_subscribers(lower(email));
 create index if not exists newsletter_subscribers_status_region_idx on public.newsletter_subscribers(status,region);
 create index if not exists newsletter_subscribers_tags_idx on public.newsletter_subscribers using gin(tags);
 do $$ begin
@@ -59,6 +58,10 @@ create table if not exists public.newsletter_campaign_events (
  payload jsonb not null default '{}'::jsonb
 );
 create index if not exists newsletter_campaign_events_campaign_type_idx on public.newsletter_campaign_events(campaign_id,event_type,occurred_at desc);
+create index if not exists newsletter_campaign_events_recipient_idx on public.newsletter_campaign_events(recipient_id);
+create index if not exists newsletter_campaigns_created_by_idx on public.newsletter_campaigns(created_by);
+create index if not exists newsletter_campaigns_edition_idx on public.newsletter_campaigns(edition_id);
+create index if not exists newsletter_campaigns_segment_idx on public.newsletter_campaigns(segment_id);
 
 create or replace function public.touch_newsletter_campaign_updated_at()
 returns trigger language plpgsql set search_path=public,pg_temp as $$
@@ -80,9 +83,13 @@ alter table public.newsletter_campaign_recipients enable row level security;
 alter table public.newsletter_campaign_events enable row level security;
 
 drop policy if exists "newsletter subscribers admin access" on public.newsletter_subscribers;
-create policy "newsletter subscribers admin access" on public.newsletter_subscribers for all to authenticated
+create policy "newsletter subscribers admin select" on public.newsletter_subscribers for select to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='admin'));
+create policy "newsletter subscribers admin update" on public.newsletter_subscribers for update to authenticated
  using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='admin'))
  with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='admin'));
+create policy "newsletter subscribers admin delete" on public.newsletter_subscribers for delete to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='admin'));
 drop policy if exists "newsletter segments admin access" on public.newsletter_segments;
 create policy "newsletter segments admin access" on public.newsletter_segments for all to authenticated
  using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='admin'))
