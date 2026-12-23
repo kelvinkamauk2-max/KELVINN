@@ -20,8 +20,8 @@
     var c=campaigns.find(function(x){return x.id===$("nc-test-campaign").value;});
     var email=$("nc-test-email").value.trim();
     if(!c){say("Choose a saved draft first.");return;}
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){say("Enter a valid test inbox address.");return;}
-    var payload="Subject: [TEST] "+c.subject+"\\nPreview: "+(c.preview_text||"")+"\\n\\n"+(c.body_text||"");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say("Enter a valid test inbox address.");return;}
+    var payload="Subject: [TEST] "+c.subject+"\nPreview: "+(c.preview_text||"")+"\n\n"+(c.body_text||"");
     function openProvider(){say("Campaign text copied. In Benchmark, paste it into a draft, add links/images, preview desktop/mobile and plain text, then send a test to your verified inbox. Check links and the automatic unsubscribe footer. No subscribers were emailed.");window.open("https://app.benchmarkemail.com/","_blank","noopener");}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(payload).then(openProvider).catch(function(){say("Clipboard access failed; copy content from Preview and use Benchmark's test email workflow.");});
     else say("Clipboard unavailable; copy content from Preview and use Benchmark's test email workflow.");
