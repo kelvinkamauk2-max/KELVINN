@@ -31,7 +31,7 @@ async function requireAdmin(req: Request) {
 }
 async function sendOne(campaign: any, recipient: any, apiKey: string, from: string, fromName: string, sponsors: any[]) {
   if (!recipient.subscriber || recipient.subscriber.status !== "subscribed" || !recipient.subscriber.token) {
-    await admin.from("newsletter_campaign_recipients").update({ status: "failed", last_error: "Subscriber is no longer subscribed or has no unsubscribe token" }).eq("id", recipient.id);
+    await admin.from("newsletter_campaign_recipients").update({ status: "skipped", last_error: "Subscriber is no longer subscribed or has no unsubscribe token" }).eq("id", recipient.id);
     return { sent: false, skipped: true };
   }
   const unsubscribe = url + "/functions/v1/newsletter-webhook?action=unsubscribe&token=" + encodeURIComponent(recipient.subscriber.token);
