@@ -28,7 +28,7 @@ elements["sudoku-board"].children.forEach((cell,i)=>{if(!cell.readOnly){cell.val
 assert.ok(blankCount>0,"Sudoku contains playable cells");
 elements["sudoku-check"].click();
 assert.match(elements["sudoku-status"].textContent,/Excellent/,"Sudoku check completes a correct solution");
-assert.equal(elements["sudoku-completed"].textContent,"1","Sudoku completion count increments once");
+assert.equal(String(elements["sudoku-completed"].textContent),"1","Sudoku completion count increments once");
 elements["sudoku-reset"].click();
 assert.ok(elements["sudoku-board"].children.every((cell,i)=>cell.readOnly||cell.value===""),"Sudoku reset clears all editable cells");
 elements["sudoku-hint"].click();
