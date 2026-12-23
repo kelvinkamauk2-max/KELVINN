@@ -40,12 +40,5 @@ jobs:
         run: node scripts/export-stories.js
       - name: Commit when something changed
         run: |
-          git config user.name "ironteal-bot"
-          git config user.email "actions@users.noreply.github.com"
           git add stories contributors sitemap.xml feed.xml
-          if git diff --cached --quiet; then
-            echo "No published-story changes."
-            exit 0
-          fi
-          git commit -m "Refresh published story pages"
-          git push
+          bash scripts/safe-publish-commit.sh "Refresh published story pages"
