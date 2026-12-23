@@ -24,15 +24,52 @@ function boot(){
  function checkCrossword(){var rows=[],cols=[];for(var r=0;r<4;r++)rows.push(crossCells.slice(r*4,r*4+4).map(function(c){return c.value.toUpperCase();}).join(""));for(var c=0;c<4;c++)cols.push([0,1,2,3].map(function(r){return crossCells[r*4+c].value.toUpperCase();}).join(""));var right=0;rows.concat(cols).forEach(function(w,i){if(w===answers[i%4])right++;});crossCells.forEach(function(c){c.style.background="var(--bg)";});if(right===8){crossStatus.textContent="Brilliant! All eight across and down entries are correct.";if(!crossSolved){var s=stats();s.crosswordCompleted=(Number(s.crosswordCompleted)||0)+1;saveStats(s);crossSolved=true;paintCounts();}}else{crossStatus.textContent=right+" of 8 words are correct. Check the crossing letters and clues.";for(var rr=0;rr<4;rr++){for(var cc=0;cc<4;cc++){var idx=rr*4+cc;if(rows[rr]!==answers[rr]&&cols[cc]!==answers[cc])crossCells[idx].style.background="#fee2e2";}}}}
  function hintCrossword(){for(var i=0;i<16;i++){var correct=answers[Math.floor(i/4)][i%4];if(crossCells[i].value.toUpperCase()!==correct){crossCells[i].value=correct;crossCells[i].style.background="var(--bg)";crossStatus.textContent="One letter revealed. Keep solving!";return;}}crossStatus.textContent="The grid is filled. Check your answers.";}
  document.getElementById("crossword-check").addEventListener("click",checkCrossword);document.getElementById("crossword-hint").addEventListener("click",hintCrossword);document.getElementById("crossword-clear").addEventListener("click",function(){crossCells.forEach(function(c){c.value="";c.style.background="var(--bg)";});crossSolved=false;crossStatus.textContent="Grid cleared. Start again!";});renderCrossword();
- var wordRows=["NEWSXXXX","XXREADXX","STORYXXX","XXXTEALX","ORBITXXX","XXXXXXXX","XXXXXXXX","XXXXXXXX"],wordTargets=["NEWS","READ","STORY","TEAL","ORBIT"],wordFound=[],wordSelection=[],wordGrid=document.getElementById("wordsearch-grid"),wordList=document.getElementById("wordsearch-words"),wordStatus=document.getElementById("wordsearch-status");
+ var wordTargets=["NEWS","READ","STORY","TEAL","ORBIT"],wordRows=[],wordFound=[],wordSelection=[],wordGrid=document.getElementById("wordsearch-grid"),wordList=document.getElementById("wordsearch-words"),wordStatus=document.getElementById("wordsearch-status"),wordTime=document.getElementById("wordsearch-time"),wordStarted=Date.now(),wordTimer=null,wordFinished=false;
  function make(tag,value){var n=document.createElement(tag);n.textContent=value;return n;}
- function renderWordSearch(){wordGrid.replaceChildren();wordList.replaceChildren();wordTargets.forEach(function(w){var tag=make("span",w);if(wordFound.indexOf(w)>=0)tag.classList.add("found");wordList.appendChild(tag);});wordRows.forEach(function(row,r){row.split("").forEach(function(ch,c){var b=make("button",ch);b.type="button";b.className="word-cell";b.setAttribute("aria-pressed",String(wordSelection.indexOf(r*8+c)>=0));b.addEventListener("click",function(){var idx=r*8+c,pos=wordSelection.indexOf(idx);if(pos>=0)wordSelection.splice(pos,1);else wordSelection.push(idx);renderWordSearch();});wordGrid.appendChild(b);});});}
- function checkWordSearch(){var letters=wordSelection.map(function(i){return wordRows[Math.floor(i/8)][i%8];}).join(""),found=wordTargets.find(function(w){return w===letters;});if(found&&wordFound.indexOf(found)<0){wordFound.push(found);wordSelection=[];renderWordSearch();wordStatus.textContent="Found "+found+"! "+wordFound.length+" of 5 words discovered.";if(wordFound.length===5){var s=stats();s.wordSearchCompleted=(Number(s.wordSearchCompleted)||0)+1;saveStats(s);paintCounts();wordStatus.textContent="Excellent! You found all five words.";}}else{wordStatus.textContent="That selection is not one of the remaining words. Tap its letters in order.";}}
- document.getElementById("wordsearch-check").addEventListener("click",checkWordSearch);document.getElementById("wordsearch-reset").addEventListener("click",function(){wordSelection=[];renderWordSearch();wordStatus.textContent="Selection cleared. Keep searching!";});renderWordSearch();
- var symbols=["📰","🧠","🗞️","🌍"],deck=[],opened=[],matched=[],moves=0,locked=false,memoryGrid=document.getElementById("memory-grid");
+ function createWordPuzzle(){
+  var size=8,dirs=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],grid,placed,attempts=0;
+  do{
+   grid=Array.from({length:size},function(){return Array(size).fill("");});placed=true;
+   for(var wi=0;wi<wordTargets.length;wi++){
+    var word=wordTargets[wi],ok=false;
+    for(var tries=0;tries<250&&!ok;tries++){
+     var d=dirs[Math.floor(Math.random()*dirs.length)],r=Math.floor(Math.random()*size),c=Math.floor(Math.random()*size),er=r+d[0]*(word.length-1),ec=c+d[1]*(word.length-1);
+     if(er<0||er>=size||ec<0||ec>=size)continue;
+     var fits=true;for(var k=0;k<word.length;k++){var existing=grid[r+d[0]*k][c+d[1]*k];if(existing&&existing!==word[k]){fits=false;break;}}
+     if(!fits)continue;
+     for(var j=0;j<word.length;j++)grid[r+d[0]*j][c+d[1]*j]=word[j];ok=true;
+    }
+    if(!ok){placed=false;break;}
+   }
+   attempts++;
+  }while(!placed&&attempts<30);
+  if(!placed)throw new Error("Could not generate a Word Search puzzle. Please try again.");
+  for(var rr=0;rr<size;rr++)for(var cc=0;cc<size;cc++)if(!grid[rr][cc])grid[rr][cc]=String.fromCharCode(65+Math.floor(Math.random()*26));
+  wordRows=grid.map(function(row){return row.join("");});
+ }
+ function wordClock(){if(wordFinished||!wordTime)return;var seconds=Math.floor((Date.now()-wordStarted)/1000);wordTime.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
+ function newWordPuzzle(){
+  if(wordTimer)clearInterval(wordTimer);createWordPuzzle();wordFound=[];wordSelection=[];wordFinished=false;wordStarted=Date.now();if(wordTime)wordTime.textContent="00:00";wordTimer=setInterval(wordClock,1000);renderWordSearch();wordStatus.textContent="New puzzle ready. Find all five hidden words.";
+ }
+ function renderWordSearch(){
+  wordGrid.replaceChildren();wordList.replaceChildren();
+  wordTargets.forEach(function(w){var tag=make("span",w);if(wordFound.indexOf(w)>=0)tag.classList.add("found");wordList.appendChild(tag);});
+  wordRows.forEach(function(row,r){row.split("").forEach(function(ch,c){var b=make("button",ch);b.type="button";b.className="word-cell";b.dataset.row=String(r);b.dataset.col=String(c);b.setAttribute("aria-label","Row "+(r+1)+", column "+(c+1)+", "+ch);b.setAttribute("aria-pressed",String(wordSelection.indexOf(r*8+c)>=0));b.addEventListener("click",function(){if(wordFinished)return;var idx=r*8+c,pos=wordSelection.indexOf(idx);if(pos>=0)wordSelection.splice(pos,1);else wordSelection.push(idx);renderWordSearch();});wordGrid.appendChild(b);});});
+ }
+ function checkWordSearch(){
+  if(wordFinished){wordStatus.textContent="Puzzle complete. Start a new puzzle to play again.";return;}
+  var letters=wordSelection.map(function(i){return wordRows[Math.floor(i/8)][i%8];}).join(""),found=wordTargets.find(function(w){return w===letters&&wordFound.indexOf(w)<0;});
+  if(found){wordFound.push(found);wordSelection=[];renderWordSearch();wordStatus.textContent="Found "+found+"! "+wordFound.length+" of 5 words discovered.";if(wordFound.length===wordTargets.length){wordFinished=true;if(wordTimer)clearInterval(wordTimer);var s=stats();s.wordSearchCompleted=(Number(s.wordSearchCompleted)||0)+1;saveStats(s);paintCounts();wordStatus.textContent="Excellent! You found all five words in "+(wordTime?wordTime.textContent:"")+".";}return;}
+  wordStatus.textContent="That selection is not a remaining word. Tap its letters in order, then check again.";
+ }
+ document.getElementById("wordsearch-check").addEventListener("click",checkWordSearch);
+ document.getElementById("wordsearch-reset").addEventListener("click",newWordPuzzle);
+ var clearWordSelection=document.getElementById("wordsearch-clear-selection");if(clearWordSelection)clearWordSelection.addEventListener("click",function(){wordSelection=[];renderWordSearch();wordStatus.textContent="Selection cleared. Your puzzle and timer are unchanged.";});
+ newWordPuzzle();
+ var symbols=["📰","🧠","🗞️","🌍"],deck=[],opened=[],matched=[],moves=0,locked=false,memoryMismatchTimer=null,memoryGrid=document.getElementById("memory-grid");
  function renderMemory(){memoryGrid.replaceChildren();deck.forEach(function(symbol,i){var b=make("button",opened.indexOf(i)>=0||matched.indexOf(i)>=0?symbol:"?");b.type="button";b.className="memory-card";b.setAttribute("aria-label",b.textContent==="?"?"Hidden card":symbol);if(matched.indexOf(i)>=0){b.classList.add("matched");b.disabled=true;}else b.addEventListener("click",function(){flipMemory(i);});memoryGrid.appendChild(b);});}
- function newMemory(){deck=symbols.concat(symbols).sort(function(){return Math.random()-.5;});opened=[];matched=[];moves=0;locked=false;document.getElementById("memory-moves").textContent="0";document.getElementById("memory-pairs").textContent="0";document.getElementById("memory-status").textContent="Choose two cards to find a matching pair.";renderMemory();}
- function flipMemory(i){if(locked||opened.indexOf(i)>=0||matched.indexOf(i)>=0)return;opened.push(i);renderMemory();if(opened.length===2){moves++;document.getElementById("memory-moves").textContent=String(moves);var a=opened[0],b=opened[1];if(deck[a]===deck[b]){matched.push(a,b);opened=[];document.getElementById("memory-pairs").textContent=String(matched.length/2);renderMemory();if(matched.length===8){var s=stats();s.memoryCompleted=(Number(s.memoryCompleted)||0)+1;saveStats(s);paintCounts();document.getElementById("memory-status").textContent="Perfect match! Completed in "+moves+" moves.";}else document.getElementById("memory-status").textContent="A match! Find the next pair.";}else{locked=true;document.getElementById("memory-status").textContent="Not a match. Try again.";setTimeout(function(){opened=[];locked=false;renderMemory();},850);}}}
+ function newMemory(){if(memoryMismatchTimer){clearTimeout(memoryMismatchTimer);memoryMismatchTimer=null;}deck=symbols.concat(symbols).sort(function(){return Math.random()-.5;});opened=[];matched=[];moves=0;locked=false;document.getElementById("memory-moves").textContent="0";document.getElementById("memory-pairs").textContent="0";document.getElementById("memory-status").textContent="Choose two cards to find a matching pair.";renderMemory();}
+ function flipMemory(i){if(locked||opened.indexOf(i)>=0||matched.indexOf(i)>=0)return;opened.push(i);renderMemory();if(opened.length===2){moves++;document.getElementById("memory-moves").textContent=String(moves);var a=opened[0],b=opened[1];if(deck[a]===deck[b]){matched.push(a,b);opened=[];document.getElementById("memory-pairs").textContent=String(matched.length/2);renderMemory();if(matched.length===8){var s=stats();s.memoryCompleted=(Number(s.memoryCompleted)||0)+1;saveStats(s);paintCounts();document.getElementById("memory-status").textContent="Perfect match! Completed in "+moves+" moves.";}else document.getElementById("memory-status").textContent="A match! Find the next pair.";}else{locked=true;document.getElementById("memory-status").textContent="Not a match. Try again.";memoryMismatchTimer=setTimeout(function(){opened=[];locked=false;memoryMismatchTimer=null;renderMemory();},850);}}}
  document.getElementById("memory-new").addEventListener("click",newMemory);newMemory();
  paintCounts();paintCompletedFallback();newPuzzle();
  function paintCompletedFallback(){if(completedEl)completedEl.textContent=Number(stats().sudokuCompleted)||0;}
