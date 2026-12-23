@@ -60,6 +60,42 @@
     </div>
     <div id="rh-list" class="rh-list"><p class="rh-empty muted">Loading advertiser records…</p></div>
   </section>
+  <section class="panel" style="margin-top:2rem" id="newsletter-manager"><div class="wrap">
+    <div class="section-foot"><div><h2>Newsletter sponsorship manager</h2><p class="sub">Create daily editions, reserve three sponsor positions per edition, and track creative approval and delivery. Only verified paid newsletter bookings can be assigned.</p></div><button class="btn alt" type="button" id="refresh-newsletter">Refresh newsletter</button></div>
+    <div class="rh-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="rh-kpi"><span>Upcoming editions</span><strong id="nl-kpi-upcoming">—</strong></div>
+      <div class="rh-kpi"><span>Available sponsor slots</span><strong id="nl-kpi-available">—</strong></div>
+      <div class="rh-kpi"><span>Confirmed / published slots</span><strong id="nl-kpi-booked">—</strong></div>
+    </div>
+    <div class="rh-list">
+      <article class="rh-card">
+        <h3>Create newsletter edition</h3>
+        <form id="nl-edition-form">
+          <label>Edition date<input type="date" id="nl-edition-date" required></label>
+          <label>Edition title<input type="text" id="nl-edition-title" maxlength="160" required placeholder="IronTeal Daily — Morning Briefing"></label>
+          <label>Email subject<input type="text" id="nl-edition-subject" maxlength="180" placeholder="Today's essential headlines"></label>
+          <label>Preview text<input type="text" id="nl-edition-preview" maxlength="240" placeholder="The stories shaping the day"></label>
+          <button class="btn" type="submit">Create edition</button>
+        </form>
+      </article>
+      <article class="rh-card">
+        <h3>Reserve a sponsor position</h3>
+        <p class="muted">Select a paid newsletter booking, choose an edition and reserve one of its three positions.</p>
+        <form id="nl-booking-form">
+          <label>Edition<select id="nl-booking-edition" required><option value="">Create or select an edition</option></select></label>
+          <label>Paid advertiser booking<select id="nl-booking-order" required><option value="">Loading paid newsletter bookings…</option></select></label>
+          <label>Sponsor position<select id="nl-booking-slot"><option value="1">Position 1 · Top</option><option value="2">Position 2 · Middle</option><option value="3">Position 3 · Bottom</option></select></label>
+          <label>Sponsor display name<input type="text" id="nl-sponsor-name" maxlength="120" required></label>
+          <label>Sponsored headline<input type="text" id="nl-sponsor-headline" maxlength="160" placeholder="Partner headline"></label>
+          <label>Copy (max 500 characters)<textarea id="nl-sponsor-copy" maxlength="500"></textarea></label>
+          <label>Destination URL<input type="url" id="nl-sponsor-url" maxlength="500" placeholder="https://"></label>
+          <button class="btn" type="submit">Reserve sponsor slot</button>
+        </form>
+      </article>
+    </div>
+    <p id="nl-status" class="status" role="status">Loading newsletter inventory…</p>
+    <div id="nl-editions" class="rh-list"></div>
+  </div></section>
   <section class="panel" style="margin-top:2rem" id="payment-review"><div class="wrap">
     <div class="section-foot"><div><h2>Payment verification</h2><p class="sub">Review customer-submitted M-Pesa, PayPal or bank references. Verify against your actual payment statement before approving.</p></div><button class="btn alt" type="button" id="refresh-payments">Refresh payments</button></div>
     <p id="payment-list-status" class="status" role="status">Checking payment submissions…</p>
@@ -147,6 +183,7 @@
   RMS.session().then(function(s){if(!s){statusEl.textContent="Admin sign-in required.";return;}load();}).catch(function(){statusEl.textContent="Could not verify your admin session.";});
 })();
 </script>
+<script src="revenue-newsletters.js"></script>
 <script src="revenue-payments.js"></script>
 </body>
 </html>
