@@ -39,12 +39,5 @@ jobs:
           python scripts/fetch-newsapi.py
       - name: Commit headline changes
         run: |
-          git config user.name "news-bot"
-          git config user.email "news-bot@users.noreply.github.com"
           git add news.json archive
-          if git diff --cached --quiet; then
-            echo "No headline changes."
-            exit 0
-          fi
-          git commit -m "Refresh hourly headlines"
-          git push
+          bash scripts/safe-publish-commit.sh "Refresh hourly headlines"
