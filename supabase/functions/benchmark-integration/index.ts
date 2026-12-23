@@ -118,19 +118,37 @@ async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
 
   const discoveredLists: Array<{ id: string; name: string; structureId: string; structureLabel: string }> = [];
   const structureDetails: any[] = [];
+  const listDiscoveryDiagnostics: Array<{ structureId: string; responseType: string; responseKeys: string[]; rowCount: number; sampleRowKeys: string[] }> = [];
   for (const structure of structures) {
     const response = await providerRequest("/api/contact-structure/" + encodeURIComponent(structure._id) + "/lists/all");
     const lists = responseRows(response, ["lists", "items"]);
     const label = structure.label || structure.name || "Contact structure";
+    const sample = lists[0] && typeof lists[0] === "object" ? lists[0] : null;
+    listDiscoveryDiagnostics.push({
+      structureId: String(structure._id),
+      responseType: Array.isArray(response) ? "array" : typeof response,
+      responseKeys: response && typeof response === "object" && !Array.isArray(response) ? Object.keys(response).slice(0, 20) : [],
+      rowCount: lists.length,
+      sampleRowKeys: sample ? Object.keys(sample).slice(0, 20) : [],
+    });
     structureDetails.push({ structure, lists });
     for (const list of lists) {
-      if (list?._id) discoveredLists.push({
-        id: String(list._id),
-        name: String(list.name || list.label || "Unnamed list"),
+      const id = list?._id ?? list?.id ?? list?.listId ?? list?.list_id;
+      if (id) discoveredLists.push({
+        id: String(id),
+        name: String(list.name || list.label || list.listName || list.list_name || "Unnamed list"),
         structureId: String(structure._id),
         structureLabel: label,
       });
     }
+  }
+  if (!discoveredLists.length) {
+    const diagnostics = listDiscoveryDiagnostics.map((x) =>
+      "structure " + x.structureId + ": " + x.responseType +
+      " keys=[" + x.responseKeys.join(",") + "] rows=" + x.rowCount +
+      " sampleKeys=[" + x.sampleRowKeys.join(",") + "]"
+    ).join("; ");
+    throw new Error("Benchmark returned no recognisable contact lists. Read-only response diagnostics: " + diagnostics.slice(0, 900));
   }
 
   const chosenList = cfg.listId
