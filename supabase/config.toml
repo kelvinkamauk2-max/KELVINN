@@ -1,2 +1,8 @@
 [functions.news-automation]
 verify_jwt = true
+
+[functions.newsletter-delivery]
+verify_jwt = true
+
+[functions.newsletter-webhook]
+verify_jwt = false
