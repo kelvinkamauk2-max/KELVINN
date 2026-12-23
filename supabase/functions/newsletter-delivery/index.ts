@@ -73,6 +73,7 @@ Deno.serve(async (req) => {
     await requireAdmin(req);
     const input = await req.json();
     if (input.action !== "send" || typeof input.campaign_id !== "string") return reply({ error: "Invalid request" }, 400);
+    if (Deno.env.get("NEWSLETTER_DELIVERY_ENABLED") !== "true") return reply({ error: "Newsletter email delivery is paused. Enable NEWSLETTER_DELIVERY_ENABLED only after a verified sending domain, approved sender identity and opt-in recipient review are complete." }, 503);
     const apiKey = Deno.env.get("RESEND_API_KEY");
     const from = Deno.env.get("NEWSLETTER_FROM_EMAIL");
     const fromName = Deno.env.get("NEWSLETTER_FROM_NAME") || "IronTeal";
