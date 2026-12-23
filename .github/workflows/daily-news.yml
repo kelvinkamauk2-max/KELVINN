@@ -149,10 +149,8 @@ jobs:
       - name: Save news.json, the archive and the research desk
         timeout-minutes: 5
         run: |
-          git config user.name "news-bot"
-          git config user.email "news-bot@users.noreply.github.com"
           git add news.json archive research-kit stories contributors newsletter thumbs covers covers.json sitemap.xml feed.xml
-          git diff --staged --quiet || (git commit -m "Update news and research desk" && git push)
+          bash scripts/safe-publish-commit.sh "Update news and research desk"
       - name: Wait for Cloudflare deployment and verify the live site
         timeout-minutes: 20
         env:
@@ -179,8 +177,8 @@ jobs:
           python scripts/distribute.py --site-dir "$GITHUB_WORKSPACE"
       - name: Save distribution state
         run: |
-          [ -f distributed.json ] && git add distributed.json
-          git diff --staged --quiet || (git commit -m "Record story distribution" && git push)
+          if [ -f distributed.json ]; then git add distributed.json; fi
+          bash scripts/safe-publish-commit.sh "Record story distribution"
       - name: Report an unavailable writing model
         if: always()
         run: |
