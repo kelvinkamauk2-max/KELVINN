@@ -98,4 +98,4 @@ assert.match(benchmark,/unsubscribe sync is blocked until API credentials, conta
 
 assert.match(benchmark,/listDiscoveryDiagnostics/, "Benchmark list discovery records safe response-shape diagnostics");
 assert.match(benchmark,/no recognisable contact lists/i, "Empty or unrecognised Benchmark list responses produce an actionable diagnostic");
-assert.match(benchmark,/list\\?\._id \\?\\? list\\?\.id/, "Benchmark list discovery accepts common list ID field variants");
+assert.ok(benchmark.includes("list?._id ?? list?.id ?? list?.listId ?? list?.list_id"), "Benchmark list discovery accepts common list ID field variants");
