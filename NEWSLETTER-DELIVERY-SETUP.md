@@ -51,3 +51,15 @@ Unsubscribe, bounce and complaint events suppress those addresses from future au
 - Scheduled timestamps are stored and future-dated campaigns are blocked from manual release until the scheduled time. A separate scheduler is not installed.
 - Open and click counts are unique recipient counts; email privacy proxies and image blocking mean open rates are directional rather than exact.
 - No daily news workflow, publication schedule or story record is used by this feature.
+
+
+## 5. No-domain sending option: Benchmark Email
+
+Benchmark documents shared-domain sending for accounts that cannot authenticate a private domain. Messages use a Benchmark-managed sender domain (for example, an address ending in `benchmarksend.com`), not `@ironteal.pages.dev`. The account email must be verified and shared-domain sending activated. Shared-domain accounts have lower monthly sending limits than private-domain accounts; check your live plan limits before importing contacts.
+
+IronTeal continues to keep bulk sending paused. The current provider selection is a readiness recommendation, not a live API connection. Benchmark supports test emails to up to five verified addresses inside its own account. Use that test-send workflow to check inbox rendering, links and the provider-managed unsubscribe footer before any release. A direct API sender integration requires a Benchmark API token stored only as a Supabase Edge Function secret; never paste it into this site or commit it to GitHub.
+
+Official references:
+- Shared-domain sending: https://help.benchmarkemail.com/hc/en-us/articles/58961479773723-Domain-Verification
+- Test email restrictions and workflow: https://help.benchmarkemail.com/hc/en-us/articles/58961506822171-Test-Email-and-Preview-Options
+- API documentation: https://developer.benchmarkemail.com/

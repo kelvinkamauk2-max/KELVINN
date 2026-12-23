@@ -30,8 +30,8 @@ async function requireAdmin(req: Request) {
   return user;
 }
 async function sendOne(campaign: any, recipient: any, apiKey: string, from: string, fromName: string, sponsors: any[]) {
-  if (!recipient.subscriber || recipient.subscriber.status !== "subscribed" || !recipient.subscriber.token) {
-    await admin.from("newsletter_campaign_recipients").update({ status: "skipped", last_error: "Subscriber is no longer subscribed or has no unsubscribe token" }).eq("id", recipient.id);
+  if (!recipient.subscriber || recipient.subscriber.status !== "subscribed" || !recipient.subscriber.token || !recipient.subscriber.consent_at || !String(recipient.subscriber.consent_source || "").trim()) {
+    await admin.from("newsletter_campaign_recipients").update({ status: "skipped", last_error: "Subscriber is no longer subscribed, consent evidence is incomplete, or no unsubscribe token exists" }).eq("id", recipient.id);
     return { sent: false, skipped: true };
   }
   const unsubscribe = url + "/functions/v1/newsletter-webhook?action=unsubscribe&token=" + encodeURIComponent(recipient.subscriber.token);
@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
     if (campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now()) return reply({ error: "This campaign is scheduled for a later time. Manual send is blocked until its scheduled time." }, 409);
 
     const { data: recipients, error: recipientError } = await admin.from("newsletter_campaign_recipients")
-      .select("id,email_snapshot,first_name_snapshot,subscriber_id,status,newsletter_subscribers(id,status,token)")
+      .select("id,email_snapshot,first_name_snapshot,subscriber_id,status,newsletter_subscribers(id,status,token,consent_at,consent_source)")
       .eq("campaign_id", campaign.id).in("status", ["pending", "failed"]).order("created_at").limit(25);
     if (recipientError) throw recipientError;
     if (!recipients?.length) {

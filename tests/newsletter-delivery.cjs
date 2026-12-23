@@ -23,19 +23,27 @@ assert.ok(js.includes("Confirm the imported list consists only of explicitly opt
 assert.ok(js.includes("Prepare audience"));
 assert.ok(js.includes("newsletter-delivery"));
 assert.ok(js.includes("Unsubscribe"));
-assert.ok(html.includes("Newsletter workspace is operational; external email delivery is safely paused."));
+assert.ok(html.includes("Newsletter workspace is operational; subscriber delivery remains safely paused."));
 assert.ok(html.includes("Preview email") || js.includes("Preview email"));
 assert.ok(js.includes("function previewCampaign(c)"), "Campaign preview handler exists");
 assert.ok(js.includes('window.open("","_blank","width=760,height=900")'), "Preview opens a separate responsive preview window");
 assert.ok(js.includes('replace(/[&<>"\']/g'), "Preview escapes campaign content before writing HTML");
 assert.ok(js.includes('preview.addEventListener("click"'), "Campaign cards expose the preview action");
 assert.ok(js.includes('send.disabled=true'), "Campaign send action is disabled in the admin UI");
-assert.ok(js.includes("Delivery paused · verified domain required"), "Paused delivery state is visible to administrators");
+assert.ok(js.includes("Delivery paused · provider setup required"), "Paused delivery state is visible to administrators");
 assert.match(delivery, /NEWSLETTER_DELIVERY_ENABLED/);
 assert.match(delivery, /Newsletter email delivery is paused/);
 assert.ok(!/NEWSLETTER_DELIVERY_ENABLED\s*=\s*["']true["']/.test(delivery), "Delivery must not be enabled by a source-code default");
 
-assert.ok(js.includes("sub.status===\"subscribed\""));
+assert.ok(js.includes('s.status==="subscribed"'));
+assert.match(js,/function hasConsent/);
+assert.match(js,/function consentAudit/);
+assert.match(js,/function prepareBenchmarkTest/);
+assert.match(html,/Test email workflow/);
+assert.match(delivery,/consent_at/);
+assert.match(delivery,/consent_source/);
+assert.match(html,/Delivery readiness/);
+assert.match(html,/Benchmark Email/);
 
 assert.match(schema, /add column if not exists status/i);
 assert.match(schema, /newsletter_campaign_recipients/i);
@@ -63,4 +71,6 @@ assert.match(webhook, /email\.clicked/);
 assert.match(webhook, /action.*unsubscribe/);
 assert.match(config, /\[functions\.newsletter-delivery\]\s*verify_jwt = true/);
 assert.match(config, /\[functions\.newsletter-webhook\]\s*verify_jwt = false/);
+assert.ok(js.includes("hasConsent"), "Audience eligibility requires recorded consent evidence");
 console.log("Newsletter delivery, consent, audience segmentation and analytics checks passed.");
+

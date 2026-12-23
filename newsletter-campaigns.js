@@ -10,9 +10,23 @@
     row.push(cell);if(row.some(function(x){return x.trim();}))rows.push(row);return rows;
   }
   function rulesFor(segment){return segment&&segment.rules?segment.rules:{};}
-  function matches(sub, rules){var region=String(rules.region||"").toLowerCase(), tag=String(rules.tag||"").toLowerCase();return sub.status==="subscribed"&&(!region||String(sub.region||"").toLowerCase().includes(region))&&(!tag||(sub.tags||[]).map(function(x){return String(x).toLowerCase();}).includes(tag));}
+  function hasConsent(s){return !!(s&&s.status==="subscribed"&&s.consent_at&&String(s.consent_source||"").trim()&&s.token);}
+  function matches(sub, rules){var region=String(rules.region||"").toLowerCase(), tag=String(rules.tag||"").toLowerCase();return hasConsent(sub)&&(!region||String(sub.region||"").toLowerCase().includes(region))&&(!tag||(sub.tags||[]).map(function(x){return String(x).toLowerCase();}).includes(tag));}
+  function consentAudit(){var active=subscribers.filter(function(s){return s.status==="subscribed";}), eligible=active.filter(hasConsent);return {active:active.length,eligible:eligible.length,missing:active.length-eligible.length,excluded:subscribers.length-active.length};}
+  function renderReadiness(){var a=consentAudit(),root=$("nc-readiness");if(!root)return;root.innerHTML="";var items=[["Provider","Benchmark Email shared-domain option · account connection required"],["Consent-cleared subscribers",a.eligible+" of "+a.active+" subscribed records"],["Missing consent evidence",String(a.missing)+" · excluded from every audience"],["Bulk delivery","Paused until provider setup, test checks and administrator release"]];items.forEach(function(item){var p=document.createElement("p");p.className="nc-muted";p.innerHTML="<strong>"+esc(item[0])+":</strong> "+esc(item[1]);root.appendChild(p);});}
   function audience(segment){var r=rulesFor(segment);return subscribers.filter(function(s){return matches(s,r);});}
   function dateLabel(v){return v?new Date(v).toLocaleString():"—";}
+  function prepareBenchmarkTest(){
+    var c=campaigns.find(function(x){return x.id===$("nc-test-campaign").value;});
+    var email=$("nc-test-email").value.trim();
+    if(!c){say("Choose a saved draft first.");return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say("Enter a valid test inbox address.");return;}
+    var providerWindow=window.open("https://app.benchmarkemail.com/","_blank");
+    var payload="Subject: [TEST] "+c.subject+"\nPreview: "+(c.preview_text||"")+"\n\n"+(c.body_text||"");
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(payload).then(function(){say("Campaign text copied. In the Benchmark tab, paste it into a draft, add links/images, preview desktop/mobile and plain text, then send a test to your verified inbox. Check links and the automatic unsubscribe footer. No subscribers were emailed.");}).catch(function(){say("Clipboard access failed. Copy content from Preview and use Benchmark's test email workflow.");});
+    else say("Clipboard unavailable. Copy content from Preview and use Benchmark's test email workflow.");
+    if(!providerWindow)say("Allow pop-ups for this site, then open Benchmark Email to continue the test workflow.");
+  }
   function renderKpis(){
     var active=subscribers.filter(function(s){return s.status==="subscribed";}).length;
     var sent=campaigns.filter(function(c){return c.status==="sent";});
@@ -73,7 +87,7 @@
         var prepare=document.createElement("button");prepare.type="button";prepare.className="btn alt";prepare.textContent="Prepare audience";prepare.addEventListener("click",function(){prepareAudience(c,prepare);});actions.appendChild(prepare);
       }
       if(c.status==="queued"||c.status==="sending"||c.status==="failed"){
-        var send=document.createElement("button");send.type="button";send.className="btn";send.disabled=true;send.textContent="Delivery paused · verified domain required";send.title="Email sending remains disabled until IronTeal has a verified sending domain and administrator enables delivery.";
+        var send=document.createElement("button");send.type="button";send.className="btn";send.disabled=true;send.textContent="Delivery paused · provider setup required";send.title="Email sending remains disabled until an approved provider is connected, consent audit passes and the administrator enables delivery.";
         actions.appendChild(send);
       }
       if(c.status==="draft"||c.status==="queued"){
@@ -110,14 +124,14 @@
   async function load(){
     say("Loading subscribers, segments, editions and campaign history…");
     var results=await Promise.all([
-      sb.from("newsletter_subscribers").select("id,email,first_name,region,tags,status,consent_at,consent_source,created_at").order("created_at",{ascending:false}).limit(10000),
+      sb.from("newsletter_subscribers").select("id,email,first_name,region,tags,status,consent_at,consent_source,token,created_at").order("created_at",{ascending:false}).limit(10000),
       sb.from("newsletter_segments").select("*").order("created_at",{ascending:false}),
       sb.from("newsletter_editions").select("id,edition_date,title,status").order("edition_date",{ascending:false}).limit(200),
       sb.from("newsletter_campaigns").select("*").order("created_at",{ascending:false}).limit(100)
     ]);
     for(var i=0;i<results.length;i++){if(results[i].error){say("Could not load campaign data: "+results[i].error.message);return;}}
     subscribers=results[0].data||[];segments=results[1].data||[];editions=results[2].data||[];campaigns=results[3].data||[];
-    renderKpis();fillSelectors();renderSegments();renderSubscribers();renderCampaigns();say("Newsletter Studio ready · "+subscribers.length+" subscriber records · "+campaigns.length+" campaigns.");
+    renderKpis();renderReadiness();fillSelectors();renderSegments();renderSubscribers();renderCampaigns();var tc=$("nc-test-campaign");if(tc){tc.innerHTML='<option value="">Choose a saved draft</option>';campaigns.filter(function(c){return c.status==="draft";}).forEach(function(c){tc.add(new Option(c.name+" · "+c.subject,c.id));});}say("Newsletter Studio ready · "+subscribers.length+" subscriber records · "+campaigns.length+" campaigns.");
   }
   $("nc-subscriber-form").addEventListener("submit",async function(e){
     e.preventDefault();if(!$("nc-consent").checked){say("Explicit opt-in confirmation is required.");return;}
@@ -159,5 +173,6 @@
   });
   $("nc-subscriber-search").addEventListener("input",renderSubscribers);
   $("nc-refresh").addEventListener("click",load);
+  if($("nc-test-send"))$("nc-test-send").addEventListener("click",prepareBenchmarkTest);
   RMS.session().then(async function(s){if(!s){say("Admin sign-in required.");return;}session=s;var p=await RMS.profile(s.user.id);if(!p||p.role!=="admin"){say("Administrator access is required.");return;}await load();}).catch(function(e){say("Could not verify admin session: "+e.message);});
 })();
