@@ -11,6 +11,12 @@ function decodeBase64(value: string): Uint8Array {
   const raw = atob(value);
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
+function constantTimeEqual(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 async function validSignature(req: Request, body: string, secret: string) {
   const id = req.headers.get("svix-id") || "";
   const timestamp = req.headers.get("svix-timestamp") || "";
@@ -32,7 +38,7 @@ async function validSignature(req: Request, body: string, secret: string) {
   const expected = btoa(binary);
   return signature.split(" ").some((part) => {
     const pieces = part.split(",");
-    return pieces.length === 2 && pieces[0] === "v1" && pieces[1] === expected;
+    return pieces.length === 2 && pieces[0] === "v1" && constantTimeEqual(pieces[1], expected);
   });
 }
 async function refreshMetrics(campaignId: string) {
