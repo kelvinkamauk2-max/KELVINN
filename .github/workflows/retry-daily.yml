@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - name: Check today's digest, headline feed and published stories; retry if needed
         env:
           GH_TOKEN: ${{ github.token }}
