@@ -18,6 +18,7 @@ on:
       - "research-kit/research_agent.py"
       - "research-kit/daily_desk.py"
       - "scripts/test_model.py"
+      - ".github/workflows/retry-daily.yml"
 
 permissions:
   contents: write
