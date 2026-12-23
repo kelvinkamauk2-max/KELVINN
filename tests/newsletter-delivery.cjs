@@ -23,14 +23,14 @@ assert.ok(js.includes("Confirm the imported list consists only of explicitly opt
 assert.ok(js.includes("Prepare audience"));
 assert.ok(js.includes("newsletter-delivery"));
 assert.ok(js.includes("Unsubscribe"));
-assert.ok(html.includes("Newsletter workspace is operational; external email delivery is safely paused."));
+assert.ok(html.includes("Newsletter workspace is operational; subscriber delivery remains safely paused."));
 assert.ok(html.includes("Preview email") || js.includes("Preview email"));
 assert.ok(js.includes("function previewCampaign(c)"), "Campaign preview handler exists");
 assert.ok(js.includes('window.open("","_blank","width=760,height=900")'), "Preview opens a separate responsive preview window");
 assert.ok(js.includes('replace(/[&<>"\']/g'), "Preview escapes campaign content before writing HTML");
 assert.ok(js.includes('preview.addEventListener("click"'), "Campaign cards expose the preview action");
 assert.ok(js.includes('send.disabled=true'), "Campaign send action is disabled in the admin UI");
-assert.ok(js.includes("Delivery paused · verified domain required"), "Paused delivery state is visible to administrators");
+assert.ok(js.includes("Delivery paused · provider setup required"), "Paused delivery state is visible to administrators");
 assert.match(delivery, /NEWSLETTER_DELIVERY_ENABLED/);
 assert.match(delivery, /Newsletter email delivery is paused/);
 assert.ok(!/NEWSLETTER_DELIVERY_ENABLED\s*=\s*["']true["']/.test(delivery), "Delivery must not be enabled by a source-code default");
