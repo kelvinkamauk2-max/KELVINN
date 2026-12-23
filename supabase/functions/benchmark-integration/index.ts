@@ -124,7 +124,9 @@ async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
 
 async function syncSubscribers(offset: number, limit: number) {
   const cfg = providerConfig();
+  if (cfg.missingCredentials.length || cfg.missingTargets.length) throw new Error("Benchmark sync is blocked until API credentials, contact structure ID and list ID are configured.");
   const setup = await loadProviderSetup(cfg);
+  if (!setup.listId) throw new Error("The configured Benchmark list could not be verified. Subscriber sync is blocked.");
   const { data, error } = await admin.from("newsletter_subscribers")
     .select("id,email,first_name,status,consent_at,consent_source,token")
     .eq("status", "subscribed")
@@ -162,7 +164,9 @@ async function syncSubscribers(offset: number, limit: number) {
 
 async function syncUnsubscribes(offset: number, limit: number) {
   const cfg = providerConfig();
-  await loadProviderSetup(cfg);
+  if (cfg.missingCredentials.length || cfg.missingTargets.length) throw new Error("Benchmark unsubscribe sync is blocked until API credentials, contact structure ID and list ID are configured.");
+  const setup = await loadProviderSetup(cfg);
+  if (!setup.listId) throw new Error("The configured Benchmark list could not be verified. Unsubscribe sync is blocked.");
   const { data, error } = await admin.from("newsletter_subscribers")
     .select("id,email,status")
     .eq("status", "unsubscribed")
