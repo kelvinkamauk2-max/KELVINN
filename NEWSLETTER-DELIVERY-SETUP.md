@@ -63,3 +63,20 @@ Official references:
 - Shared-domain sending: https://help.benchmarkemail.com/hc/en-us/articles/58961479773723-Domain-Verification
 - Test email restrictions and workflow: https://help.benchmarkemail.com/hc/en-us/articles/58961506822171-Test-Email-and-Preview-Options
 - API documentation: https://developer.benchmarkemail.com/
+
+
+## 6. Benchmark API connection and safe contact synchronisation
+
+The Benchmark integration is a server-side Supabase Edge Function. Create a scoped API key in Benchmark Settings → API Keys. Use the least privilege required for the current contact sync: `contacts:read` and `contacts:write`. The API key is shown only once. The account's API base URL is shown on the same API Keys page and is region/cluster-specific.
+
+Add these as Supabase Edge Function secrets (never in browser JavaScript, GitHub files, or chat):
+- `BENCHMARK_API_KEY`: the scoped API key.
+- `BENCHMARK_API_BASE_URL`: the exact HTTPS base URL shown in your Benchmark account.
+- `BENCHMARK_CONTACT_STRUCTURE_ID`: the contact structure ID returned by the Benchmark API.
+- `BENCHMARK_LIST_ID`: the target list ID created/selected in Benchmark.
+
+The Newsletter Studio's **Check Benchmark connection** button verifies the API key, contact structure and target list. **Sync eligible subscribers** adds up to 25 contacts per click after checking for duplicates. It sends only records with subscribed status, a consent timestamp, a non-empty consent source and an unsubscribe token. Existing contacts are not overwritten or reactivated. **Sync unsubscribes** marks matching active Benchmark contacts as Inactive/Unsubscribe. Benchmark deliberately prevents inactive contacts from being reactivated through its API.
+
+The API key must include `User-Agent` and `X-API-Key` headers on each request. The function enforces administrator authentication, validates the configured HTTPS Benchmark host, and keeps the key on the server. It does not send email. Campaign creation/configuration and report sync are future steps; final design, test sending, scheduling and actual delivery remain in Benchmark's web app.
+
+Official API documentation: https://developers.benchmarkemail.io/introduction
