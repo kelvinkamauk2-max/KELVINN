@@ -1,6 +1,7 @@
 (function(){
   var sb=RMS.init(), session=null, subscribers=[], segments=[], editions=[], campaigns=[], benchmarkState=null;
-  var benchmarkOffsets={sync_subscribers:0,sync_unsubscribes:0};\n  try{benchmarkOffsets.sync_subscribers=Number(localStorage.getItem("it-benchmark-subscribers-offset")||0);benchmarkOffsets.sync_unsubscribes=Number(localStorage.getItem("it-benchmark-unsubscribes-offset")||0);}catch(e){}
+  var benchmarkOffsets={sync_subscribers:0,sync_unsubscribes:0};
+  try{benchmarkOffsets.sync_subscribers=Number(localStorage.getItem("it-benchmark-subscribers-offset")||0);benchmarkOffsets.sync_unsubscribes=Number(localStorage.getItem("it-benchmark-unsubscribes-offset")||0);}catch(e){}
   var $=function(id){return document.getElementById(id);};
   function say(s){$("nc-status").textContent=s;}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
