@@ -92,3 +92,6 @@ assert.match(benchmark,/credentialsValid/,"Benchmark setup can validate credenti
 assert.match(benchmark,/ironteal newsletter/i,"Benchmark discovers the IronTeal Newsletter list by name");
 assert.match(js,/BENCHMARK_CONTACT_STRUCTURE_ID/,"Newsletter Studio displays discovered contact structure secret");
 assert.match(js,/BENCHMARK_LIST_ID/,"Newsletter Studio displays discovered list secret");
+
+assert.match(benchmark,/sync is blocked until API credentials, contact structure ID and list ID are configured/i,"Subscriber sync is blocked until the Benchmark destination is explicitly configured");
+assert.match(benchmark,/unsubscribe sync is blocked until API credentials, contact structure ID and list ID are configured/i,"Unsubscribe sync is blocked until the Benchmark destination is explicitly configured");
