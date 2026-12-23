@@ -15,7 +15,11 @@ git commit -m "$message"
 
 for attempt in 1 2 3 4; do
   echo "Safe publishing push attempt $attempt/4: fetching origin/main."
-  git fetch origin main
+  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+    git fetch --unshallow origin main
+  else
+    git fetch origin main
+  fi
   if ! git rebase origin/main; then
     git rebase --abort || true
     echo "::error title=Publishing changes conflict::Generated output conflicts with newer main-branch changes. No force-push was attempted; regenerate from the latest main and retry."
