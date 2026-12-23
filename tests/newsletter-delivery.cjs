@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const html = fs.readFileSync("newsletter-campaigns.html", "utf8");
 const js = fs.readFileSync("newsletter-campaigns.js", "utf8");
-const delivery = fs.readFileSync("supabase/functions/newsletter-delivery/index.ts", "utf8");
+const delivery = fs.readFileSync("supabase/functions/newsletter-delivery/index.ts", "utf8");\nconst benchmark = fs.readFileSync("supabase/functions/benchmark-integration/index.ts", "utf8");
 const webhook = fs.readFileSync("supabase/functions/newsletter-webhook/index.ts", "utf8");
 const schema = fs.readFileSync("supabase/migration-40-newsletter-delivery-campaigns.sql", "utf8");
 const config = fs.readFileSync("supabase/config.toml", "utf8");
@@ -71,6 +71,6 @@ assert.match(webhook, /email\.clicked/);
 assert.match(webhook, /action.*unsubscribe/);
 assert.match(config, /\[functions\.newsletter-delivery\]\s*verify_jwt = true/);
 assert.match(config, /\[functions\.newsletter-webhook\]\s*verify_jwt = false/);
-assert.ok(js.includes("hasConsent"), "Audience eligibility requires recorded consent evidence");
+assert.ok(js.includes("hasConsent"), "Audience eligibility requires recorded consent evidence");\nassert.match(benchmark,/requireAdmin/);\nassert.match(benchmark,/BENCHMARK_API_KEY/);\nassert.match(benchmark,/X-API-Key/);\nassert.match(benchmark,/User-Agent/);\nassert.match(benchmark,/sync_subscribers/);\nassert.match(benchmark,/sync_unsubscribes/);\nassert.match(benchmark,/contactStatus !== "Active"/);\nassert.match(benchmark,/consent_at/);\nassert.match(benchmark,/consent_source/);\nassert.match(config,/\\[functions\\.benchmark-integration\\]\\s*verify_jwt = true/);\nassert.match(html,/nc-benchmark-sync/);
 console.log("Newsletter delivery, consent, audience segmentation and analytics checks passed.");
 
