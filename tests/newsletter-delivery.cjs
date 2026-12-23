@@ -35,7 +35,7 @@ assert.match(delivery, /NEWSLETTER_DELIVERY_ENABLED/);
 assert.match(delivery, /Newsletter email delivery is paused/);
 assert.ok(!/NEWSLETTER_DELIVERY_ENABLED\s*=\s*["']true["']/.test(delivery), "Delivery must not be enabled by a source-code default");
 
-assert.ok(js.includes("sub.status===\"subscribed\""));
+assert.ok(js.includes("sub.status===\"subscribed\""));\nassert.match(js,/function hasConsent/);\nassert.match(js,/function consentAudit/);\nassert.match(delivery,/consent_at/);\nassert.match(delivery,/consent_source/);\nassert.match(html,/Delivery readiness/);\nassert.match(html,/Benchmark Email/);
 
 assert.match(schema, /add column if not exists status/i);
 assert.match(schema, /newsletter_campaign_recipients/i);
