@@ -73,3 +73,4 @@ assert.match(config, /\[functions\.newsletter-delivery\]\s*verify_jwt = true/);
 assert.match(config, /\[functions\.newsletter-webhook\]\s*verify_jwt = false/);
 assert.ok(js.includes("hasConsent"), "Audience eligibility requires recorded consent evidence");
 console.log("Newsletter delivery, consent, audience segmentation and analytics checks passed.");
+
