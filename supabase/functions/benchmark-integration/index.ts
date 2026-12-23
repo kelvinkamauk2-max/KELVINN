@@ -121,7 +121,7 @@ async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
   const listDiscoveryDiagnostics: Array<{ structureId: string; responseType: string; responseKeys: string[]; rowCount: number; sampleRowKeys: string[] }> = [];
   for (const structure of structures) {
     const response = await providerRequest("/api/contact-structure/" + encodeURIComponent(structure._id) + "/lists/all");
-    const lists = responseRows(response, ["lists", "items"]);
+    const lists = responseRows(response, ["lists", "items", "records"]);
     const label = structure.label || structure.name || "Contact structure";
     const sample = lists[0] && typeof lists[0] === "object" ? lists[0] : null;
     listDiscoveryDiagnostics.push({
