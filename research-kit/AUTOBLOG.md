@@ -8,7 +8,7 @@ Edit `research-kit/topics.txt`, one topic per line. The runner selects five dist
 
 ## Editorial and publication safeguards
 
-- Each topic is researched independently and written as a sourced 750–900 word article.
+- Each topic is researched independently and written as a sourced 750–900 word article. Each topic gets one automatic retry for transient generation failures.
 - The existing fail-closed publication gate is required: 600–1,300 words, at least three independent HTTPS source domains, inline citations, and a claim-level fact-check report.
 - Articles that fail the gate are submitted for editorial review, not auto-published.
 - A same-day marker in the story's internal editor note prevents a retry from publishing the same topic twice.
