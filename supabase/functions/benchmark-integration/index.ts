@@ -158,9 +158,9 @@ async function loadProviderSetup(cfg: ReturnType<typeof providerConfig>) {
 
   const chosenStructure = chosenList
     ? structureDetails.find((x) => String(x.structure._id) === chosenList.structureId)?.structure
-    : (cfg.structureId
-      ? structureDetails[0]?.structure
-      : structureRows.find((x: any) => x.keyType === "email") || structureRows[0]);
+    : (structureRows.find((x: any) => String(x._id) === cfg.structureId)
+      || structureRows.find((x: any) => x.keyType === "email")
+      || structureRows[0]);
   if (!chosenStructure) throw new Error("Benchmark did not return a usable contact structure.");
 
   const chosenStructureLists = discoveredLists.filter((x) => x.structureId === String(chosenStructure._id));
