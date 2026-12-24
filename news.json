@@ -1,21 +1,596 @@
 {
-  "updated": "2026-12-23T21:44:27.638Z",
+  "updated": "2026-12-24T02:02:52.864Z",
   "report": {
     "feeds_ok": 64,
     "feeds_failed": [
       "World / GDELT · Kenya"
     ],
-    "newsapi_added": 27
+    "newsapi_added": 25
   },
   "items": [
+    {
+      "headline": "Severe weather sweeps across US on busiest travel day before Christmas",
+      "link": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo",
+      "outlet": "BBC News",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T01:46:12.000Z",
+      "summary": "Blizzard warnings are in place across large parts of the central US, with the threat of flash flooding and tornadoes in the south."
+    },
+    {
+      "headline": "Explainer: Why a caretaker UN secretary-general?",
+      "link": "https://capitalfm.africa/explainer-why-a-caretaker-un-secretary-general/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T01:42:54.000Z",
+      "summary": "UNITED NATIONS, Dec. 24 (Xinhua) — The UN Security Council on Monday recommended Under-Secretary-General Catherine Pollard as caretaker UN secretary-general from Jan. 1, 2027, to Feb. 28, after it…"
+    },
+    {
+      "headline": "Africa: Farewell to Rosemary Okello-Orlale, a giant in gender and media",
+      "link": "https://capitalfm.africa/africa-farewell-to-rosemary-okello-a-giant-in-gender-and-media/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T01:22:40.000Z",
+      "summary": "By Colleen Lowe Morna JOHANNESBURG, SA, Dec 24 – I learned this morning of the passing of Kenyan women-in-media giant Rosemary Okello-Orlale following a cardiac arrest with deep shock and sorrow…"
+    },
+    {
+      "headline": "US judge halts Trump administration’s bid to expel Somali refugees",
+      "link": "https://www.aljazeera.com/news/2026/12/24/us-judge-halts-trump-administrations-bid-to-expel-somali-refugees?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T01:12:41.000Z",
+      "summary": "Campaigners welcome stay order, describing the administration's bid to expel Somali refugees as a 'baseless attack'."
+    },
+    {
+      "headline": "ODM targets 20 governors, 100 MPs in 2027",
+      "link": "https://nation.africa/kenya/news/politics/odm-targets-20-governors-100-mps-in-2027--11259438",
+      "outlet": "Nation (Kenya)",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T01:00:00.000Z",
+      "summary": "Orange party declares intention to strengthen its political grip on Nyanza. Orange party..."
+    },
+    {
+      "headline": "US and China extend trade truce by six months, freezing tariffs until July",
+      "link": "https://www.france24.com/en/americas/20261224-us-and-china-extend-trade-truce-by-six-months-freezing-tariffs-until-july",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:54:09.000Z",
+      "summary": "The United States and China have agreed to extend their trade truce by six months, keeping tariffs at current levels until 10 July and averting a fresh escalation between the world's two largest…"
+    },
+    {
+      "headline": "Travis Scott Teams Up With ‘GTA VI’ Star Manni L. Perez for ‘Burn This Shit Down’ Video",
+      "link": "https://www.rollingstone.com/music/music-news/travis-scott-manni-l-perez-burn-this-shit-down-video-gta-vi-1235683365/",
+      "outlet": "Rolling Stone",
+      "category": "Music",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:48:36.000Z",
+      "summary": "It’s one of the rapper's two songs featured in the official soundtrack for Grand Theft Auto VI"
+    },
+    {
+      "headline": "Lizzo Reveals She Underwent Hair Transplant After Struggling With Traction Alopecia: ‘We’re Gonna Fill These Edges In, Honey’",
+      "link": "https://www.billboard.com/music/rb-hip-hop/lizzo-hair-transplant-traction-alopecia-1236413111/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:40:51.000Z",
+      "summary": "The singer opened up about her experience with hair loss."
+    },
+    {
+      "headline": "Tom Lee defends $188 million Bitmine pay package as shares and ether suffer steep losses",
+      "link": "https://www.cnbc.com/2026/12/23/tom-lee-bitmine-pay-package.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:40:47.000Z",
+      "summary": "Bitmine is down about 51% this year, while ether is down 48%."
+    },
+    {
+      "headline": "Catherine Pollard becomes first woman to lead UN on interim basis",
+      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/24/24-12-msv-catherine-pollard-first-woman-un-leader?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:40:39.000Z",
+      "summary": "The United Nations has appointed Catherine Pollard of Guyana as caretaker secretary-general."
+    },
+    {
+      "headline": "US and China agree to extend trade truce by six months",
+      "link": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o",
+      "outlet": "BBC News",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:39:29.000Z",
+      "summary": "The move comes as Trump considers tighter US chip restrictions, a move criticised by Beijing."
+    },
+    {
+      "headline": "US and China extend trade truce by 6 months, Trump administration says",
+      "link": "https://www.aljazeera.com/economy/2026/12/24/us-and-china-extend-trade-truce-by-6-months-trump-administration-says?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:30:20.000Z",
+      "summary": "US Treasury Secretary Scott Bessent and US Trade Representative Jamieson Greer say pause will extend to July 10, 2027."
+    },
     {
       "headline": "Stake in Golden State Warriors parent company being sold at roughly $11 billion valuation",
       "link": "https://www.cnbc.com/2026/12/23/stake-in-golden-state-warriors-parent-company-being-sold-for-about-11-billion-valuation.html",
       "outlet": "CNBC",
       "category": "Business",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:42:19.000Z",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:27:47.000Z",
       "summary": "A 7% limited partner stake in the Golden State Group, which owns the NBA's Warriors and the WNBA's Valkyries, is being sold for roughly $700 million."
+    },
+    {
+      "headline": "Watch Travis Scott & ‘Grand Theft Auto VI’ Star Manni L. Perez Take Over Vice City for the Heist of a Lifetime in ‘Burn This Sh– Down’ Video",
+      "link": "https://www.billboard.com/music/rb-hip-hop/travis-scott-grand-theft-auto-vi-manni-l-perez-lucia-burn-this-shit-down-video-1236412661/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:23:53.000Z",
+      "summary": "The Grand Theft Auto VI: The Album track reached No. 61 on the Billboard Hot 100."
+    },
+    {
+      "headline": "Catherine Pollard sworn in as UN's first female interim leader",
+      "link": "https://www.dw.com/en/catherine-pollard-sworn-in-as-un-s-first-female-interim-leader/a-80290283?maca=en-rss-en-all-1573-rdf",
+      "outlet": "DW",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:11:00.000Z",
+      "summary": "The temporary appointment came after the world's most powerful nations failed to agree on a UN chief ⁠despite months ⁠of diplomatic negotiations."
+    },
+    {
+      "headline": "Today’s Wordle answer and hints for #2014 on December 24",
+      "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:01:34.000Z",
+      "summary": "There's no need to lose your streak - here's the 'Wordle' answer for today The post Today’s Wordle answer and hints for #2014 on December 24 appeared first on NME ."
+    },
+    {
+      "headline": "Malaysia’s Anwar survives Barisan Nasional exit, but tough tests lie ahead",
+      "link": "https://www.aljazeera.com/news/2026/12/24/malaysias-anwar-survives-barisan-nasional-exit-but-tough-tests-lie-ahead?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:01:20.000Z",
+      "summary": "Anwar Ibrahim clings on to power after Barisan Nasional quits, but faces turbulent months and a tough election by 2028."
+    },
+    {
+      "headline": "‘Connections’ answers and hints for today, December 24",
+      "link": "https://www.nme.com/guides/gaming-guides/connections-answers-hints-groups-today-3557066",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:00:27.000Z",
+      "summary": "Here are hints, groups and answers for 'Connections' #1292 The post ‘Connections’ answers and hints for today, December 24 appeared first on NME ."
+    },
+    {
+      "headline": "Globle answer today – here’s the answer and hints for December 24",
+      "link": "https://www.nme.com/guides/gaming-guides/globle-hint-answer-today-3213991",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:00:17.000Z",
+      "summary": "Where in the world? The post Globle answer today – here’s the answer and hints for December 24 appeared first on NME ."
+    },
+    {
+      "headline": "Framed answer today – here’s the solution for December 24",
+      "link": "https://www.nme.com/guides/gaming-guides/framed-answer-today-3192186",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:00:09.000Z",
+      "summary": "You’ve been framed The post Framed answer today – here’s the solution for December 24 appeared first on NME ."
+    },
+    {
+      "headline": "Iran war live: Houthi drones target Riyadh; 4 tankers ablaze in Hormuz",
+      "link": "https://www.aljazeera.com/news/liveblog/2026/12/24/iran-war-live-houthi-drones-target-riyadh-four-tankers-ablaze-in-hormuz?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-24",
+      "time": "2026-12-24T00:00:00.000Z",
+      "summary": "Saudi-led coalition downs four Houthi drones launched at Riyadh as Iran says four oil tankers hit sea mines in Hormuz."
+    },
+    {
+      "headline": "King County sees 2 more measles cases and more exposure sites - The Seattle Times",
+      "link": "https://www.seattletimes.com/seattle-news/health/king-county-sees-2-more-measles-cases-and-more-exposure-sites/",
+      "outlet": "The Seattle Times",
+      "category": "Health",
+      "date": "2026-12-23",
+      "summary": "The unvaccinated children, who are under age 13 and are recovering at home, visited healthcare facilities in Seattle and Renton before being diagnosed."
+    },
+    {
+      "headline": "Georgia Southern beats Toledo 21-13 at Cure Bowl, reaches 10 wins for first time since 2018",
+      "link": "https://sports.yahoo.com/college-football/articles/georgia-southern-beats-toledo-21-020014448.html",
+      "outlet": "Yahoo Entertainment",
+      "category": "Football",
+      "date": "2026-12-23",
+      "summary": "(AP) — Max Johnson was 21-of-31 passing for 184 yards and threw a 13-yard touchdown pass to tight end River Helms to help Georgia Southern beat Toledo 21-13 on Tuesday to win the Cure Bowl. Georgia…"
+    },
+    {
+      "headline": "Waymond Jordan's Latest Comments Speak Volumes About USC Trojans Culture",
+      "link": "https://www.si.com/college/usc/football/waymond-jordan-latest-comments-speak-volumes-usc-trojans-culture",
+      "outlet": "Sports Illustrated",
+      "category": "Football",
+      "date": "2026-12-23",
+      "summary": "USC Trojans running back Waymond Jordan has helped build the team's culture under coach Lincoln Riley."
+    },
+    {
+      "headline": "Justin Timberlake Can’t Stop Talking About His Controversies",
+      "link": "https://www.newyorker.com/culture/on-television/justin-timberlake-cant-stop-talking-about-his-controversies",
+      "outlet": "The New Yorker",
+      "category": "Football",
+      "date": "2026-12-23",
+      "summary": "Amanda Petrusich on “Timberlake,” a four-part docuseries on Apple TV about the actor and singer Justin Timberlake, of ’NSync, directed by Fisher Stevens."
+    },
+    {
+      "headline": "Aggies WR Craver Could be a Portal Target for the Seminoles",
+      "link": "https://roundtable.io/sports/ncaa/fsu/football/aggies-wr-craver-could-be-a-portal-target-for-the-seminoles",
+      "outlet": "Roundtable.io",
+      "category": "Football",
+      "date": "2026-12-23",
+      "summary": "WR Mario Craver was coached by new FSU receivers coach Holmon Wiggins for two seasons at Texas A&M."
+    },
+    {
+      "headline": "Tennessee football draws second-most viewers of season in CFP loss to Iowa",
+      "link": "https://www.knoxnews.com/story/sports/college/university-of-tennessee/football/2026/12/22/tennessee-iowa-espn-cfp-viewership-espn-gameday/93354455007/",
+      "outlet": "Knoxville News Sentinel",
+      "category": "Football",
+      "date": "2026-12-23",
+      "summary": "Tennessee football lost to Iowa in the first round of the CFP on Dec. 19. Here's how many people watched the game"
+    },
+    {
+      "headline": "How we’re partnering with Japan’s creative community to build AI responsibly",
+      "link": "https://blog.google/company-news/inside-google/around-the-globe/google-asia/japan-creative-community-ai-responsible-2026/",
+      "outlet": "Blog.google",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "summary": "A wooden desk with an embossed Google “G” logo and potted green plants in front of a backlit white backdrop reading “The Beyond Series — The Next Canvas.”"
+    },
+    {
+      "headline": "Clint Eastwood, legendary Hollywood star and director who won four Oscars, dead at 96",
+      "link": "https://www.dailymail.com/news/article-16118677/Clint-Eastwood-legendary-Hollywood-star-director-won-four-Oscars-dead-96.html",
+      "outlet": "Dailymail.com",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "summary": "He helped to revive the Western as an art form and had a quiet mastery both in front of the camera and behind it. His career spanned more than 70 years and some 60 onscreen roles."
+    },
+    {
+      "headline": "Oilers captain Connor McDavid and wife Lauren Kyle McDavid expecting their 1st child",
+      "link": "https://www.cbc.ca/news/canada/edmonton/edmonton-oilers-connor-mcdavid-lauren-child-9.7472724",
+      "outlet": "CBC News",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "summary": "The captain and star of the NHL's Edmonton Oilers and his wife, Lauren Kyle McDavid, announced on social media Tuesday they are expecting their first child."
+    },
+    {
+      "headline": "Clint Eastwood Dead: 'Dirty Harry' Actor, 'Unforgiven' Director",
+      "link": "https://variety.com/2026/film/news/clint-eastwood-dead-dirty-harry-oscar-winning-director-1236983344/",
+      "outlet": "Variety",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "summary": "Clint Eastwood, 'Dirty Harry' star and 'Unforgiven' director and one of Hollywood's top actors and directors for more than seven decades, has died."
+    },
+    {
+      "headline": "Musk's SpaceX says it restricted Starlink in Ukraine over drone use",
+      "link": "https://www.bbc.co.uk/news/articles/cxyvv777r1rdo",
+      "outlet": "BBC News",
+      "category": "Technology",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:54:02.000Z",
+      "summary": "In a statement, the company justified its decision by claiming Ukraine had engaged in \"extensive\" unauthorised drone activity."
+    },
+    {
+      "headline": "How to Watch Lifetime Christmas Movies for Free Online, Including Titles Starring Dolly Parton, Brandy & Kelly Rowland",
+      "link": "https://www.billboard.com/culture/product-recommendations/how-to-watch-lifetime-christmas-movies-free-online-1236412998/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:41:16.000Z",
+      "summary": "For those without cable, you can watch Lifetime's original, celebrity-led movies online for free via live TV streaming services."
+    },
+    {
+      "headline": "Looking for a family doctor? Here are some tips from the trenches",
+      "link": "https://medicalxpress.com/news/2026-12-family-doctor-trenches.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:40:01.000Z",
+      "summary": "He doesn't like to do it, but Dr. Tracy Hendershot will sometimes turn down taking on a new patient because he knows they won't come to see him."
+    },
+    {
+      "headline": "Fragile Christmas truce begins in Ukraine after deadly Russian strikes",
+      "link": "https://www.france24.com/en/europe/20261223-fragile-christmas-truce-begins-in-ukraine-after-deadly-russian-strikes",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:38:15.000Z",
+      "summary": "A 48-hour Christmas ceasefire between Russia and Ukraine took effect late Wednesday, following a wave of Russian missile and drone attacks that killed at least 12 people across the country. Both…"
+    },
+    {
+      "headline": "Sophia Wilson will not return to Portland Thorns, enters unrestricted free agency",
+      "link": "https://www.cbssports.com/soccer/news/sophia-wilson-will-not-return-to-portland-thorns-enters-unrestricted-free-agency/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:35:32.000Z",
+      "summary": "One of NWSL's biggest stars will be on the move this offseason"
+    },
+    {
+      "headline": "Russell Hoult, goalkeeper and hero of West Brom’s ‘great escape’, dies aged 54",
+      "link": "https://www.theguardian.com/football/2026/dec/23/russell-hoult-west-brom-goalkeeper-dies-aged-54",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:26:01.000Z",
+      "summary": "Hoult had been diagnosed with stage four cancer Baggies, Derby and Leicester pay tribute to star Russell Hoult, the former West Brom and Derby goalkeeper, has died at the age of 54. Hoult was…"
+    },
+    {
+      "headline": "Solange Celebrates 10 Years of ‘A Seat at the Table’ With Digital Archive & Merch: ‘This Was the Album I Was Destined to Make’",
+      "link": "https://www.billboard.com/music/rb-hip-hop/solange-a-seat-at-the-table-10th-anniversary-archive-merch-1236413028/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:16:13.000Z",
+      "summary": "Titled Seventy States, the digital archive features personal poems, old photographs and footage from the 2016 era."
+    },
+    {
+      "headline": "In Memoriam: Clint Eastwood",
+      "link": "https://arstechnica.com/culture/2026/12/in-memoriam-clint-eastwood/",
+      "outlet": "Ars Technica",
+      "category": "Technology",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:10:59.000Z",
+      "summary": "Ars pays tribute to the late, great actor/director with a dozen of our favorite Eastwood movies."
+    },
+    {
+      "headline": "Steinmeier: German democracy 'stronger than some believe'",
+      "link": "https://www.dw.com/en/steinmeier-german-democracy-stronger-than-some-believe/a-80287059?maca=en-rss-en-all-1573-rdf",
+      "outlet": "DW",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:04:00.000Z",
+      "summary": "In his final Christmas address as German president, Frank-Walter Steinmeier expressed his gratitude to those who help others in society and said German democracy is \"stronger\" than some might think."
+    },
+    {
+      "headline": "Barkley's season over after being placed on injured reserve by Eagles",
+      "link": "https://www.skysports.com/nfl/live-blog/12040/13572639/nfl-news-trades-injuries-and-rumours-latest-updates-and-highlights-from-2026-pre-season-regular-season-playoffs-and-super-bowl",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-23",
+      "time": "2026-12-23T23:00:00.000Z",
+      "summary": ""
+    },
+    {
+      "headline": "Premier League news: Iraola dismisses Ngumoha Bayern links; Arteta wary of rushing Saka",
+      "link": "https://www.theguardian.com/football/2026/dec/23/premier-league-news-mikel-arteta-arsenal-bukayo-saka-injury-return-date-sunderland-liverpool",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:58:11.000Z",
+      "summary": "The Liverpool head coach has said Rio Ngumoha is in ‘a really good place’ at Anfield and he is not concerned about links with Bayern Munich Continue reading..."
+    },
+    {
+      "headline": "Finland: Final Christmas preparations are underway at Santa's Arctic home",
+      "link": "http://www.africanews.com/2026/12/23/finland-final-christmas-preparations-are-underway-at-santas-arctic-home/",
+      "outlet": "Africanews",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:54:48.000Z",
+      "summary": "Santa Claus is making his final preparations for his traditional Christmas Eve journey around the world. In the snow-covered landscapes of Rovaniemi, in Finnish Lapland, Father Christmas is feeding…"
+    },
+    {
+      "headline": "The doctor taking on India's healthcare giants to save children",
+      "link": "https://www.bbc.co.uk/news/articles/crq8lngkyzndo",
+      "outlet": "BBC News",
+      "category": "Health",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:54:43.000Z",
+      "summary": "An Indian paediatrician has become a public figure by taking on powerful pharmaceutical companies."
+    },
+    {
+      "headline": "World Darts Championship: Latest results and confirmed third-round schedule",
+      "link": "https://www.skysports.com/darts/news/12040/13622245/world-darts-championship-2027-schedule-fixtures-results-and-order-of-play-from-alexandra-palace-as-luke-littler-defends-title",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:50:00.000Z",
+      "summary": "Latest fixtures, results and day-by-day schedule at the 2026/27 World Darts Championship, live from the Alexandra Palace on Sky Sports Darts ."
+    },
+    {
+      "headline": "Listen to Dijon’s New Compilation Unfinished Bizness (2023ish-2025)",
+      "link": "https://pitchfork.com/story/listen-to-dijons-new-compilation-album-unfinished-bizness-2023ish-2025/",
+      "outlet": "Pitchfork",
+      "category": "Music",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:44:32.000Z",
+      "summary": "Featuring 14 previously-unreleased tracks"
+    },
+    {
+      "headline": "Finland: Final Christmas preparations are underway at Santa's Arctic home",
+      "link": "https://www.euronews.com/video/2026/12/23/finland-final-christmas-preparations-are-underway-at-santas-arctic-home",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:40:38.000Z",
+      "summary": "Santa Claus is making his final preparations for his traditional Christmas Eve journey around the world. In the snow-covered landscapes of Rovaniemi, in Finnish Lapland, Father Christmas is feeding…"
+    },
+    {
+      "headline": "Pediatric gastroparesis negatively impacts quality of life",
+      "link": "https://medicalxpress.com/news/2026-12-pediatric-gastroparesis-negatively-impacts-quality.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:40:01.000Z",
+      "summary": "Pediatric patients with gastroparesis and their parents report markedly reduced health-related quality of life (HRQOL), according to a study published in the American Journal of Gastroenterology."
+    },
+    {
+      "headline": "See Black Sabbath’s Tony Iommi Recall Band’s Earliest Days in New Documentary",
+      "link": "https://www.rollingstone.com/music/music-news/black-sabbath-tony-iommi-first-album-documentary-1235683295/",
+      "outlet": "Rolling Stone",
+      "category": "Music",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:34:53.000Z",
+      "summary": "\"We had two days,\" the guitarist recalls in Godfather of Heavy Metal: Volume Two . \"One day was for recording and the second was for mixing. … You had one go at it.\""
+    },
+    {
+      "headline": "A New Museum in Harlem Charts Northern Civil Rights Histories",
+      "link": "https://hyperallergic.com/a-new-museum-in-harlem-charts-northern-civil-rights-histories/",
+      "outlet": "Hyperallergic",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:34:30.000Z",
+      "summary": "The Urban Civil Rights Museum’s multimedia approach to the American movement spans archival materials, historical texts, audio recordings, and newly commissioned artworks."
+    },
+    {
+      "headline": "Ukraine: Firefighters battle blaze at ICRC offices in Kyiv after Russian attack",
+      "link": "http://www.africanews.com/2026/12/23/ukraine-firefighters-battle-blaze-at-icrc-offices-in-kyiv-after-russian-attack/",
+      "outlet": "Africanews",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:23:35.000Z",
+      "summary": "Russian strikes killed at least 17 people across Ukraine and left more than 330,000 without power in Kyiv on Wednesday, hours before a US-brokered Christmas ceasefire. A Russian drone also struck the…"
+    },
+    {
+      "headline": "Ukraine: Firefighters battle blaze at ICRC offices in Kyiv after Russian attack",
+      "link": "https://www.euronews.com/video/2026/12/23/ukraine-firefighters-battle-blaze-at-icrc-offices-in-kyiv-after-russian-attack",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:23:27.000Z",
+      "summary": "Russian strikes killed at least 17 people across Ukraine and left more than 330,000 without power in Kyiv on Wednesday, hours before a US-brokered Christmas ceasefire. A Russian drone also struck the…"
+    },
+    {
+      "headline": "Clint Eastwood’s Complicated Legacy Culminated in ‘Unforgiven’",
+      "link": "https://www.nytimes.com/2026/12/23/movies/clint-eastwood-unforgiven.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:21:29.000Z",
+      "summary": "In one of his finest films as a director, the actor shifts between emotional opacity and transparency as he plays that most American type: the killer."
+    },
+    {
+      "headline": "Experimental vaccine shows promise in protecting against stomach cancer",
+      "link": "https://medicalxpress.com/news/2026-12-experimental-vaccine-stomach-cancer.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:20:04.000Z",
+      "summary": "Researchers at Umeå University in Sweden have discovered how the immune system can naturally protect the stomach against harmful bacteria. Building on this discovery, they have developed a vaccine…"
+    },
+    {
+      "headline": "Trump signs farm bill into law, shoring up ag safety net and delaying SNAP cuts",
+      "link": "https://www.cnbc.com/2026/12/23/trump-farm-bill.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:19:53.000Z",
+      "summary": "Winners in the first farm bill since 2018 include ethanol, U.S. beef producers and SNAP food assistance recipients."
+    },
+    {
+      "headline": "Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’",
+      "link": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:19:38.000Z",
+      "summary": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X."
+    },
+    {
+      "headline": "Can Museums Help Combat the Loneliness Epidemic?",
+      "link": "https://hyperallergic.com/can-museums-help-combat-the-loneliness-epidemic/",
+      "outlet": "Hyperallergic",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:18:24.000Z",
+      "summary": "Our research at the High Museum of Art found that art spaces can create “soft community” — when people who differ in belief or identity share an experience and come away with a feeling of belonging."
+    },
+    {
+      "headline": "Inside Kid Cudi’s Dance Pivot With ‘Visions in the Night’: ‘I Follow the Bowie Path’",
+      "link": "https://www.billboard.com/music/rb-hip-hop/kid-cudi-visions-in-the-night-dance-album-ye-movies-1236409845/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:13:04.000Z",
+      "summary": "Free from creative boundaries, Mr. Rager dances into 2027, bringing old friends like Diplo and A-Trak along for the ride."
+    },
+    {
+      "headline": "“As Time Goes By,” “Minnie The Moocher,” & More Famous Songs Enter The Public Domain In 2027",
+      "link": "https://stereogum.com/2640288/as-time-goes-by-minnie-the-moocher-more-famous-songs-enter-the-public-domain-in-2027/news/",
+      "outlet": "Stereogum",
+      "category": "Music",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:08:13.000Z",
+      "summary": "The post “As Time Goes By,” “Minnie The Moocher,” & More Famous Songs Enter The Public Domain In 2027 appeared first on Stereogum ."
+    },
+    {
+      "headline": "Van Gerwen battles past Barry as FOUR seeds make shock Ally Pally exits",
+      "link": "https://www.skysports.com/darts/news/12040/13627120/world-darts-championship-michael-van-gerwen-battles-past-keane-barry-as-more-seeds-make-shock-exits-at-alexandra-palace",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:04:00.000Z",
+      "summary": "Michael van Gerwen claimed a battling 3-1 victory over Keane Barry to reach the third round of the World Darts Championship, as more seeds suffered shock early exits."
+    },
+    {
+      "headline": "Atomic-scale images map a brain receptor that could guide the search for addiction treatments",
+      "link": "https://medicalxpress.com/news/2026-12-atomic-scale-images-brain-receptor.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:00:06.000Z",
+      "summary": "A team of University of Montana researchers in the College of Science recently provided the first atomic-scale images of a poorly understood brain receptor, which has been proposed as a promising…"
+    },
+    {
+      "headline": "Childhood appendectomy linked to higher risk for subsequent inflammatory bowel disease",
+      "link": "https://medicalxpress.com/news/2026-12-childhood-appendectomy-linked-higher-subsequent.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2026-12-23",
+      "time": "2026-12-23T22:00:04.000Z",
+      "summary": "Childhood appendectomy is associated with a higher subsequent hazard of inflammatory bowel disease (IBD), according to a study published in JAMA Pediatrics."
+    },
+    {
+      "headline": "Woods could play extended PGA Tour schedule after taking up exemption",
+      "link": "https://www.skysports.com/golf/news/12040/13627158/tiger-woods-could-play-extended-pga-tour-schedule-in-2027-after-taking-up-career-money-exemption",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-23",
+      "time": "2026-12-23T21:50:00.000Z",
+      "summary": "Tiger Woods is to use his top-25 career money exemption to play on the PGA Tour next year as he considers an extended schedule following a long break from the game."
+    },
+    {
+      "headline": "Ebola-free status is vital, but enhance surveillance",
+      "link": "https://nation.africa/kenya/blogs-opinion/editorials/ebola-free-status-is-vital-but-enhance-surveillance--11259532",
+      "outlet": "Nation (Kenya)",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T21:47:38.000Z",
+      "summary": "There is need for greater surveillance to keep the deadly virus at bay."
+    },
+    {
+      "headline": "Secure holiday travel",
+      "link": "https://nation.africa/kenya/blogs-opinion/editorials/secure-holiday-travel--11259534",
+      "outlet": "Nation (Kenya)",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T21:45:22.000Z",
+      "summary": "NTSA and police must strictly enforce traffic rules and regulations to make roads safer."
+    },
+    {
+      "headline": "UN appoints Catherine Pollard as interim secretary-general",
+      "link": "https://www.euronews.com/2026/12/23/un-appoints-catherine-pollard-as-interim-secretary-general",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2026-12-23",
+      "time": "2026-12-23T21:43:40.000Z",
+      "summary": "The last time the UN was unable to agree on a new secretary-general was in 1961, following the death of Swedish diplomat Dag Hammarskjold in a plane crash."
     },
     {
       "headline": "SpaceX says it deliberately slowed Starlink in Ukraine ‘to prevent misuse’",
@@ -27,33 +602,6 @@
       "summary": "Without providing answers about whether it was Elon Musk, who tweeted that \"Truth is the first casualty in war,\" or Donald Trump who made the call to change how Starlink worked in Ukraine, SpaceX has…"
     },
     {
-      "headline": "Novel sonographic enthesitis score can support diagnosis of psoriatic arthritis",
-      "link": "https://medicalxpress.com/news/2026-12-sonographic-enthesitis-score-diagnosis-psoriatic.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:40:05.000Z",
-      "summary": "The Diagnostic Ultrasound Enthesitis Tool (DUET) score can support the diagnosis of patients with early psoriatic arthritis (PsA), according to a study published online Oct. 28 in Arthritis &…"
-    },
-    {
-      "headline": "One protein's buildup is associated with three neurodegenerative diseases",
-      "link": "https://medicalxpress.com/news/2026-12-protein-buildup-neurodegenerative-diseases.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:40:01.000Z",
-      "summary": "One of the hallmarks of Alzheimer's disease is the buildup of protein deposits in the brain—tau tangles and amyloid plaques. But another protein also accumulates in the brains of many people with…"
-    },
-    {
-      "headline": "Jenni Rivera’s History-Making L.A. Concert Is Coming to Streaming This Christmas: Here’s How to Watch It",
-      "link": "https://www.billboard.com/music/latin/jenni-rivera-2011-los-angeles-concert-how-to-watch-1236412936/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:39:16.000Z",
-      "summary": "La Diva de la Banda’s performance features 45 songs and special appearances by Alejandra Guzmán and Olga Tañón."
-    },
-    {
       "headline": "Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’",
       "link": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
       "outlet": "CNBC",
@@ -63,76 +611,13 @@
       "summary": "After pulling down his firm's exposure to the AI buildout in May, Brad Gerstner said the steep selloff in Nvidia and CoreWeave made the stocks cheap."
     },
     {
-      "headline": "Borrowing to eat: How Yemeni families are surviving on credit",
-      "link": "https://www.aljazeera.com/news/2026/12/23/borrowing-to-eat-how-yemeni-families-are-surviving-on-credit?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:34:45.000Z",
-      "summary": "Grocery shop owners in Yemen grapple with unpaid debts, forcing tough choices between helping others and staying afloat."
-    },
-    {
-      "headline": "Beirut port blast: Are victims’ families closer to justice?",
-      "link": "https://www.aljazeera.com/news/2026/12/23/beirut-port-blast-are-victims-families-closer-to-justice?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:33:30.000Z",
-      "summary": "A Lebanese judge has indicted more than 50 people, but the families could still wait years for a verdict."
-    },
-    {
-      "headline": "Is Trump planning to invade Cuba? What we know",
-      "link": "https://www.aljazeera.com/news/2026/12/23/is-trump-planning-to-invade-cuba-what-we-know?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:33:27.000Z",
-      "summary": "US military drills near Guantanamo Bay raise tensions as Cuba's top envoy in Washington says Havana is 'not a threat'."
-    },
-    {
-      "headline": "Justin Timberlake Previews an Unreleased Song in the Final Episode of ‘Timberlake’ Docuseries",
-      "link": "https://www.billboard.com/music/pop/justin-timberlake-wheels-new-song-preview-docuseries-timbaland-1236412902/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:33:02.000Z",
-      "summary": "\"New chapter begins,\" collaborator Timbaland captioned a post featuring a snippet of the tune."
-    },
-    {
-      "headline": "Record El Nino unleashes deadly South American floods ahead of holidays",
-      "link": "https://www.aljazeera.com/news/2026/12/23/record-el-nino-unleashes-deadly-south-american-floods-ahead-of-holidays?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:32:01.000Z",
-      "summary": "Torrential rain inundates the region, leaving 34 Bolivian miners trapped, thousands displaced across Paraguay and Peru."
-    },
-    {
-      "headline": "U.S., China extend trade truce by six months as Trump weighs AI chip export bill",
-      "link": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:27:38.000Z",
-      "summary": "The U.S. and China agreed to extend their trade truce through July 10, as President Donald Trump weighs legislation tightening AI chip export controls."
-    },
-    {
       "headline": "Ukraine: Christmas holiday ceasefire goes into effect",
       "link": "https://www.dw.com/en/ukraine-christmas-holiday-ceasefire-goes-into-effect/live-80289926?maca=en-rss-en-all-1573-rdf",
       "outlet": "DW",
       "category": "World",
       "date": "2026-12-23",
       "time": "2026-12-23T21:24:00.000Z",
-      "summary": "A much-awaited Christmas ceasefire has gone into effect in Ukraine. The hours leading up to the break were anything but peaceful, however, with Russia pummeling the capital Kyiv."
-    },
-    {
-      "headline": "Astrocytes—rising stars in the fight against brain metastases",
-      "link": "https://medicalxpress.com/news/2026-12-astrocytes-stars-brain-metastases.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:20:02.000Z",
-      "summary": "When cancer spreads from the primary tumor to a distant organ, the relationships it forges with its new cellular neighbors may decide the fate of the disease. It now turns out that cancer cells…"
+      "summary": "A much-awaited Christmas ceasefire has gone into effect in Ukraine. The hours leading up to the break were anything but peaceful, however, with Russia pummeling the capital, Kyiv."
     },
     {
       "headline": "West Brom 'great escape' hero Hoult dies aged 54",
@@ -144,22 +629,13 @@
       "summary": "West Bromwich Albion confirm that former goalkeeper Russell Hoult - who starred in their 'great escape' season - has died at the age of 54."
     },
     {
-      "headline": "Poinsettia Bowl Livestream 2026: Where to Watch Oregon State vs. Stanford Football Game Online Free",
-      "link": "https://www.billboard.com/culture/product-recommendations/poinsettia-bowl-livestream-stanford-oregon-state-online-free-1236412450/",
-      "outlet": "Billboard",
-      "category": "Music",
+      "headline": "Baboon influx fuels human-wildlife conflict in southern Ethiopian city",
+      "link": "http://www.africanews.com/2026/12/23/baboon-influx-fuels-human-wildlife-conflict-in-southern-ethiopian-city/",
+      "outlet": "Africanews",
+      "category": "World",
       "date": "2026-12-23",
-      "time": "2026-12-23T21:14:33.000Z",
-      "summary": "The Poinsettia Bowl is back after a 10-year hiatus, with tonight's game taking place live from Snapdragon Stadium in San Diego."
-    },
-    {
-      "headline": "Nick Cannon Says He & Kim Kardashian ‘Were Definitely Talking About Having a Kid’ While Dating",
-      "link": "https://www.billboard.com/music/music-news/nick-cannon-kim-kardashian-talked-about-having-kid-together-1236412969/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:14:08.000Z",
-      "summary": "The actor-musician is currently a dad to 12 children."
+      "time": "2026-12-23T21:12:37.000Z",
+      "summary": "Tensions are running high among residents in the southern Ethiopian city of Arba Minch because of the regular influx of baboons from the neighbouring Nech Sar National Park."
     },
     {
       "headline": "Tesla delivers first steering-wheel-less Cybercab to private buyer",
@@ -171,15 +647,6 @@
       "summary": "A Tesla Cybercab drove itself to real estate agent Matt Holm's home in Austin, Texas today, in what the company is calling the first delivery of a fully driverless vehicle to a private buyer. By…"
     },
     {
-      "headline": "World Darts Championship LIVE! MVG battles past Barry as seeds make shock exits",
-      "link": "https://www.skysports.com/darts/live-blog/12040/13626458/world-darts-championship-nitin-kumar-ryan-searle-michael-van-gerwen-and-damon-heta-all-in-second-round-action-at-alexandra-palace",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:08:00.000Z",
-      "summary": ""
-    },
-    {
       "headline": "UN gives final approval to Catherine Pollard as caretaker secretary-general",
       "link": "https://www.france24.com/en/americas/20261223-un-gives-final-approval-to-catherine-pollard-as-caretaker-secretary-general",
       "outlet": "France 24",
@@ -187,33 +654,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T21:05:23.000Z",
       "summary": "Guyanese diplomat Catherine Pollard was sworn in as the United Nations' interim leader Wednesday after the world body's General Assembly ratified her to fill in as secretary-general from January 1 to…"
-    },
-    {
-      "headline": "Capitalisation: Banks scaling a staircase, not falling off cliff",
-      "link": "https://nation.africa/kenya/blogs-opinion/blogs/capitalisation-banks-scaling-staircase-not-falling-off-cliff-11258998",
-      "outlet": "Nation (Kenya)",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:04:00.000Z",
-      "summary": "The debate should not slide into the claim that Kenya has too many banks."
-    },
-    {
-      "headline": "When food aid is cut, women pay the price",
-      "link": "https://nation.africa/kenya/blogs-opinion/blogs/when-food-aid-is-cut-women-pay-the-price--11259000",
-      "outlet": "Nation (Kenya)",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:03:00.000Z",
-      "summary": "The food must be restored. Not as a humanitarian gesture, but as a protection measure."
-    },
-    {
-      "headline": "Bitcoin's four-year cycle faces a major test in 2027 as rate hikes, quantum concerns challenge institutional demand",
-      "link": "https://www.cnbc.com/2026/12/23/bitcoin-four-year-cycle-2027-outlook.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:02:02.000Z",
-      "summary": "Bitcoin’s four-year cycle faces a test in 2027 as investors weigh a possible rebound, bets on Fed rate hikes and concerns about quantum computing."
     },
     {
       "headline": "Facing congressional inquiries, SpaceX details its restrictions on Starlink in Ukraine",
@@ -225,24 +665,6 @@
       "summary": "SpaceX says Air Force agreed with its restrictions on Ukrainian drone communications."
     },
     {
-      "headline": "Smoking doesn't just cause lung cancer—it shapes which mutations help tumors grow",
-      "link": "https://medicalxpress.com/news/2026-12-doesnt-lung-cancer-mutations-tumors.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:00:03.000Z",
-      "summary": "Researchers recognize smoking as a major cause of lung cancer. Now, a new Yale Cancer Center study has found that inhaling tobacco smoke also changes the environment inside the lungs, which in turn…"
-    },
-    {
-      "headline": "Higher levels of inflammation marker associated with faster cognitive decline",
-      "link": "https://medicalxpress.com/news/2026-12-higher-inflammation-marker-faster-cognitive.html",
-      "outlet": "Medical Xpress",
-      "category": "Health",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:00:01.000Z",
-      "summary": "Older adults with higher levels of an inflammation marker in their blood may experience faster declines in thinking and memory skills over time, according to a study scheduled to be published Dec…"
-    },
-    {
       "headline": "Ways you can improve your Google search results",
       "link": "https://www.engadget.com/2349483/google-search-tricks-to-improve-results/",
       "outlet": "Engadget",
@@ -250,51 +672,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T21:00:00.000Z",
       "summary": "Finding what you're looking for on Google doesn't have to be a pain. Just implement a few of these tricks, and you'll get a more refined pull of search results."
-    },
-    {
-      "headline": "Critics pressure prompts Ruto to defend his 'shoot in the leg' order",
-      "link": "https://www.standardmedia.co.ke/article/2001564789/critics-pressure-prompts-ruto-to-defend-his-shoot-in-the-leg-order",
-      "outlet": "The Standard (Kenya)",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T21:00:00.000Z",
-      "summary": "Mounting pressure from the opposition and the public has now pushed President Ruto to the defensive over his controversial 'shoot in the leg' order during anti-government protests."
-    },
-    {
-      "headline": "Trump administration blocked from deporting Somali immigrants admitted as refugees",
-      "link": "https://www.theguardian.com/us-news/2026/dec/23/judge-blocks-somali-refugee-deportations-trump",
-      "outlet": "The Guardian",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T20:55:41.000Z",
-      "summary": "Boston judge temporarily halts move until January while he considers legal challenge brought by advocacy groups A US federal ⁠judge has temporarily blocked the Trump administration from ⁠making more…"
-    },
-    {
-      "headline": "Russia refuses to compromise ahead of Ukraine Christmas ceasefire",
-      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/23/russia-refuses-to-compromise-ahead-of-ukraine-christmas-ceasefire?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T20:45:07.000Z",
-      "summary": "Russia launched a series of ballistic missiles into Ukraine ahead of the 48-hour Christmas ceasefire"
-    },
-    {
-      "headline": "Usher & Chris Brown Squeeze One More Boxscore Win from Record-Breaking Tour",
-      "link": "https://www.billboard.com/pro/usher-chris-brown-boxscore-record-breaking-tour/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T20:40:51.000Z",
-      "summary": "The R&B Tour lands its second month at No. 1 on Top Tours."
-    },
-    {
-      "headline": "El Nino fueled mudslides kill dozens in Peru",
-      "link": "https://www.dw.com/en/el-nino-fueled-mudslides-kill-dozens-in-peru/a-80289829?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T20:33:00.000Z",
-      "summary": "Authorities in Peru say at least 54 people have been killed in mudslides that began Monday. The weather forecast offers little hope of relief as El Niño patterns turbocharge rains in the area."
     },
     {
       "headline": "NWSL holiday wish list: What the league should be hoping to find under the tree",
@@ -324,13 +701,13 @@
       "summary": "Throughout her life, and even as his widow, Krasner was all too aware of the imbrication of her own destiny with her husband’s fame."
     },
     {
-      "headline": "Nigeria court upholds bar on opposition presidential hopeful Atiku Abubakar",
-      "link": "http://www.africanews.com/2026/12/23/nigeria-court-upholds-bar-on-opposition-presidential-hopeful-atiku-abubakar/",
-      "outlet": "Africanews",
-      "category": "World",
+      "headline": "BBC appeals to UN against Iran after being called 'military target'",
+      "link": "https://www.bbc.co.uk/news/articles/cm5yy3yleev6o",
+      "outlet": "BBC News",
+      "category": "Arts",
       "date": "2026-12-23",
-      "time": "2026-12-23T20:08:43.000Z",
-      "summary": "A Nigerian appeals court on Wednesday upheld a lower court ruling barring opposition figure Atiku Abubakar from running in next month's presidential election."
+      "time": "2026-12-23T20:17:22.000Z",
+      "summary": "The broadcaster says journalists working for its Persian service and their families face escalating threats."
     },
     {
       "headline": "SoCal Home Designed by Visionary Artist James Hubbell Listed for $1.2 M.",
@@ -340,24 +717,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T19:55:58.000Z",
       "summary": "The 9.8-acre property in Jamul, east of San Diego, features hand-laid stonework, a detached art studio, and a wine cellar."
-    },
-    {
-      "headline": "Premier League news: Arteta wary of rushing Saka; Iraola admits ‘not easy’ without Van Dijk",
-      "link": "https://www.theguardian.com/football/2026/dec/23/premier-league-news-mikel-arteta-arsenal-bukayo-saka-injury-return-date-sunderland-liverpool",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2026-12-23",
-      "time": "2026-12-23T19:54:29.000Z",
-      "summary": "The Arsenal manager wants to ‘minimise every risk’ with Bukayo Saka’s return, which he feels can be ‘decisive’ Continue reading..."
-    },
-    {
-      "headline": "SpaceX acknowledges limiting Starlink in Ukraine, cites unauthorized drone use",
-      "link": "https://www.washingtonpost.com/world/2026/12/23/spacex-acknowledges-limiting-starlink-ukraine-cites-unauthorized-drone-use/",
-      "outlet": "The Washington Post",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T19:51:02.000Z",
-      "summary": "The rocket maker and satellite internet service had received backlash for the restrictions."
     },
     {
       "headline": "Travis Scott teams up with ‘GTA 6’ Lucia actor for ‘Burn This Shit Down’ music video",
@@ -378,15 +737,6 @@
       "summary": "The new LG webOS Home puts content (and personalized recommendations) first."
     },
     {
-      "headline": "Police challenge Sifuna's convoy account as NCIC condemns Eldoret chaos",
-      "link": "https://nation.africa/kenya/counties/uasin-gishu/police-challenge-sifuna-s-convoy-account-as-ncic-condemns-eldoret-chaos-11259406",
-      "outlet": "Nation (Kenya)",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T19:33:44.000Z",
-      "summary": "LMM team claims the road accident that disrupted its journey to Eldoret was staged."
-    },
-    {
       "headline": "Tesla delivers its first Cybercab to a private customer",
       "link": "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",
       "outlet": "TechCrunch",
@@ -405,24 +755,6 @@
       "summary": "Cristiano Ronaldo scores his 992nd goal to close in on 1,000 competitive goals as Al-Nassr beat Al-Ahli 3–1 in the final of the Saudi Super Cup."
     },
     {
-      "headline": "AfD remigration plans in Saxony-Anhalt: How far can they go?",
-      "link": "https://www.dw.com/en/afd-remigration-plans-in-saxony-anhalt-how-far-can-they-go/a-80287642?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T19:18:00.000Z",
-      "summary": "In the German state of Saxony-Anhalt, the new far-right AfD government plans to set up a \"remigration coordination office.\" Not all of its proposals are feasible, but challenging them in court could…"
-    },
-    {
-      "headline": "Eisenkot Strikes a New Tone to Reset Israel’s Relationship With the U.S.",
-      "link": "https://www.nytimes.com/2026/12/23/world/middleeast/eisenkot-israel-trump-mar-a-lago.html",
-      "outlet": "The New York Times",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T19:17:55.000Z",
-      "summary": "Prime Minister Gadi Eisenkot’s first face-to-face talks with President Trump showcased a different approach from that of his predecessor, Benjamin Netanyahu."
-    },
-    {
       "headline": "Cody Gakpo divides opinion but he is a very effective player for Liverpool",
       "link": "https://www.theguardian.com/football/2026/dec/23/cody-gakpo-liverpool-spurs-forward-player",
       "outlet": "The Guardian",
@@ -439,15 +771,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T19:00:10.000Z",
       "summary": "BepiColombo's failure to ditch its sunshield could have limited impacts on scientific return."
-    },
-    {
-      "headline": "Spain's conservatives take control of new parliament with support from far right",
-      "link": "https://www.france24.com/en/europe/20261223-spain-conservatives-take-control-of-new-parliament-with-support-from-far-right",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T19:00:10.000Z",
-      "summary": "Spain's conservative Popular Party took control of both chambers in Spain's newly elected parliament on Wednesday thanks to support from far-right Vox lawmakers, cementing its control over budgets…"
     },
     {
       "headline": "Audition time - can 'matured' Richardson revive NFL career?",
@@ -495,31 +818,13 @@
       "summary": "Luxury was a common dominator at Bonhams and Freeman's."
     },
     {
-      "headline": "Clint Eastwood: A Life in Pictures",
-      "link": "https://www.nytimes.com/2026/12/22/movies/clint-eastwood-photos-pictures.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-12-23",
-      "time": "2026-12-23T18:53:00.000Z",
-      "summary": "As an actor, Eastwood often portrayed a rugged and solitary hero. As a director, he shepherded several Oscar-nominated performances."
-    },
-    {
       "headline": "Inside Anthropic, AI agents run the show and humans try to catch up",
       "link": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
       "outlet": "TechCrunch",
       "category": "Technology",
       "date": "2026-12-23",
       "time": "2026-12-23T18:51:10.000Z",
-      "summary": "Anthropic, the first publicly-traded AI company is operated by tens of thousands of agents while humans struggle to catch up, according to employees and two new reports from independent researchers…"
-    },
-    {
-      "headline": "How the ‘pink city’ of Toulouse became France’s third largest",
-      "link": "https://www.france24.com/en/france/20261223-you-have-heard-of-paris-but-what-about-france-new-third-most-popular-city-toulouse",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T18:49:29.000Z",
-      "summary": "Since 1901, France's three largest cities haven’t changed: Paris on top, then Marseilles with the Mediterranean at its doorstep and finally Lyon, the former Roman capital. But this year, Toulouse…"
+      "summary": "Anthropic, the first publicly traded AI company, is operated by tens of thousands of agents while humans struggle to catch up, according to employees and two new reports from independent researchers…"
     },
     {
       "headline": "Oolite Returns to Two-Year Residency Model, AlUla Arts Festival Returns, and More: Industry Moves for December 23, 2026",
@@ -549,15 +854,6 @@
       "summary": "NAIROBI, Kenya, Dec 23 – Saudi energy and water company Acwa has appointed former African Development Bank (AfDB) Vice-President Kevin Kanina Kariuki as its President for Africa, tasking him with…"
     },
     {
-      "headline": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches",
-      "link": "https://www.bbc.co.uk/news/articles/cqgkk722013zo",
-      "outlet": "BBC News",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T18:43:15.000Z",
-      "summary": "Those killed include a mother and her two daughters in Zaporizhzhia, as a sustained attack on Kyiv cut power to thousands."
-    },
-    {
       "headline": "Pet owners warned against festive foods that can poison dogs and cats",
       "link": "https://capitalfm.africa/pet-owners-warned-against-festive-foods-that-can-poison-dogs-and-cats/",
       "outlet": "Capital FM (Kenya)",
@@ -565,6 +861,15 @@
       "date": "2026-12-23",
       "time": "2026-12-23T18:42:38.000Z",
       "summary": "NAIROBI, Kenya, Dec 23 – Pet owners have been urged to protect dogs and cats from food poisoning, household accidents and stress during the festive season as Christmas celebrations increase…"
+    },
+    {
+      "headline": "Clint Eastwood Directed His Final Film in His 90s. Critics Loved It.",
+      "link": "https://www.nytimes.com/2026/12/23/movies/clint-eastwood-director-juror.html",
+      "outlet": "The New York Times",
+      "category": "Arts",
+      "date": "2026-12-23",
+      "time": "2026-12-23T18:36:18.000Z",
+      "summary": "“Juror #2,” the twisty legal drama with a moral dilemma, was released in 2024. Critics, who then speculated it could be Eastwood’s final film, heralded the work."
     },
     {
       "headline": "\"Avoid Americanisms\": Drowning in AI complaints, UK judge suggests better prompts",
@@ -583,15 +888,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T18:20:02.000Z",
       "summary": "It premieres January 14."
-    },
-    {
-      "headline": "Hezbollah plans further escalation amid Israeli warnings, sources tell Euronews",
-      "link": "https://www.euronews.com/2026/12/23/hezbollah-plans-further-escalation-amid-israeli-warnings-sources-tell-euronews",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T18:15:12.000Z",
-      "summary": "Sources close to Hezbollah told Euronews that the group launched its mobilisation against the Lebanese authorities on 1 December after receiving assurances from Iran that Tehran would not stand idly…"
     },
     {
       "headline": "Palo Alto Networks to acquire Terra Security to tackle AI security threats",
@@ -621,15 +917,6 @@
       "summary": "Postal delays | Festive boiled egg | Sick Santa | Gifted guests | Nightmare at Christmas | Dinner on ice Royal Mail’s parlous performance has an upside ( MPs call in Royal Mail bosses to address…"
     },
     {
-      "headline": "KNH landmark AI-assisted surgery gives patient new face, renewed hope",
-      "link": "https://www.kbc.co.ke/the-tumour-had-affected-masikas-ability-to-breathe-eat-and-speak/",
-      "outlet": "KBC (Kenya)",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T18:10:28.000Z",
-      "summary": "The 2.1kg tumour had affected his ability to breathe, eat and speak, while exposing him to stigma and social isolation The post KNH landmark AI-assisted surgery gives patient new face, renewed hope…"
-    },
-    {
       "headline": "The Year in Art-World Collaborations, From a Global Tri-Museum Partnership to an Auction Wagering Platform",
       "link": "https://www.artnews.com/art-news/market/the-year-in-art-world-collaborations-museums-galleries-1234806959/",
       "outlet": "ARTnews",
@@ -637,24 +924,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T18:10:09.000Z",
       "summary": "Institutions like MoMA and the Centre Pompidou and companies including Artnet and Kalshi got in bed together in 2026. Will the marriages last?"
-    },
-    {
-      "headline": "Egypt's poverty rate rises to 36.6%, driven by high inflation: survey",
-      "link": "http://www.africanews.com/2026/12/23/egypts-poverty-rate-rises-to-366-driven-by-high-inflation-survey/",
-      "outlet": "Africanews",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T18:09:25.000Z",
-      "summary": "Egypt's poverty rate rose to 36.6% in 2023/2024 from 33.5% in 2021/22, according to figures released by the state statistics agency on Monday and reported by Reuters."
-    },
-    {
-      "headline": "‘He drew a machete’: Rising tensions in Bangladesh more than 2 years after revolution",
-      "link": "https://www.france24.com/en/asia-pacific/20261223-he-drew-a-machete-rising-tensions-in-bangladesh-more-than-2-years-after-revolution",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2026-12-23",
-      "time": "2026-12-23T17:55:11.000Z",
-      "summary": "Tensions are high in Bangladesh as former Prime Minister Sheikh Hasina, who fled the country following student protests against her autocratic rule in 2024, announced her desire to return. Violent…"
     },
     {
       "headline": "Five of Clint Eastwood's essential films and how to watch them",
@@ -711,15 +980,6 @@
       "summary": "The post Sondre Lerche – “drop dead” (Olivia Rodrigo Cover) appeared first on Stereogum ."
     },
     {
-      "headline": "Chip crunch expected to worsen in 2027 as Trump warns of “large-scale trade war”",
-      "link": "https://arstechnica.com/tech-policy/2026/12/chip-crunch-expected-to-worsen-in-2027-as-trump-warns-of-large-scale-trade-war/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2026-12-23",
-      "time": "2026-12-23T17:22:03.000Z",
-      "summary": "Feared China crackdown on rare earths could slow chip production globally."
-    },
-    {
       "headline": "China reportedly considering rare earth export ban after US curbs on AI chips",
       "link": "https://www.theguardian.com/world/2026/dec/23/china-rare-earth-exports-us-curbs-ai-chips",
       "outlet": "The Guardian",
@@ -727,15 +987,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T17:14:53.000Z",
       "summary": "Beijing has shown it is willing to weaponise its dominance of critical minerals in face of Washington’s ⁠tech restrictions China is reportedly considering new rare earth export restrictions…"
-    },
-    {
-      "headline": "Justin Timberlake says he “felt like a piece of shit” after DWI arrest",
-      "link": "https://www.nme.com/news/music/justin-timberlake-says-he-felt-like-a-piece-of-shit-after-dwi-arrest-3979822",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T17:05:16.000Z",
-      "summary": "He likened his decision to stop drinking to a \"breakup\", saying: \"I think this is a good one\" The post Justin Timberlake says he “felt like a piece of shit” after DWI arrest appeared first on NME ."
     },
     {
       "headline": "The Kathakali Nativity Embodies Christian History",
@@ -819,15 +1070,6 @@
       "summary": "Arnold Schwarzenegger is among the stars paying tribute to the acclaimed actor and director."
     },
     {
-      "headline": "VOTE: Best Premier League goal of 2026",
-      "link": "https://www.skysports.com/football/live-blog/12040/13197324/premier-league-team-news-injury-latest-suspensions-previews-and-fantasy-football-live-updates",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-23",
-      "time": "2026-12-23T16:00:00.000Z",
-      "summary": ""
-    },
-    {
       "headline": "Phil Lesh’s Son Is Finding New Life in the Grateful Dead’s Forgotten Songs",
       "link": "https://www.rollingstone.com/music/music-features/grahame-lesh-interview-grateful-dead-lost-songs-phil-lesh-1235681720/",
       "outlet": "Rolling Stone",
@@ -864,24 +1106,6 @@
       "summary": "“I think my record company felt like I was too old at 40,” Harris tells Carlile in a live conversation about creativity, collaboration, and aging gracefully"
     },
     {
-      "headline": "Clint Eastwood, 1930 – 2026: One of Hollywood’s most iconic figures, both behind and in front of the camera",
-      "link": "https://www.nme.com/features/film-features/clint-eastwood-obituary-1930-2026-3979810",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T15:52:33.000Z",
-      "summary": "NME remembers one of cinema’s all-time greats, who had an impressive 70-year career The post Clint Eastwood, 1930 – 2026: One of Hollywood’s most iconic figures, both behind and in front of the…"
-    },
-    {
-      "headline": "Wham! lead in race for 2026 UK Christmas Number One – see all the contenders",
-      "link": "https://www.nme.com/news/music/wham-lead-in-race-for-2026-uk-christmas-number-one-see-all-the-contenders-3979795",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T15:49:27.000Z",
-      "summary": "'Last Christmas' is on course to make history by hitting the festive top spot for a third time The post Wham! lead in race for 2026 UK Christmas Number One – see all the contenders appeared first on…"
-    },
-    {
       "headline": "Ukraine Evacuates 783 Museum Artifacts to the Louvre and Other European Museums",
       "link": "https://www.artnews.com/art-news/news/ukraine-evacuates-783-museum-artefacts-louvre-iceland-1234811590/",
       "outlet": "ARTnews",
@@ -909,15 +1133,6 @@
       "summary": "Italian regulators found that four drugmakers reached illegal agreements to divide the U.S. and European markets for eye medications."
     },
     {
-      "headline": "Paul shoves Doumbe as security separate them in weigh-in scuffle",
-      "link": "https://www.skysports.com/boxing/news/12040/13627104/jake-paul-shoves-cedric-doumbe-as-security-separate-them-in-weigh-in-scuffle-dont-be-scared-kid",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-23",
-      "time": "2026-12-23T15:16:00.000Z",
-      "summary": "Jake Paul and Cedric Doumbe had to be separated in a physical altercation at the ceremonial weigh-ins ahead of their Christmas Eve clash."
-    },
-    {
       "headline": "Pet owners given more information on vet costs as reforms kick in",
       "link": "https://www.bbc.co.uk/news/articles/c6p33w0xkvw1o",
       "outlet": "BBC News",
@@ -927,24 +1142,6 @@
       "summary": "Large UK vets must now publish price lists for common treatments and clearer breakdowns of pet care plans"
     },
     {
-      "headline": "Republicans are losing faith in the economy under Trump, surveys show",
-      "link": "https://www.cnbc.com/2026/12/23/republicans-economy-confidence-trump.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2026-12-23",
-      "time": "2026-12-23T15:03:18.000Z",
-      "summary": "The Conference Board found that Republican consumer confidence fell significantly in December. CNBC polling showed doubts before the midterms."
-    },
-    {
-      "headline": "‘Werwulf’ review: Robert Eggers’ brutal horror will leave you howling in terror",
-      "link": "https://www.nme.com/reviews/film-reviews/werwulf-review-robert-eggers-aaron-taylor-johnson-lily-rose-depp-3979789",
-      "outlet": "NME",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T15:00:50.000Z",
-      "summary": "Aaron Taylor-Johnson and Lily-Rose Depp star in one of the best – and most disturbing – werewolf movies ever The post ‘Werwulf’ review: Robert Eggers’ brutal horror will leave you howling in terror…"
-    },
-    {
       "headline": "Counting Crows’ Adam Duritz Goes Deep on Making ‘A Long December’",
       "link": "https://www.rollingstone.com/music/music-features/counting-crows-adam-duritz-making-a-long-december-1235681685/",
       "outlet": "Rolling Stone",
@@ -952,15 +1149,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T15:00:00.000Z",
       "summary": "Counting Crows frontman Duritz explains how he wrote his band’s most beloved song — and talks about the other seasonal classics he loves"
-    },
-    {
-      "headline": "Liverpool latest: Iraola says Ngumoha not unsettled by Bayern interest",
-      "link": "https://www.skysports.com/football/live-blog/12040/13025501/liverpool-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-23",
-      "time": "2026-12-23T14:55:00.000Z",
-      "summary": ""
     },
     {
       "headline": "The Blue Nile Co-Founder Robert Bell Dead At 74",
@@ -1017,24 +1205,6 @@
       "summary": "‘Supply shock’ follows US export crackdown after Nvidia boss Jensen Huang admitted to affair with alleged Chinese spy Cancelled orders for computer chips made by Nvidia have led to a glut of…"
     },
     {
-      "headline": "Top 10 Kenya Tech Developments That Defined 2026 - Techweez",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE50ckx6OWFPdWM0Y1Y5YkN4QlBvSHRLNTFFeUVWQUpiWXNyOWZHT3hSY2MwMmlxcXplYWRvTEstUWROZHBVdmplOHhsTUYxX1hRS3VNLUVRd2I5ZDBjb2pGRnJ5ajRYQlhIUEpxd0VHUnhxNDg?oc=5",
-      "outlet": "Techweez",
-      "category": "Technology",
-      "date": "2026-12-23",
-      "time": "2026-12-23T14:28:41.000Z",
-      "summary": "Top 10 Kenya Tech Developments That Defined 2026 &nbsp;&nbsp; Techweez"
-    },
-    {
-      "headline": "Inside Lucid’s factory, where luxury EVs and robotaxis are born side by side",
-      "link": "https://techcrunch.com/2026/12/23/inside-lucids-race-to-mass-produce-robotaxis-for-uber/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-12-23",
-      "time": "2026-12-23T14:24:32.000Z",
-      "summary": "The EV maker has shipped its first batch of commercial-ready robotaxis to California, less than 18 months after announcing its partnership with Uber and Nuro."
-    },
-    {
       "headline": "Clint Eastwood Challenged American Myths and Reality Throughout His Career",
       "link": "https://www.nytimes.com/2026/12/22/movies/clint-eastwood-career-acting-characters.html",
       "outlet": "The New York Times",
@@ -1051,15 +1221,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T14:00:35.000Z",
       "summary": "Gaia Wilmer reworks Gilberto Gil, Serokolo 7 provides a dancefloor barrage and Brazilian Joyce Moreno makes a late-career gem • More on the best music of 2026 • More on the best culture of 2026…"
-    },
-    {
-      "headline": "Remi Wolf Was a ‘Raw Nerve’ While Making ‘Mud.’ Her Honesty Resonated",
-      "link": "https://www.rollingstone.com/music/music-features/remi-wolf-mud-grammy-nomination-tour-sobriety-1235681502/",
-      "outlet": "Rolling Stone",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T14:00:00.000Z",
-      "summary": "One of music's true originals goes deep on the messy road to her latest LP, getting that Best New Artist nomination, and the importance of “SpongeBob ascension\""
     },
     {
       "headline": "Home Bargains pays out near £60m dividend to one of Britain’s richest families",
@@ -1107,15 +1268,6 @@
       "summary": "State broadcaster RTVE announces country is pulling out of event for second consecutive year as a protest Spain will not take part in next year’s Eurovision song contest in protest at Israel’s…"
     },
     {
-      "headline": "Charli XCX Rebukes Sky Ferreira’s “Destructive” Claims Over Wuthering Heights Demo",
-      "link": "https://pitchfork.com/story/charli-xcx-rebukes-sky-ferreiras-destructive-claims-over-wuthering-heights-demos/",
-      "outlet": "Pitchfork",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T12:25:25.000Z",
-      "summary": "After Ferreira claimed “Chains of Love” was her demo, Charli said co-writer Justin Raisen sent her the track two years before Ferreira’s involvement"
-    },
-    {
       "headline": "Manchester United’s Senne Lammens says Forest game is ‘most important of our lives’",
       "link": "https://www.theguardian.com/football/2026/dec/23/manchester-united-nottingham-forest-game-most-important-of-our-lives-senne-lammens-pochettino",
       "outlet": "The Guardian",
@@ -1123,6 +1275,15 @@
       "date": "2026-12-23",
       "time": "2026-12-23T12:13:29.000Z",
       "summary": "United bottom of the Premier League at Christmas Pochettino’s side have two home games coming up Senne Lammens says bottom-placed Manchester United must approach the Nottingham Forest game on Sunday…"
+    },
+    {
+      "headline": "AI enters its voice era as OpenAI, Anthropic and Meta vie to win users",
+      "link": "https://www.cnbc.com/2026/12/23/openai-anthropic-meta-expand-ai-voice-tools.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2026-12-23",
+      "time": "2026-12-23T12:00:01.000Z",
+      "summary": "AI developers are betting they can convince users and businesses that their new voice capabilities are worth paying for."
     },
     {
       "headline": "Why the ACA marketplace seems to have fewer sign-ups during open enrollment",
@@ -1141,24 +1302,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T11:30:00.000Z",
       "summary": "Mauritius’ leading telco is partnering with US giants such as Google and AWS as it seeks to transform the island into an artificial intelligence hub for Southern Africa."
-    },
-    {
-      "headline": "We Did the Art-World Math",
-      "link": "https://hyperallergic.com/we-did-the-art-world-math/",
-      "outlet": "Hyperallergic",
-      "category": "Arts",
-      "date": "2026-12-23",
-      "time": "2026-12-23T11:00:00.000Z",
-      "summary": "What do 11 ducklings, $100,000,000+ in stolen art, and 8,512 Epstein mentions add up to?"
-    },
-    {
-      "headline": "Travis Scott teases GTA 6 music video with Lucia actress",
-      "link": "https://www.bbc.co.uk/news/articles/cwdrrj4pyg4yo",
-      "outlet": "BBC News",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T10:38:28.000Z",
-      "summary": "Travis Scott has teased a video for his GTA 6 track, featuring the actress who plays lead role Lucia."
     },
     {
       "headline": "HBO’s ‘Harry Potter’ Series Bets on Millennial Nostalgia. Some Have Franchise Fatigue Instead.",
@@ -1260,15 +1403,6 @@
       "summary": "NAIROBI, Kenya, Dec 23 – The High Court has added Carrefour Supermarket and Procter & Gamble East Africa Distributors as respondents in a consumer protection case challenging the accuracy of…"
     },
     {
-      "headline": "Tributes paid after death of Robert Bell, founding member of The Blue Nile",
-      "link": "https://www.bbc.co.uk/news/articles/cmy443eqk4y0o",
-      "outlet": "BBC News",
-      "category": "Music",
-      "date": "2026-12-23",
-      "time": "2026-12-23T08:56:31.000Z",
-      "summary": "The musician and songwriter co-founded the Glasgow band whose Tinseltown in the Rain is associated with the city."
-    },
-    {
       "headline": "Kenya completes 42 days with no new Ebola cases",
       "link": "https://www.afro.who.int/countries/kenya/news/kenya-completes-42-days-no-new-ebola-cases",
       "outlet": "WHO",
@@ -1314,24 +1448,6 @@
       "summary": "From boxers and Booker winners to a young OnlyFans model, these stellar images captured the year’s movers and shakers in spectacular fashion Continue reading..."
     },
     {
-      "headline": "Dirty Harry to Million Dollar Baby: Watch the highlights of Clint Eastwood's Hollywood career",
-      "link": "https://www.bbc.co.uk/news/videos/cmzxxdr3p9ego",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-23",
-      "time": "2026-12-23T05:21:15.000Z",
-      "summary": "After starting out as 6'4\" Californian cowboy, Clint Eastwood took on a variety of roles and self-directed movies that won Oscar after Oscar."
-    },
-    {
-      "headline": "Lily Collins hints Emily in Paris could return after final series",
-      "link": "https://www.bbc.co.uk/news/articles/cqrkg3pj5157o",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-23",
-      "time": "2026-12-23T04:06:40.000Z",
-      "summary": "After six years of berets, pastries and selfies, Emily in Paris is sashaying into its last season."
-    },
-    {
       "headline": "'Dunesday' lifts Hollywood box office past $10bn for first time since pandemic",
       "link": "https://www.bbc.co.uk/news/articles/cxj004drvqj2o",
       "outlet": "BBC News",
@@ -1339,24 +1455,6 @@
       "date": "2026-12-23",
       "time": "2026-12-23T03:03:02.000Z",
       "summary": "The milestone comes after a record-breaking weekend for Dune: Part Three and Avengers: Doomsday."
-    },
-    {
-      "headline": "Clint Eastwood: The Man with No Name who became a giant of American cinema",
-      "link": "https://www.bbc.co.uk/news/articles/cle0xl2xxx7o",
-      "outlet": "BBC News",
-      "category": "Arts",
-      "date": "2026-12-23",
-      "time": "2026-12-23T02:27:39.000Z",
-      "summary": "Eastwood led the revival of the western genre and proved himself just as successful behind the camera."
-    },
-    {
-      "headline": "Clint Eastwood Movies to Stream: ‘Dirty Harry,’ ‘Unforgiven’ and Much More",
-      "link": "https://www.nytimes.com/2026/12/22/movies/clint-eastwood-streaming.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2026-12-23",
-      "time": "2026-12-23T02:01:33.000Z",
-      "summary": "Tough guy or tender, killer or cop, Eastwood left us with so many starring roles and evolving directorial approaches as he grew up along with Hollywood."
     },
     {
       "headline": "Gennaro Gattuso's comeback reaches new heights with Lazio's 2-1 Supercoppa Italiana win over Inter",
@@ -1368,116 +1466,28 @@
       "summary": "Lazio defeated Inter 2-1 to win the Supercoppa Italiana, highlighting Gattuso's return to the elite ranks of Italian soccer"
     },
     {
-      "headline": "RFK Jr. eases temporary access to six unapproved peptides - The Washington Post",
-      "link": "https://www.washingtonpost.com/health/2026/12/22/rfk-jr-eases-temporary-access-six-unapproved-peptides/",
-      "outlet": "The Washington Post",
+      "headline": "Stock Market News, Dec. 22, 2026: Dow ends flat, S&P 500 and Nasdaq snap 4-day win streaks as chip stocks come under pressure after Congress passes AI chip export controls - MarketWatch",
+      "link": "https://www.marketwatch.com/livecoverage/stock-market-today-dow-s-p-500-nasdaq-fourth-day-gains-chip-stocks-inflation-data",
+      "outlet": "MarketWatch",
       "category": "Business",
       "date": "2026-12-22",
-      "summary": "The changes would allow compounding pharmacies to dispense certain peptides that have been marketed as medical treatments and wellness products even though the claims have not been fully safety…"
+      "summary": ""
     },
     {
-      "headline": "Police investigating 'potential active threat' at H-E-B in Cedar Park - KVUE",
-      "link": "https://www.kvue.com/article/news/crime/threat-heb-cedar-park/269-40f4a39b-1adb-43f0-b787-a92cccda45c5",
-      "outlet": "KVUE.com",
-      "category": "Business",
-      "date": "2026-12-22",
-      "summary": "Cedar Park's interim police chief said \"concerning\" information came in from multiple different calls, leading to a large police response."
-    },
-    {
-      "headline": "Nvidia CEO Jensen Huang: 'We're going to build one of the largest recurring revenue businesses in the world' - Yahoo Finance",
-      "link": "https://finance.yahoo.com/technology/article/nvidia-ceo-jensen-huang-were-going-to-build-one-of-the-largest-recurring-revenue-businesses-in-the-world-175234871.html",
-      "outlet": "Yahoo Entertainment",
-      "category": "Business",
-      "date": "2026-12-22",
-      "summary": "Nvidia CEO Jensen Huang says the company's new business for regional neoclouds could become one of the biggest recurring models in the world."
-    },
-    {
-      "headline": "Jaw-dropping salaries of Delta, United & Frontier pilots revealed — as they bag more than surgeons - New York Post",
-      "link": "https://nypost.com/2026/12/22/lifestyle/jaw-dropping-salaries-of-delta-united-frontier-pilots-revealed/",
+      "headline": "NYC prices have risen 21% faster than US average since Mamdani took over, data shows - New York Post",
+      "link": "https://nypost.com/2026/12/22/us-news/nyc-area-prices-have-risen-21-faster-than-us-average-since-zohran-mamdani-took-over-data-shows/",
       "outlet": "New York Post",
       "category": "Business",
       "date": "2026-12-22",
-      "summary": "Amid a severe shortage, US pilot salaries are soaring, with year-one first officers earning up to $130,000 and senior captains making $700,000."
+      "summary": "Federal data show prices in the New York metro area — which includes Long Island, Westchester County, Newark and Jersey City — climbing 21% faster than the national average since he took office.…"
     },
     {
-      "headline": "Health officials identify Ankeny, Altoona locations where you may have been exposed to measles - KCCI",
-      "link": "https://www.kcci.com/article/iowa-measles-exposure-central-iowa-ankeny-sams-club-altoona-aldi/74773308",
-      "outlet": "KCCI Des Moines",
-      "category": "Health",
+      "headline": "Executives at OpenAI and Meta Have Reportedly Been Hiring Witches for Business Guidance and Magical Services - Futurism",
+      "link": "https://futurism.com/future-society/ai-lab-tech-companies-witches-astrology-spells",
+      "outlet": "Futurism",
+      "category": "Business",
       "date": "2026-12-22",
-      "summary": "The Polk County Health Department has identified two central Iowa locations where people may have been exposed to measles this month."
-    },
-    {
-      "headline": "2 unvaccinated children diagnosed with measles in King County; multiple locations exposed - KOMO",
-      "link": "https://komonews.com/news/local/2-unvaccinated-children-diagnosed-with-measles-in-king-county-multiple-locations-exposed-disease-vaccine-symptoms-fever-rash-cough-sneeze-air-spread-contact-seattle-renton-immune-mmr-safety-pandemic-hospital-doctor",
-      "outlet": "KOMO News",
-      "category": "Health",
-      "date": "2026-12-22",
-      "summary": "Two unvaccinated children in King County have been diagnosed with measles, prompting Public Health – Seattle & King County to warn residents to check their immunity and review potential exposure…"
-    },
-    {
-      "headline": "Show HN: GamedayScope – Where's the game, and can I watch it?",
-      "link": "https://gamedayscope.com/",
-      "outlet": "Gamedayscope.com",
-      "category": "Football",
-      "date": "2026-12-22",
-      "summary": "Enter your ZIP and the services you pay for to see what channel tonight's games are on, which streaming app carries them, and whether you can watch."
-    },
-    {
-      "headline": "Linda Cohn Deletes Controversial Video After A’ja Wilson Pregnancy News Brings Old Caitlin Clark Comments Back",
-      "link": "https://collegefootballnetwork.com/wnba/linda-cohn-deletes-controversial-video-after-aja-wilson-pregnancy-news-brings-old-caitlin-clark-comments-back/",
-      "outlet": "Collegefootballnetwork.com",
-      "category": "Football",
-      "date": "2026-12-22",
-      "summary": "Analyst Linda Cohn recently deleted her controversial video about A’ja Wilson missing the 2026 FIBA World Cup tournament. The former ESPN analyst, who has lauded Caitlin Clark a number of times for…"
-    },
-    {
-      "headline": "Aim for hulking wide receivers in college fantasy football drafts? Biggest surprises, disappointments and early look at 2027 WR Rankings",
-      "link": "https://sports.yahoo.com/fantasy/article/aim-for-hulking-wide-receivers-in-college-fantasy-football-drafts-biggest-surprises-disappointments-and-early-look-at-2027-wr-rankings-214359817.html",
-      "outlet": "Yahoo Entertainment",
-      "category": "Football",
-      "date": "2026-12-22",
-      "summary": "College fantasy football analyst Eric Froton conducts an exit interview for the WR position after the 2026 season."
-    },
-    {
-      "headline": "Michigan football set to lose pair of seniors to transfer portal",
-      "link": "https://www.freep.com/story/sports/college/university-michigan/wolverines/2026/12/22/michigan-football-cam-brandt-deakon-tonielli-transfer-portal/93350861007/",
-      "outlet": "Detroit Free Press",
-      "category": "Football",
-      "date": "2026-12-22",
-      "summary": "Michigan football coach Jake Dickert said his approach to player retention and transfer portal acquisition centers around a \"production-based model.\""
-    },
-    {
-      "headline": "Iowa football defensive duo confirms 2027 return",
-      "link": "https://hawkeyeswire.usatoday.com/story/sports/college/hawkeyes/football/2026/12/22/iowa-football-defensive-duo-buffington-hawthorne-confirms-2027-return/93352496007/",
-      "outlet": "USA Today",
-      "category": "Football",
-      "date": "2026-12-22",
-      "summary": "Iowa's defense will get a couple of key starters back next season."
-    },
-    {
-      "headline": "Our 10 Favorite Movie Posters from 2026 - Invite Wicker for Pruning",
-      "link": "https://www.firstshowing.net/2026/our-10-favorite-movie-posters-from-2026-wicker/",
-      "outlet": "First Showing",
-      "category": "Arts",
-      "date": "2026-12-22",
-      "summary": "With the year winding down, it's time to look back and highlight some favorites from the world of movies. These are my favorite posters from all the designs released in 2026. Over the past few years…"
-    },
-    {
-      "headline": "TOP 10 fashion design moments of 2026",
-      "link": "https://www.designboom.com/design/top-10-fashion-design-moments-2026/",
-      "outlet": "Designboom",
-      "category": "Arts",
-      "date": "2026-12-22",
-      "summary": "from a closed-loop breaking wave in paris to dresses wired with 2,000 E Ink scales, we look back at the ten fashion moments that stood out in 2026. The post TOP 10 fashion design moments of 2026…"
-    },
-    {
-      "headline": "Valeriana by Cé - al",
-      "link": "https://www.fontspace.com/valeriana-font-f177501",
-      "outlet": "Fontspace.com",
-      "category": "Arts",
-      "date": "2026-12-22",
-      "summary": "Free download of Valeriana Font. Released in 2026 by Cé - al and licensed for personal and commercial-use. Use our font generator to create a custom image that you can download."
+      "summary": "Top tech companies have been contracting teams of witches, astrologists, and psychics to eek out an edge in the AI race."
     },
     {
       "headline": "Gattuso gets first trophy with Lazio with win over Inter in Super Cup - ESPN",
@@ -1487,24 +1497,6 @@
       "date": "2026-12-22",
       "time": "2026-12-22T22:52:00.000Z",
       "summary": "Gattuso gets first trophy with Lazio with win over Inter in Super Cup &nbsp;&nbsp; ESPN"
-    },
-    {
-      "headline": "Six medical professionals convicted over Diego Maradona's death",
-      "link": "https://www.cbssports.com/soccer/news/six-medical-professionals-convicted-over-diego-maradona-death-trial-verdict/",
-      "outlet": "CBS Sports",
-      "category": "Football",
-      "date": "2026-12-22",
-      "time": "2026-12-22T19:23:48.000Z",
-      "summary": "Maradona died in Nov. 2020 aged 60, days after undergoing surgery to remove a blood clot from his brain"
-    },
-    {
-      "headline": "Man United fans plan another protest before Forest match - ESPN",
-      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQOUhLSm1MZ0ExYXh2T1VuUlBFdzBjR1BqQUkwcGZIMkVocXo0S2p1eXJWc0xta0VlMW9WdDBCSUl3RUlLSTRabkVsZktiRmRwUHF4TTdSclNxWE9XNjlYd1luTEdtOVRTLUlid0pfNWJNR20wS3hOd1JmRjZxb0hsUXBnRWRNb3Bpbk5ZeGVISEVwWkhvbDJJSENJbTdHLXRYdHJZ?oc=5",
-      "outlet": "ESPN",
-      "category": "Football",
-      "date": "2026-12-22",
-      "time": "2026-12-22T18:25:00.000Z",
-      "summary": "Man United fans plan another protest before Forest match &nbsp;&nbsp; ESPN"
     }
   ]
 }
