@@ -40,8 +40,9 @@ jobs:
           node-version: 20
       - name: Run AutoBlog unit tests before any publishing
         run: |
-          python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py
+          python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py research-kit/provider_health.py scripts/fetch-covers.py scripts/summarize-provider-health.py
           python -m unittest discover -s tests -p 'test_daily_blogs.py' -v
+          python -m unittest discover -s tests -p 'test_provider_health.py' -v
       - name: Generate previews for all configured topics
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         env:
