@@ -97,7 +97,7 @@ function head(o) {
     '<meta name="theme-color" content="#071A18">\n' +
     "<title>" + esc(o.title) + " | IronTeal</title>\n" +
     '<meta name="description" content="' + esc(o.description) + '">\n' +
-    '<meta name="robots" content="index,follow,max-image-preview:large">\\n' +
+    '<meta name="robots" content="index,follow,max-image-preview:large">\n' +
     '<link rel="canonical" href="' + o.canonical + '">\n' +
     '<link rel="alternate" type="application/rss+xml" title="IronTeal published stories" href="' + SITE + '/feed.xml">\n' +
     '<meta property="og:site_name" content="IronTeal">\n' +
@@ -106,18 +106,18 @@ function head(o) {
     '<meta property="og:title" content="' + esc(o.title) + '">\n' +
     '<meta property="og:description" content="' + esc(o.description) + '">\n' +
     '<meta property="og:image" content="' + esc(image) + '">\n' +
-    '<meta property="og:image:alt" content="' + esc(o.imageAlt || o.title) + '">\\n' +
+    '<meta property="og:image:alt" content="' + esc(o.imageAlt || o.title) + '">\n' +
     (o.ogType === "article" ? [
       o.publishedAt ? '<meta property="article:published_time" content="' + esc(o.publishedAt) + '">' : "",
       o.modifiedAt ? '<meta property="article:modified_time" content="' + esc(o.modifiedAt) + '">' : "",
       o.section ? '<meta property="article:section" content="' + esc(o.section) + '">' : "",
       o.author ? '<meta property="article:author" content="' + esc(o.author) + '">' : ""
-    ].filter(Boolean).join("\\n") + "\\n" : "") +
+    ].filter(Boolean).join("\n") + "\n" : "") +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="twitter:title" content="' + esc(o.title) + '">\n' +
     '<meta name="twitter:description" content="' + esc(o.description) + '">\n' +
     '<meta name="twitter:image" content="' + esc(image) + '">\n' +
-    '<meta name="twitter:image:alt" content="' + esc(o.imageAlt || o.title) + '">\\n' +
+    '<meta name="twitter:image:alt" content="' + esc(o.imageAlt || o.title) + '">\n' +
     '<link rel="icon" href="../logo.svg" type="image/svg+xml">\n' +
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
