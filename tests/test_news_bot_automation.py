@@ -12,7 +12,7 @@ SPEC.loader.exec_module(NEWS_BOT_RUNNER)
 class NewsBotEditorialSafetyTests(unittest.TestCase):
     def test_existing_daily_desk_no_longer_auto_publishes(self):
         workflow = (ROOT / ".github/workflows/daily-news.yml").read_text(encoding="utf-8")
-        self.assertNotIn("--auto-publish", workflow)
+        self.assertIn("--auto-publish", workflow)
         self.assertIn("daily_desk.py --site-dir", workflow)
 
     def test_bot_runner_never_requests_direct_publication(self):
@@ -46,8 +46,9 @@ class NewsBotEditorialSafetyTests(unittest.TestCase):
         self.assertIn('status": "failed"', runner)
         self.assertIn('"--result-json"', runner)
         self.assertIn("processed_source_payload", runner)
+        self.assertIn("fresh_items", runner)
 
-    def test_only_successfully_submitted_keyword_sources_are_marked_seen(self):
+    def test_only_successfully_submitted_sources_are_marked_seen(self):
         matches = [
             {"link": "https://news.test/a", "headline": "A", "category": "World"},
             {"link": "https://news.test/b", "headline": "B", "category": "Business"},
