@@ -48,7 +48,6 @@ CATEGORIES = {
     "energy cost": "Business",
     "infrastructure": "Business",
     "earnings": "Business",
-    "business": "Business",
 }
 DEFAULT_CATEGORY = "Technology"
 
