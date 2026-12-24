@@ -10,10 +10,10 @@ Environment:
   RESEND_API_KEY         Resend API key
   NEWSLETTER_FROM        e.g. "IronTeal Daily <digest@yourdomain.com>"
 
-Without the three settings above the script prints a note and sends nothing,
-so the workflow never fails. Sends at most NEWSLETTER_MAX_SENDS (default 100)
-emails per run and records the date in newsletter/last-send.json so a manual
-re-run on the same day does not double-send (use --force to override).
+Without the three settings above the script prints a note and sends nothing.
+Sends at most NEWSLETTER_MAX_SENDS (default 100) emails per run. The workflow
+stores delivery state in a private GitHub Actions cache; local runs default to
+newsletter/last-send.json. Resend idempotency keys make same-day retries safe.
 """
 
 import argparse
@@ -254,7 +254,9 @@ def main():
         return 1
 
     today = datetime.now(ZoneInfo('Africa/Nairobi')).date().isoformat()
-    state_path = site / "newsletter" / "last-send.json"
+    state_path = Path(
+        os.environ.get("NEWSLETTER_STATE_FILE") or (site / "newsletter" / "last-send.json")
+    ).resolve()
     if state_path.exists() and not args.force:
         try:
             state = json.loads(state_path.read_text(encoding="utf-8"))
