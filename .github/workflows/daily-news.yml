@@ -68,7 +68,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -o pipefail
-          python daily_desk.py --site-dir "$GITHUB_WORKSPACE" 2>&1 | tee "$RUNNER_TEMP/desk.log"
+          python daily_desk.py --site-dir "$GITHUB_WORKSPACE" --auto-publish 2>&1 | tee "$RUNNER_TEMP/desk.log"
       - name: Build branded social thumbnails
         continue-on-error: true
         timeout-minutes: 5
