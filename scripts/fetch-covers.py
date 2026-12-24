@@ -37,7 +37,7 @@ SITE_DIR = os.path.dirname(HERE)
 ARTICLES = os.path.join(SITE_DIR, "research-kit", "articles")
 COVERS_DIR = os.path.join(SITE_DIR, "covers")
 MANIFEST = os.path.join(SITE_DIR, "covers.json")
-DEFAULT_SITE = "https://kelvinkamauk2-max.github.io/KELVINN"
+DEFAULT_SITE = "https://ironteal.pages.dev"
 
 UA = "IronTealBot/1.0 (+%s; cover photos)" % DEFAULT_SITE
 TIMEOUT = 25
