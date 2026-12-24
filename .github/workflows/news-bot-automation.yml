@@ -1,0 +1,46 @@
+name: IronTeal scheduled news bots
+
+on:
+  # The 6:30 AM Nairobi daily newsroom run starts at 03:30 UTC and may run
+  # for up to 90 minutes. Pause bots around that window so queued bot jobs
+  # cannot replace the daily run in GitHub's single-pending concurrency group.
+  schedule:
+    - cron: "*/15 0-1 * * *"
+    - cron: "0 2 * * *"
+    - cron: "*/15 5-23 * * *"
+
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  news-bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install optional NewsAPI client
+        run: python -m pip install --quiet newsapi-python
+      - name: Poll schedule and run eligible news bots
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: python scripts/news-bot-runner.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Save research drafts and deduplication state
+        if: always()
+        run: |
+          git add -A research-kit/articles research-kit/factcheck research-kit/desk_seen.json research-kit/article_log.csv 2>/dev/null || true
+          bash scripts/safe-publish-commit.sh "Save automated editorial drafts"
