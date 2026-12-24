@@ -470,6 +470,24 @@ def story_targets(url, anon):
             for r in rows if isinstance(r, dict) and r.get("id") is not None]
 
 
+def cover_needs_refresh(key, manifest, covers_dir, force=False):
+    """Retry incomplete manifest entries instead of treating them as finished.
+
+    Unsplash photos are intentionally hotlinked and do not have local files.
+    Every other provider must have both a source URL and a local image asset.
+    """
+    if force or key not in manifest:
+        return True
+    entry = manifest.get(key) or {}
+    if not entry.get("url"):
+        return True
+    if entry.get("provider") == "Unsplash":
+        return False
+    if not os.path.isfile(os.path.join(covers_dir, key + ".jpg")):
+        return True
+    return bool(entry.get("low_res"))
+
+
 # --- main ------------------------------------------------------------------
 
 def load_manifest():
@@ -524,15 +542,7 @@ def main():
     only = {k.strip() for k in args.only.split(",") if k.strip()}
 
     def needs(key):
-        if args.force or key not in manifest:
-            return True
-        entry = manifest[key]
-        # Unsplash photos are intentionally hotlinked, not downloaded into covers/.
-        if entry.get("provider") == "Unsplash" and entry.get("url"):
-            return False
-        if not os.path.exists(os.path.join(COVERS_DIR, key + ".jpg")):
-            return True
-        return bool(entry.get("low_res"))   # retry low-res picks
+        return cover_needs_refresh(key, manifest, COVERS_DIR, force=args.force)
 
     todo = [(k, t, q) for k, t, q in targets
             if (not only or k in only) and needs(k)]
