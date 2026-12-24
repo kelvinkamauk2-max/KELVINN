@@ -24,7 +24,7 @@ jobs:
                    members.html login.html search.html newsletter/ \
                    rms.js gate.js script.js ads.js site-settings.js style.css news.json sitemap.xml feed.xml \
                    404.html logo.svg; do
-            if ! code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
+            if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
               code="000"
             fi
             echo "$code  $p"
@@ -35,7 +35,7 @@ jobs:
           done
 
           today=$(date -u +%F)
-          if ! code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$base/newsletter/$today.html"); then
+          if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/newsletter/$today.html"); then
             code="000"
           fi
           echo "$code  newsletter/$today.html"
@@ -44,7 +44,7 @@ jobs:
             fail=1
           fi
 
-          if ! updated=$(curl -fsS --max-time 20 "$base/news.json" | python3 -c "import sys,json; d=json.load(sys.stdin); assert isinstance(d,dict); print(str(d.get('updated',''))[:10])"); then
+          if ! updated=$(curl -fsS -L --max-redirs 5 --max-time 20 "$base/news.json" | python3 -c "import sys,json; d=json.load(sys.stdin); assert isinstance(d,dict); print(str(d.get('updated',''))[:10])"); then
             echo "::error title=Headline feed unreadable::news.json could not be downloaded or parsed."
             updated=""
             fail=1
@@ -61,7 +61,7 @@ jobs:
             echo "::error title=Database health check is not configured::Supabase URL or anonymous key is missing."
             exit 1
           fi
-          if ! ids=$(curl -fsS --max-time 20 "$db/rest/v1/published_briefs?select=id&order=published_at.desc&limit=40" \
+          if ! ids=$(curl -fsS -L --max-redirs 5 --max-time 20 "$db/rest/v1/published_briefs?select=id&order=published_at.desc&limit=40" \
             -H "apikey: $anon" -H "Authorization: Bearer $anon" \
             | python3 -c "import sys,json; rows=json.load(sys.stdin); assert isinstance(rows,list), 'Supabase response is not a row list'; [print(r['id']) for r in rows]"); then
             echo "::error title=Published story database unavailable::Supabase could not return the published story list."
@@ -76,7 +76,7 @@ jobs:
           missing=0
           for id in $ids; do
             for p in "stories/$id.html" "thumbs/$id.png"; do
-              if ! code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
+              if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
                 code="000"
               fi
               if [ "$code" != "200" ]; then
