@@ -22,7 +22,7 @@ class ArticleMetadataTests(unittest.TestCase):
         self.run_node_assertions(r"""
 const assert = require("node:assert/strict");
 const { metaDescription } = require("./scripts/export-stories.js");
-assert.equal(metaDescription("  Short\\n description  "), "Short description");
+assert.equal(metaDescription("  Short\n description  "), "Short description");
 const long = "A useful editorial description with enough words to test the truncation behaviour safely and consistently. ".repeat(3);
 const result = metaDescription(long, "fallback");
 assert.ok(result.length <= 160, result.length);
