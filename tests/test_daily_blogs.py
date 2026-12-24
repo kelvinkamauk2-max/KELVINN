@@ -9,7 +9,7 @@ import daily_blogs
 
 
 class DailyBlogsTests(unittest.TestCase):
-    def test_selects_five_distinct_least_recent_topics(self):
+    def test_selects_all_distinct_topics_by_default(self):
         topics = ["AI agents", "Global trade", "Health systems", "Climate response",
                   "AI agents", "Music economics", "Oil prices"]
         state = {"last": {"AI agents": "2026-12-24T08:00:00",
