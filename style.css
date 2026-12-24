@@ -186,6 +186,12 @@ section h2{font-family:var(--sans);font-weight:800;font-size:1.05rem;letter-spac
   .field{flex:1 1 100%}
   .field select{width:100%;min-width:0}
   .results-head .filter-meta{margin-left:0}
+  /* Keep every archive topic filter visible on narrow screens. */
+  .published-archive .toolbar .chips{
+    flex-wrap:wrap;
+    overflow-x:visible;
+    gap:.25rem .85rem;
+  }
 }
 
 /* ---------- Beats ---------- */
