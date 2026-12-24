@@ -28,6 +28,18 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare the private newsletter delivery-state cache
+        id: newsletter_date
+        run: |
+          mkdir -p "$RUNNER_TEMP/newsletter-state"
+          touch "$RUNNER_TEMP/newsletter-state/last-send.json"
+          echo "date=$(TZ=Africa/Nairobi date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/newsletter-state/last-send.json
+          key: ironteal-newsletter-${{ steps.newsletter_date.outputs.date }}-${{ github.run_id }}
+          restore-keys: |
+            ironteal-newsletter-${{ steps.newsletter_date.outputs.date }}-
       - uses: actions/setup-node@v7
         with:
           node-version: 20
@@ -170,16 +182,8 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
           SITE_BASE_URL: https://ironteal.pages.dev
+          NEWSLETTER_STATE_FILE: ${{ runner.temp }}/newsletter-state/last-send.json
         run: python scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
-      - name: Save newsletter delivery state
-        if: always()
-        run: |
-          if [ -f newsletter/last-send.json ]; then
-            git add newsletter/last-send.json
-            bash scripts/safe-publish-commit.sh "Record newsletter delivery state"
-          else
-            echo "No newsletter delivery state was produced."
-          fi
       - name: Distribute new stories to Telegram and WhatsApp
         continue-on-error: true
         timeout-minutes: 5
