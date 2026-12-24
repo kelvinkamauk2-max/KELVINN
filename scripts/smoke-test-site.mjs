@@ -182,6 +182,21 @@ async function main() {
       visualViewportScale: window.visualViewport?.scale ?? null,
       screenWidth: window.screen.width,
       viewportMeta: document.querySelector('meta[name="viewport"]')?.content || "",
+      chipViewport: (() => {
+        const container = document.querySelector("#chips");
+        if (!container) return null;
+        const rect = container.getBoundingClientRect();
+        return {
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          clientWidth: container.clientWidth,
+          scrollWidth: container.scrollWidth,
+          chips: Array.from(container.querySelectorAll(".chip")).map((el) => {
+            const chip = el.getBoundingClientRect();
+            return { label: el.textContent.trim(), left: Math.round(chip.left), right: Math.round(chip.right) };
+          })
+        };
+      })(),
       wideElements: Array.from(document.querySelectorAll("body *"))
         .map((el) => ({ tag: el.tagName.toLowerCase(), className: String(el.className || "").slice(0, 100), width: Math.round(el.getBoundingClientRect().width), right: Math.round(el.getBoundingClientRect().right) }))
         .filter((el) => el.width > 390 || el.right > 390)
@@ -192,6 +207,11 @@ async function main() {
     }
     if (archiveMobileMetrics.documentWidth > 390 || (archiveMobileMetrics.visualViewportWidth !== null && Math.round(archiveMobileMetrics.visualViewportWidth) !== 390)) {
       throw new Error("Mobile published archive has horizontal overflow: " + JSON.stringify(archiveMobileMetrics));
+    }
+    const chipViewport = archiveMobileMetrics.chipViewport;
+    if (!chipViewport || chipViewport.scrollWidth > chipViewport.clientWidth + 1 ||
+        chipViewport.chips.some((chip) => chip.left < chipViewport.left - 1 || chip.right > chipViewport.right + 1)) {
+      throw new Error("Mobile published archive topic filters extend beyond their visible row: " + JSON.stringify(chipViewport));
     }
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
