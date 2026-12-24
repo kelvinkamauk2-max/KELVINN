@@ -59,6 +59,31 @@ def parse_time(value):
         return None
 
 
+def processed_source_payload(matches, processed):
+    """Return dedupe rows only for matched sources whose drafts were submitted."""
+    matched = {
+        str(item.get("link") or "").strip(): item
+        for item in matches
+        if isinstance(item, dict) and str(item.get("link") or "").strip()
+    }
+    payload, added = [], set()
+    for result in processed:
+        if not isinstance(result, dict):
+            continue
+        link = str(result.get("link") or "").strip()
+        source = matched.get(link)
+        if not source or link in added:
+            continue
+        added.add(link)
+        category = source.get("category")
+        payload.append({
+            "link": link,
+            "headline": str(source.get("headline") or "")[:500],
+            "category": category if category in BEATS else "World",
+        })
+    return payload
+
+
 def run_command(command, cwd, env):
     print("$ " + " ".join(str(x) for x in command), flush=True)
     return subprocess.run(command, cwd=str(cwd), env=env, text=True, capture_output=True)
@@ -195,20 +220,23 @@ def main():
         print(preflight.stdout[-2500:])
         if preflight.returncode:
             raise RuntimeError("AI writing API preflight failed. Check OPENAI_API_KEY, OPENAI_BASE_URL and OPENAI_MODEL. " + preflight.stderr[-1200:])
+        result_file = Path(temp_dir.name) / "processed-sources.json"
         desk = run_command([
             sys.executable, "daily_desk.py", "--site-dir", str(temp_site),
-            "--beats", ",".join(selected), "--attempts", "1"
+            "--beats", ",".join(selected), "--attempts", "1",
+            "--result-json", str(result_file)
         ], site_dir / "research-kit", env)
         print(desk.stdout[-10000:])
         if desk.returncode:
             raise RuntimeError("Research desk failed: " + desk.stderr[-2000:] + desk.stdout[-2000:])
         queued = len(re.findall(r"submitted .* to the board queue", desk.stdout, re.I))
         if trigger == "keyword" and matches:
-            payload = [{
-                "link": x["link"], "headline": str(x.get("headline") or "")[:500],
-                "category": x.get("category") if x.get("category") in BEATS else "World"
-            } for x in matches]
-            api(base, key, "news_bot_seen_sources?on_conflict=link", "POST", payload, "resolution=ignore-duplicates,return=minimal")
+            processed = json.loads(result_file.read_text(encoding="utf-8")) if result_file.exists() else []
+            if not isinstance(processed, list):
+                raise RuntimeError("Research desk returned an invalid processed-source report.")
+            payload = processed_source_payload(matches, processed)
+            if payload:
+                api(base, key, "news_bot_seen_sources?on_conflict=link", "POST", payload, "resolution=ignore-duplicates,return=minimal")
         summary = "Drafting completed. %d article(s) submitted to the editorial review queue." % queued
         api(base, key, "news_bot_runs?id=eq." + urllib.parse.quote(run_id, safe=""), "PATCH", {
             "status": "success", "finished_at": datetime.now(timezone.utc).isoformat(),
