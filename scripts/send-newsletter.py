@@ -10,13 +10,14 @@ Environment:
   RESEND_API_KEY         Resend API key
   NEWSLETTER_FROM        e.g. "IronTeal Daily <digest@yourdomain.com>"
 
-Without the three settings above the script prints a note and sends nothing,
-so the workflow never fails. Sends at most NEWSLETTER_MAX_SENDS (default 100)
-emails per run and records the date in newsletter/last-send.json so a manual
-re-run on the same day does not double-send (use --force to override).
+Without the three settings above the script prints a note and sends nothing.
+Sends at most NEWSLETTER_MAX_SENDS (default 100) emails per run. The workflow
+stores delivery state in a private GitHub Actions cache; local runs default to
+newsletter/last-send.json. Resend idempotency keys make same-day retries safe.
 """
 
 import argparse
+import hashlib
 import html
 import importlib.util
 import json
@@ -197,12 +198,15 @@ def digest_text(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
     return "\n".join(lines)
 
 
-def send_resend(api_key, from_addr, to_addr, subject, html_body, text_body):
+def send_resend(api_key, from_addr, to_addr, subject, html_body, text_body, idempotency_key):
     import httpx
 
     r = httpx.post(
         "https://api.resend.com/emails",
-        headers={"Authorization": "Bearer " + api_key},
+        headers={
+            "Authorization": "Bearer " + api_key,
+            "Idempotency-Key": idempotency_key,
+        },
         json={"from": from_addr, "to": [to_addr], "subject": subject,
               "html": html_body, "text": text_body},
         timeout=30,
@@ -218,6 +222,15 @@ def send_resend(api_key, from_addr, to_addr, subject, html_body, text_body):
     if not message_id:
         raise RuntimeError("Resend response did not include an email ID")
     return message_id
+
+
+def newsletter_idempotency_key(edition_date, subscriber):
+    """Stable per-edition/per-subscriber key; never includes the email address."""
+    identity = str(subscriber.get("id") or subscriber.get("email") or "").strip().lower()
+    if not identity:
+        raise ValueError("Subscriber has no stable ID or email for idempotent delivery")
+    digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:32]
+    return f"iron-daily-newsletter:{edition_date}:{digest}"
 
 
 def main():
@@ -241,15 +254,22 @@ def main():
         return 1
 
     today = datetime.now(ZoneInfo('Africa/Nairobi')).date().isoformat()
-    state_path = site / "newsletter" / "last-send.json"
+    state_path = Path(
+        os.environ.get("NEWSLETTER_STATE_FILE") or (site / "newsletter" / "last-send.json")
+    ).resolve()
     if state_path.exists() and not args.force:
         try:
             state = json.loads(state_path.read_text(encoding="utf-8"))
         except ValueError:
             state = {}
-        if state.get("date") == today and state.get("sent", 0) > 0:
-            print(f"send-newsletter: digest already sent {today} ({state.get('sent')} emails)")
+        if state.get("date") == today and (
+            state.get("complete") is True
+            or (state.get("sent", 0) > 0 and state.get("failed", 0) == 0)
+        ):
+            print(f"send-newsletter: digest already completed {today} ({state.get('sent', 0)} emails)")
             return 0
+        if state.get("date") == today and state.get("failed", 0) > 0:
+            print("send-newsletter: retrying incomplete deliveries with Resend idempotency keys")
 
     try:
         subscribers = fetch_subscribers(url, service_key)
@@ -257,6 +277,11 @@ def main():
         print("send-newsletter: could not load subscribers:", exc)
         return 1
     if not subscribers:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        state_path.write_text(json.dumps(
+            {"date": today, "sent": 0, "failed": 0, "total": 0,
+             "attempted": 0, "deferred": 0, "complete": True}, indent=1),
+            encoding="utf-8")
         print("send-newsletter: no subscribers yet; nothing sent")
         return 0
 
@@ -295,7 +320,10 @@ def main():
         body_html = digest_html(edition, intro, issue, stories, unsub, sponsor, beats)
         body_text = digest_text(edition, intro, issue, stories, unsub, sponsor, beats)
         try:
-            message_id = send_resend(api_key, from_addr, sub["email"], subject, body_html, body_text)
+            message_id = send_resend(
+                api_key, from_addr, sub["email"], subject, body_html, body_text,
+                newsletter_idempotency_key(today, sub),
+            )
             resend_ids.append(message_id)
             sent += 1
             print("send-newsletter: Resend accepted %s (id: %s)" % (sub["email"], message_id))
@@ -304,8 +332,11 @@ def main():
             print(f"send-newsletter: failed for {sub['email']}: {exc}")
 
     state_path.parent.mkdir(parents=True, exist_ok=True)
+    attempted = min(len(subscribers), MAX_SENDS)
     state_path.write_text(json.dumps(
-        {"date": today, "sent": sent, "failed": failed, "total": len(subscribers)}, indent=1),
+        {"date": today, "sent": sent, "failed": failed, "total": len(subscribers),
+         "attempted": attempted, "deferred": max(0, len(subscribers) - attempted),
+         "complete": failed == 0}, indent=1),
         encoding="utf-8")
     print(f"send-newsletter: Resend accepted {sent}, {failed} failed, {len(subscribers)} subscribers "
           f"({personal} personalised by beats)")
