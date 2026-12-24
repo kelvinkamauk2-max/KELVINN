@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           today=$(TZ=Africa/Nairobi date +%F)
           runs=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --limit 30 --json databaseId,status,conclusion,createdAt,event)
-          scheduled=$(printf '%s' "$runs" | jq --arg today "$today" '[.[] | select(.event == "schedule" and (.createdAt | startswith($today))] | sort_by(.createdAt) | last // empty')
+          scheduled=$(printf '%s' "$runs" | jq --arg today "$today" '[.[] | select(.event == "schedule" and (.createdAt | startswith($today)))] | sort_by(.createdAt) | last // empty')
           if [ -n "$scheduled" ]; then
             status=$(printf '%s' "$scheduled" | jq -r '.status')
             conclusion=$(printf '%s' "$scheduled" | jq -r '.conclusion // ""')
@@ -42,10 +42,11 @@ jobs:
             echo "No scheduled AutoBlog run was recorded today. Starting one recovery run."
           fi
 
+          dispatch_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           gh workflow run daily-blogs.yml --repo "$GH_REPO" --ref main -f mode=publish
           for attempt in $(seq 1 12); do
             sleep 5
-            retry_id=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --event workflow_dispatch --limit 10 --json databaseId,createdAt --jq '.[0].databaseId')
+            retry_id=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --event workflow_dispatch --limit 20 --json databaseId,createdAt --jq --arg dispatched "$dispatch_time" '[.[] | select(.createdAt >= $dispatched)] | sort_by(.createdAt) | last | .databaseId // empty')
             if [ -n "$retry_id" ] && [ "$retry_id" != "null" ]; then
               echo "Watching recovery AutoBlog run $retry_id."
               gh run watch "$retry_id" --repo "$GH_REPO" --exit-status
