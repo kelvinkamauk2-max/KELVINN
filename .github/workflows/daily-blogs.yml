@@ -36,22 +36,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+      - name: Run AutoBlog unit tests before any publishing
+        run: |
+          python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py
+          python -m unittest discover -s tests -p 'test_daily_blogs.py' -v
       - name: Generate five topic-led blog previews
         if: inputs.mode == 'preview'
         env:
-          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: \${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_MODEL: \${{ secrets.OPENAI_MODEL }}
-          SERPER_API_KEY: \${{ secrets.SERPER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
         run: python research-kit/daily_blogs.py --dry-run
       - name: Publish five quality-gated topic-led blogs
         if: inputs.mode == 'publish'
         env:
-          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: \${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_MODEL: \${{ secrets.OPENAI_MODEL }}
-          SERPER_API_KEY: \${{ secrets.SERPER_API_KEY }}
-          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
         run: python research-kit/daily_blogs.py --auto-publish
       - name: Save preview drafts as a workflow artifact
@@ -66,19 +70,11 @@ jobs:
             research-kit/writer_state.json
           if-no-files-found: error
           retention-days: 7
-      - name: Source and assign covers to new published stories
-        if: inputs.mode == 'publish'
-        env:
-          PEXELS_API_KEY: \${{ secrets.PEXELS_API_KEY }}
-          UNSPLASH_ACCESS_KEY: \${{ secrets.UNSPLASH_ACCESS_KEY }}
-          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
-          SITE_BASE_URL: https://ironteal.pages.dev
-        run: python scripts/fetch-covers.py --max 5 --budget 300
       - name: Export published stories and sitemap
         if: inputs.mode == 'publish'
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
-          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Validate generated stories and publishing bundle
         if: inputs.mode == 'publish'
@@ -94,7 +90,7 @@ jobs:
       - name: Wait for Cloudflare deployment and verify the live site
         if: inputs.mode == 'publish'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow run cloudflare-live-smoke.yml --ref main
           sleep 5
