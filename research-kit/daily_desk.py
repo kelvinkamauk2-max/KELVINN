@@ -122,6 +122,16 @@ def build_opts(args, topic, angle):
     )
 
 
+def save_processed_sources(path, sources):
+    """Write only sources whose stories were successfully submitted to the newsroom."""
+    if not path:
+        return
+    destination = os.path.abspath(path)
+    os.makedirs(os.path.dirname(destination), exist_ok=True)
+    with open(destination, "w", encoding="utf-8") as f:
+        json.dump(sources, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
 def submit(url, key, author_id, path, beat, publish=False):
     try:
         return ss.submit_file(url, key, author_id, path, beat, publish=publish)
@@ -189,6 +199,7 @@ def run(args):
 
     items = load_items(site_dir)
     if not items:
+        save_processed_sources(args.result_json, [])
         return 0
     seen = load_seen()
     cutoff = (nairobi_today() - timedelta(days=max(0, args.max_age_days))).isoformat()
@@ -210,6 +221,7 @@ def run(args):
         print("Daily desk: no admin profile found; drafts will be written but not queued.")
 
     written = queued = extractive = published = held = submission_failures = 0
+    processed_sources = []
     try:
         covered = beats_published_today(url, key) if url and key else set()
     except RuntimeError as e:
@@ -269,13 +281,18 @@ def run(args):
                         published += 1
                     else:
                         queued += 1
+                    processed_sources.append({
+                        "link": str(item.get("link") or ""),
+                        "headline": item["headline"],
+                        "category": beat,
+                    })
                 else:
-                    pending.append((path, beat, publish_now))
+                    pending.append((path, beat, publish_now, item.get("link"), item.get("headline")))
             break
         if not produced:
             print("%s: headlines had no readable sources today; skipping." % beat)
 
-    for path, beat, publish_now in pending:
+    for path, beat, publish_now, source_link, source_headline in pending:
         print("\nRetrying submission of %s ..." % os.path.basename(path))
         if args.auto_publish and publish_now:
             retry_gate = gate.evaluate(path)
@@ -290,8 +307,15 @@ def run(args):
                 published += 1
             else:
                 queued += 1
+            processed_sources.append({
+                "link": str(source_link or ""),
+                "headline": str(source_headline or ""),
+                "category": beat,
+            })
         else:
             submission_failures += 1
+
+    save_processed_sources(args.result_json, processed_sources)
 
     if args.auto_publish:
         print("\nDaily desk: %d draft(s) written; %d published, %d sent to editorial review, %d held as extractive, %d failed submission(s)." % (
@@ -321,6 +345,8 @@ def main():
     ap.add_argument("--timeout", type=int, default=20)
     ap.add_argument("--max-age-days", type=int, default=2, help="only use headlines up to N days old (default 2)")
     ap.add_argument("--attempts", type=int, default=2, help="headlines to try per beat (default 2)")
+    ap.add_argument("--result-json", default="",
+                    help="write successfully submitted source links as JSON for automation deduplication")
     return run(ap.parse_args())
 
 
