@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<title>News automation | IronTeal Admin</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.bot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.bot-panel{border:1px solid var(--rule);border-radius:.7rem;padding:1rem;background:var(--panel)}
+.bot-panel label{display:block;margin:.65rem 0;font-weight:600}
+.bot-panel input:not([type=checkbox]),.bot-panel select,.bot-panel textarea{display:block;width:100%;margin-top:.3rem;padding:.65rem;border:1px solid var(--rule);border-radius:.4rem;background:var(--bg);color:var(--ink);font:inherit}
+.bot-beats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.35rem}
+.bot-beats label{display:flex;align-items:center;gap:.45rem;font-weight:500}
+.bot-log{border-top:1px solid var(--rule);padding:.8rem 0}
+.bot-log:first-child{border-top:0}
+.bot-log p{margin:.2rem 0}
+.bot-status{font-size:.82rem;color:var(--muted)}
+.bot-pill{display:inline-block;border:1px solid var(--rule);border-radius:99px;padding:.15rem .55rem;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> News automation</span>
+    <nav><a href="admin.html">Admin Office</a> <a href="board.html">Editorial board</a> <a href="dashboard.html">Command centre</a> <a href="index.html">View site</a></nav>
+  </div>
+  <h1 class="page-title">News bot control centre</h1>
+  <p class="sub">Configure source monitoring and AI-assisted article drafting. Every bot-generated article is submitted to the editorial review queue. Bots cannot approve or publish stories.</p>
+</div>
+<main>
+<section>
+<div class="wrap">
+  <p id="bot-status" class="status" role="status">Loading automation settings…</p>
+  <form id="bot-form" class="bot-grid" hidden>
+    <div class="bot-panel">
+      <h2>Automation status</h2>
+      <label><input type="checkbox" id="bot-enabled"> Enable news bots</label>
+      <label>Trigger mode
+        <select id="bot-trigger">
+          <option value="schedule">Scheduled runs only</option>
+          <option value="keywords">Breaking keyword triggers only</option>
+          <option value="both">Schedule + breaking keyword triggers</option>
+        </select>
+      </label>
+      <label>Run interval
+        <select id="bot-interval">
+          <option value="15">Every 15 minutes</option>
+          <option value="30">Every 30 minutes</option>
+          <option value="60">Every hour</option>
+          <option value="180">Every 3 hours</option>
+          <option value="360">Every 6 hours</option>
+          <option value="720">Every 12 hours</option>
+          <option value="1440">Daily</option>
+        </select>
+      </label>
+      <label>Maximum drafts per run
+        <select id="bot-max">
+          <option value="1">1 article</option><option value="2">2 articles</option>
+          <option value="3">3 articles</option><option value="4">4 articles</option>
+          <option value="5">5 articles</option><option value="6">6 articles</option>
+          <option value="7">7 articles</option>
+        </select>
+      </label>
+      <label>NewsAPI refresh interval
+        <select id="bot-newsapi-interval"><option value="60">Every hour</option><option value="180">Every 3 hours</option><option value="360">Every 6 hours</option><option value="720">Every 12 hours</option><option value="1440">Daily</option></select>
+      </label>
+      <p class="bot-status">The scheduler checks every 15 minutes. NewsAPI has its own rate-limit interval to avoid unnecessary API calls.</p>
+    </div>
+    <div class="bot-panel">
+      <h2>Coverage beats</h2>
+      <p class="bot-status">Choose the desks the AI research team may prepare drafts for.</p>
+      <div class="bot-beats" id="bot-beats">
+        <label><input type="checkbox" value="World"> World</label>
+        <label><input type="checkbox" value="Business"> Business</label>
+        <label><input type="checkbox" value="Technology"> Technology</label>
+        <label><input type="checkbox" value="Health"> Health</label>
+        <label><input type="checkbox" value="Football"> Football</label>
+        <label><input type="checkbox" value="Music"> Music</label>
+        <label><input type="checkbox" value="Arts"> Arts</label>
+      </div>
+    </div>
+    <div class="bot-panel">
+      <h2>Breaking-news triggers</h2>
+      <label>Keywords or phrases
+        <textarea id="bot-keywords" rows="6" maxlength="2000" placeholder="election, central bank, Kenya, major court ruling"></textarea>
+      </label>
+      <p class="bot-status">Separate terms with commas. A matching new headline can trigger a draft for its selected coverage beat. Previously processed source links are ignored.</p>
+    </div>
+    <div class="bot-panel">
+      <h2>Save and test</h2>
+      <p class="bot-status">Saving changes the central schedule. Run now places a request for the next scheduler check.</p>
+      <button class="btn" type="submit" id="bot-save">Save automation settings</button>
+      <button class="btn alt" type="button" id="bot-run">Run bots now</button>
+      <p class="bot-status" id="bot-last-run"></p>
+    </div>
+  </form>
+</div>
+</section>
+<section class="panel">
+<div class="wrap">
+  <h2>Automation activity</h2>
+  <p class="sub">Recent scheduler executions, source checks and draft submissions.</p>
+  <div id="bot-runs"><p class="muted">Loading run history…</p></div>
+</div>
+</section>
+<section>
+<div class="wrap">
+  <h2>Connected services</h2>
+  <div class="pay"><dl>
+    <div class="row"><dt>RSS / Atom feeds</dt><dd>Existing IronTeal source collector — no API key required.</dd></div>
+    <div class="row"><dt>NewsAPI.org</dt><dd>Optional additional headlines through the existing NEWSAPI_KEY secret.</dd></div>
+    <div class="row"><dt>AI writing and fact-checking</dt><dd>Existing OpenAI-compatible API integration using OPENAI_API_KEY, OPENAI_BASE_URL and OPENAI_MODEL.</dd></div>
+    <div class="row"><dt>Research search</dt><dd>Existing SERPER_API_KEY integration, with the research agent's fallback search providers.</dd></div>
+    <div class="row"><dt>Newsroom database</dt><dd>Supabase server-side integration. Credentials remain in GitHub Actions secrets.</dd></div>
+  </dl></div>
+  <p class="bot-status">API keys are not entered or displayed on this page. Manage them in GitHub → Settings → Secrets and variables → Actions.</p>
+</div>
+</section>
+</main>
+<footer class="site-footer"><div class="wrap">IronTeal · Editorial automation · Human approval required</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-role="admin"></script>
+<script src="rms.js"></script>
+<script>
+(function(){
+  var sb=RMS.init(),form=document.getElementById("bot-form"),status=document.getElementById("bot-status");
+  var runs=document.getElementById("bot-runs"),last=document.getElementById("bot-last-run");
+  var beats=["World","Business","Technology","Health","Football","Music","Arts"];
+  function selectedBeats(){return Array.from(document.querySelectorAll("#bot-beats input:checked")).map(function(x){return x.value;});}
+  function setBeats(values){document.querySelectorAll("#bot-beats input").forEach(function(x){x.checked=(values||[]).indexOf(x.value)>=0;});}
+  function dateLabel(v){return v?new Date(v).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short"}):"Not run yet";}
+  function safe(v){return RMS.esc(String(v==null?"":v));}
+  async function loadRuns(){
+    var r=await sb.from("news_bot_runs").select("id,trigger_type,status,started_at,finished_at,headlines_checked,drafts_queued,beats,summary").order("started_at",{ascending:false}).limit(20);
+    if(r.error){runs.textContent=/news_bot_runs|relation|schema/i.test(r.error.message)?"Run supabase/migration-36-news-bot-automation.sql in Supabase SQL Editor.":"Could not load run history: "+r.error.message;return;}
+    if(!r.data.length){runs.innerHTML='<p class="muted">No bot runs recorded yet.</p>';return;}
+    runs.innerHTML=r.data.map(function(x){
+      return '<div class="bot-log"><p><span class="bot-pill">'+safe(x.status)+'</span> <strong>'+safe(x.trigger_type)+'</strong> · '+safe(dateLabel(x.started_at))+'</p>'+
+        '<p class="bot-status">'+safe((x.beats||[]).join(", "))+' · '+Number(x.headlines_checked||0)+' headlines checked · '+Number(x.drafts_queued||0)+' drafts queued</p>'+
+        '<p>'+safe(x.summary)+'</p></div>';
+    }).join("");
+  }
+  async function load(){
+    if(!sb){status.textContent="Supabase is not configured.";return;}
+    var r=await sb.from("news_bot_settings").select("*").eq("id",1).maybeSingle();
+    if(r.error){status.textContent=/news_bot_settings|relation|schema/i.test(r.error.message)?"Run supabase/migration-36-news-bot-automation.sql in Supabase SQL Editor, then refresh.":"Could not load settings: "+r.error.message;return;}
+    if(!r.data){status.textContent="Automation settings are missing. Run Migration 36.";return;}
+    var x=r.data;
+    document.getElementById("bot-enabled").checked=!!x.enabled;
+    document.getElementById("bot-trigger").value=x.trigger_mode||"schedule";
+    document.getElementById("bot-interval").value=String(x.interval_minutes||360);
+    document.getElementById("bot-max").value=String(x.max_articles_per_run||4);
+    document.getElementById("bot-newsapi-interval").value=String(x.newsapi_interval_minutes||360);
+    document.getElementById("bot-keywords").value=(x.keywords||[]).join(", ");
+    setBeats(x.beats||beats);
+    last.textContent="Last run: "+dateLabel(x.last_run_at);
+    form.hidden=false;status.textContent="Automation settings loaded.";
+    await loadRuns();
+  }
+  form.addEventListener("submit",async function(e){
+    e.preventDefault();
+    var selected=selectedBeats(),keywords=document.getElementById("bot-keywords").value.split(",").map(function(x){return x.trim();}).filter(Boolean);
+    if(!selected.length){status.textContent="Select at least one coverage beat.";return;}
+    if(keywords.length>30||keywords.some(function(x){return x.length>80;})){status.textContent="Use up to 30 keywords or phrases, each no longer than 80 characters.";return;}
+    var b=document.getElementById("bot-save");b.disabled=true;status.textContent="Saving settings…";
+    var r=await sb.from("news_bot_settings").update({
+      enabled:document.getElementById("bot-enabled").checked,
+      trigger_mode:document.getElementById("bot-trigger").value,
+      interval_minutes:Number(document.getElementById("bot-interval").value),
+      max_articles_per_run:Number(document.getElementById("bot-max").value),
+      newsapi_interval_minutes:Number(document.getElementById("bot-newsapi-interval").value),
+      beats:selected,keywords:keywords,updated_at:new Date().toISOString()
+    }).eq("id",1);
+    b.disabled=false;
+    if(r.error){status.textContent="Could not save settings: "+r.error.message;return;}
+    status.textContent="Saved. The scheduler will apply these settings on its next check.";
+    await loadRuns();
+  });
+  document.getElementById("bot-run").addEventListener("click",async function(){
+    var b=this;b.disabled=true;status.textContent="Requesting a bot run…";
+    var r=await sb.from("news_bot_settings").update({force_run:true,updated_at:new Date().toISOString()}).eq("id",1);
+    b.disabled=false;
+    status.textContent=r.error?"Could not request a run: "+r.error.message:"Run requested. The scheduler will pick it up within 15 minutes.";
+  });
+  RMS.session().then(function(s){if(!s){status.textContent="Sign in as the administrator.";return;}load();}).catch(function(){status.textContent="Could not verify the admin session.";});
+})();
+</script>
+</body>
+</html>
