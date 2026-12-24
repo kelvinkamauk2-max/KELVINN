@@ -44,7 +44,7 @@ def record_event(provider, endpoint, status=None, headers=None, elapsed_ms=0, er
         }
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         with open(path, "a", encoding="utf-8") as stream:
-            stream.write(json.dumps(event, sort_keys=True) + "\\n")
+            stream.write(json.dumps(event, sort_keys=True) + "\n")
     except Exception:
         # Telemetry is strictly best-effort and cannot affect newsroom work.
         return
