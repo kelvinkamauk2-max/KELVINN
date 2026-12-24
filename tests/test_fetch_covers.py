@@ -77,6 +77,33 @@ class UnsplashTests(unittest.TestCase):
         )
 
 
+class CoverRetryTests(unittest.TestCase):
+    def test_manifest_entry_without_url_is_retried(self):
+        self.assertTrue(covers.cover_needs_refresh(
+            "story-1", {"story-1": {"provider": "Wikimedia"}},
+            "/tmp/covers"
+        ))
+
+    def test_missing_local_asset_is_retried(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            self.assertTrue(covers.cover_needs_refresh(
+                "story-1", {"story-1": {"provider": "Openverse", "url": "https://example.test/a.jpg"}},
+                temp_dir
+            ))
+
+    def test_valid_unsplash_hotlink_does_not_need_local_asset(self):
+        self.assertFalse(covers.cover_needs_refresh(
+            "story-1", {"story-1": {"provider": "Unsplash", "url": "https://images.unsplash.com/photo-test"}},
+            "/tmp/covers"
+        ))
+
+    def test_force_refreshes_existing_cover(self):
+        self.assertTrue(covers.cover_needs_refresh(
+            "story-1", {"story-1": {"provider": "Unsplash", "url": "https://images.unsplash.com/photo-test"}},
+            "/tmp/covers", force=True
+        ))
+
+
 class PublishedStoryTests(unittest.TestCase):
     def test_story_query_does_not_fall_back_to_generic_category_images(self):
         queries = covers.story_query(
