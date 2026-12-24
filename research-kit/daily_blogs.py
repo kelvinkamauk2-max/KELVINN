@@ -192,7 +192,6 @@ def run(args):
 
         publish_now = bool(args.auto_publish and result["passed"])
         if not result["passed"]:
-            held += 1
             print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
         note = marker_note(day, topic, result)
         ok, message = ss.submit_file(
