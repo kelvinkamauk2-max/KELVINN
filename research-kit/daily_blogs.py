@@ -129,9 +129,7 @@ def run(args):
     author = auto_writer.load_author()
     state = auto_writer.load_state()
     state.setdefault("last", {})
-    selected = select_topics(topics, state, COUNT)
-    if len(selected) != COUNT:
-        raise SystemExit("Could not select five distinct topics.")
+    ordered_topics = select_topics(topics, state, len(set(topics)))
 
     out_dir = str(HERE / "articles")
     url, key = ss.credentials(str(SITE_DIR))
@@ -147,8 +145,12 @@ def run(args):
             raise SystemExit("No admin profile found; AutoBlog publication stopped.")
         processed = already_processed_topics(url, key, start, end)
 
+    selected = [topic for topic in ordered_topics if topic not in processed][:COUNT]
+    if len(selected) != COUNT:
+        print("Only %d unprocessed topic(s) remain today; publishing will not repeat a topic." % len(selected))
+
     print("IronTeal AutoBlog · %s · %s" % (day, author))
-    print("Selected five distinct topics: " + " | ".join(selected))
+    print("Selected %d distinct topic(s): %s" % (len(selected), " | ".join(selected) or "none"))
     if args.dry_run:
         print("DRY RUN: drafts will be generated locally; no Supabase records will be changed.")
 
