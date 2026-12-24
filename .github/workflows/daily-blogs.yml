@@ -102,7 +102,7 @@ jobs:
           test -n "$run_id" && test "$run_id" != "null"
           gh run watch "$run_id" --exit-status
       - name: Report partial topic failures after completing site publishing
-        if: always()
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish'))
         env:
           AUTOBLOG_OUTCOME: ${{ steps.autoblog_publish.outcome }}
         run: |
