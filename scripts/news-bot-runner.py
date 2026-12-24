@@ -160,10 +160,14 @@ def main():
     items = [x for x in (data.get("items") or []) if isinstance(x, dict)]
     seen_status, seen_rows = api(base, key, "news_bot_seen_sources?select=link&order=first_seen_at.desc&limit=2000")
     seen_links = {x.get("link") for x in (seen_rows or [])}
+    fresh_items = [
+        item for item in items
+        if not str(item.get("link") or "").strip() or str(item.get("link") or "").strip() not in seen_links
+    ]
     matches = []
     keywords = [str(x).strip().lower() for x in (settings.get("keywords") or []) if str(x).strip()]
     if keyword_mode and keywords:
-        for item in items:
+        for item in fresh_items:
             headline = str(item.get("headline") or "")
             summary = str(item.get("summary") or "")
             link = str(item.get("link") or "")
@@ -193,7 +197,7 @@ def main():
 
     # Keyword-triggered runs give the research desk only the matching new
     # headlines, preventing an unrelated story from being drafted by accident.
-    run_items = matches if trigger == "keyword" else items
+    run_items = matches if trigger == "keyword" else fresh_items
     if trigger == "keyword" and not run_items:
         return 0
 
@@ -230,13 +234,12 @@ def main():
         if desk.returncode:
             raise RuntimeError("Research desk failed: " + desk.stderr[-2000:] + desk.stdout[-2000:])
         queued = len(re.findall(r"submitted .* to the board queue", desk.stdout, re.I))
-        if trigger == "keyword" and matches:
-            processed = json.loads(result_file.read_text(encoding="utf-8")) if result_file.exists() else []
-            if not isinstance(processed, list):
-                raise RuntimeError("Research desk returned an invalid processed-source report.")
-            payload = processed_source_payload(matches, processed)
-            if payload:
-                api(base, key, "news_bot_seen_sources?on_conflict=link", "POST", payload, "resolution=ignore-duplicates,return=minimal")
+        processed = json.loads(result_file.read_text(encoding="utf-8")) if result_file.exists() else []
+        if not isinstance(processed, list):
+            raise RuntimeError("Research desk returned an invalid processed-source report.")
+        payload = processed_source_payload(run_items, processed)
+        if payload:
+            api(base, key, "news_bot_seen_sources?on_conflict=link", "POST", payload, "resolution=ignore-duplicates,return=minimal")
         summary = "Drafting completed. %d article(s) submitted to the editorial review queue." % queued
         api(base, key, "news_bot_runs?id=eq." + urllib.parse.quote(run_id, safe=""), "PATCH", {
             "status": "success", "finished_at": datetime.now(timezone.utc).isoformat(),
