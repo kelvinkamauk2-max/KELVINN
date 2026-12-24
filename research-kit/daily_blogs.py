@@ -173,8 +173,7 @@ def run(args):
             delay=args.delay,
             timeout=args.timeout,
         )
-        print("
-AutoBlog topic: " + topic)
+        print("\nAutoBlog topic: " + topic)
         path = None
         for attempt in range(1, args.retries + 2):
             try:
@@ -214,8 +213,7 @@ AutoBlog topic: " + topic)
         else:
             failed += 1
 
-    print("
-AutoBlog summary: %d generated; %d published; %d held/queued; %d already processed; %d failed." % (
+    print("\nAutoBlog summary: %d generated; %d published; %d held/queued; %d already processed; %d failed." % (
         generated, published, held, skipped, failed))
     if args.auto_publish and not args.dry_run and published < len(selected):
         print("NOTE: %d of %d selected topics were published; failed/held items remain visible in the run log. Quality gates were not relaxed." % (published, len(selected)))
