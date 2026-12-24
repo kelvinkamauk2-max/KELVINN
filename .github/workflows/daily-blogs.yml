@@ -59,7 +59,9 @@ jobs:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
-        id: autoblog_publish\n        continue-on-error: true\n        run: python research-kit/daily_blogs.py --auto-publish
+        id: autoblog_publish
+        continue-on-error: true
+        run: python research-kit/daily_blogs.py --auto-publish
       - name: Save preview drafts as a workflow artifact
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         uses: actions/upload-artifact@v4
@@ -98,4 +100,13 @@ jobs:
           sleep 5
           run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
           test -n "$run_id" && test "$run_id" != "null"
-          gh run watch "$run_id" --exit-status\n      - name: Report partial topic failures after completing site publishing\n        if: always()\n        env:\n          AUTOBLOG_OUTCOME: ${{ steps.autoblog_publish.outcome }}\n        run: |\n          if [ "$AUTOBLOG_OUTCOME" != "success" ]; then\n            echo "::error title=AutoBlog had topic or provider failures::The workflow continued to export and deploy any successfully published articles. Review the AutoBlog logs and retry failed topics after resolving the cause."\n            exit 1\n          fi
+          gh run watch "$run_id" --exit-status
+      - name: Report partial topic failures after completing site publishing
+        if: always()
+        env:
+          AUTOBLOG_OUTCOME: ${{ steps.autoblog_publish.outcome }}
+        run: |
+          if [ "$AUTOBLOG_OUTCOME" != "success" ]; then
+            echo "::error title=AutoBlog had topic or provider failures::The workflow continued to export and deploy any successfully published articles. Review the AutoBlog logs and retry failed topics after resolving the cause."
+            exit 1
+          fi
