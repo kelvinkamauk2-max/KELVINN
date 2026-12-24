@@ -45,7 +45,7 @@ class ProviderHealthTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "events.jsonl"
             path.write_text(
-                json.dumps({"provider":"Unsplash","status":429,"quota_headers":{"retry-after":"60"}})+"\\n",
+                json.dumps({"provider":"Unsplash","status":429,"quota_headers":{"retry-after":"60"}})+"\n",
                 encoding="utf-8"
             )
             rows = __import__("runpy").run_path(
