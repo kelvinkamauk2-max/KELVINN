@@ -112,14 +112,14 @@ async function main() {
 
     const archive = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await archive.goto(base + "/published.html?smoke=" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
-    await archive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='stories/']").length > 0, null, { timeout: 45000 });
-    const archiveLinks = archive.locator(".storycard h3 a[href*='stories/']");
+    await archive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='story.html?id=']").length > 0, null, { timeout: 45000 });
+    const archiveLinks = archive.locator(".storycard h3 a[href*='story.html?id=']");
     const archiveCount = await archiveLinks.count();
     if (archiveCount < 1) throw new Error("Published archive story cards did not render.");
 
     const firstLink = archiveLinks.first();
     const href = await firstLink.getAttribute("href");
-    if (!href || !href.includes("stories/")) throw new Error("Published story card has no valid story destination.");
+    if (!href || !href.includes("story.html?id=")) throw new Error("Published story card does not use the live story reader destination.");
 
     // A visible href is not enough: open the first published story and verify
     // that the deployed static page contains the actual article body, not the
@@ -170,7 +170,7 @@ async function main() {
     const mobileArchive = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     mobileArchive.on("pageerror", (error) => errors.push(error.message));
     await mobileArchive.goto(base + "/published.html?smoke=mobile-" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
-    await mobileArchive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='stories/']").length > 0, null, { timeout: 45000 });
+    await mobileArchive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='story.html?id=']").length > 0, null, { timeout: 45000 });
     const archiveMobileMetrics = await mobileArchive.evaluate(() => ({
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
