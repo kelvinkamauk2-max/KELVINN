@@ -141,7 +141,7 @@
     card.appendChild(kicker);
     var h = document.createElement("h3");
     var a = document.createElement("a");
-    a.href = "stories/" + encodeURIComponent(x.id) + ".html";
+    a.href = "story.html?id=" + encodeURIComponent(x.id);
     a.textContent = x.title || "Untitled";
     h.appendChild(a);
     card.appendChild(h);
@@ -200,7 +200,7 @@
       mine.forEach(function (x, i) {
         if (i) more.appendChild(document.createTextNode(" · "));
         var l = document.createElement("a");
-        l.href = "stories/" + encodeURIComponent(x.id) + ".html";
+        l.href = "story.html?id=" + encodeURIComponent(x.id);
         l.textContent = x.title;
         more.appendChild(l);
       });
