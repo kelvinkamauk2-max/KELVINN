@@ -189,7 +189,12 @@ def run(args):
             continue
 
         generated += 1
-        result = gate.evaluate(path)
+        try:
+            result = gate.evaluate(path)
+        except Exception as exc:
+            print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
+            failed += 1
+            continue
         if args.dry_run:
             print("PREVIEW: %s | quality gate %s | %s" % (
                 Path(path).name, "PASS" if result["passed"] else "HOLD",
@@ -200,10 +205,15 @@ def run(args):
         if not result["passed"]:
             print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
         note = marker_note(day, topic, result)
-        ok, message = ss.submit_file(
-            url, key, author_id, path, category_for_topic(topic),
-            publish=publish_now, editor_note=note
-        )
+        try:
+            ok, message = ss.submit_file(
+                url, key, author_id, path, category_for_topic(topic),
+                publish=publish_now, editor_note=note
+            )
+        except Exception as exc:
+            print("SUBMISSION ERROR — continuing to next topic: %s — %s" % (topic, exc))
+            failed += 1
+            continue
         print(message)
         if ok:
             if publish_now:
