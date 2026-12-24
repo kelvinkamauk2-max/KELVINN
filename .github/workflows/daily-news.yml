@@ -17,7 +17,6 @@ on:
     paths:
       - "research-kit/daily_desk.py"
       - "scripts/test_model.py"
-      - ".github/workflows/retry-daily.yml"
 
 permissions:
   contents: write
@@ -133,13 +132,6 @@ jobs:
         run: |
           python -m pip install --quiet jinja2 openai httpx
           python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
-      - name: Email the daily digest to subscribers
-        timeout-minutes: 5
-        env:
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
-        run: python scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Validate the complete publishing bundle before commit
         run: |
           python -m py_compile scripts/validate-publishing.py
@@ -169,6 +161,25 @@ jobs:
           done
           echo "::error title=Production verification failed::Cloudflare live smoke did not pass after three attempts."
           exit 1
+      - name: Email the daily digest after the live site is verified
+        id: newsletter_send
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: python scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Save newsletter delivery state
+        if: always()
+        run: |
+          if [ -f newsletter/last-send.json ]; then
+            git add newsletter/last-send.json
+            bash scripts/safe-publish-commit.sh "Record newsletter delivery state"
+          else
+            echo "No newsletter delivery state was produced."
+          fi
       - name: Distribute new stories to Telegram and WhatsApp
         continue-on-error: true
         timeout-minutes: 5
@@ -197,5 +208,9 @@ jobs:
           fi
           if [ "${{ steps.research_desk.outcome }}" != "success" ]; then
             echo "::error title=Research desk did not finish::The writing step failed or reached its timeout. Inspect the research desk log and rerun after the writing provider recovers."
+            exit 1
+          fi
+          if [ "${{ steps.newsletter_send.outcome }}" != "success" ]; then
+            echo "::error title=Newsletter delivery incomplete::The live site is deployed, but one or more subscriber emails were not confirmed. The saved delivery state and Resend idempotency keys allow safe retries from the daily recovery workflow."
             exit 1
           fi
