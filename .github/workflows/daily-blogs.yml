@@ -1,6 +1,8 @@
-name: IronTeal AutoBlog (manual preview or publish)
+name: IronTeal AutoBlog (daily publish, manual preview or publish)
 
 on:
+  schedule:
+    - cron: "30 5 * * *" # 05:30 UTC = 08:30 Africa/Nairobi
   workflow_dispatch:
     inputs:
       mode:
@@ -41,7 +43,7 @@ jobs:
           python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py
           python -m unittest discover -s tests -p 'test_daily_blogs.py' -v
       - name: Generate five topic-led blog previews
-        if: inputs.mode == 'preview'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
@@ -49,7 +51,7 @@ jobs:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
         run: python research-kit/daily_blogs.py --dry-run
       - name: Publish five quality-gated topic-led blogs
-        if: inputs.mode == 'publish'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
@@ -59,7 +61,7 @@ jobs:
           SITE_BASE_URL: https://ironteal.pages.dev
         run: python research-kit/daily_blogs.py --auto-publish
       - name: Save preview drafts as a workflow artifact
-        if: inputs.mode == 'preview'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         uses: actions/upload-artifact@v4
         with:
           name: ironteal-autoblog-preview
@@ -71,24 +73,24 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Export published stories and sitemap
-        if: inputs.mode == 'publish'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Validate generated stories and publishing bundle
-        if: inputs.mode == 'publish'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         run: |
           python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py
           python -m unittest discover -s tests -v
           python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
       - name: Commit blog drafts, pages and feed updates
-        if: inputs.mode == 'publish'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         run: |
           git add research-kit/articles research-kit/factcheck research-kit/article_log.csv research-kit/writer_state.json articles covers covers.json sitemap.xml feed.xml
           bash scripts/safe-publish-commit.sh "Publish five topic-led IronTeal blogs"
       - name: Wait for Cloudflare deployment and verify the live site
-        if: inputs.mode == 'publish'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
