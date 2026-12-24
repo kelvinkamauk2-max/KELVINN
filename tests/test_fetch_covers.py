@@ -186,10 +186,10 @@ class TargetedAutoBlogCoverTests(unittest.TestCase):
             articles.mkdir()
             covers_dir.mkdir()
             (articles / "selected-draft.md").write_text(
-                "# Selected headline\\n\\nDraft body", encoding="utf-8"
+                "# Selected headline\n\nDraft body", encoding="utf-8"
             )
             (articles / "unrelated-draft.md").write_text(
-                "# Unrelated headline\\n\\nDraft body", encoding="utf-8"
+                "# Unrelated headline\n\nDraft body", encoding="utf-8"
             )
             (covers_dir / "selected-draft.jpg").write_bytes(b"licensed-image")
             (covers_dir / "unrelated-draft.jpg").write_bytes(b"unrelated-image")
