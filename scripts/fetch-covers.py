@@ -370,7 +370,7 @@ def reuse_research_covers(targets, manifest, only_keys=None):
     }
     by_title = {}
     for key, entry in manifest.items():
-        if key.startswith("story-"):
+        if key.startswith("story-") or (selected and key not in selected):
             continue
         src = os.path.join(COVERS_DIR, key + ".jpg")
         if not os.path.exists(src):
