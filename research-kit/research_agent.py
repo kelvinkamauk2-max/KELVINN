@@ -16,6 +16,8 @@ import urllib.request
 from datetime import datetime
 from urllib.parse import parse_qs, quote_plus, urlencode, urlsplit
 
+from provider_health import record_event
+
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
@@ -108,17 +110,22 @@ class HttpCallError(RuntimeError):
         self.transient = transient
 
 
-def http_post_json(url, payload, headers, timeout):
+def http_post_json(url, payload, headers, timeout, provider="api"):
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "Accept": "application/json", **headers},
         method="POST",
     )
+    started = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            record_event(provider, url, getattr(resp, "status", 200), resp.headers,
+                         (time.monotonic() - started) * 1000)
             return json.loads(resp.read().decode("utf-8", errors="replace"))
     except urllib.error.HTTPError as e:
+        record_event(provider, url, e.code, e.headers,
+                     (time.monotonic() - started) * 1000, "http_error")
         detail = e.read().decode("utf-8", "replace").strip()
         retry_after = e.headers.get("Retry-After", "") if e.headers else ""
         raise HttpCallError(
@@ -126,8 +133,10 @@ def http_post_json(url, payload, headers, timeout):
             status=e.code, detail=detail, retry_after=retry_after,
         ) from None
     except urllib.error.URLError as e:
+        record_event(provider, url, None, None, (time.monotonic() - started) * 1000, "network_error")
         raise HttpCallError("connection failed: %s" % (e.reason,), transient=True) from None
     except TimeoutError:
+        record_event(provider, url, None, None, (time.monotonic() - started) * 1000, "timeout")
         raise HttpCallError("connection timed out", transient=True) from None
 
 
@@ -385,6 +394,7 @@ def serper_search(query, count, timeout, key):
         {"q": query, "num": min(count, 10)},
         {"X-API-KEY": key},
         timeout,
+        provider="Serper",
     )
     return [
         {"title": r.get("title", ""), "url": r.get("link", ""), "snippet": r.get("snippet", "")}
@@ -493,7 +503,7 @@ def chat(cfg, messages, timeout=120, model=None, allow_fallback=True):
         try:
             for attempt in range(CHAT_ATTEMPTS):
                 try:
-                    data = http_post_json(url, payload, headers, timeout)
+                    data = http_post_json(url, payload, headers, timeout, provider="Writing model")
                     break
                 except HttpCallError as e:
                     delay = _retry_delay(e, attempt)
