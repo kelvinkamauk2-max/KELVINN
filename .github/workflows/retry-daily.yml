@@ -16,7 +16,6 @@ on:
 
 permissions:
   actions: write
-  contents: write
 
 jobs:
   retry:
@@ -24,12 +23,25 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare the private newsletter delivery-state cache
+        id: newsletter_date
+        run: |
+          mkdir -p "$RUNNER_TEMP/newsletter-state"
+          touch "$RUNNER_TEMP/newsletter-state/last-send.json"
+          echo "date=$(TZ=Africa/Nairobi date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/newsletter-state/last-send.json
+          key: ironteal-newsletter-${{ steps.newsletter_date.outputs.date }}-${{ github.run_id }}
+          restore-keys: |
+            ironteal-newsletter-${{ steps.newsletter_date.outputs.date }}-
       - name: Check today's digest, headline feed and published stories; retry if needed
         env:
           GH_TOKEN: ${{ github.token }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
+          NEWSLETTER_STATE_FILE: ${{ runner.temp }}/newsletter-state/last-send.json
         run: |
           set -euo pipefail
           read today tomorrow <<< "$(python3 - <<'PY'
@@ -82,7 +94,7 @@ jobs:
           fi
           if [ "$digest_ok" = "1" ] && [ "$feed_ok" = "1" ] && [ "$published_count" -gt 0 ] && [ "$pages_ok" = "1" ]; then
             echo "Today's digest, headline feed and all $published_count published article page(s) are live."
-            state_file="newsletter/last-send.json"
+            state_file="$NEWSLETTER_STATE_FILE"
             state_date=""
             state_failed=0
             state_sent=0
@@ -100,10 +112,6 @@ jobs:
               SITE_BASE_URL="$site" python3 scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
               newsletter_status=$?
               set -e
-              if [ -f "$state_file" ]; then
-                git add "$state_file"
-                bash scripts/safe-publish-commit.sh "Record newsletter retry state"
-              fi
               if [ "$newsletter_status" -ne 0 ]; then
                 echo "::error title=Newsletter retry incomplete::Some subscriber deliveries still need attention. Resend idempotency keys protect already accepted emails from duplication."
                 exit "$newsletter_status"
