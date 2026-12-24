@@ -1,0 +1,103 @@
+name: IronTeal AutoBlog (manual preview or publish)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Preview five topic-led blogs, or publish those that pass the quality gate"
+        required: true
+        type: choice
+        options:
+          - preview
+          - publish
+        default: preview
+
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  autoblog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TZ: Africa/Nairobi
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Generate five topic-led blog previews
+        if: inputs.mode == 'preview'
+        env:
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: \${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: \${{ secrets.OPENAI_MODEL }}
+          SERPER_API_KEY: \${{ secrets.SERPER_API_KEY }}
+        run: python research-kit/daily_blogs.py --dry-run
+      - name: Publish five quality-gated topic-led blogs
+        if: inputs.mode == 'publish'
+        env:
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: \${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: \${{ secrets.OPENAI_MODEL }}
+          SERPER_API_KEY: \${{ secrets.SERPER_API_KEY }}
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: python research-kit/daily_blogs.py --auto-publish
+      - name: Save preview drafts as a workflow artifact
+        if: inputs.mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironteal-autoblog-preview
+          path: |
+            research-kit/articles/*.md
+            research-kit/factcheck/*.json
+            research-kit/article_log.csv
+            research-kit/writer_state.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Source and assign covers to new published stories
+        if: inputs.mode == 'publish'
+        env:
+          PEXELS_API_KEY: \${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: \${{ secrets.UNSPLASH_ACCESS_KEY }}
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: python scripts/fetch-covers.py --max 5 --budget 300
+      - name: Export published stories and sitemap
+        if: inputs.mode == 'publish'
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/export-stories.js
+      - name: Validate generated stories and publishing bundle
+        if: inputs.mode == 'publish'
+        run: |
+          python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py
+          python -m unittest discover -s tests -v
+          python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Commit blog drafts, pages and feed updates
+        if: inputs.mode == 'publish'
+        run: |
+          git add research-kit/articles research-kit/factcheck research-kit/article_log.csv research-kit/writer_state.json articles covers covers.json sitemap.xml feed.xml
+          bash scripts/safe-publish-commit.sh "Publish five topic-led IronTeal blogs"
+      - name: Wait for Cloudflare deployment and verify the live site
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh workflow run cloudflare-live-smoke.yml --ref main
+          sleep 5
+          run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$run_id" && test "$run_id" != "null"
+          gh run watch "$run_id" --exit-status
