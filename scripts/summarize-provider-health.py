@@ -76,9 +76,9 @@ def main():
     output = os.environ.get("GITHUB_STEP_SUMMARY", "")
     if output:
         with open(output, "a", encoding="utf-8") as stream:
-            stream.write("\\n".join(lines) + "\\n")
+            stream.write("\n".join(lines) + "\n")
     else:
-        print("\\n".join(lines))
+        print("\n".join(lines))
 
 
 if __name__ == "__main__":
