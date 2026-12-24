@@ -145,7 +145,7 @@ def manifest_cover(src):
     return base.rstrip("/") + "/" + file
 
 
-def submit_file(url, key, author_id, src, category, publish=False):
+def submit_file(url, key, author_id, src, category, publish=False, editor_note=None):
     """Insert one draft as a submitted or published story. Returns (ok, message)."""
     with open(src, encoding="utf-8") as f:
         title, dek, body_md = parse_article(f.read())
@@ -173,7 +173,7 @@ def submit_file(url, key, author_id, src, category, publish=False):
         "author_id": author_id,
         "author_name": read_author(),
         "status": "published" if publish else "submitted",
-        "editor_note": ("Automatically published after passing the newsroom source, length, citation and claim-verification gate." if publish else NOTE),
+        "editor_note": (editor_note or ("Automatically published after passing the newsroom source, length, citation and claim-verification gate." if publish else NOTE)),
         "fee_cents": 0,
         "fee_paid": True,
     }

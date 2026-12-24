@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Generate five distinct topic-led IronTeal blogs from research-kit/topics.txt.
+
+Preview without database writes:
+    python research-kit/daily_blogs.py --dry-run
+
+Publish only after the source, length, citation and claim-verification gate:
+    python research-kit/daily_blogs.py --auto-publish
+
+The daily-news workflow remains independent and unchanged.
+"""
+import argparse
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE_DIR = HERE.parent
+sys.path.insert(0, str(HERE))
+
+import auto_writer  # noqa: E402
+import auto_publish_gate as gate  # noqa: E402
+import research_agent as ra  # noqa: E402
+import submit_story as ss  # noqa: E402
+
+COUNT = 5
+MARKER = "IRONTEAL_AUTOBLOG_V1"
+CATEGORIES = {
+    "health": "Health",
+    "medicine": "Health",
+    "climate": "World",
+    "disaster": "World",
+    "conflict": "World",
+    "geopolit": "World",
+    "football": "Football",
+    "sport": "Football",
+    "music": "Music",
+    "arts": "Arts",
+    "film": "Arts",
+    "book": "Arts",
+    "trade": "Business",
+    "market": "Business",
+    "interest rate": "Business",
+    "oil price": "Business",
+    "energy cost": "Business",
+    "infrastructure": "Business",
+    "earnings": "Business",
+}
+DEFAULT_CATEGORY = "Technology"
+
+
+def category_for_topic(topic):
+    value = str(topic or "").lower()
+    for phrase, category in CATEGORIES.items():
+        if phrase in value:
+            return category
+    return DEFAULT_CATEGORY
+
+
+def select_topics(topics, state, count=COUNT):
+    """Choose distinct topics with the oldest last-run timestamps first."""
+    unique = list(dict.fromkeys(
+        " ".join(str(topic).split()) for topic in topics if str(topic).strip()
+    ))
+    last = state.get("last") or {}
+    return sorted(unique, key=lambda topic: (str(last.get(topic) or ""), topic))[:count]
+
+
+def nairobi_window():
+    now = datetime.now(ZoneInfo("Africa/Nairobi"))
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start + timedelta(days=1)
+    return (start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            end.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            start.date().isoformat())
+
+
+def already_processed_topics(url, key, start, end):
+    """Fail closed if today's AutoBlog markers cannot be checked in Supabase."""
+    query = (
+        "stories?select=editor_note"
+        "&created_at=gte." + quote(start, safe="") +
+        "&created_at=lt." + quote(end, safe="") +
+        "&editor_note=ilike.*" + MARKER + "*"
+    )
+    status, rows = ss.request(url, key, query)
+    if status == 0 or status >= 400 or not isinstance(rows, list):
+        raise RuntimeError("Could not verify today's AutoBlog submissions; stopping to prevent duplicates.")
+    done = set()
+    for row in rows:
+        note = str((row or {}).get("editor_note") or "")
+        match = re.search(r"(?:^|\| )topic=(.*?) \|", note)
+        if match:
+            done.add(match.group(1).strip())
+    return done
+
+
+def marker_note(day, topic, gate_result):
+    if gate_result.get("passed"):
+        quality = "%s words; %s independent sources; %s supported claims" % (
+            gate_result.get("word_count", 0),
+            gate_result.get("source_count", 0),
+            gate_result.get("supported_claims", 0),
+        )
+        disposition = "quality gate passed and auto-published"
+    else:
+        quality = "; ".join(gate_result.get("reasons") or ["quality gate not passed"])
+        disposition = "held for editorial review"
+    return "%s | date=%s | topic=%s | %s | %s" % (
+        MARKER, day, topic, disposition, quality
+    )
+
+
+def run(args):
+    ra.configure_stdio()
+    ra.load_env()
+
+    topics = auto_writer.load_beats()
+    if len(set(topics)) < COUNT:
+        raise SystemExit("AutoBlog requires at least five distinct entries in research-kit/topics.txt.")
+
+    cfg = ra.llm_config() if hasattr(ra, "llm_config") else None
+    if not cfg:
+        raise SystemExit("Writing provider unavailable; no AutoBlog articles were generated.")
+
+    author = auto_writer.load_author()
+    state = auto_writer.load_state()
+    state.setdefault("last", {})
+    ordered_topics = select_topics(topics, state, len(set(topics)))
+
+    out_dir = str(HERE / "articles")
+    url, key = ss.credentials(str(SITE_DIR))
+    author_id = ""
+    processed = set()
+    start, end, day = nairobi_window()
+
+    if args.auto_publish and not args.dry_run:
+        if not url or not key:
+            raise SystemExit("AutoBlog publication requires SUPABASE_URL and SUPABASE_SERVICE_KEY.")
+        author_id = ss.admin_id(url, key)
+        if not author_id:
+            raise SystemExit("No admin profile found; AutoBlog publication stopped.")
+        processed = already_processed_topics(url, key, start, end)
+
+    selected = [topic for topic in ordered_topics if topic not in processed][:COUNT]
+    if len(selected) != COUNT:
+        print("Only %d unprocessed topic(s) remain today; publishing will not repeat a topic." % len(selected))
+
+    print("IronTeal AutoBlog · %s · %s" % (day, author))
+    print("Selected %d distinct topic(s): %s" % (len(selected), " | ".join(selected) or "none"))
+    if args.dry_run:
+        print("DRY RUN: drafts will be generated locally; no Supabase records will be changed.")
+
+    generated = published = held = skipped = failed = 0
+    for topic in selected:
+        if topic in processed:
+            print("SKIP already processed today: " + topic)
+            skipped += 1
+            continue
+
+        opts = argparse.Namespace(
+            topic=topic,
+            angle=None,
+            out=out_dir,
+            queries=args.queries,
+            results=args.results,
+            pages=args.pages,
+            delay=args.delay,
+            timeout=args.timeout,
+        )
+        print("\nAutoBlog topic: " + topic)
+        try:
+            path = auto_writer.produce_one(opts, cfg, author)
+        except Exception as exc:
+            print("GENERATION FAILED: %s — %s" % (topic, exc))
+            failed += 1
+            continue
+        if not path:
+            print("NO ARTICLE: no sufficiently readable sources for " + topic)
+            failed += 1
+            continue
+
+        generated += 1
+        result = gate.evaluate(path)
+        if args.dry_run:
+            print("PREVIEW: %s | quality gate %s | %s" % (
+                Path(path).name, "PASS" if result["passed"] else "HOLD",
+                "; ".join(result["reasons"]) or "all checks passed"))
+            continue
+
+        publish_now = bool(args.auto_publish and result["passed"])
+        if not result["passed"]:
+            print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
+        note = marker_note(day, topic, result)
+        ok, message = ss.submit_file(
+            url, key, author_id, path, category_for_topic(topic),
+            publish=publish_now, editor_note=note
+        )
+        print(message)
+        if ok:
+            if publish_now:
+                published += 1
+            else:
+                held += 1
+        else:
+            failed += 1
+
+    print("\nAutoBlog summary: %d generated; %d published; %d held/queued; %d already processed; %d failed." % (
+        generated, published, held, skipped, failed))
+    if args.auto_publish and not args.dry_run and published < COUNT:
+        print("WARNING: fewer than five blogs passed and published. Quality gates were not relaxed.")
+    return 1 if failed else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true",
+                        help="generate five previews without writing to Supabase")
+    parser.add_argument("--auto-publish", action="store_true",
+                        help="publish only articles that pass the existing fail-closed quality gate")
+    parser.add_argument("--queries", type=int, default=4)
+    parser.add_argument("--results", type=int, default=5)
+    parser.add_argument("--pages", type=int, default=8)
+    parser.add_argument("--delay", type=float, default=0.7)
+    parser.add_argument("--timeout", type=int, default=20)
+    args = parser.parse_args()
+    if not args.dry_run and not args.auto_publish:
+        parser.error("choose --dry-run or --auto-publish")
+    return run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
