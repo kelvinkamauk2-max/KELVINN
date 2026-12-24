@@ -10,6 +10,7 @@ Publish only after the source, length, citation and claim-verification gate:
 The daily-news workflow remains independent and unchanged.
 """
 import argparse
+import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
@@ -157,6 +158,7 @@ def run(args):
         print("DRY RUN: drafts will be generated locally; no Supabase records will be changed.")
 
     generated = published = held = skipped = failed = 0
+    cover_targets = set()
     for topic in selected:
         if topic in processed:
             print("SKIP already processed today: " + topic)
@@ -216,12 +218,20 @@ def run(args):
             continue
         print(message)
         if ok:
+            cover_targets.add(Path(path).stem)
             if publish_now:
                 published += 1
             else:
                 held += 1
         else:
             failed += 1
+
+    target_file = os.environ.get("AUTOBLOG_COVER_TARGETS_FILE", "").strip()
+    if target_file:
+        os.makedirs(os.path.dirname(os.path.abspath(target_file)), exist_ok=True)
+        with open(target_file, "w", encoding="utf-8") as f:
+            f.write("\n".join(sorted(cover_targets)) + ("\n" if cover_targets else ""))
+        print("Cover target list saved: %d successfully submitted AutoBlog article(s)." % len(cover_targets))
 
     print("\nAutoBlog summary: %d generated; %d published; %d held/queued; %d already processed; %d failed." % (
         generated, published, held, skipped, failed))
