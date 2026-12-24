@@ -73,7 +73,8 @@ class UnsplashTests(unittest.TestCase):
 
         mock_get.assert_called_once_with(
             candidate["download_location"],
-            {"Authorization": "Client-ID test-key"}
+            {"Authorization": "Client-ID test-key"},
+            provider="Unsplash"
         )
 
 

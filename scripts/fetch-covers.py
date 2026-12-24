@@ -32,6 +32,9 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "research-kit"))
+from provider_health import record_event
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE_DIR = os.path.dirname(HERE)
 ARTICLES = os.path.join(SITE_DIR, "research-kit", "articles")
@@ -65,17 +68,32 @@ STOP = set(
 )
 
 
-def get(url, headers=None, data=None, method=None):
+def get(url, headers=None, data=None, method=None, provider=None):
     req = urllib.request.Request(url, data=data, method=method, headers={
         "User-Agent": UA, "Accept": "application/json, */*",
         **(headers or {}),
     })
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        return r.read()
+    started = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            if provider:
+                record_event(provider, url, getattr(r, "status", 200), r.headers,
+                             (time.monotonic() - started) * 1000)
+            return r.read()
+    except urllib.error.HTTPError as exc:
+        if provider:
+            record_event(provider, url, exc.code, exc.headers,
+                         (time.monotonic() - started) * 1000, "http_error")
+        raise
+    except (urllib.error.URLError, TimeoutError) as exc:
+        if provider:
+            record_event(provider, url, None, None, (time.monotonic() - started) * 1000,
+                         "timeout" if isinstance(exc, TimeoutError) else "network_error")
+        raise
 
 
-def get_json(url, headers=None):
-    return json.loads(get(url, headers=headers).decode("utf-8"))
+def get_json(url, headers=None, provider=None):
+    return json.loads(get(url, headers=headers, provider=provider).decode("utf-8"))
 
 
 def supabase_headers(key):
@@ -117,7 +135,7 @@ def pexels(query):
     url = "https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
         {"query": query, "orientation": "landscape", "per_page": 10, "size": "large"})
     out = []
-    for p in get_json(url, {"Authorization": key}).get("photos", []):
+    for p in get_json(url, {"Authorization": key}, provider="Pexels").get("photos", []):
         src = p.get("src") or {}
         out.append({
             "url": src.get("large2x") or src.get("original") or src.get("large"),
@@ -136,7 +154,7 @@ def unsplash(query):
     url = "https://api.unsplash.com/search/photos?" + urllib.parse.urlencode(
         {"query": query, "orientation": "landscape", "per_page": 10})
     out = []
-    for p in get_json(url, {"Authorization": "Client-ID " + key}).get("results", []):
+    for p in get_json(url, {"Authorization": "Client-ID " + key}, provider="Unsplash").get("results", []):
         src = p.get("urls") or {}
         user = p.get("user") or {}
         links = p.get("links") or {}
@@ -164,7 +182,7 @@ def openverse(query):
         "orientation": "landscape", "page_size": 10,
     })
     out = []
-    for p in get_json(url).get("results", []):
+    for p in get_json(url, provider="Openverse").get("results", []):
         lic = p.get("license") or "by"
         name = LICENSE_NAMES.get(lic, lic.upper())
         version = p.get("license_version") or ""
@@ -189,7 +207,7 @@ def wikimedia(query):
         "gsrnamespace": 6, "gsrsearch": query + " filetype:bitmap", "gsrlimit": 6,
         "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1600,
     })
-    pages = (get_json(url).get("query") or {}).get("pages") or {}
+    pages = (get_json(url, provider="Wikimedia").get("query") or {}).get("pages") or {}
     out = []
     for p in pages.values():
         info = (p.get("imageinfo") or [{}])[0]
@@ -222,7 +240,7 @@ def track_unsplash_download(candidate):
     if not endpoint or not key:
         return
     try:
-        get(endpoint, {"Authorization": "Client-ID " + key})
+        get(endpoint, {"Authorization": "Client-ID " + key}, provider="Unsplash")
     except Exception as exc:
         # Tracking failures must not prevent a valid cover from being assigned.
         print("    ! Unsplash download tracking failed: %s" % exc)
