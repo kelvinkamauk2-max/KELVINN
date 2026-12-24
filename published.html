@@ -217,7 +217,7 @@
       '<img class="thumb" loading="lazy" src="' + esc(img) + '" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fb) + '\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}">' +
       sponsoredLabel(s) +
       '<p class="kicker">' + esc(s.category) + "</p>" +
-      '<h3><a href="stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
+      '<h3><a href="story.html?id=' + encodeURIComponent(s.id) + '">' + esc(s.title) + "</a></h3>" +
       (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
       '<p class="muted">By ' + (s.author_id ? '<a href="contributor.html?id=' + encodeURIComponent(s.author_id) + '">' + esc(s.author_name || "IronTeal") + '</a>' : esc(s.author_name || "IronTeal")) + " · " + RMS.todayLabel(s.published_at) + "</p>" +
       coverCreditHtml(s) + "</article>";

@@ -109,7 +109,7 @@
     card.appendChild(k);
     var h = document.createElement("h3");
     var a = document.createElement("a");
-    a.href = "stories/" + encodeURIComponent(s.id) + ".html";
+    a.href = "story.html?id=" + encodeURIComponent(s.id);
     a.textContent = s.title || "Untitled";
     h.appendChild(a);
     card.appendChild(h);

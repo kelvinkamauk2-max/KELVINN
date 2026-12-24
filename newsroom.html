@@ -205,7 +205,7 @@
         '<img class="thumb" loading="lazy" src="' + RMS.esc(img) + '" alt="" onerror="if(this.getAttribute(\'src\')!==\'' + RMS.esc(fb) + '\'){this.src=\'' + RMS.esc(fb) + '\'}else{this.remove()}">' +
         (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + RMS.esc(s.sponsor_name) : "") + "</p>" : "") +
         '<p class="kicker">' + RMS.esc(s.category) + "</p>" +
-        '<h3><a href="stories/' + s.id + '.html">' + RMS.esc(s.title) + "</a></h3>" +
+        '<h3><a href="story.html?id=' + encodeURIComponent(s.id) + '">' + RMS.esc(s.title) + "</a></h3>" +
         (s.dek ? '<p class="muted">' + RMS.esc(s.dek) + "</p>" : "") +
         '<p class="muted">By <a href="contributor.html?id=' + s.author_id + '">' + RMS.esc(s.author_name) + "</a> · " + RMS.todayLabel(s.published_at) + "</p></div>";
     }).join("");
