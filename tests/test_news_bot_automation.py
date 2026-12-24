@@ -1,8 +1,12 @@
+import importlib.util
 import pathlib
 import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("news_bot_runner", ROOT / "scripts" / "news-bot-runner.py")
+NEWS_BOT_RUNNER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(NEWS_BOT_RUNNER)
 
 
 class NewsBotEditorialSafetyTests(unittest.TestCase):
@@ -40,6 +44,29 @@ class NewsBotEditorialSafetyTests(unittest.TestCase):
         self.assertIn("No new headline matched", runner)
         self.assertIn('status": "success"', runner)
         self.assertIn('status": "failed"', runner)
+        self.assertIn('"--result-json"', runner)
+        self.assertIn("processed_source_payload", runner)
+
+    def test_only_successfully_submitted_keyword_sources_are_marked_seen(self):
+        matches = [
+            {"link": "https://news.test/a", "headline": "A", "category": "World"},
+            {"link": "https://news.test/b", "headline": "B", "category": "Business"},
+            {"link": "https://news.test/c", "headline": "C", "category": "World"},
+        ]
+        processed = [
+            {"link": "https://news.test/b"},
+            {"link": "https://news.test/b"},
+            {"link": "https://news.test/not-matched"},
+        ]
+        self.assertEqual(
+            NEWS_BOT_RUNNER.processed_source_payload(matches, processed),
+            [{"link": "https://news.test/b", "headline": "B", "category": "Business"}],
+        )
+
+    def test_daily_desk_reports_only_successful_submissions(self):
+        desk = (ROOT / "research-kit/daily_desk.py").read_text(encoding="utf-8")
+        self.assertIn('ap.add_argument("--result-json"', desk)
+        self.assertIn("save_processed_sources(args.result_json, processed_sources)", desk)
 
 
 if __name__ == "__main__":
