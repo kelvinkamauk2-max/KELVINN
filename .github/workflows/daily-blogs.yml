@@ -49,6 +49,7 @@ jobs:
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          IRONTEAL_PROVIDER_TELEMETRY_FILE: ${{ runner.temp }}/provider-telemetry.jsonl
         run: python research-kit/daily_blogs.py --dry-run
       - name: Publish all quality-gated topic-led blogs
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
@@ -60,6 +61,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
           AUTOBLOG_COVER_TARGETS_FILE: ${{ runner.temp }}/autoblog-cover-targets.txt
+          IRONTEAL_PROVIDER_TELEMETRY_FILE: ${{ runner.temp }}/provider-telemetry.jsonl
         id: autoblog_publish
         continue-on-error: true
         run: python research-kit/daily_blogs.py --auto-publish
@@ -74,6 +76,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
           AUTOBLOG_COVER_TARGETS_FILE: ${{ runner.temp }}/autoblog-cover-targets.txt
+          IRONTEAL_PROVIDER_TELEMETRY_FILE: ${{ runner.temp }}/provider-telemetry.jsonl
         run: |
           set -euo pipefail
           targets_file="$AUTOBLOG_COVER_TARGETS_FILE"
@@ -117,6 +120,10 @@ jobs:
               echo "::warning title=AutoBlog cover assignment incomplete::The publishing pipeline continued; inspect cover assignment logs."
             fi
           fi
+      - name: Report provider API health and observed quota headers
+        if: always()
+        run: |
+          python scripts/summarize-provider-health.py --input "$RUNNER_TEMP/provider-telemetry.jsonl" --summary "$RUNNER_TEMP/provider-health.json"
       - name: Save preview drafts as a workflow artifact
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         uses: actions/upload-artifact@v4
