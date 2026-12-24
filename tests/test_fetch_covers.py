@@ -176,5 +176,60 @@ class PublishedStoryTests(unittest.TestCase):
             self.assertFalse((Path(temp_dir) / "covers").exists())
 
 
+
+class TargetedAutoBlogCoverTests(unittest.TestCase):
+    def test_cover_reuse_only_touches_selected_draft_and_matching_story(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            articles = root / "articles"
+            covers_dir = root / "covers"
+            articles.mkdir()
+            covers_dir.mkdir()
+            (articles / "selected-draft.md").write_text(
+                "# Selected headline\\n\\nDraft body", encoding="utf-8"
+            )
+            (articles / "unrelated-draft.md").write_text(
+                "# Unrelated headline\\n\\nDraft body", encoding="utf-8"
+            )
+            (covers_dir / "selected-draft.jpg").write_bytes(b"licensed-image")
+            (covers_dir / "unrelated-draft.jpg").write_bytes(b"unrelated-image")
+
+            old_articles, old_covers = covers.ARTICLES, covers.COVERS_DIR
+            covers.ARTICLES, covers.COVERS_DIR = str(articles), str(covers_dir)
+            try:
+                manifest = {
+                    "selected-draft": {
+                        "url": "https://images.example/selected.jpg",
+                        "creator": "Photographer",
+                        "license": "CC BY",
+                        "landing": "https://source.example/selected",
+                        "provider": "Openverse",
+                        "title": "Selected headline",
+                    },
+                    "unrelated-draft": {
+                        "url": "https://images.example/unrelated.jpg",
+                        "creator": "Photographer",
+                        "license": "CC BY",
+                        "landing": "https://source.example/unrelated",
+                        "provider": "Openverse",
+                        "title": "Unrelated headline",
+                    },
+                }
+                targets = [
+                    ("story-selected", "Selected headline", []),
+                    ("story-unrelated", "Unrelated headline", []),
+                ]
+                copied = covers.reuse_research_covers(
+                    targets, manifest, only_keys={"selected-draft"}
+                )
+                self.assertEqual(copied, 1)
+                self.assertIn("story-selected", manifest)
+                self.assertNotIn("story-unrelated", manifest)
+                self.assertTrue((covers_dir / "story-selected.jpg").is_file())
+                self.assertFalse((covers_dir / "story-unrelated.jpg").exists())
+            finally:
+                covers.ARTICLES, covers.COVERS_DIR = old_articles, old_covers
+
+
 if __name__ == "__main__":
     unittest.main()
