@@ -31,7 +31,7 @@ function esc(s) {
 }
 
 function metaDescription(value, fallback) {
-  const text = String(value || fallback || "").replace(/\\s+/g, " ").trim();
+  const text = String(value || fallback || "").replace(/\s+/g, " ").trim();
   if (text.length <= 160) return text;
   const clipped = text.slice(0, 157);
   const boundary = clipped.lastIndexOf(" ");
@@ -189,14 +189,14 @@ function coverEntry(coverUrl, covers) {
     if (c.url === coverUrl) return true;
     const base = c.url.split("?")[0].split("/").pop();
     if (base && coverUrl.split("?")[0].endsWith(base)) return true;
-    if (c.file && coverUrl.endsWith(c.file.replace(/^covers\\//, ""))) return true;
+    if (c.file && coverUrl.endsWith(c.file.replace(/^covers\//, ""))) return true;
     return false;
   }) || null;
 }
 
 function coverAlt(coverUrl, covers, fallback) {
   const hit = coverEntry(coverUrl, covers);
-  const alt = hit && String(hit.alt || "").replace(/\\s+/g, " ").trim();
+  const alt = hit && String(hit.alt || "").replace(/\s+/g, " ").trim();
   return alt || fallback || "IronTeal news photograph";
 }
 
