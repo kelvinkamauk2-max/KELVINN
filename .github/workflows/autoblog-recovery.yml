@@ -1,0 +1,56 @@
+name: Recover failed daily AutoBlog run
+
+# Independent recovery check after the normal 08:30 Nairobi AutoBlog window.
+# It never invokes or changes the daily-news workflow.
+on:
+  schedule:
+    - cron: "0 12 * * *" # 15:00 Africa/Nairobi
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check today's scheduled AutoBlog run and retry once if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          today=$(TZ=Africa/Nairobi date +%F)
+          runs=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --limit 30 --json databaseId,status,conclusion,createdAt,event)
+          scheduled=$(printf '%s' "$runs" | jq --arg today "$today" '[.[] | select(.event == "schedule" and (.createdAt | startswith($today))] | sort_by(.createdAt) | last // empty')
+          if [ -n "$scheduled" ]; then
+            status=$(printf '%s' "$scheduled" | jq -r '.status')
+            conclusion=$(printf '%s' "$scheduled" | jq -r '.conclusion // ""')
+            run_id=$(printf '%s' "$scheduled" | jq -r '.databaseId')
+            if [ "$status" != "completed" ]; then
+              echo "The scheduled AutoBlog run ($run_id) is still active; no overlapping recovery will be started."
+              exit 0
+            fi
+            if [ "$conclusion" = "success" ]; then
+              echo "Today's scheduled AutoBlog run completed successfully ($run_id). No recovery is needed."
+              exit 0
+            fi
+            echo "Today's scheduled AutoBlog run ended with '$conclusion'. Starting one idempotent recovery run."
+          else
+            echo "No scheduled AutoBlog run was recorded today. Starting one recovery run."
+          fi
+
+          gh workflow run daily-blogs.yml --repo "$GH_REPO" --ref main -f mode=publish
+          for attempt in $(seq 1 12); do
+            sleep 5
+            retry_id=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --event workflow_dispatch --limit 10 --json databaseId,createdAt --jq '.[0].databaseId')
+            if [ -n "$retry_id" ] && [ "$retry_id" != "null" ]; then
+              echo "Watching recovery AutoBlog run $retry_id."
+              gh run watch "$retry_id" --repo "$GH_REPO" --exit-status
+              exit $?
+            fi
+          done
+          echo "::error title=AutoBlog recovery did not start::GitHub did not report the dispatched recovery run."
+          exit 1
