@@ -318,7 +318,7 @@
     today.textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   }
 
-  function storyUrl(id) { return "stories/" + id + ".html"; }
+  function storyUrl(id) { return "story.html?id=" + encodeURIComponent(id); }
   function kicker(s) {
     return (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>" : "") +
       '<p class="kicker">' + esc(s.category || "News") + "</p>";
