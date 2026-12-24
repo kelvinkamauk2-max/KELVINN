@@ -16,7 +16,7 @@ class DailyBlogsTests(unittest.TestCase):
                           "Global trade": "2026-12-23T08:00:00"}}
         selected = daily_blogs.select_topics(topics, state)
         self.assertEqual(len(selected), 6)
-        self.assertEqual(len(set(selected)), 5)
+        self.assertEqual(len(set(selected)), 6)
         self.assertIn("Health systems", selected)
         self.assertIn("Climate response", selected)
 
