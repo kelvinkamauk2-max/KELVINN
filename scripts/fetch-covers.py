@@ -361,14 +361,13 @@ def norm_title(text):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", text)).strip()
 
 
-def reuse_research_covers(targets, manifest):
-    """Give a published story the cover already downloaded for its draft.
-
-    Research drafts are stored under slug keys, stories under story-<uuid>;
-    when the article title matches exactly, copy the licensed file instead of
-    downloading the same photo again (which also avoids landing-image clashes).
-    """
-    article_titles = {key: title for key, title, _query in research_targets()}
+def reuse_research_covers(targets, manifest, only_keys=None):
+    """Reuse a draft cover for its matching story, optionally within a strict target set."""
+    selected = set(only_keys or [])
+    article_titles = {
+        key: title for key, title, _query in research_targets()
+        if not selected or key in selected
+    }
     by_title = {}
     for key, entry in manifest.items():
         if key.startswith("story-"):
@@ -535,11 +534,11 @@ def main():
     # Published stories come first so the per-run --max quota always covers
     # live articles before research drafts.
     targets = story_targets(db_url, anon) + research_targets()
+    only = {k.strip() for k in args.only.split(",") if k.strip()}
     if not args.dry_run:
-        reuse_research_covers(targets, manifest)
+        reuse_research_covers(targets, manifest, only_keys=only or None)
     else:
         print("DRY RUN: cover files, manifest, and Supabase rows will not be changed.")
-    only = {k.strip() for k in args.only.split(",") if k.strip()}
 
     def needs(key):
         return cover_needs_refresh(key, manifest, COVERS_DIR, force=args.force)
@@ -643,7 +642,16 @@ def main():
     if service and db_url and not args.dry_run:
         # Only patch stories actually considered in this run. Existing cover URLs
         # are preserved unless --force was explicitly requested.
-        target_keys = {key for key, _title, _query in targets if key.startswith("story-")}
+        selected_titles = {
+            norm_title(title) for key, title, _query in research_targets()
+            if key in only
+        }
+        target_keys = {
+            key for key, title, _query in targets
+            if key.startswith("story-") and (
+                not only or key in only or norm_title(title) in selected_titles
+            )
+        }
         for key in sorted(target_keys):
             cover = manifest.get(key)
             if not cover:
@@ -684,7 +692,15 @@ def main():
     elif not args.dry_run and any(key.startswith("story-") for key, _title, _query in targets):
         patch_errors.append("Live story covers were found, but Supabase write credentials or project URL are unavailable.")
 
-    story_targets_list = [(k, t, q) for k, t, q in targets if k.startswith("story-")]
+    story_targets_list = [
+        (k, t, q) for k, t, q in targets
+        if k.startswith("story-") and (
+            not only or k in only or norm_title(t) in {
+                norm_title(title) for draft_key, title, _query in research_targets()
+                if draft_key in only
+            }
+        )
+    ]
     unresolved = [
         {"story_id": key[len("story-"):], "key": key, "title": title,
          "reason": "No suitable licence-attributed cover was found or assigned."}
