@@ -30,6 +30,15 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+function metaDescription(value, fallback) {
+  const text = String(value || fallback || "").replace(/\s+/g, " ").trim();
+  if (text.length <= 160) return text;
+  const clipped = text.slice(0, 157);
+  const boundary = clipped.lastIndexOf(" ");
+  const safe = boundary >= 120 ? clipped.slice(0, boundary) : clipped;
+  return safe.replace(/[.,;:!?-]+$/, "") + "…";
+}
+
 function absMedia(u) {
   if (!u) return "";
   if (/^https?:\/\//i.test(u)) return u;
@@ -88,6 +97,7 @@ function head(o) {
     '<meta name="theme-color" content="#071A18">\n' +
     "<title>" + esc(o.title) + " | IronTeal</title>\n" +
     '<meta name="description" content="' + esc(o.description) + '">\n' +
+    '<meta name="robots" content="index,follow,max-image-preview:large">\n' +
     '<link rel="canonical" href="' + o.canonical + '">\n' +
     '<link rel="alternate" type="application/rss+xml" title="IronTeal published stories" href="' + SITE + '/feed.xml">\n' +
     '<meta property="og:site_name" content="IronTeal">\n' +
@@ -96,10 +106,18 @@ function head(o) {
     '<meta property="og:title" content="' + esc(o.title) + '">\n' +
     '<meta property="og:description" content="' + esc(o.description) + '">\n' +
     '<meta property="og:image" content="' + esc(image) + '">\n' +
+    '<meta property="og:image:alt" content="' + esc(o.imageAlt || o.title) + '">\n' +
+    (o.ogType === "article" ? [
+      o.publishedAt ? '<meta property="article:published_time" content="' + esc(o.publishedAt) + '">' : "",
+      o.modifiedAt ? '<meta property="article:modified_time" content="' + esc(o.modifiedAt) + '">' : "",
+      o.section ? '<meta property="article:section" content="' + esc(o.section) + '">' : "",
+      o.author ? '<meta property="article:author" content="' + esc(o.author) + '">' : ""
+    ].filter(Boolean).join("\n") + "\n" : "") +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="twitter:title" content="' + esc(o.title) + '">\n' +
     '<meta name="twitter:description" content="' + esc(o.description) + '">\n' +
     '<meta name="twitter:image" content="' + esc(image) + '">\n' +
+    '<meta name="twitter:image:alt" content="' + esc(o.imageAlt || o.title) + '">\n' +
     '<link rel="icon" href="../logo.svg" type="image/svg+xml">\n' +
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
@@ -164,16 +182,26 @@ function loadCovers() {
   }
 }
 
-function coverCredit(coverUrl, covers) {
-  if (!coverUrl) return "";
-  const hit = covers.find(function (c) {
+function coverEntry(coverUrl, covers) {
+  if (!coverUrl) return null;
+  return covers.find(function (c) {
     if (!c || !c.url) return false;
     if (c.url === coverUrl) return true;
     const base = c.url.split("?")[0].split("/").pop();
     if (base && coverUrl.split("?")[0].endsWith(base)) return true;
     if (c.file && coverUrl.endsWith(c.file.replace(/^covers\//, ""))) return true;
     return false;
-  });
+  }) || null;
+}
+
+function coverAlt(coverUrl, covers, fallback) {
+  const hit = coverEntry(coverUrl, covers);
+  const alt = hit && String(hit.alt || "").replace(/\s+/g, " ").trim();
+  return alt || fallback || "IronTeal news photograph";
+}
+
+function coverCredit(coverUrl, covers) {
+  const hit = coverEntry(coverUrl, covers);
   if (!hit) return "";
   const who = hit.creator || hit.provider || "";
   const lic = hit.license || "";
@@ -284,7 +312,7 @@ async function main() {
     const authorHref = contribIds.has(s.author_id)
       ? "../contributors/" + s.author_id + ".html"
       : "../contributor.html?id=" + encodeURIComponent(s.author_id || "");
-    const description = s.dek || s.title;
+    const description = metaDescription(s.dek, s.title);
     const thumbRel = "../thumbs/" + s.id + ".png";
     const hasThumb = fs.existsSync(path.join(ROOT, "thumbs", s.id + ".png"));
     if (!s.cover_url) {
@@ -347,7 +375,7 @@ async function main() {
       let onerr = "";
       if (coverSrc && hasThumb) onerr = ' onerror="if(this.getAttribute(\'src\')!==\'' + thumbRel + '\'){this.src=\'' + thumbRel + '\'}else{this.remove()}"';
       else if (coverSrc) onerr = ' onerror="this.remove()"';
-      heroHtml = '<img class="hero" src="' + esc(heroSrc) + '" alt="' + esc(s.title) + '"' + onerr + ">\n";
+      heroHtml = '<img class="hero" src="' + esc(heroSrc) + '" alt="' + esc(coverAlt(s.cover_url, covers, s.title)) + '"' + onerr + ">\n";
     }
 
     const creditHtml = coverCredit(s.cover_url, covers);
@@ -383,7 +411,12 @@ async function main() {
         description: description,
         canonical: canonical,
         image: shareImage,
+        imageAlt: coverAlt(s.cover_url, covers, s.title),
         ogType: "article",
+        publishedAt: s.published_at,
+        modifiedAt: (ups.length ? ups[ups.length - 1].created_at : s.published_at),
+        section: s.category,
+        author: authorName,
         ld: ld
       }) +
       BAR +
@@ -435,8 +468,8 @@ async function main() {
     const page =
       head({
         title: name,
-        description: (p.about ? p.about + " " : "") + "Contributor at IronTeal with " + mine.length +
-          " published " + (mine.length === 1 ? "story" : "stories") + ".",
+        description: metaDescription((p.about ? p.about + " " : "") + "Contributor at IronTeal with " + mine.length +
+          " published " + (mine.length === 1 ? "story" : "stories") + "."),
         canonical: canonical,
         ogType: "profile",
         ld: {
@@ -554,7 +587,11 @@ async function main() {
     " contributor pages, " + urls.length + " sitemap urls.");
 }
 
-main().catch(function (err) {
-  console.error(err.message || err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(function (err) {
+    console.error(err.message || err);
+    process.exit(1);
+  });
+}
+
+module.exports = { metaDescription, coverEntry, coverAlt, head };
