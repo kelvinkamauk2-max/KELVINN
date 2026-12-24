@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Preview five topic-led blogs, or publish those that pass the quality gate"
+        description: "Preview all configured topic-led blogs, or publish those that pass the quality gate"
         required: true
         type: choice
         options:
@@ -25,7 +25,7 @@ permissions:
 jobs:
   autoblog:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     env:
       TZ: Africa/Nairobi
     steps:
@@ -42,7 +42,7 @@ jobs:
         run: |
           python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py
           python -m unittest discover -s tests -p 'test_daily_blogs.py' -v
-      - name: Generate five topic-led blog previews
+      - name: Generate previews for all configured topics
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -50,7 +50,7 @@ jobs:
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
         run: python research-kit/daily_blogs.py --dry-run
-      - name: Publish five quality-gated topic-led blogs
+      - name: Publish all quality-gated topic-led blogs
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -59,6 +59,8 @@ jobs:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
+        id: autoblog_publish
+        continue-on-error: true
         run: python research-kit/daily_blogs.py --auto-publish
       - name: Save preview drafts as a workflow artifact
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
@@ -88,7 +90,7 @@ jobs:
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         run: |
           git add research-kit/articles research-kit/factcheck research-kit/article_log.csv research-kit/writer_state.json articles covers covers.json sitemap.xml feed.xml
-          bash scripts/safe-publish-commit.sh "Publish five topic-led IronTeal blogs"
+          bash scripts/safe-publish-commit.sh "Publish topic-led IronTeal blogs"
       - name: Wait for Cloudflare deployment and verify the live site
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         env:
@@ -99,3 +101,12 @@ jobs:
           run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
           test -n "$run_id" && test "$run_id" != "null"
           gh run watch "$run_id" --exit-status
+      - name: Report partial topic failures after completing site publishing
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish'))
+        env:
+          AUTOBLOG_OUTCOME: ${{ steps.autoblog_publish.outcome }}
+        run: |
+          if [ "$AUTOBLOG_OUTCOME" != "success" ]; then
+            echo "::error title=AutoBlog had topic or provider failures::The workflow continued to export and deploy any successfully published articles. Review the AutoBlog logs and retry failed topics after resolving the cause."
+            exit 1
+          fi

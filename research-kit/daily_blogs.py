@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate five distinct topic-led IronTeal blogs from research-kit/topics.txt.
+"""Research every distinct topic in research-kit/topics.txt and publish quality-gated blogs.
 
 Preview without database writes:
     python research-kit/daily_blogs.py --dry-run
@@ -26,7 +26,7 @@ import auto_publish_gate as gate  # noqa: E402
 import research_agent as ra  # noqa: E402
 import submit_story as ss  # noqa: E402
 
-COUNT = 5
+DEFAULT_MAX_ARTICLES = 0  # zero means process every configured topic
 MARKER = "IRONTEAL_AUTOBLOG_V1"
 CATEGORIES = {
     "health": "Health",
@@ -60,13 +60,14 @@ def category_for_topic(topic):
     return DEFAULT_CATEGORY
 
 
-def select_topics(topics, state, count=COUNT):
+def select_topics(topics, state, count=0):
     """Choose distinct topics with the oldest last-run timestamps first."""
     unique = list(dict.fromkeys(
         " ".join(str(topic).split()) for topic in topics if str(topic).strip()
     ))
     last = state.get("last") or {}
-    return sorted(unique, key=lambda topic: (str(last.get(topic) or ""), topic))[:count]
+    ordered = sorted(unique, key=lambda topic: (str(last.get(topic) or ""), topic))
+    return ordered if not count or count < 1 else ordered[:count]
 
 
 def nairobi_window():
@@ -119,8 +120,8 @@ def run(args):
     ra.load_env()
 
     topics = auto_writer.load_beats()
-    if len(set(topics)) < COUNT:
-        raise SystemExit("AutoBlog requires at least five distinct entries in research-kit/topics.txt.")
+    if not topics or not any(str(topic).strip() for topic in topics):
+        raise SystemExit("AutoBlog requires at least one topic in research-kit/topics.txt.")
 
     cfg = ra.llm_config() if hasattr(ra, "llm_config") else None
     if not cfg:
@@ -129,7 +130,7 @@ def run(args):
     author = auto_writer.load_author()
     state = auto_writer.load_state()
     state.setdefault("last", {})
-    ordered_topics = select_topics(topics, state, len(set(topics)))
+    ordered_topics = select_topics(topics, state, args.max_articles)
 
     out_dir = str(HERE / "articles")
     url, key = ss.credentials(str(SITE_DIR))
@@ -145,12 +146,13 @@ def run(args):
             raise SystemExit("No admin profile found; AutoBlog publication stopped.")
         processed = already_processed_topics(url, key, start, end)
 
-    selected = [topic for topic in ordered_topics if topic not in processed][:COUNT]
-    if len(selected) != COUNT:
-        print("Only %d unprocessed topic(s) remain today; publishing will not repeat a topic." % len(selected))
+    selected = [topic for topic in ordered_topics if topic not in processed]
+    if processed:
+        print("Skipping %d topic(s) already processed today." % len(processed))
 
     print("IronTeal AutoBlog · %s · %s" % (day, author))
     print("Selected %d distinct topic(s): %s" % (len(selected), " | ".join(selected) or "none"))
+    print("Configured topic count: %d | per-run cap: %s" % (len(set(topics)), args.max_articles or "all"))
     if args.dry_run:
         print("DRY RUN: drafts will be generated locally; no Supabase records will be changed.")
 
@@ -172,14 +174,17 @@ def run(args):
             timeout=args.timeout,
         )
         print("\nAutoBlog topic: " + topic)
-        try:
-            path = auto_writer.produce_one(opts, cfg, author)
-        except Exception as exc:
-            print("GENERATION FAILED: %s — %s" % (topic, exc))
-            failed += 1
-            continue
+        path = None
+        for attempt in range(1, args.retries + 2):
+            try:
+                path = auto_writer.produce_one(opts, cfg, author)
+                if path:
+                    break
+                print("No readable sources for %s (attempt %d)." % (topic, attempt))
+            except Exception as exc:
+                print("GENERATION RETRY: %s (attempt %d) — %s" % (topic, attempt, exc))
         if not path:
-            print("NO ARTICLE: no sufficiently readable sources for " + topic)
+            print("GENERATION FAILED after retries: " + topic)
             failed += 1
             continue
 
@@ -210,23 +215,29 @@ def run(args):
 
     print("\nAutoBlog summary: %d generated; %d published; %d held/queued; %d already processed; %d failed." % (
         generated, published, held, skipped, failed))
-    if args.auto_publish and not args.dry_run and published < COUNT:
-        print("WARNING: fewer than five blogs passed and published. Quality gates were not relaxed.")
+    if args.auto_publish and not args.dry_run and published < len(selected):
+        print("NOTE: %d of %d selected topics were published; failed/held items remain visible in the run log. Quality gates were not relaxed." % (published, len(selected)))
     return 1 if failed else 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true",
-                        help="generate five previews without writing to Supabase")
+                        help="generate previews for all selected topics without writing to Supabase")
     parser.add_argument("--auto-publish", action="store_true",
-                        help="publish only articles that pass the existing fail-closed quality gate")
+                        help="publish every selected article that passes the existing fail-closed quality gate")
+    parser.add_argument("--max-articles", type=int, default=DEFAULT_MAX_ARTICLES,
+                        help="maximum topics to process; 0 (default) processes every distinct topic")
+    parser.add_argument("--retries", type=int, default=1,
+                        help="additional generation attempts per topic (default 1)")
     parser.add_argument("--queries", type=int, default=4)
     parser.add_argument("--results", type=int, default=5)
     parser.add_argument("--pages", type=int, default=8)
     parser.add_argument("--delay", type=float, default=0.7)
     parser.add_argument("--timeout", type=int, default=20)
     args = parser.parse_args()
+    if args.max_articles < 0 or args.retries < 0:
+        parser.error("--max-articles and --retries must be zero or greater")
     if not args.dry_run and not args.auto_publish:
         parser.error("choose --dry-run or --auto-publish")
     return run(args)
