@@ -88,7 +88,7 @@ jobs:
           targets=$(paste -sd, "$targets_file")
           echo "Assigning covers only to these AutoBlog draft keys: $targets"
           python -m pip install --quiet pillow
-          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --only "$targets" --max 20 --budget 240 --report "$RUNNER_TEMP/autoblog-cover-report.json"
+          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --only "$targets" --max 20 --budget 240 --defer-db-patch --report "$RUNNER_TEMP/autoblog-cover-report.json"
       - name: Summarize AutoBlog cover assignment
         if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish'))
         env:
@@ -180,6 +180,31 @@ jobs:
           run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
           test -n "$run_id" && test "$run_id" != "null"
           gh run watch "$run_id" --exit-status
+      - name: Assign AutoBlog cover URLs after successful asset deployment
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+          AUTOBLOG_COVER_TARGETS_FILE: ${{ runner.temp }}/autoblog-cover-targets.txt
+        run: |
+          set -euo pipefail
+          targets_file="$AUTOBLOG_COVER_TARGETS_FILE"
+          if [ ! -s "$targets_file" ]; then
+            echo "No AutoBlog story cover URLs need post-deployment assignment."
+            exit 0
+          fi
+          targets=$(paste -sd, "$targets_file")
+          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --only "$targets" --patch-only --report "$RUNNER_TEMP/autoblog-cover-patch-report.json"
+          python - <<'PY'
+          import json, os, sys
+          path = os.environ["RUNNER_TEMP"] + "/autoblog-cover-patch-report.json"
+          report = json.load(open(path, encoding="utf-8"))
+          print("Post-deployment cover database updates confirmed:", report["database_updates_confirmed"])
+          print("Unresolved cover assets:", report["unresolved_count"])
+          if report["database_update_errors"]:
+              print("\\n".join(report["database_update_errors"]))
+              sys.exit(1)
+          PY
       - name: Report partial topic failures after completing site publishing
         if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish'))
         env:
