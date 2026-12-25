@@ -63,13 +63,13 @@ class DailyBlogsTests(unittest.TestCase):
     def test_valid_headline_continues_to_duplicate_check(
         self, _parse, _body, mock_request
     ):
-        mock_request.return_value = (200, [])
+        mock_request.return_value = (200, [{"id": "existing-story"}])
         ok, message = submit_story.submit_file(
             "https://example.supabase.co", "test-secret", "admin-id",
             "unused.md", "Technology", publish=False
         )
         self.assertFalse(ok)
-        self.assertIn("Supabase", message)
+        self.assertIn("already in the newsroom", message)
         mock_request.assert_called_once()
 
 
