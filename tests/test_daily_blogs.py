@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -47,10 +48,13 @@ class DailyBlogsTests(unittest.TestCase):
     def test_placeholder_headline_is_rejected_before_database_lookup(
         self, _parse, _body, mock_request
     ):
-        ok, message = submit_story.submit_file(
-            "https://example.supabase.co", "test-secret", "admin-id",
-            "unused.md", "Technology", publish=True
-        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            draft = Path(temp_dir) / "draft.md"
+            draft.write_text("# Headline\\n\\nBody", encoding="utf-8")
+            ok, message = submit_story.submit_file(
+                "https://example.supabase.co", "test-secret", "admin-id",
+                str(draft), "Technology", publish=True
+            )
         self.assertFalse(ok)
         self.assertIn("placeholder or weak headline", message)
         mock_request.assert_not_called()
@@ -64,10 +68,13 @@ class DailyBlogsTests(unittest.TestCase):
         self, _parse, _body, mock_request
     ):
         mock_request.return_value = (200, [{"id": "existing-story"}])
-        ok, message = submit_story.submit_file(
-            "https://example.supabase.co", "test-secret", "admin-id",
-            "unused.md", "Technology", publish=False
-        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            draft = Path(temp_dir) / "draft.md"
+            draft.write_text("# A Properly Descriptive Technology Headline\\n\\nBody", encoding="utf-8")
+            ok, message = submit_story.submit_file(
+                "https://example.supabase.co", "test-secret", "admin-id",
+                str(draft), "Technology", publish=False
+            )
         self.assertFalse(ok)
         self.assertIn("already in the newsroom", message)
         mock_request.assert_called_once()
