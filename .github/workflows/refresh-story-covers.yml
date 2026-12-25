@@ -51,6 +51,7 @@ jobs:
           --site-dir "$GITHUB_WORKSPACE"
           --max "${{ inputs.max_covers }}"
           --budget 240
+          --defer-db-patch
       - name: Publish cover files and attribution manifest first
         run: |
           git add -A -- covers covers.json
