@@ -354,3 +354,31 @@ class AllStoryStatusesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StorySpecificQueryTests(unittest.TestCase):
+    def test_previously_unresolved_stories_get_subject_specific_queries(self):
+        cases = {
+            "African Infrastructure and Cross-Border Trade Impediments Stifle Regional Markets": "African port cargo freight railway infrastructure",
+            "Oil Prices and Energy Markets Face Uncertainty Following Geopolitical Shocks": "oil refinery petroleum storage tanks",
+            "Dutch court bans sale of Meta smart glasses over personal privacy concerns": "Meta Ray Ban smart glasses wearable camera",
+            "Clint Eastwood: The Man with No Name who became a giant of American cinema": "Clint Eastwood actor portrait",
+            "Six Arrested Over Murder of 85-Year-Old Narok Businessman in Land Dispute": "Kenya police officers law enforcement",
+            "AVEVA and Saab Partner to Develop AI-Powered Intelligent Shipyards": "Saab shipyard shipbuilding industrial automation",
+            "Ange Postecoglou Wins First Trophy With Al-Nassr in Saudi Super Cup Final": "Ange Postecoglou football manager portrait",
+            "Lazio Wins Italian Super Cup": "SS Lazio football team players",
+            "Clint Eastwood Ran for Carmel Mayor to Make Ice Cream Great Again": "Clint Eastwood Carmel mayor portrait",
+            "US Homeland Security Orders Somali Refugees to Leave Country or Deportation": "United States immigration federal building",
+            "Sérgio Dias Announces Retirement from Music Following Neurological Diagnosis": "Sergio Dias Brazilian musician Os Mutantes",
+            "Gallows Reunite With Frank Carter for Two New Singles and Brixton Academy Show": "Gallows Frank Carter punk band live performance",
+            "ACCA Warns Human Judgment Must Lead as Autonomous AI Enters Financial Systems": "accountants financial analysis office computers",
+            "Wordle Puzzle 2010 Challenges Solvers With Rare Consonant on December 20": "five letter word puzzle letter tiles",
+            "Barcelona Rejects Massive Bid for Yamal and Details Haaland Pursuit": "Lamine Yamal FC Barcelona football",
+            "How to Adjust Your Apple Watch Vibration Intensity": "Apple Watch smartwatch closeup wrist",
+            "Venezuela’s Rodríguez Announces Pardons Affecting About 1,200 People": "Venezuela National Assembly building Caracas",
+        }
+        for title, expected in cases.items():
+            with self.subTest(title=title):
+                queries = covers.story_query(title, "News")
+                self.assertEqual(queries[0], expected)
+                self.assertGreaterEqual(len(queries), 2)
