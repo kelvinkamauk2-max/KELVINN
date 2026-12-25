@@ -381,7 +381,7 @@ def norm_title(text):
 
 def draft_key_from_note(note):
     """Read the immutable draft identifier attached when AutoBlog submits a story."""
-    match = re.search(r"(?:^|\\| )draft_key=([A-Za-z0-9_-]+)(?:\\s*\\||$)", str(note or ""))
+    match = re.search(r"(?:^|\| )draft_key=([A-Za-z0-9_-]+)(?:\s*\||$)", str(note or ""))
     return match.group(1) if match else ""
 
 
@@ -711,9 +711,11 @@ def main():
             if key in only
         }
         target_keys = {
-            key for key, title, _query in targets
-            if key.startswith("story-") and (
-                not only or key in only or norm_title(title) in selected_titles
+            item[0] for item in targets
+            if item[0].startswith("story-") and (
+                not only or item[0] in only
+                or (len(item) > 3 and item[3] in only)
+                or norm_title(item[1]) in selected_titles
             )
         }
         for key in sorted(target_keys):
