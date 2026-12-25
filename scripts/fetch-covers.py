@@ -407,7 +407,16 @@ def reuse_research_covers(targets, manifest, only_keys=None):
     for item in targets:
         key, title, _query = item[:3]
         draft_key = item[3] if len(item) > 3 else ""
-        if not key.startswith("story-") or key in manifest:
+        if not key.startswith("story-"):
+            continue
+        existing_story_cover = manifest.get(key) or {}
+        existing_asset = os.path.join(COVERS_DIR, key + ".jpg")
+        existing_is_usable = (
+            bool(existing_story_cover.get("url"))
+            and (existing_story_cover.get("provider") == "Unsplash"
+                 or os.path.isfile(existing_asset))
+        )
+        if existing_is_usable:
             continue
         match = None
         if draft_key and (not selected or draft_key in selected):
@@ -539,6 +548,18 @@ def story_targets(url, anon):
              story_query(r.get("title"), r.get("category")),
              draft_key_from_note(r.get("editor_note")))
             for r in rows if isinstance(r, dict) and r.get("id") is not None]
+
+
+def verify_public_cover(url):
+    """Confirm a deployed local cover URL responds as an image before DB assignment."""
+    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            content_type = str(response.headers.get("Content-Type", "")).lower()
+            if response.status != 200 or not content_type.startswith("image/"):
+                raise RuntimeError("HTTP %s with content type %s" % (response.status, content_type or "unknown"))
+    except Exception as exc:
+        raise RuntimeError("public cover URL is not yet a reachable image: %s" % exc)
 
 
 def cover_needs_refresh(key, manifest, covers_dir, force=False):
@@ -739,6 +760,14 @@ def main():
                 cover_url = site_url + "/" + cover["file"] if cover.get("file") else ""
             if not cover_url:
                 continue
+            if cover.get("provider") != "Unsplash":
+                try:
+                    verify_public_cover(cover_url)
+                except Exception as exc:
+                    message = "cover asset for %s was not verified after deployment: %s" % (sid, exc)
+                    patch_errors.append(message)
+                    print("  ! " + message)
+                    continue
             query = "id=eq.%s" % urllib.parse.quote(sid)
             if not args.force:
                 query += "&or=(cover_url.is.null,cover_url.eq.)"
