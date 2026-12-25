@@ -33,6 +33,18 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         patch = workflow.index("Update only blank story cover URLs after assets are published")
         self.assertLess(publish, patch)
 
+    def test_autoblog_cover_urls_are_patched_only_after_live_deployment(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "daily-blogs.yml"
+        ).read_text(encoding="utf-8")
+        prepare = workflow.index("--defer-db-patch")
+        deploy = workflow.index("Wait for Cloudflare deployment and verify the live site")
+        patch = workflow.index("Assign AutoBlog cover URLs after successful asset deployment")
+        self.assertLess(prepare, deploy)
+        self.assertLess(deploy, patch)
+        self.assertIn("--patch-only", workflow[patch:])
+
 class UnsplashTests(unittest.TestCase):
     @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
     @patch.object(covers, "get_json")
