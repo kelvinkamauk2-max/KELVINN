@@ -379,42 +379,75 @@ def norm_title(text):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", text)).strip()
 
 
+def draft_key_from_note(note):
+    """Read the immutable draft identifier attached when AutoBlog submits a story."""
+    match = re.search(r"(?:^|\| )draft_key=([A-Za-z0-9_-]+)(?:\s*\||$)", str(note or ""))
+    return match.group(1) if match else ""
+
+
 def reuse_research_covers(targets, manifest, only_keys=None):
-    """Reuse a draft cover for its matching story, optionally within a strict target set."""
+    """Match submitted stories to their source drafts by ID, with title fallback for legacy rows."""
     selected = set(only_keys or [])
     article_titles = {
-        key: title for key, title, _query in research_targets()
-        if not selected or key in selected
+        item[0]: item[1] for item in research_targets()
+        if not selected or item[0] in selected
     }
     by_title = {}
-    for key, entry in manifest.items():
-        if key.startswith("story-") or (selected and key not in selected):
+    for draft_key, entry in manifest.items():
+        if draft_key.startswith("story-") or (selected and draft_key not in selected):
             continue
-        src = os.path.join(COVERS_DIR, key + ".jpg")
-        if not os.path.exists(src):
-            continue
-        title = norm_title(article_titles.get(key) or entry.get("title") or "")
-        if title:
-            by_title.setdefault(title, []).append((key, entry, src))
+        title = norm_title(article_titles.get(draft_key) or entry.get("title") or "")
+        src = os.path.join(COVERS_DIR, draft_key + ".jpg")
+        # Unsplash is intentionally hotlinked; other providers need their local asset.
+        asset_ok = entry.get("provider") == "Unsplash" or os.path.isfile(src)
+        if title and entry.get("url") and asset_ok:
+            by_title.setdefault(title, []).append((draft_key, entry, src))
+
     copied = 0
-    for key, title, _query in targets:
-        if not key.startswith("story-") or key in manifest:
+    for item in targets:
+        key, title, _query = item[:3]
+        draft_key = item[3] if len(item) > 3 else ""
+        if not key.startswith("story-"):
             continue
-        matches = by_title.get(norm_title(title)) or []
-        if len(matches) != 1:
+        existing_story_cover = manifest.get(key) or {}
+        existing_asset = os.path.join(COVERS_DIR, key + ".jpg")
+        existing_is_usable = (
+            bool(existing_story_cover.get("url"))
+            and (existing_story_cover.get("provider") == "Unsplash"
+                 or os.path.isfile(existing_asset))
+        )
+        if existing_is_usable:
             continue
-        _src_key, entry, src = matches[0]
-        dst = os.path.join(COVERS_DIR, key + ".jpg")
-        if not os.path.exists(dst):
-            shutil.copyfile(src, dst)
-        entry = dict(entry)
-        entry["file"] = "covers/%s.jpg" % key
+        match = None
+        if draft_key and (not selected or draft_key in selected):
+            entry = manifest.get(draft_key)
+            if entry and entry.get("url"):
+                src = os.path.join(COVERS_DIR, draft_key + ".jpg")
+                if entry.get("provider") == "Unsplash" or os.path.isfile(src):
+                    match = (draft_key, entry, src)
+        if match is None:
+            candidates = by_title.get(norm_title(title)) or []
+            if len(candidates) == 1:
+                match = candidates[0]
+        if match is None:
+            continue
+
+        source_key, source_entry, source_path = match
+        entry = dict(source_entry)
+        if entry.get("provider") == "Unsplash":
+            entry.pop("file", None)
+        else:
+            destination = os.path.join(COVERS_DIR, key + ".jpg")
+            if not os.path.isfile(destination):
+                shutil.copyfile(source_path, destination)
+            entry["file"] = "covers/%s.jpg" % key
         entry["title"] = title
-        entry["reused_from"] = "covers/%s.jpg" % _src_key
+        entry["reused_from"] = source_key
         manifest[key] = entry
         copied += 1
+
     if copied:
-        print("Reused %d research covers for published stories." % copied)
+        print("Reused %d research covers for matching story records." % copied)
     return copied
 
 
@@ -467,24 +500,66 @@ def story_targets(url, anon):
             offset += page_size
     except Exception as exc:
         print("  published_briefs unavailable (%s); covering research drafts only." % exc)
-    # Stories waiting in the queue get a cover too, so publishing from the
-    # board never leaves a story without a hero or share image.
+    # Read AutoBlog's stable draft_key marker from the private stories table.
+    # The public view omits editor_note, so headline changes cannot break matching.
     service = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
     if service:
         try:
+            headers = supabase_headers(service)
+            offset = 0
+            while True:
+                autoblog = get_json(
+                    url + "/rest/v1/stories?select=id,title,category,cover_url,editor_note"
+                    "&editor_note=like.*IRONTEAL_AUTOBLOG_V1*&order=created_at.desc"
+                    "&limit=1000&offset=%d" % offset,
+                    headers)
+                if not isinstance(autoblog, list) or not autoblog:
+                    break
+                by_id = {str(row.get("id")): row for row in rows if isinstance(row, dict)}
+                for private_row in autoblog:
+                    if not isinstance(private_row, dict):
+                        continue
+                    sid = str(private_row.get("id"))
+                    if sid in by_id:
+                        # Keep public-view fields while enriching with the private draft key.
+                        by_id[sid]["editor_note"] = private_row.get("editor_note")
+                    else:
+                        rows.append(private_row)
+                        by_id[sid] = private_row
+                if len(autoblog) < 1000:
+                    break
+                offset += 1000
+        except Exception as exc:
+            print("  AutoBlog story metadata unavailable (%s)." % exc)
+
+        # Queue stories without covers, including legacy rows that predate draft_key.
+        try:
             queued = get_json(
-                url + "/rest/v1/stories?select=id,title,category,cover_url"
+                url + "/rest/v1/stories?select=id,title,category,cover_url,editor_note"
                 "&status=in.(submitted,approved)"
-                "&or=(cover_url.is.null,cover_url.eq.)&limit=20",
-                supabase_headers(service))
+                "&or=(cover_url.is.null,cover_url.eq.)&limit=100",
+                headers)
             seen = {str(r.get("id")) for r in rows if isinstance(r, dict)}
             rows += [r for r in queued
                      if isinstance(r, dict) and str(r.get("id")) not in seen]
         except Exception as exc:
             print("  queued stories unavailable (%s)." % exc)
     return [("story-" + str(r["id"]), r.get("title") or "",
-             story_query(r.get("title"), r.get("category")))
+             story_query(r.get("title"), r.get("category")),
+             draft_key_from_note(r.get("editor_note")))
             for r in rows if isinstance(r, dict) and r.get("id") is not None]
+
+
+def verify_public_cover(url):
+    """Confirm a deployed local cover URL responds as an image before DB assignment."""
+    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            content_type = str(response.headers.get("Content-Type", "")).lower()
+            if response.status != 200 or not content_type.startswith("image/"):
+                raise RuntimeError("HTTP %s with content type %s" % (response.status, content_type or "unknown"))
+    except Exception as exc:
+        raise RuntimeError("public cover URL is not yet a reachable image: %s" % exc)
 
 
 def cover_needs_refresh(key, manifest, covers_dir, force=False):
@@ -524,6 +599,8 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
     ap.add_argument("--patch-only", action="store_true",
                     help="set missing cover_url values from covers.json without downloading new covers")
+    ap.add_argument("--defer-db-patch", action="store_true",
+                    help="prepare cover assets and manifest but defer story-row updates until after deployment")
     ap.add_argument("--dry-run", action="store_true",
                     help="preview cover choices without writing files, manifest, or Supabase rows")
     ap.add_argument("--budget", type=int, default=0,
@@ -561,8 +638,8 @@ def main():
     def needs(key):
         return cover_needs_refresh(key, manifest, COVERS_DIR, force=args.force)
 
-    todo = [(k, t, q) for k, t, q in targets
-            if (not only or k in only) and needs(k)]
+    todo = [(item[0], item[1], item[2]) for item in targets
+            if (not only or item[0] in only) and needs(item[0])]
     if args.patch_only:
         todo = []
     used = {c.get("landing") for k, c in manifest.items()
@@ -657,7 +734,7 @@ def main():
     patch_errors = []
     patched = 0
     already_assigned = 0
-    if service and db_url and not args.dry_run:
+    if service and db_url and not args.dry_run and not args.defer_db_patch:
         # Only patch stories actually considered in this run. Existing cover URLs
         # are preserved unless --force was explicitly requested.
         selected_titles = {
@@ -665,9 +742,11 @@ def main():
             if key in only
         }
         target_keys = {
-            key for key, title, _query in targets
-            if key.startswith("story-") and (
-                not only or key in only or norm_title(title) in selected_titles
+            item[0] for item in targets
+            if item[0].startswith("story-") and (
+                not only or item[0] in only
+                or (len(item) > 3 and item[3] in only)
+                or norm_title(item[1]) in selected_titles
             )
         }
         for key in sorted(target_keys):
@@ -681,6 +760,14 @@ def main():
                 cover_url = site_url + "/" + cover["file"] if cover.get("file") else ""
             if not cover_url:
                 continue
+            if cover.get("provider") != "Unsplash":
+                try:
+                    verify_public_cover(cover_url)
+                except Exception as exc:
+                    message = "cover asset for %s was not verified after deployment: %s" % (sid, exc)
+                    patch_errors.append(message)
+                    print("  ! " + message)
+                    continue
             query = "id=eq.%s" % urllib.parse.quote(sid)
             if not args.force:
                 query += "&or=(cover_url.is.null,cover_url.eq.)"
@@ -707,13 +794,13 @@ def main():
                 patch_errors.append(message)
                 print("  ! " + message)
         print("Confirmed cover_url updates on %d story rows." % patched)
-    elif not args.dry_run and any(key.startswith("story-") for key, _title, _query in targets):
+    elif not args.dry_run and not args.defer_db_patch and any(item[0].startswith("story-") for item in targets):
         patch_errors.append("Live story covers were found, but Supabase write credentials or project URL are unavailable.")
 
     story_targets_list = [
-        (k, t, q) for k, t, q in targets
-        if k.startswith("story-") and (
-            not only or k in only or norm_title(t) in {
+        (item[0], item[1], item[2]) for item in targets
+        if item[0].startswith("story-") and (
+            not only or item[0] in only or (len(item) > 3 and item[3] in only) or norm_title(item[1]) in {
                 norm_title(title) for draft_key, title, _query in research_targets()
                 if draft_key in only
             }
@@ -735,6 +822,7 @@ def main():
         "database_update_errors": patch_errors,
         "unresolved": unresolved,
         "dry_run": bool(args.dry_run),
+        "database_patch_deferred": bool(args.defer_db_patch),
     }
     report_path = args.report.strip()
     if report_path and not args.dry_run:

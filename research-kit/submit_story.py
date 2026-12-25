@@ -151,6 +151,10 @@ def submit_file(url, key, author_id, src, category, publish=False, editor_note=N
         title, dek, body_md = parse_article(f.read())
     if not title:
         return False, "Research desk: %s has no '# Headline'; not submitted." % os.path.basename(src)
+    normalized_title = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+    if normalized_title in {"headline", "title", "untitled", "untitled draft", "draft"} or len(title) < 12:
+        return False, "Research desk: %s has a placeholder or weak headline (%r); not submitted." % (
+            os.path.basename(src), title)
     body = newsroom_body(body_md)
     if len(body) < 200:
         return False, "Research desk: %s is too short to submit (%d characters)." % (

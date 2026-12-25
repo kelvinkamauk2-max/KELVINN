@@ -29,17 +29,18 @@ jobs:
           python-version: "3.12"
       - name: Compile newsroom publication modules
         run: |
-          python -m py_compile research-kit/auto_publish_gate.py research-kit/daily_desk.py research-kit/submit_story.py
+          python -m py_compile research-kit/auto_publish_gate.py research-kit/daily_desk.py research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py scripts/fetch-covers.py
       - name: Validate safe publishing helper and workflow YAML syntax
         run: |
           bash -n scripts/safe-publish-commit.sh
           ruby -e "require 'yaml'; ARGV.each { |file| YAML.load_file(file); puts file }" \
             .github/workflows/daily-news.yml \
+            .github/workflows/daily-blogs.yml \
             .github/workflows/retry-daily.yml \
             .github/workflows/refresh-site.yml \
             .github/workflows/refresh-headlines.yml \
             .github/workflows/scheduled.yml \
             .github/workflows/dedupe-desk.yml \
             .github/workflows/refresh-story-covers.yml
-      - name: Run publication gate tests
+      - name: Run publication and AutoBlog regression tests
         run: python -m unittest discover -s tests -v

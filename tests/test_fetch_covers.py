@@ -33,6 +33,18 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         patch = workflow.index("Update only blank story cover URLs after assets are published")
         self.assertLess(publish, patch)
 
+    def test_autoblog_cover_urls_are_patched_only_after_live_deployment(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "daily-blogs.yml"
+        ).read_text(encoding="utf-8")
+        prepare = workflow.index("--defer-db-patch")
+        deploy = workflow.index("Wait for Cloudflare deployment and verify the live site")
+        patch = workflow.index("Assign AutoBlog cover URLs after successful asset deployment")
+        self.assertLess(prepare, deploy)
+        self.assertLess(deploy, patch)
+        self.assertIn("--patch-only", workflow[patch:])
+
 class UnsplashTests(unittest.TestCase):
     @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
     @patch.object(covers, "get_json")
@@ -79,6 +91,22 @@ class UnsplashTests(unittest.TestCase):
 
 
 class CoverRetryTests(unittest.TestCase):
+    @patch.object(covers.urllib.request, "urlopen")
+    def test_deployed_local_cover_must_return_an_image(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.headers = {"Content-Type": "image/jpeg"}
+        covers.verify_public_cover("https://ironteal.pages.dev/covers/story-1.jpg")
+        mock_urlopen.assert_called_once()
+
+    @patch.object(covers.urllib.request, "urlopen")
+    def test_deployed_cover_rejects_non_image_response(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.headers = {"Content-Type": "text/html"}
+        with self.assertRaises(RuntimeError):
+            covers.verify_public_cover("https://ironteal.pages.dev/covers/story-1.jpg")
+
     def test_manifest_entry_without_url_is_retried(self):
         self.assertTrue(covers.cover_needs_refresh(
             "story-1", {"story-1": {"provider": "Wikimedia"}},
@@ -179,6 +207,73 @@ class PublishedStoryTests(unittest.TestCase):
 
 
 class TargetedAutoBlogCoverTests(unittest.TestCase):
+    def test_autoblog_draft_key_is_extracted_from_editor_note(self):
+        note = "IRONTEAL_AUTOBLOG_V1 | date=2026-12-25 | topic=AI | held | draft_key=2026-12-25-ai"
+        self.assertEqual(covers.draft_key_from_note(note), "2026-12-25-ai")
+
+    def test_cover_matching_uses_stable_draft_key_when_headline_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            articles = root / "articles"
+            covers_dir = root / "covers"
+            articles.mkdir()
+            covers_dir.mkdir()
+            (articles / "selected-draft.md").write_text(
+                "# Original generated headline\n\nDraft body", encoding="utf-8"
+            )
+            (covers_dir / "selected-draft.jpg").write_bytes(b"licensed-image")
+            old_articles, old_covers = covers.ARTICLES, covers.COVERS_DIR
+            covers.ARTICLES, covers.COVERS_DIR = str(articles), str(covers_dir)
+            try:
+                manifest = {
+                    "selected-draft": {
+                        "url": "https://images.example/selected.jpg",
+                        "creator": "Photographer",
+                        "license": "CC BY",
+                        "landing": "https://source.example/selected",
+                        "provider": "Openverse",
+                        "title": "Original generated headline",
+                    }
+                }
+                targets = [
+                    ("story-123", "Editor corrected headline is now different", [],
+                     "selected-draft")
+                ]
+                copied = covers.reuse_research_covers(
+                    targets, manifest, only_keys={"selected-draft"}
+                )
+                self.assertEqual(copied, 1)
+                self.assertEqual(manifest["story-123"]["reused_from"], "selected-draft")
+                self.assertTrue((covers_dir / "story-123.jpg").is_file())
+            finally:
+                covers.ARTICLES, covers.COVERS_DIR = old_articles, old_covers
+
+    def test_unsplash_cover_reuse_preserves_hotlink_without_copying(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            articles, covers_dir = root / "articles", root / "covers"
+            articles.mkdir()
+            covers_dir.mkdir()
+            (articles / "draft.md").write_text("# Original headline\n", encoding="utf-8")
+            old_articles, old_covers = covers.ARTICLES, covers.COVERS_DIR
+            covers.ARTICLES, covers.COVERS_DIR = str(articles), str(covers_dir)
+            try:
+                manifest = {"draft": {
+                    "url": "https://images.unsplash.com/photo-test",
+                    "provider": "Unsplash", "title": "Original headline",
+                    "license": "Unsplash License", "landing": "https://unsplash.com/photos/test"
+                }}
+                copied = covers.reuse_research_covers(
+                    [("story-456", "Changed editorial title", [], "draft")],
+                    manifest, only_keys={"draft"}
+                )
+                self.assertEqual(copied, 1)
+                self.assertEqual(manifest["story-456"]["url"], "https://images.unsplash.com/photo-test")
+                self.assertNotIn("file", manifest["story-456"])
+                self.assertFalse((covers_dir / "story-456.jpg").exists())
+            finally:
+                covers.ARTICLES, covers.COVERS_DIR = old_articles, old_covers
+
     def test_cover_reuse_only_touches_selected_draft_and_matching_story(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

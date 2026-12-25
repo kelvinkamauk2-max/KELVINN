@@ -206,7 +206,10 @@ def run(args):
         publish_now = bool(args.auto_publish and result["passed"])
         if not result["passed"]:
             print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
-        note = marker_note(day, topic, result)
+        # Persist the exact source draft identity with the story. Cover assignment
+        # uses this stable key instead of relying on mutable editorial headlines.
+        draft_key = Path(path).stem
+        note = marker_note(day, topic, result) + " | draft_key=" + draft_key
         try:
             ok, message = ss.submit_file(
                 url, key, author_id, path, category_for_topic(topic),
