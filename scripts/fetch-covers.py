@@ -617,8 +617,8 @@ def main():
     def needs(key):
         return cover_needs_refresh(key, manifest, COVERS_DIR, force=args.force)
 
-    todo = [(k, t, q) for k, t, q in targets
-            if (not only or k in only) and needs(k)]
+    todo = [(item[0], item[1], item[2]) for item in targets
+            if (not only or item[0] in only) and needs(item[0])]
     if args.patch_only:
         todo = []
     used = {c.get("landing") for k, c in manifest.items()
