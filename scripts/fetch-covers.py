@@ -578,6 +578,8 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
     ap.add_argument("--patch-only", action="store_true",
                     help="set missing cover_url values from covers.json without downloading new covers")
+    ap.add_argument("--defer-db-patch", action="store_true",
+                    help="prepare cover assets and manifest but defer story-row updates until after deployment")
     ap.add_argument("--dry-run", action="store_true",
                     help="preview cover choices without writing files, manifest, or Supabase rows")
     ap.add_argument("--budget", type=int, default=0,
@@ -711,7 +713,7 @@ def main():
     patch_errors = []
     patched = 0
     already_assigned = 0
-    if service and db_url and not args.dry_run:
+    if service and db_url and not args.dry_run and not args.defer_db_patch:
         # Only patch stories actually considered in this run. Existing cover URLs
         # are preserved unless --force was explicitly requested.
         selected_titles = {
@@ -763,7 +765,7 @@ def main():
                 patch_errors.append(message)
                 print("  ! " + message)
         print("Confirmed cover_url updates on %d story rows." % patched)
-    elif not args.dry_run and any(item[0].startswith("story-") for item in targets):
+    elif not args.dry_run and not args.defer_db_patch and any(item[0].startswith("story-") for item in targets):
         patch_errors.append("Live story covers were found, but Supabase write credentials or project URL are unavailable.")
 
     story_targets_list = [
@@ -791,6 +793,7 @@ def main():
         "database_update_errors": patch_errors,
         "unresolved": unresolved,
         "dry_run": bool(args.dry_run),
+        "database_patch_deferred": bool(args.defer_db_patch),
     }
     report_path = args.report.strip()
     if report_path and not args.dry_run:
