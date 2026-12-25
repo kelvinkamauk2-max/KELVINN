@@ -55,6 +55,22 @@ jobs:
         run: |
           git add -A -- covers covers.json
           GIT_COMMIT_NAME="ironteal-cover-bot" GIT_COMMIT_EMAIL="actions@users.noreply.github.com" bash scripts/safe-publish-commit.sh "Add sourced story cover photos"
+      - name: Wait for Cloudflare to serve the new cover manifest
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            if curl -fsS "$SITE_BASE_URL/covers.json?deploy=$GITHUB_SHA" -o "$RUNNER_TEMP/live-covers.json" \
+              && cmp -s covers.json "$RUNNER_TEMP/live-covers.json"; then
+              echo "Cloudflare is serving the committed cover manifest."
+              exit 0
+            fi
+            echo "Waiting for Cloudflare Pages deployment ($attempt/36)..."
+            sleep 10
+          done
+          echo "::error::Cloudflare did not serve the new cover manifest within six minutes."
+          exit 1
       - name: Update only blank story cover URLs after assets are published
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
