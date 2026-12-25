@@ -463,9 +463,35 @@ CATEGORY_QUERIES = {
 }
 
 
+# Precise, editorially safe queries for stories that previously had no match.
+# Use two subject-specific fallbacks, not generic category imagery.
+STORY_QUERY_HINTS = (
+    ("african infrastructure", ["African port cargo freight railway infrastructure", "East Africa container port logistics"]),
+    ("oil prices and energy markets", ["oil refinery petroleum storage tanks", "oil production pumpjack energy industry"]),
+    ("dutch court bans sale of meta smart glasses", ["Meta Ray Ban smart glasses wearable camera", "smart glasses wearable technology closeup"]),
+    ("clint eastwood: the man with no name", ["Clint Eastwood actor portrait", "Clint Eastwood western film actor"]),
+    ("six arrested over murder", ["Kenya police officers law enforcement", "Kenya police station exterior"]),
+    ("aveva and saab partner", ["Saab shipyard shipbuilding industrial automation", "modern shipyard naval ship construction"]),
+    ("ange postecoglou wins first trophy", ["Ange Postecoglou football manager portrait", "Al Nassr football trophy celebration"]),
+    ("lazio wins italian super cup", ["SS Lazio football team players", "Italian football trophy celebration"]),
+    ("clint eastwood ran for carmel mayor", ["Clint Eastwood Carmel mayor portrait", "Clint Eastwood Carmel California mayor"]),
+    ("us homeland security orders somali refugees", ["United States immigration federal building", "US Department Homeland Security headquarters"]),
+    ("sérgio dias announces retirement", ["Sergio Dias Brazilian musician Os Mutantes", "Os Mutantes Sergio Dias guitar performance"]),
+    ("gallows reunite with frank carter", ["Gallows Frank Carter punk band live performance", "Frank Carter and Gallows concert"]),
+    ("acca warns human judgment", ["accountants financial analysis office computers", "artificial intelligence finance data analysis"]),
+    ("wordle puzzle 2010", ["five letter word puzzle letter tiles", "word guessing puzzle game letters"]),
+    ("barcelona rejects massive bid for yamal", ["Lamine Yamal FC Barcelona football", "FC Barcelona football stadium players"]),
+    ("how to adjust your apple watch vibration", ["Apple Watch smartwatch closeup wrist", "smartwatch digital watch on wrist"]),
+    ("venezuela’s rodríguez announces pardons", ["Venezuela National Assembly building Caracas", "Venezuela government building national flag"]),
+)
+
+
 def story_query(title, category):
-    """Prefer a headline-specific image search; never force a generic category photo."""
+    """Prefer a subject-specific image query; never force unrelated category photos."""
     low = (title or "").lower()
+    for phrase, queries in STORY_QUERY_HINTS:
+        if phrase in low:
+            return list(queries)
     if "tourism" in low or "safari" in low:
         return ["Kenya safari"]
     if "press" in low or "communications" in low or " pr " in " " + low + " ":
