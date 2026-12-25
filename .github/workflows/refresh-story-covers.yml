@@ -17,7 +17,7 @@ on:
       max_covers:
         description: Maximum number of new cover images to source in this run.
         required: true
-        default: "20"
+        default: "40"
         type: choice
         options:
           - "5"
@@ -50,7 +50,7 @@ jobs:
           python scripts/fetch-covers.py
           --site-dir "$GITHUB_WORKSPACE"
           --max "${{ inputs.max_covers }}"
-          --budget 240
+          --budget 420
           --defer-db-patch
       - name: Publish cover files and attribution manifest first
         run: |
