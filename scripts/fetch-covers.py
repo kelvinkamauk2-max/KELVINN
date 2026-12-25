@@ -506,9 +506,17 @@ def story_targets(url, anon):
                     headers)
                 if not isinstance(autoblog, list) or not autoblog:
                     break
-                seen = {str(r.get("id")) for r in rows if isinstance(r, dict)}
-                rows.extend(r for r in autoblog
-                            if isinstance(r, dict) and str(r.get("id")) not in seen)
+                by_id = {str(row.get("id")): row for row in rows if isinstance(row, dict)}
+                for private_row in autoblog:
+                    if not isinstance(private_row, dict):
+                        continue
+                    sid = str(private_row.get("id"))
+                    if sid in by_id:
+                        # Keep public-view fields while enriching with the private draft key.
+                        by_id[sid]["editor_note"] = private_row.get("editor_note")
+                    else:
+                        rows.append(private_row)
+                        by_id[sid] = private_row
                 if len(autoblog) < 1000:
                     break
                 offset += 1000
@@ -755,7 +763,7 @@ def main():
                 patch_errors.append(message)
                 print("  ! " + message)
         print("Confirmed cover_url updates on %d story rows." % patched)
-    elif not args.dry_run and any(key.startswith("story-") for key, _title, _query in targets):
+    elif not args.dry_run and any(item[0].startswith("story-") for item in targets):
         patch_errors.append("Live story covers were found, but Supabase write credentials or project URL are unavailable.")
 
     story_targets_list = [
