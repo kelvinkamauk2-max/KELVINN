@@ -327,5 +327,30 @@ class TargetedAutoBlogCoverTests(unittest.TestCase):
                 covers.ARTICLES, covers.COVERS_DIR = old_articles, old_covers
 
 
+class AllStoryStatusesTests(unittest.TestCase):
+    @patch.dict(os.environ, {"SUPABASE_SERVICE_KEY": "service-test"}, clear=True)
+    @patch.object(covers, "get_json")
+    def test_cover_targets_include_drafts_and_returned_stories(self, mock_json):
+        mock_json.side_effect = [
+            [],
+            [],
+            [
+                {"id": "draft-1", "title": "Draft story", "category": "Business",
+                 "cover_url": "", "editor_note": ""},
+                {"id": "returned-1", "title": "Returned story", "category": "World",
+                 "cover_url": "", "editor_note": ""},
+            ],
+        ]
+
+        rows = covers.story_targets("https://example.supabase.co", "anon-key")
+
+        self.assertEqual(
+            [row[0] for row in rows],
+            ["story-draft-1", "story-returned-1"],
+        )
+        self.assertIn("or=(cover_url.is.null,cover_url.eq.)", mock_json.call_args_list[2].args[0])
+        self.assertNotIn("status=in.", mock_json.call_args_list[2].args[0])
+
+
 if __name__ == "__main__":
     unittest.main()
