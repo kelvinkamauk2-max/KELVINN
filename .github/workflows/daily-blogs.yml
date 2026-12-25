@@ -152,7 +152,23 @@ jobs:
       - name: Commit blog drafts, pages and feed updates
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
         run: |
-          git add research-kit/articles research-kit/factcheck research-kit/article_log.csv research-kit/writer_state.json articles covers covers.json sitemap.xml feed.xml
+          set -euo pipefail
+          # Exported story pages live in stories/, not articles/. Stage only
+          # paths that exist or still have tracked files, so optional outputs
+          # cannot abort an otherwise valid publishing run.
+          for path in \
+            research-kit/articles \
+            research-kit/factcheck \
+            research-kit/article_log.csv \
+            research-kit/writer_state.json \
+            stories contributors covers covers.json sitemap.xml feed.xml
+          do
+            if [ -e "$path" ] || git ls-files -- "$path" | grep -q .; then
+              git add -A -- "$path"
+            else
+              echo "Skipping absent optional publishing path: $path"
+            fi
+          done
           bash scripts/safe-publish-commit.sh "Publish topic-led IronTeal blogs"
       - name: Wait for Cloudflare deployment and verify the live site
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
