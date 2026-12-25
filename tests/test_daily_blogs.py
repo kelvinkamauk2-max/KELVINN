@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research-kit"))
 
 import daily_blogs
+import submit_story
+from unittest.mock import patch
 
 
 class DailyBlogsTests(unittest.TestCase):
@@ -31,6 +33,44 @@ class DailyBlogsTests(unittest.TestCase):
 
     def test_all_topics_can_be_selected_when_count_is_zero(self):
         self.assertEqual(len(daily_blogs.select_topics(["AI", "Health", "Trade"], {}, 0)), 3)
+
+    def test_autoblog_marker_persists_stable_draft_key(self):
+        note = daily_blogs.marker_note(
+            "2026-12-25", "AI agents", {"passed": True, "word_count": 800,
+            "source_count": 5, "supported_claims": 12}
+        ) + " | draft_key=2026-12-25-ai-agents"
+        self.assertIn("draft_key=2026-12-25-ai-agents", note)
+
+    @patch.object(submit_story, "request")
+    @patch.object(submit_story, "newsroom_body", return_value="A" * 500)
+    @patch.object(submit_story, "parse_article", return_value=("Headline", "", "body"))
+    def test_placeholder_headline_is_rejected_before_database_lookup(
+        self, _parse, _body, mock_request
+    ):
+        ok, message = submit_story.submit_file(
+            "https://example.supabase.co", "test-secret", "admin-id",
+            "unused.md", "Technology", publish=True
+        )
+        self.assertFalse(ok)
+        self.assertIn("placeholder or weak headline", message)
+        mock_request.assert_not_called()
+
+    @patch.object(submit_story, "request")
+    @patch.object(submit_story, "newsroom_body", return_value="A" * 500)
+    @patch.object(submit_story, "parse_article", return_value=(
+        "A Properly Descriptive Technology Headline", "Dek", "body"
+    ))
+    def test_valid_headline_continues_to_duplicate_check(
+        self, _parse, _body, mock_request
+    ):
+        mock_request.return_value = (200, [])
+        ok, message = submit_story.submit_file(
+            "https://example.supabase.co", "test-secret", "admin-id",
+            "unused.md", "Technology", publish=False
+        )
+        self.assertFalse(ok)
+        self.assertIn("Supabase", message)
+        mock_request.assert_called_once()
 
 
 if __name__ == "__main__":
