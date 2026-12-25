@@ -532,18 +532,28 @@ def story_targets(url, anon):
         except Exception as exc:
             print("  AutoBlog story metadata unavailable (%s)." % exc)
 
-        # Queue stories without covers, including legacy rows that predate draft_key.
+        # Include every story status with a blank cover, not only the public
+        # archive and submitted/approved queue. Cover assignment is independent
+        # of editorial approval and must never change a story's status.
         try:
-            queued = get_json(
-                url + "/rest/v1/stories?select=id,title,category,cover_url,editor_note"
-                "&status=in.(submitted,approved)"
-                "&or=(cover_url.is.null,cover_url.eq.)&limit=100",
-                headers)
             seen = {str(r.get("id")) for r in rows if isinstance(r, dict)}
-            rows += [r for r in queued
-                     if isinstance(r, dict) and str(r.get("id")) not in seen]
+            offset = 0
+            while True:
+                missing = get_json(
+                    url + "/rest/v1/stories?select=id,title,category,cover_url,editor_note"
+                    "&or=(cover_url.is.null,cover_url.eq.)&order=created_at.desc"
+                    "&limit=1000&offset=%d" % offset,
+                    headers)
+                if not isinstance(missing, list) or not missing:
+                    break
+                rows += [r for r in missing
+                         if isinstance(r, dict) and str(r.get("id")) not in seen]
+                seen.update(str(r.get("id")) for r in missing if isinstance(r, dict))
+                if len(missing) < 1000:
+                    break
+                offset += 1000
         except Exception as exc:
-            print("  queued stories unavailable (%s)." % exc)
+            print("  stories missing covers unavailable (%s)." % exc)
     return [("story-" + str(r["id"]), r.get("title") or "",
              story_query(r.get("title"), r.get("category")),
              draft_key_from_note(r.get("editor_note")))
