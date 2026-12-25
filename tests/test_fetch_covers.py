@@ -91,6 +91,22 @@ class UnsplashTests(unittest.TestCase):
 
 
 class CoverRetryTests(unittest.TestCase):
+    @patch.object(covers.urllib.request, "urlopen")
+    def test_deployed_local_cover_must_return_an_image(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.headers = {"Content-Type": "image/jpeg"}
+        covers.verify_public_cover("https://ironteal.pages.dev/covers/story-1.jpg")
+        mock_urlopen.assert_called_once()
+
+    @patch.object(covers.urllib.request, "urlopen")
+    def test_deployed_cover_rejects_non_image_response(self, mock_urlopen):
+        response = mock_urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.headers = {"Content-Type": "text/html"}
+        with self.assertRaises(RuntimeError):
+            covers.verify_public_cover("https://ironteal.pages.dev/covers/story-1.jpg")
+
     def test_manifest_entry_without_url_is_retried(self):
         self.assertTrue(covers.cover_needs_refresh(
             "story-1", {"story-1": {"provider": "Wikimedia"}},
