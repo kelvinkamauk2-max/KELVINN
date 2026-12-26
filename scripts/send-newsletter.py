@@ -224,13 +224,32 @@ def send_resend(api_key, from_addr, to_addr, subject, html_body, text_body, idem
     return message_id
 
 
-def newsletter_idempotency_key(edition_date, subscriber):
-    """Stable per-edition/per-subscriber key; never includes the email address."""
+def newsletter_payload_fingerprint(from_addr, to_addr, subject, html_body, text_body):
+    """Hash the exact message payload so retries reuse keys only for identical mail."""
+    payload = json.dumps(
+        {
+            "from": from_addr,
+            "to": [to_addr],
+            "subject": subject,
+            "html": html_body,
+            "text": text_body,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:32]
+
+
+def newsletter_idempotency_key(edition_date, subscriber, payload_fingerprint):
+    """Stable for an identical edition and message; changes when the body changes."""
     identity = str(subscriber.get("id") or subscriber.get("email") or "").strip().lower()
     if not identity:
         raise ValueError("Subscriber has no stable ID or email for idempotent delivery")
-    digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:32]
-    return f"iron-daily-newsletter:{edition_date}:{digest}"
+    if not payload_fingerprint:
+        raise ValueError("A message payload fingerprint is required for idempotent delivery")
+    subscriber_digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:32]
+    return f"iron-daily-newsletter:{edition_date}:{subscriber_digest}:{payload_fingerprint}"
 
 
 def main():
@@ -322,7 +341,11 @@ def main():
         try:
             message_id = send_resend(
                 api_key, from_addr, sub["email"], subject, body_html, body_text,
-                newsletter_idempotency_key(today, sub),
+                newsletter_idempotency_key(
+                    today,
+                    sub,
+                    newsletter_payload_fingerprint(from_addr, sub["email"], subject, body_html, body_text),
+                ),
             )
             resend_ids.append(message_id)
             sent += 1
