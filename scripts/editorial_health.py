@@ -9,8 +9,9 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 
 def read_json(path):
@@ -24,6 +25,39 @@ def read_json(path):
 def valid_http_url(value):
     parsed = urlparse(str(value or ""))
     return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+class StoryImageParser(HTMLParser):
+    """Collect image sources from generated story pages without executing scripts."""
+
+    def __init__(self):
+        super().__init__()
+        self.sources = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "img":
+            source = dict(attrs).get("src")
+            if source:
+                self.sources.append(source)
+
+
+def local_reference_error(root, source_file, value):
+    raw = html.unescape(str(value or "")).strip()
+    parsed = urlparse(raw)
+    if not parsed.path or parsed.scheme or parsed.netloc:
+        return None
+    if re.match(r"^(?:mailto|tel|data|javascript|blob):", raw, re.I):
+        return None
+    path = unquote(parsed.path)
+    target = (root / path.lstrip("/")) if path.startswith("/") else (source_file.parent / path)
+    target = target.resolve()
+    try:
+        target.relative_to(root.resolve())
+    except ValueError:
+        return "path escapes site root"
+    if not target.is_file():
+        return "local image file is missing"
+    return None
 
 
 def build_report(root):
@@ -101,22 +135,72 @@ def build_report(root):
     checks.append(("Published story pages", "PASS" if not missing_pages else "FAIL",
                    f"{len(missing_pages)} RSS-linked page(s) missing locally"))
 
+    broken_story_images = []
+    for story_id in set(rss_ids):
+        story_path = root / "stories" / (story_id + ".html")
+        if not story_path.is_file():
+            continue
+        parser = StoryImageParser()
+        try:
+            parser.feed(story_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            broken_story_images.append(f"{story_id}: could not parse story HTML ({exc})")
+            continue
+        for source in parser.sources:
+            error = local_reference_error(root, story_path, source)
+            if error:
+                broken_story_images.append(f"{story_id}: {source} ({error})")
+    metrics["broken_story_images"] = len(broken_story_images)
+    checks.append(("Published story images", "PASS" if not broken_story_images else "FAIL",
+                   f"{len(broken_story_images)} broken local image reference(s)"))
+    issues.extend(broken_story_images)
+
     covers, cover_error = read_json(root / "covers.json")
     if cover_error or not isinstance(covers, dict):
         checks.append(("Cover attribution", "WARN", "covers.json unavailable or invalid"))
         covers = {}
     else:
         incomplete = []
+        missing_cover_files = []
         for key, cover in covers.items():
-            if not isinstance(cover, dict) or not all(
-                str(cover.get(field, "")).strip()
-                for field in ("url", "creator", "license", "landing", "provider")
+            if (
+                not isinstance(cover, dict)
+                or not valid_http_url(cover.get("url"))
+                or not all(
+                    str(cover.get(field, "")).strip()
+                    for field in ("creator", "license", "landing", "provider")
+                )
             ):
                 incomplete.append(key)
+            if isinstance(cover, dict) and cover.get("file"):
+                local_file = (root / str(cover["file"])).resolve()
+                try:
+                    local_file.relative_to(root.resolve())
+                    if not local_file.is_file() or local_file.stat().st_size == 0:
+                        missing_cover_files.append(key)
+                except ValueError:
+                    missing_cover_files.append(key)
         checks.append(("Cover attribution", "PASS" if not incomplete else "WARN",
                        f"{len(incomplete)} of {len(covers)} manifest entries incomplete"))
         metrics["cover_manifest_entries"] = len(covers)
         metrics["incomplete_cover_attributions"] = len(incomplete)
+        metrics["missing_cover_files"] = len(missing_cover_files)
+        checks.append(("Local cover files", "PASS" if not missing_cover_files else "FAIL",
+                       f"{len(missing_cover_files)} manifest-backed local image file(s) missing or unsafe"))
+        if missing_cover_files:
+            issues.extend(f"{key}: manifest image file missing or unsafe" for key in missing_cover_files)
+
+    published_without_cover = []
+    for story_id in set(rss_ids):
+        key = "story-" + story_id
+        entry = covers.get(key, {}) if isinstance(covers, dict) else {}
+        local_cover = root / "covers" / (key + ".jpg")
+        thumbnail = root / "thumbs" / (story_id + ".png")
+        if not (isinstance(entry, dict) and entry.get("url")) and not local_cover.is_file() and not thumbnail.is_file():
+            published_without_cover.append(story_id)
+    metrics["published_stories_without_cover"] = len(published_without_cover)
+    checks.append(("Published story cover coverage", "PASS" if not published_without_cover else "WARN",
+                   f"{len(published_without_cover)} story/stories rely on the branded fallback image"))
 
     failed = sum(status == "FAIL" for _, status, _ in checks)
     warnings = sum(status == "WARN" for _, status, _ in checks)

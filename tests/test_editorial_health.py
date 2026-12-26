@@ -24,7 +24,7 @@ class EditorialHealthTests(unittest.TestCase):
             encoding="utf-8"
         )
         (self.root / "covers.json").write_text(json.dumps({
-            "story-1": {"url": "https://images.example/1.jpg", "creator": "A",
+            "story-story-1": {"url": "https://images.example/1.jpg", "creator": "A",
                         "license": "CC0", "landing": "https://images.example/source",
                         "provider": "Example"}
         }), encoding="utf-8")
@@ -46,6 +46,36 @@ class EditorialHealthTests(unittest.TestCase):
         report = build_report(self.root)
         self.assertEqual(report["overall"], "ATTENTION")
         self.assertEqual(report["metrics"]["missing_story_pages"], 1)
+
+    def test_broken_local_story_image_is_reported(self):
+        (self.root / "stories" / "story-1.html").write_text(
+            '<h1>Story</h1><img src="../covers/missing.jpg">', encoding="utf-8"
+        )
+        report = build_report(self.root)
+        self.assertEqual(report["metrics"]["broken_story_images"], 1)
+        self.assertEqual(report["overall"], "ATTENTION")
+
+    def test_invalid_manifest_cover_url_is_flagged(self):
+        manifest = json.loads((self.root / "covers.json").read_text(encoding="utf-8"))
+        manifest["story-story-1"]["url"] = "not-a-valid-image-url"
+        (self.root / "covers.json").write_text(json.dumps(manifest), encoding="utf-8")
+        report = build_report(self.root)
+        self.assertEqual(report["metrics"]["incomplete_cover_attributions"], 1)
+        self.assertEqual(report["overall"], "WATCH")
+
+    def test_missing_manifest_cover_file_is_reported(self):
+        manifest = json.loads((self.root / "covers.json").read_text(encoding="utf-8"))
+        manifest["story-story-1"]["file"] = "covers/missing.jpg"
+        (self.root / "covers.json").write_text(json.dumps(manifest), encoding="utf-8")
+        report = build_report(self.root)
+        self.assertEqual(report["metrics"]["missing_cover_files"], 1)
+        self.assertEqual(report["overall"], "ATTENTION")
+
+    def test_missing_story_cover_uses_warning_not_failure(self):
+        (self.root / "covers.json").write_text("{}", encoding="utf-8")
+        report = build_report(self.root)
+        self.assertEqual(report["metrics"]["published_stories_without_cover"], 1)
+        self.assertEqual(report["overall"], "WATCH")
 
     def test_duplicate_headlines_are_flagged(self):
         data = json.loads((self.root / "news.json").read_text(encoding="utf-8"))
