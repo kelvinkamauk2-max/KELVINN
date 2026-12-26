@@ -34,16 +34,23 @@ class PublishedBeatLookupTests(unittest.TestCase):
         urlopen.side_effect = [
             Response([{"category": "World"}, {"category": "Business"}]),
             Response([{"category": "Music"}, {"category": "Football"}]),
+            Response([{"category": "Arts"}]),
+            Response([{"category": "Health"}]),
         ]
         self.assertEqual(
             daily_desk.beats_published_today("https://project.supabase.co", "service-key"),
-            {"World", "Business", "Music", "Football"},
+            {"World", "Business", "Music", "Football", "Arts", "Health"},
         )
         requests = [call.args[0].full_url for call in urlopen.call_args_list]
         self.assertIn("status=eq.published", requests[0])
         self.assertIn("published_at=gte.", requests[0])
         self.assertIn("status=eq.submitted", requests[1])
         self.assertIn("created_at=gte.", requests[1])
+        self.assertIn("status=eq.approved", requests[2])
+        self.assertIn("scheduled_at=is.null", requests[2])
+        self.assertIn("created_at=gte.", requests[2])
+        self.assertIn("status=eq.approved", requests[3])
+        self.assertIn("scheduled_at=gte.", requests[3])
 
 
 if __name__ == "__main__":
