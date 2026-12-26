@@ -163,9 +163,13 @@ def build_report(root):
         incomplete = []
         missing_cover_files = []
         for key, cover in covers.items():
-            if not isinstance(cover, dict) or not all(
-                str(cover.get(field, "")).strip()
-                for field in ("url", "creator", "license", "landing", "provider")
+            if (
+                not isinstance(cover, dict)
+                or not valid_http_url(cover.get("url"))
+                or not all(
+                    str(cover.get(field, "")).strip()
+                    for field in ("creator", "license", "landing", "provider")
+                )
             ):
                 incomplete.append(key)
             if isinstance(cover, dict) and cover.get("file"):
