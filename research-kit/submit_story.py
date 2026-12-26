@@ -96,7 +96,7 @@ def read_setting(site_dir, name):
     return m.group(1) if m else ""
 
 
-def request(base, key, path_and_query, method="GET", payload=None):
+def request(base, key, path_and_query, method="GET", payload=None, prefer="return=minimal"):
     url = base.rstrip("/") + "/rest/v1/" + path_and_query
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(url, data=data, method=method)
@@ -104,7 +104,7 @@ def request(base, key, path_and_query, method="GET", payload=None):
     if not key.startswith("sb_secret_"):
         req.add_header("Authorization", "Bearer " + key)
     req.add_header("Content-Type", "application/json")
-    req.add_header("Prefer", "return=minimal")
+    req.add_header("Prefer", prefer)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             raw = r.read().decode("utf-8")
@@ -114,6 +114,43 @@ def request(base, key, path_and_query, method="GET", payload=None):
     except urllib.error.URLError as e:
         return 0, str(e.reason)
 
+
+def _lookup_title(url, key, title):
+    quoted = urllib.parse.quote(title, safe="")
+    return request(
+        url, key,
+        "stories?select=id,title,body,category,status,author_id&title=eq." + quoted + "&limit=10"
+    )
+
+
+def _existing_submission(rows, title, body, category, author_id, publish):
+    """Recognise a prior successful insert without creating another row."""
+    if not isinstance(rows, list):
+        return False, "Supabase returned an unexpected duplicate-check response."
+    for row in rows:
+        if not isinstance(row, dict) or row.get("title") != title:
+            continue
+        same_article = (
+            row.get("body") == body
+            and row.get("category") == category
+            and str(row.get("author_id") or "") == str(author_id or "")
+        )
+        if not same_article:
+            return False, "A story with this exact headline already exists but its content or ownership differs; no duplicate was created."
+        status = str(row.get("status") or "")
+        if publish and status != "published":
+            return False, "The matching story already exists in status '%s'; it was not promoted automatically." % status
+        if status not in (("published",) if publish else ("submitted", "approved", "published")):
+            return False, "The matching story exists in unexpected status '%s'; no duplicate was created." % status
+        return True, "The matching story already exists in the newsroom; confirmed without creating a duplicate."
+    return False, ""
+
+
+def confirm_submission(url, key, title, body, category, author_id, publish):
+    st, rows = _lookup_title(url, key, title)
+    if st == 0 or st >= 400:
+        return False, "Could not confirm the submitted story (%s): %s" % (st, str(rows)[:200])
+    return _existing_submission(rows, title, body, category, author_id, publish)
 
 def credentials(site_dir):
     url = os.environ.get("SUPABASE_URL", "") or read_setting(site_dir, "SUPABASE_URL")
@@ -146,7 +183,7 @@ def manifest_cover(src):
 
 
 def submit_file(url, key, author_id, src, category, publish=False, editor_note=None):
-    """Insert one draft as a submitted or published story. Returns (ok, message)."""
+    """Insert a draft once and confirm the resulting newsroom row before success."""
     with open(src, encoding="utf-8") as f:
         title, dek, body_md = parse_article(f.read())
     if not title:
@@ -160,14 +197,16 @@ def submit_file(url, key, author_id, src, category, publish=False, editor_note=N
         return False, "Research desk: %s is too short to submit (%d characters)." % (
             os.path.basename(src), len(body))
 
-    quoted = urllib.parse.quote(title, safe="")
-    st, res = request(url, key, "stories?select=id&title=eq." + quoted + "&limit=1")
+    # A retry may arrive after Supabase committed the first POST but its HTTP
+    # response was lost. Confirm an identical row instead of treating it as a
+    # failed submission or inserting it again.
+    st, rows = _lookup_title(url, key, title)
     if st == 0:
-        return False, "Research desk: could not reach Supabase (%s)." % res
+        return False, "Research desk: could not reach Supabase for duplicate verification (%s)." % rows
     if st >= 400:
-        return False, "Research desk: Supabase refused the duplicate check (%s): %s" % (st, str(res)[:200])
-    if res:
-        return False, "Research desk: '%s' is already in the newsroom; nothing to submit." % title
+        return False, "Research desk: Supabase refused the duplicate check (%s): %s" % (st, str(rows)[:200])
+    if rows:
+        return _existing_submission(rows, title, body, category, author_id, publish)
 
     payload = {
         "title": title,
@@ -186,17 +225,28 @@ def submit_file(url, key, author_id, src, category, publish=False, editor_note=N
     cover = manifest_cover(src)
     if cover:
         payload["cover_url"] = cover
-    st, res = request(url, key, "stories", "POST", payload)
-    if st >= 400 and re.search(r"fee_cents|fee_paid|cover_url", str(res)):
-        for k in ("fee_cents", "fee_paid", "cover_url"):
-            payload.pop(k, None)
-        st, res = request(url, key, "stories", "POST", payload)
-    if st in (200, 201, 204):
-        if publish:
-            return True, "Research desk: published '%s' [%s]." % (title, category)
-        return True, "Research desk: submitted '%s' [%s] to the board queue for review." % (title, category)
-    return False, "Research desk: submission of '%s' failed (%s): %s" % (title, st, str(res)[:300])
 
+    st, result = request(url, key, "stories", "POST", payload)
+    if st >= 400 and re.search(r"fee_cents|fee_paid|cover_url", str(result)):
+        # Compatibility retry is limited to a definite schema rejection. A
+        # transport failure is ambiguous and must be read back, never reposted.
+        for field in ("fee_cents", "fee_paid", "cover_url"):
+            payload.pop(field, None)
+        st, result = request(url, key, "stories", "POST", payload)
+
+    # Always read the row back. A timeout/connection reset after commit is
+    # ambiguous; this read-back distinguishes committed from uncommitted work.
+    confirmed, message = confirm_submission(
+        url, key, title, body, category, author_id, publish
+    )
+    if confirmed:
+        verb = "published" if publish else "submitted"
+        return True, "Research desk: %s '%s' [%s]. %s" % (verb, title, category, message)
+    if st == 0:
+        return False, "Research desk: insert response was lost and the story could not yet be confirmed; safe to retry after checking Supabase. %s" % message
+    if st >= 400:
+        return False, "Research desk: submission of '%s' failed (%s): %s" % (title, st, str(result)[:300])
+    return False, "Research desk: Supabase accepted the insert request but read-back did not confirm the expected story. %s" % message
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
