@@ -56,6 +56,22 @@ for (const token of [
 ]) assert.ok(html.includes(token), token);
 """)
 
+
+    def test_reader_invitation_is_optional_and_returns_to_full_article(self):
+        self.run_node_assertions(r"""
+const assert = require("node:assert/strict");
+const { readerInviteHtml } = require("./scripts/export-stories.js");
+const id = "story-123";
+const html = readerInviteHtml(id);
+assert.ok(html.includes('class="reader-invite"'));
+assert.ok(html.includes("Every article remains free to read."));
+assert.ok(html.includes("../members.html?next=" + encodeURIComponent("/stories/" + id + ".html")));
+assert.ok(html.includes("../login.html?next=" + encodeURIComponent("/stories/" + id + ".html")));
+assert.ok(html.includes('data-reader-invite-dismiss'));
+assert.ok(html.includes("sessionStorage"));
+assert.ok(!html.includes("preventDefault"));
+""")
+
     def test_cover_alt_uses_manifest_description_then_fallback(self):
         self.run_node_assertions(r"""
 const assert = require("node:assert/strict");
