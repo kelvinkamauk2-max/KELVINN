@@ -34,6 +34,11 @@ jobs:
             fi
           done
 
+          if ! node scripts/check-links.mjs; then
+            echo "::error title=Broken local links or assets::One or more local HTML references do not resolve."
+            fail=1
+          fi
+
           today=$(date -u +%F)
           if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/newsletter/$today.html"); then
             code="000"
@@ -75,20 +80,19 @@ jobs:
           fi
           missing=0
           for id in $ids; do
-            for p in "stories/$id.html" "thumbs/$id.png"; do
-              if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
-                code="000"
-              fi
-              if [ "$code" != "200" ]; then
-                echo "::error title=Missing story page or image::$p returned HTTP $code"
-                missing=1
-              fi
-            done
+            p="stories/$id.html"
+            if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
+              code="000"
+            fi
+            if [ "$code" != "200" ]; then
+              echo "::error title=Missing published story page::$p returned HTTP $code"
+              missing=1
+            fi
           done
           if [ "$missing" != "0" ]; then
             fail=1
           else
-            echo "Checked $count published stories: every page and thumbnail responded."
+            echo "Checked $count published stories: every story page responded. Cover assets are checked against covers.json below."
           fi
 
           echo "Checking every local cover referenced by covers.json."
