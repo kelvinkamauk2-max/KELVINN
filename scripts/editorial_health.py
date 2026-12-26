@@ -82,7 +82,7 @@ def build_report(root):
         rss = ET.parse(root / "feed.xml")
         for item in rss.findall("./channel/item"):
             link = item.findtext("link", default="").strip()
-            match = re.search(r"/stories/([A-Za-z0-9_-]+)\\.html$", urlparse(link).path)
+            match = re.search(r"/stories/([A-Za-z0-9_-]+)\.html$", urlparse(link).path)
             if not item.findtext("title", default="").strip() or not match:
                 issues.append("RSS entry is missing a title or valid story URL")
                 continue
