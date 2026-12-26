@@ -22,6 +22,8 @@ class StoryHTML(HTMLParser):
         self.images = []
         self.in_h1 = False
         self.h1_text = []
+        self.storybody_depth = 0
+        self.storybody_text = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -29,14 +31,20 @@ class StoryHTML(HTMLParser):
             self.images.append(attrs["src"])
         if tag.lower() == "h1":
             self.in_h1 = True
+        if tag.lower() == "div" and "storybody" in (attrs.get("class") or "").split():
+            self.storybody_depth += 1
 
     def handle_endtag(self, tag):
         if tag.lower() == "h1":
             self.in_h1 = False
+        if tag.lower() == "div" and self.storybody_depth:
+            self.storybody_depth -= 1
 
     def handle_data(self, data):
         if self.in_h1:
             self.h1_text.append(data)
+        if self.storybody_depth:
+            self.storybody_text.append(data)
 
 
 def fail(message, errors):
@@ -112,8 +120,27 @@ def main():
             except Exception as exc:
                 fail("Cannot parse story page " + story_file.name + ": " + str(exc), errors)
                 continue
-            if not "".join(page.h1_text).strip():
+            headline = " ".join("".join(page.h1_text).split())
+            if not headline:
                 fail("Story page has no H1 headline: " + story_file.name, errors)
+            elif re.search(r"^(?:headline|title|untitled(?: draft)?|draft)$", headline, re.I):
+                fail("Story page has a placeholder H1 headline: " + story_file.name, errors)
+
+            body_text = " ".join("".join(page.storybody_text).split())
+            body_words = re.findall(r"\\b[\\w’'-]+\\b", body_text)
+            if not body_text:
+                fail("Story page has no rendered .storybody content: " + story_file.name, errors)
+            elif re.search(
+                r"\\b(?:TODO|TBD|Lorem ipsum|coming soon)\\b|full text will be archived here shortly",
+                body_text, re.I
+            ):
+                fail("Story page contains placeholder or fallback article text: " + story_file.name, errors)
+            elif len(body_words) < 40:
+                fail(
+                    "Story page article body is incomplete (%d words; minimum 40): " %
+                    len(body_words) + story_file.name,
+                    errors
+                )
             for src in page.images:
                 parsed = urlparse(html.unescape(src))
                 if parsed.scheme in ("http", "https"):
