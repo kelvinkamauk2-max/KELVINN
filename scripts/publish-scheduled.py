@@ -91,28 +91,41 @@ def main():
             f"{url}/rest/v1/stories?id=eq.{story_filter}"
             "&status=eq.approved"
         )
+        update_error = ""
         try:
             call(patch_url, key, "PATCH", {
                 "status": "published",
                 "published_at": now,
             })
-            verify_url = (
-                f"{url}/rest/v1/stories?select=id,status,published_at"
-                f"&id=eq.{story_filter}&status=eq.published"
-            )
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
+            # The server may have committed the PATCH before the connection
+            # failed. Always read the row back before reporting failure.
+            detail = exc.read().decode("utf-8", "replace")[:200] if isinstance(exc, urllib.error.HTTPError) else str(exc)
+            update_error = detail
+
+        verify_url = (
+            f"{url}/rest/v1/stories?select=id,status,published_at"
+            f"&id=eq.{story_filter}&status=eq.published"
+        )
+        try:
             _, verify_raw = call(verify_url, key)
             rows = json.loads(verify_raw.decode("utf-8") or "[]")
-            if not isinstance(rows, list) or not any(
+            if not isinstance(rows, list):
+                raise ValueError("Supabase returned an unexpected publication confirmation response.")
+            confirmed = any(
                 str(row.get("id")) == story_id and row.get("status") == "published"
                 and row.get("published_at") for row in rows if isinstance(row, dict)
-            ):
-                failures.append(f"Publication was not confirmed for story {story_id}.")
-                continue
-            published += 1
-            print(f"publish-scheduled: confirmed published story {story_id}")
-        except (urllib.error.HTTPError, urllib.error.URLError, ValueError, json.JSONDecodeError) as exc:
+            )
+            if confirmed:
+                published += 1
+                print(f"publish-scheduled: confirmed published story {story_id}")
+            else:
+                detail = (" Update response: " + update_error) if update_error else ""
+                failures.append(f"Publication was not confirmed for story {story_id}.{detail}")
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
             detail = exc.read().decode("utf-8", "replace")[:200] if isinstance(exc, urllib.error.HTTPError) else str(exc)
-            failures.append(f"Story {story_id}: {detail}")
+            update_detail = (" Update response: " + update_error) if update_error else ""
+            failures.append(f"Story {story_id}: publication read-back failed: {detail}.{update_detail}")
 
     print(f"publish-scheduled: {published} of {len(due)} due stories confirmed published")
     for failure in failures:
