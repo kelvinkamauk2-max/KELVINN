@@ -24,7 +24,7 @@ class EditorialHealthTests(unittest.TestCase):
             encoding="utf-8"
         )
         (self.root / "covers.json").write_text(json.dumps({
-            "story-1": {"url": "https://images.example/1.jpg", "creator": "A",
+            "story-story-1": {"url": "https://images.example/1.jpg", "creator": "A",
                         "license": "CC0", "landing": "https://images.example/source",
                         "provider": "Example"}
         }), encoding="utf-8")
@@ -57,7 +57,7 @@ class EditorialHealthTests(unittest.TestCase):
 
     def test_missing_manifest_cover_file_is_reported(self):
         manifest = json.loads((self.root / "covers.json").read_text(encoding="utf-8"))
-        manifest["story-1"]["file"] = "covers/missing.jpg"
+        manifest["story-story-1"]["file"] = "covers/missing.jpg"
         (self.root / "covers.json").write_text(json.dumps(manifest), encoding="utf-8")
         report = build_report(self.root)
         self.assertEqual(report["metrics"]["missing_cover_files"], 1)
