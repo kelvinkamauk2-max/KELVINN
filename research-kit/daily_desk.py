@@ -173,7 +173,7 @@ def beats_published_today(url, key):
                 rows = json.loads(r.read().decode("utf-8"))
         except Exception as e:
             raise RuntimeError(
-                "Daily desk: could not verify today's published/submitted articles; "
+                "Daily desk: could not verify today's published/submitted/approved articles; "
                 "automatic publication stopped (%s)." % e) from e
         covered.update(str(row.get("category")) for row in rows if isinstance(row, dict))
     return covered
@@ -221,7 +221,7 @@ def run(args):
         print(str(e))
         covered = set()
     if covered:
-        print("Already published today: %s" % ", ".join(sorted(covered)))
+        print("Already covered today: %s" % ", ".join(sorted(covered)))
     pending = []
     for beat in beats:
         if beat in covered:
