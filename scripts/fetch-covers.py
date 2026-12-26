@@ -312,8 +312,8 @@ def valid_local_cover(path):
     except OSError:
         return False
     return (
-        head.startswith(b"\\xff\\xd8\\xff")
-        or head.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+        head.startswith(b"\xff\xd8\xff")
+        or head.startswith(b"\x89PNG\r\n\x1a\n")
         or head.startswith((b"GIF87a", b"GIF89a"))
         or (head.startswith(b"RIFF") and head[8:12] == b"WEBP")
     )
@@ -543,7 +543,7 @@ def story_html_headline(story_id):
             source = story_file.read()
     except OSError:
         return ""
-    match = re.search(r"<h1\\b[^>]*>(.*?)</h1>", source, re.I | re.S)
+    match = re.search(r"<h1\b[^>]*>(.*?)</h1>", source, re.I | re.S)
     return clean(match.group(1)) if match else ""
 
 
