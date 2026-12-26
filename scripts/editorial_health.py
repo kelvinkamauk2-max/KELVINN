@@ -9,6 +9,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -60,7 +61,9 @@ def local_reference_error(root, source_file, value):
     return None
 
 
-def build_report(root):
+def build_report(root, now=None):
+    now_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    local_today = now_utc.astimezone(ZoneInfo("Africa/Nairobi")).date()
     checks = []
     metrics = {}
     issues = []
@@ -73,6 +76,38 @@ def build_report(root):
         headlines = news["items"]
         checks.append(("Headline feed", "PASS", f"{len(headlines)} headline records parsed"))
     metrics["headlines"] = len(headlines)
+
+    updated_raw = news.get("updated") if isinstance(news, dict) else None
+    try:
+        updated_at = datetime.fromisoformat(str(updated_raw).replace("Z", "+00:00"))
+        if updated_at.tzinfo is None:
+            updated_at = updated_at.replace(tzinfo=timezone.utc)
+        age_hours = (now_utc - updated_at.astimezone(timezone.utc)).total_seconds() / 3600
+        metrics["headline_feed_updated_at"] = updated_at.isoformat()
+        metrics["headline_feed_age_hours"] = round(age_hours, 1)
+        if age_hours < -0.25:
+            checks.append(("Headline feed freshness", "WARN", "news.json timestamp is in the future"))
+        elif age_hours > 26:
+            checks.append(("Headline feed freshness", "WARN",
+                           f"Headline feed is {round(age_hours, 1)} hours old (limit: 26 hours)"))
+        else:
+            checks.append(("Headline feed freshness", "PASS",
+                           f"Updated {round(max(age_hours, 0), 1)} hours ago"))
+    except (TypeError, ValueError):
+        metrics["headline_feed_updated_at"] = None
+        metrics["headline_feed_age_hours"] = None
+        checks.append(("Headline feed freshness", "WARN", "news.json has no valid updated timestamp"))
+
+    edition_path = root / "newsletter" / (local_today.isoformat() + ".html")
+    edition_bytes = edition_path.stat().st_size if edition_path.is_file() else 0
+    metrics["daily_newsletter_edition"] = local_today.isoformat()
+    metrics["daily_newsletter_bytes"] = edition_bytes
+    if edition_bytes > 0:
+        checks.append(("Daily newsletter edition", "PASS",
+                       f"{local_today.isoformat()} edition exists ({edition_bytes} bytes)"))
+    else:
+        checks.append(("Daily newsletter edition", "WARN",
+                       f"{local_today.isoformat()} edition is missing or empty"))
 
     seen = set()
     duplicate_count = 0
@@ -206,7 +241,7 @@ def build_report(root):
     warnings = sum(status == "WARN" for _, status, _ in checks)
     status = "ATTENTION" if failed else ("WATCH" if warnings else "HEALTHY")
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": now_utc.isoformat(),
         "overall": status,
         "metrics": metrics,
         "checks": checks,
