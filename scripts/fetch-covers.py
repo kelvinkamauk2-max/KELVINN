@@ -261,9 +261,33 @@ JUNK = ("logo", "map", "diagram", "seal", "coat of arms", "chart", "poster",
         "manuscript", "book image", "book illustration", "cartoon")
 
 
+def query_tokens(value):
+    return {
+        token for token in re.findall(r"[a-z0-9]+", str(value or "").lower())
+        if len(token) > 2 and token not in STOP
+    }
+
+
 def score(c, query):
-    text = (c.get("alt", "") + " " + c.get("tags", "")).lower()
-    return sum(1 for w in query.lower().split() if w in text)
+    text = " ".join(str(c.get(field) or "") for field in ("alt", "tags", "title"))
+    candidate_tokens = query_tokens(text)
+    return len(query_tokens(query).intersection(candidate_tokens))
+
+
+def candidate_matches_query(candidate, query, provider=None):
+    """Reject clearly unrelated photos, even when a provider ranks them highly."""
+    metadata = clean(" ".join(
+        str(candidate.get(field) or "") for field in ("alt", "tags", "title")
+    ))
+    if not metadata:
+        # Pexels and Unsplash return relevance-ranked results; trust that ranking
+        # only when the provider supplies no descriptive metadata to check.
+        return provider in RANKED_PROVIDERS
+    tokens = query_tokens(query)
+    if not tokens:
+        return False
+    minimum_overlap = 1 if len(tokens) <= 3 else 2
+    return score(candidate, query) >= minimum_overlap
 
 
 def usable(c):
@@ -278,6 +302,21 @@ def usable(c):
 def landscape(c):
     w, h = c.get("width") or 0, c.get("height") or 0
     return not (w and h) or w >= h * 1.2
+
+
+def valid_local_cover(path):
+    """Check the local asset signature, not merely whether a file exists."""
+    try:
+        with open(path, "rb") as image_file:
+            head = image_file.read(16)
+    except OSError:
+        return False
+    return (
+        head.startswith(b"\xff\xd8\xff")
+        or head.startswith(b"\x89PNG\r\n\x1a\n")
+        or head.startswith((b"GIF87a", b"GIF89a"))
+        or (head.startswith(b"RIFF") and head[8:12] == b"WEBP")
+    )
 
 
 DEADLINE = 0.0
@@ -486,8 +525,32 @@ STORY_QUERY_HINTS = (
 )
 
 
+PLACEHOLDER_HEADLINES = {
+    "headline", "title", "untitled", "untitled draft", "draft",
+    "new story", "article", "coming soon",
+}
+
+
+def is_placeholder_headline(title):
+    return norm_title(title) in PLACEHOLDER_HEADLINES
+
+
+def story_html_headline(story_id):
+    """Use the rendered story H1 when the database row still has placeholder copy."""
+    path = os.path.join(SITE_DIR, "stories", str(story_id) + ".html")
+    try:
+        with open(path, encoding="utf-8") as story_file:
+            source = story_file.read()
+    except OSError:
+        return ""
+    match = re.search(r"<h1\b[^>]*>(.*?)</h1>", source, re.I | re.S)
+    return clean(match.group(1)) if match else ""
+
+
 def story_query(title, category):
-    """Prefer a subject-specific image query; never force unrelated category photos."""
+    """Prefer a subject-specific query; never assign a random photo to a placeholder headline."""
+    if is_placeholder_headline(title):
+        return []
     low = (title or "").lower()
     for phrase, queries in STORY_QUERY_HINTS:
         if phrase in low:
@@ -580,10 +643,20 @@ def story_targets(url, anon):
                 offset += 1000
         except Exception as exc:
             print("  stories missing covers unavailable (%s)." % exc)
-    return [("story-" + str(r["id"]), r.get("title") or "",
-             story_query(r.get("title"), r.get("category")),
-             draft_key_from_note(r.get("editor_note")))
-            for r in rows if isinstance(r, dict) and r.get("id") is not None]
+    targets = []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("id") is None:
+            continue
+        title = clean(row.get("title") or "")
+        if is_placeholder_headline(title):
+            title = story_html_headline(row["id"]) or title
+        targets.append((
+            "story-" + str(row["id"]),
+            title,
+            story_query(title, row.get("category")),
+            draft_key_from_note(row.get("editor_note")),
+        ))
+    return targets
 
 
 def verify_public_cover(url):
@@ -598,20 +671,45 @@ def verify_public_cover(url):
         raise RuntimeError("public cover URL is not yet a reachable image: %s" % exc)
 
 
-def cover_needs_refresh(key, manifest, covers_dir, force=False):
-    """Retry incomplete manifest entries instead of treating them as finished.
+def duplicate_story_cover_keys(manifest):
+    """Return later story keys that reuse another story's same source photo."""
+    owners = {}
+    duplicates = set()
+    for key, entry in sorted(manifest.items()):
+        if not key.startswith("story-") or not isinstance(entry, dict):
+            continue
+        raw_identity = str(entry.get("landing") or entry.get("url") or "").strip()
+        if not raw_identity:
+            continue
+        parsed = urllib.parse.urlsplit(raw_identity)
+        identity = urllib.parse.urlunsplit((
+            parsed.scheme.lower(), parsed.netloc.lower(),
+            parsed.path.rstrip("/"), "", ""
+        ))
+        if identity in owners:
+            duplicates.add(key)
+        else:
+            owners[identity] = key
+    return duplicates
+
+
+def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=None):
+    """Retry missing, corrupt, low-resolution, and duplicated story covers.
 
     Unsplash photos are intentionally hotlinked and do not have local files.
-    Every other provider must have both a source URL and a local image asset.
+    Every other provider must have a valid local image asset.
     """
     if force or key not in manifest:
+        return True
+    if key in (duplicate_keys or set()):
         return True
     entry = manifest.get(key) or {}
     if not entry.get("url"):
         return True
     if entry.get("provider") == "Unsplash":
         return False
-    if not os.path.isfile(os.path.join(covers_dir, key + ".jpg")):
+    local_path = os.path.join(covers_dir, key + ".jpg")
+    if not valid_local_cover(local_path):
         return True
     return bool(entry.get("low_res"))
 
@@ -671,8 +769,15 @@ def main():
     else:
         print("DRY RUN: cover files, manifest, and Supabase rows will not be changed.")
 
+    duplicate_keys = duplicate_story_cover_keys(manifest)
+    if duplicate_keys:
+        print("Duplicate story covers detected: %d; attempting safe replacements." % len(duplicate_keys))
+
     def needs(key):
-        return cover_needs_refresh(key, manifest, COVERS_DIR, force=args.force)
+        return cover_needs_refresh(
+            key, manifest, COVERS_DIR, force=args.force,
+            duplicate_keys=duplicate_keys
+        )
 
     todo = [(item[0], item[1], item[2]) for item in targets
             if (not only or item[0] in only) and needs(item[0])]
@@ -713,11 +818,15 @@ def main():
                 except Exception as exc:
                     print("    %s: %s" % (name, exc))
                     continue
-                if (name not in RANKED_PROVIDERS and candidates
-                        and max(score(c, q) for c in candidates) < max(1, len(q.split()) // 2)):
-                    print("    %s: nothing relevant" % name)
+                if candidates and not any(
+                    usable(candidate) and candidate_matches_query(candidate, q, name)
+                    for candidate in candidates
+                ):
+                    print("    %s: nothing relevant to this story" % name)
                     continue
                 for c in sorted(candidates, key=lambda x: score(x, q), reverse=True):
+                    if not usable(c) or not candidate_matches_query(c, q, name):
+                        continue
                     if c.get("landing") and c["landing"] in used:
                         continue
                     if name == "Unsplash":
@@ -842,17 +951,24 @@ def main():
             }
         )
     ]
+    remaining_duplicates = duplicate_story_cover_keys(manifest)
     unresolved = [
         {"story_id": key[len("story-"):], "key": key, "title": title,
-         "reason": "No suitable licence-attributed cover was found or assigned."}
+         "reason": (
+             "The same source photo is assigned to another story; no replacement was found."
+             if key in remaining_duplicates
+             else "No suitable licence-attributed cover was found or assigned."
+         )}
         for key, title, _query in story_targets_list
-        if not (manifest.get(key) or {}).get("url")
+        if not (manifest.get(key) or {}).get("url") or key in remaining_duplicates
     ]
     report = {
         "generated": date.today().isoformat(),
         "stories_checked": len(story_targets_list),
         "covers_assigned_or_available": len(story_targets_list) - len(unresolved),
         "unresolved_count": len(unresolved),
+        "duplicate_story_cover_count": len(remaining_duplicates),
+        "duplicate_story_cover_keys": sorted(remaining_duplicates),
         "database_updates_confirmed": patched,
         "database_already_assigned": already_assigned,
         "database_update_errors": patch_errors,
@@ -870,7 +986,9 @@ def main():
         report["covers_assigned_or_available"], report["stories_checked"],
         report["unresolved_count"], patched, already_assigned))
     for item in unresolved:
-        print("COVER UNRESOLVED: %s — %s" % (item["key"], item["title"]))
+        print("COVER UNRESOLVED: %s — %s (%s)" % (
+            item["key"], item["title"], item["reason"]
+        ))
     for error in patch_errors:
         print("COVER ASSIGNMENT ERROR: " + error)
     return 1 if patch_errors else 0

@@ -382,3 +382,101 @@ class StorySpecificQueryTests(unittest.TestCase):
                 queries = covers.story_query(title, "News")
                 self.assertEqual(queries[0], expected)
                 self.assertGreaterEqual(len(queries), 2)
+
+
+class CoverMatchingRecoveryTests(unittest.TestCase):
+    def test_exact_token_scoring_does_not_match_substrings(self):
+        self.assertEqual(covers.score({"alt": "starfish on a beach"}, "Star"), 0)
+
+    def test_unrelated_ranked_provider_photo_is_rejected(self):
+        candidate = {"alt": "a white surfboard sitting on top of a metal pole"}
+        self.assertFalse(covers.candidate_matches_query(
+            candidate, "SpaceX Starlink Ukraine", "Unsplash"
+        ))
+
+    def test_relevant_photo_is_accepted(self):
+        candidate = {"alt": "SpaceX Starlink satellite terminal in Ukraine"}
+        self.assertTrue(covers.candidate_matches_query(
+            candidate, "SpaceX Starlink Ukraine", "Unsplash"
+        ))
+
+    def test_ranked_provider_without_metadata_keeps_provider_ranking(self):
+        self.assertTrue(covers.candidate_matches_query({}, "Kenya safari", "Pexels"))
+        self.assertFalse(covers.candidate_matches_query({}, "Kenya safari", "Openverse"))
+
+    def test_placeholder_headline_does_not_get_a_category_photo(self):
+        self.assertEqual(covers.story_query("Headline", "Business"), [])
+        self.assertEqual(covers.story_query("Untitled draft", "Technology"), [])
+
+    def test_duplicate_story_covers_are_detected_but_draft_reuse_is_ignored(self):
+        manifest = {
+            "draft-article-a": {
+                "landing": "https://photos.example.test/photo-a"
+            },
+            "story-a": {
+                "landing": "https://photos.example.test/photo-a"
+            },
+            "story-b": {
+                "landing": "https://photos.example.test/photo-a"
+            },
+            "story-c": {
+                "url": "https://photos.example.test/photo-c.jpg"
+            },
+        }
+        self.assertEqual(
+            covers.duplicate_story_cover_keys(manifest),
+            {"story-b"}
+        )
+
+    def test_duplicate_story_cover_is_queued_for_refresh(self):
+        manifest = {
+            "story-a": {"provider": "Unsplash", "url": "https://images.unsplash.com/photo-a"},
+            "story-b": {"provider": "Unsplash", "url": "https://images.unsplash.com/photo-a"},
+        }
+        self.assertTrue(covers.cover_needs_refresh(
+            "story-b", manifest, "/tmp/covers",
+            duplicate_keys={"story-b"}
+        ))
+
+    def test_corrupt_local_cover_is_queued_for_refresh(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cover_path = Path(temp_dir) / "story-1.jpg"
+            cover_path.write_bytes(b"not an image")
+            self.assertTrue(covers.cover_needs_refresh(
+                "story-1",
+                {"story-1": {"provider": "Openverse", "url": "https://example.test/photo.jpg"}},
+                temp_dir
+            ))
+
+    def test_valid_local_jpeg_does_not_need_refresh(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cover_path = Path(temp_dir) / "story-1.jpg"
+            cover_path.write_bytes(bytes([255, 216, 255, 224]) + b"valid-jpeg-payload")
+            self.assertFalse(covers.cover_needs_refresh(
+                "story-1",
+                {"story-1": {"provider": "Openverse", "url": "https://example.test/photo.jpg"}},
+                temp_dir
+            ))
+
+    @patch.dict(os.environ, {}, clear=True)
+    @patch.object(covers, "get_json")
+    def test_story_targets_use_rendered_h1_when_database_title_is_placeholder(self, mock_json):
+        mock_json.return_value = [{
+            "id": "story-42",
+            "title": "Headline",
+            "category": "Technology",
+            "cover_url": "",
+        }]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            stories_dir = Path(temp_dir) / "stories"
+            stories_dir.mkdir()
+            (stories_dir / "story-42.html").write_text(
+                "<html><body><h1>SpaceX Starlink Ukraine update</h1></body></html>",
+                encoding="utf-8"
+            )
+            with patch.object(covers, "SITE_DIR", temp_dir):
+                targets = covers.story_targets("https://example.supabase.co", "anon-key")
+        self.assertEqual(targets[0][1], "SpaceX Starlink Ukraine update")
+        self.assertEqual(targets[0][2], ["SpaceX Starlink Ukraine update"])
+
+
