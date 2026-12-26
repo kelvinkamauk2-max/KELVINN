@@ -12,26 +12,50 @@ SPEC.loader.exec_module(send_newsletter)
 
 
 class NewsletterIdempotencyTests(unittest.TestCase):
-    def test_key_is_stable_for_same_edition_and_subscriber(self):
-        subscriber = {"id": "subscriber-123", "email": "reader@example.com"}
-        first = send_newsletter.newsletter_idempotency_key("2026-12-24", subscriber)
-        second = send_newsletter.newsletter_idempotency_key("2026-12-24", subscriber)
+    def setUp(self):
+        self.subscriber = {"id": "subscriber-123", "email": "reader@example.com"}
+        self.fingerprint = send_newsletter.newsletter_payload_fingerprint(
+            "IronTeal <news@example.com>",
+            "reader@example.com",
+            "IronTeal Daily",
+            "<p>Hello</p>",
+            "Hello",
+        )
+
+    def test_key_is_stable_for_same_edition_subscriber_and_payload(self):
+        first = send_newsletter.newsletter_idempotency_key(
+            "2026-12-24", self.subscriber, self.fingerprint
+        )
+        second = send_newsletter.newsletter_idempotency_key(
+            "2026-12-24", self.subscriber, self.fingerprint
+        )
         self.assertEqual(first, second)
         self.assertLessEqual(len(first), 256)
         self.assertNotIn("reader@example.com", first)
 
-    def test_key_changes_for_different_subscribers_or_editions(self):
+    def test_key_changes_for_different_subscribers_editions_or_payloads(self):
         first = send_newsletter.newsletter_idempotency_key(
-            "2026-12-24", {"id": "subscriber-123"}
+            "2026-12-24", self.subscriber, self.fingerprint
         )
         other_subscriber = send_newsletter.newsletter_idempotency_key(
-            "2026-12-24", {"id": "subscriber-456"}
+            "2026-12-24", {"id": "subscriber-456"}, self.fingerprint
         )
         other_day = send_newsletter.newsletter_idempotency_key(
-            "2026-12-25", {"id": "subscriber-123"}
+            "2026-12-25", self.subscriber, self.fingerprint
+        )
+        changed_payload = send_newsletter.newsletter_payload_fingerprint(
+            "IronTeal <news@example.com>",
+            "reader@example.com",
+            "IronTeal Daily",
+            "<p>Updated</p>",
+            "Updated",
+        )
+        changed_message = send_newsletter.newsletter_idempotency_key(
+            "2026-12-24", self.subscriber, changed_payload
         )
         self.assertNotEqual(first, other_subscriber)
         self.assertNotEqual(first, other_day)
+        self.assertNotEqual(first, changed_message)
 
     def test_resend_request_includes_idempotency_header(self):
         captured = {}
@@ -52,12 +76,12 @@ class NewsletterIdempotencyTests(unittest.TestCase):
             message_id = send_newsletter.send_resend(
                 "test-key", "IronTeal <news@example.com>", "reader@example.com",
                 "IronTeal Daily", "<p>Hello</p>", "Hello",
-                "iron-daily-newsletter:2026-12-24:abc",
+                "iron-daily-newsletter:2026-12-24:abc:payload",
             )
         self.assertEqual(message_id, "email-accepted-123")
         self.assertEqual(
             captured["headers"]["Idempotency-Key"],
-            "iron-daily-newsletter:2026-12-24:abc",
+            "iron-daily-newsletter:2026-12-24:abc:payload",
         )
 
 
