@@ -47,7 +47,7 @@ class PublishingBundleTests(unittest.TestCase):
             self.build_site(root)
             page = root / "stories" / "story-1.html"
             page.write_text(
-                '<html><body><h1>Example story</h1><div class="storybody"><p>Only a few words.</p></div></body></html>',
+                '<html><body><h1>Example story</h1><div class="storybody"><p>Only a few words.</p></div>' + ("<!-- fixture padding -->" * 20) + '</body></html>',
                 encoding="utf-8"
             )
             result = self.run_validator(root)
@@ -62,7 +62,7 @@ class PublishingBundleTests(unittest.TestCase):
             page.write_text(
                 '<html><body><h1>Example story</h1><div class="storybody"><p>'
                 + ("This is editorial copy. " * 3)
-                + "The full text will be archived here shortly.</p></div></body></html>",
+                + "The full text will be archived here shortly.</p></div>" + ("<!-- fixture padding -->" * 20) + "</body></html>",
                 encoding="utf-8"
             )
             result = self.run_validator(root)
