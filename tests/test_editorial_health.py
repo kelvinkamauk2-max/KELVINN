@@ -55,6 +55,14 @@ class EditorialHealthTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["broken_story_images"], 1)
         self.assertEqual(report["overall"], "ATTENTION")
 
+    def test_invalid_manifest_cover_url_is_flagged(self):
+        manifest = json.loads((self.root / "covers.json").read_text(encoding="utf-8"))
+        manifest["story-story-1"]["url"] = "not-a-valid-image-url"
+        (self.root / "covers.json").write_text(json.dumps(manifest), encoding="utf-8")
+        report = build_report(self.root)
+        self.assertEqual(report["metrics"]["incomplete_cover_attributions"], 1)
+        self.assertEqual(report["overall"], "WATCH")
+
     def test_missing_manifest_cover_file_is_reported(self):
         manifest = json.loads((self.root / "covers.json").read_text(encoding="utf-8"))
         manifest["story-story-1"]["file"] = "covers/missing.jpg"
