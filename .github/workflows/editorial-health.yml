@@ -1,0 +1,28 @@
+name: Editorial health dashboard
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run isolated editorial health tests
+        run: python -m unittest tests.test_editorial_health -v
+      - name: Generate read-only dashboard
+        run: python scripts/editorial_health.py --site-dir . --output-dir editorial-health-report
+      - name: Upload dashboard artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ironteal-editorial-health
+          path: editorial-health-report/
+          if-no-files-found: error
+          retention-days: 14
