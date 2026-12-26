@@ -24,6 +24,7 @@ class StoryHTML(HTMLParser):
         self.h1_text = []
         self.storybody_depth = 0
         self.storybody_text = []
+        self.div_storybody_stack = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -31,14 +32,18 @@ class StoryHTML(HTMLParser):
             self.images.append(attrs["src"])
         if tag.lower() == "h1":
             self.in_h1 = True
-        if tag.lower() == "div" and "storybody" in (attrs.get("class") or "").split():
-            self.storybody_depth += 1
+        if tag.lower() == "div":
+            is_storybody = "storybody" in (attrs.get("class") or "").split()
+            self.div_storybody_stack.append(is_storybody)
+            if is_storybody:
+                self.storybody_depth += 1
 
     def handle_endtag(self, tag):
         if tag.lower() == "h1":
             self.in_h1 = False
-        if tag.lower() == "div" and self.storybody_depth:
-            self.storybody_depth -= 1
+        if tag.lower() == "div" and self.div_storybody_stack:
+            if self.div_storybody_stack.pop():
+                self.storybody_depth -= 1
 
     def handle_data(self, data):
         if self.in_h1:
@@ -127,11 +132,11 @@ def main():
                 fail("Story page has a placeholder H1 headline: " + story_file.name, errors)
 
             body_text = " ".join("".join(page.storybody_text).split())
-            body_words = re.findall(r"\\b[\\w’'-]+\\b", body_text)
+            body_words = re.findall(r"\b[\w’'-]+\b", body_text)
             if not body_text:
                 fail("Story page has no rendered .storybody content: " + story_file.name, errors)
             elif re.search(
-                r"\\b(?:TODO|TBD|Lorem ipsum|coming soon)\\b|full text will be archived here shortly",
+                r"\b(?:TODO|TBD|Lorem ipsum|coming soon)\b|full text will be archived here shortly",
                 body_text, re.I
             ):
                 fail("Story page contains placeholder or fallback article text: " + story_file.name, errors)
