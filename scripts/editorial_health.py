@@ -144,7 +144,7 @@ def render(report):
         )
         for key, value in report["metrics"].items()
     )
-    return """<!doctype html>
+    template = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IronTeal Editorial Health</title>
 <style>
@@ -166,11 +166,10 @@ footer{margin-top:22px;color:var(--muted);font-size:13px}
 <div class="cards">{cards}</div><section><h2>Checks</h2>
 <table><thead><tr><th>Area</th><th>Status</th><th>Finding</th></tr></thead><tbody>{rows}</tbody></table>
 </section><footer>This report is diagnostic only. It does not query or modify Supabase, send email, publish stories, or deploy the website.</footer>
-</main></body></html>""".format(
-        overall=html.escape(report["overall"]),
-        generated_at=html.escape(report["generated_at"]),
-        cards=cards, rows=rows
-    )
+</main></body></html>"""
+    return (template.replace("{overall}", html.escape(report["overall"]))
+            .replace("{generated_at}", html.escape(report["generated_at"]))
+            .replace("{cards}", cards).replace("{rows}", rows))
 
 
 def main():
