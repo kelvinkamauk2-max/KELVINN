@@ -1,0 +1,74 @@
+{
+  "topic": "AI agents in business workflows",
+  "angle": "case studies and real-world examples",
+  "generated": "2026-12-26T09:59:28",
+  "claims": [
+    {
+      "claim": "Organizations are increasingly moving artificial intelligence beyond simple productivity prompts and individual tasks into complex business workflows [9, 11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Source 11 states: 'Enterprise AI is no longer just about chatbots or productivity prompts. Large organisations now need AI that can search across internal knowledge, automate workflows...'"
+    },
+    {
+      "claim": "For example, XMPro coordinates domain-specialized industrial agents under bounded autonomy using multi-agent generative systems [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Source 8 states: 'XMPro Multi-Agent Generative Systems (MAGS) coordinate domain-specialized industrial agents under bounded autonomy.'"
+    },
+    {
+      "claim": "Similarly, manufacturing organizations have implemented multi-agent assistants such as DataBot on Microsoft Teams to help employees look up standard operating procedures and find data tables [10].",
+      "status": "supported",
+      "source": 10,
+      "note": "Source 10 states: '...the company launched DataBot, a multi-agent assistant on Microsoft Teams, in 2024. Employees can find data tables, look up standard operating procedures and...'"
+    },
+    {
+      "claim": "SnapLogic announced updates to its Agentic Integration Platform that feature 545 prebuilt agentic-tool pipeline patterns, allowing enterprise systems to expose third-party services as standardized servers [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Source 9 states: 'SnapLogic... announced new capabilities across its Agentic Integration Platform... introduced 545 prebuilt agentic-tool pipeline patterns that expose third-party enterprise services as standardized MCP servers.'"
+    },
+    {
+      "claim": "These tools are designed to help agents retrieve data, take actions, and automate tasks across complex business processes without requiring teams to build every integration manually [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Source 9 states: 'The ready-to-use patterns allow agents to retrieve data, take actions, and automate tasks across enterprise systems without requiring teams to build each integration from scratch.'"
+    },
+    {
+      "claim": "Despite these operational integrations, widespread adoption has surfaced significant governance and tracking challenges for enterprise leadership [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Source 12 discusses survey findings regarding lack of visibility and governance challenges surrounding AI adoption."
+    },
+    {
+      "claim": "According to a market trend report released by Dataiku surveying 3,000 AI decision-makers across six different industries, 63% of respondents stated that artificial intelligence exceeded their expectations, primarily by boosting productivity [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Source 12 states Dataiku released a 2026 market trend report surveying 3,000 AI decision-makers, and '63% of those surveyed said AI “exceeded their expectations”' and that respondents 'mostly defined the higher-than-expected performance of AI in terms of productivity.'"
+    },
+    {
+      "claim": "However, the same research highlights a substantial visibility deficit regarding agent behavior and financial returns [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Source 12 states: '...businesses lack a complete picture of how agents are behaving and what stalled projects cost in losses' and 'Dataiku’s 2026 survey: AI beat expectations, but businesses lack visibility.'"
+    },
+    {
+      "claim": "The survey found that 62% of AI leaders are afraid to reveal return on investment numbers to investors because disclosing the true figures could damage their credibility with investors, customers, or citizens [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Source 12 states: 'Nearly the same slice of respondents, 62%, \"say disclosing the true ROI of their 2026 AI investments would damage their credibility with investors, customers, or citizens.\""
+    },
+    {
+      "claim": "Furthermore, many businesses lack a complete picture of what their agents are costing or how they are performing, with some organizations reporting they are unable to stop or revoke access for a compromised agent inside their systems [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Source 12 states: '...many businesses don't know what their agents are up to or what they cost' and 'Also: Some businesses simply can’t stop a compromised agent... A small percentage of organizations reported being unable to revoke access for a compromised agent inside their systems.'"
+    },
+    {
+      "claim": "Researchers noted that governance has emerged as a larger barrier to adoption than cost, leaving most enterprises unprepared for comprehensive audits of model and agent activity [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Source 12 states: 'Governance is now a bigger barrier to AI adoption than cost' and 'Most respondents aren’t ready for an audit of AI model and agent activity.'"
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"Organizations are increasingly moving artificial intelligence beyond simple productivity prompts and individual tasks into complex business workflows [9, 11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Source 11 states: 'Enterprise AI is no longer just about chatbots or productivity prompts. Large organisations now need AI that can search across internal knowledge, automate workflows...'\"\n    },\n    {\n      \"claim\": \"For example, XMPro coordinates domain-specialized industrial agents under bounded autonomy using multi-agent generative systems [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Source 8 states: 'XMPro Multi-Agent Generative Systems (MAGS) coordinate domain-specialized industrial agents under bounded autonomy.'\"\n    },\n    {\n      \"claim\": \"Similarly, manufacturing organizations have implemented multi-agent assistants such as DataBot on Microsoft Teams to help employees look up standard operating procedures and find data tables [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Source 10 states: '...the company launched DataBot, a multi-agent assistant on Microsoft Teams, in 2024. Employees can find data tables, look up standard operating procedures and...'\"\n    },\n    {\n      \"claim\": \"SnapLogic announced updates to its Agentic Integration Platform that feature 545 prebuilt agentic-tool pipeline patterns, allowing enterprise systems to expose third-party services as standardized servers [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Source 9 states: 'SnapLogic... announced new capabilities across its Agentic Integration Platform... introduced 545 prebuilt agentic-tool pipeline patterns that expose third-party enterprise services as standardized MCP servers.'\"\n    },\n    {\n      \"claim\": \"These tools are designed to help agents retrieve data, take actions, and automate tasks across complex business processes without requiring teams to build every integration manually [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Source 9 states: 'The ready-to-use patterns allow agents to retrieve data, take actions, and automate tasks across enterprise systems without requiring teams to build each integration from scratch.'\"\n    },\n    {\n      \"claim\": \"Despite these operational integrations, widespread adoption has surfaced significant governance and tracking challenges for enterprise leadership [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Source 12 discusses survey findings regarding lack of visibility and governance challenges surrounding AI adoption.\"\n    },\n    {\n      \"claim\": \"According to a market trend report released by Dataiku surveying 3,000 AI decision-makers across six different industries, 63% of respondents stated that artificial intelligence exceeded their expectations, primarily by boosting productivity [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Source 12 states Dataiku released a 2026 market trend report surveying 3,000 AI decision-makers, and '63% of those surveyed said AI “exceeded their expectations”' and that respondents 'mostly defined the higher-than-expected performance of AI in terms of productivity.'\"\n    },\n    {\n      \"claim\": \"However, the same research highlights a substantial visibility deficit regarding agent behavior and financial returns [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Source 12 states: '...businesses lack a complete picture of how agents are behaving and what stalled projects cost in losses' and 'Dataiku’s 2026 survey: AI beat expectations, but businesses lack visibility.'\"\n    },\n    {\n      \"claim\": \"The survey found that 62% of AI leaders are afraid to reveal return on investment numbers to investors because disclosing the true figures could damage their credibility with investors, customers, or citizens [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Source 12 states: 'Nearly the same slice of respondents, 62%, \\\"say disclosing the true ROI of their 2026 AI investments would damage their credibility with investors, customers, or citizens.\\\"\"\n    },\n    {\n      \"claim\": \"Furthermore, many businesses lack a complete picture of what their agents are costing or how they are performing, with some organizations reporting they are unable to stop or revoke access for a compromised agent inside their systems [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Source 12 states: '...many businesses don't know what their agents are up to or what they cost' and 'Also: Some businesses simply can’t stop a compromised agent... A small percentage of organizations reported being unable to revoke access for a compromised agent inside their systems.'\"\n    },\n    {\n      \"claim\": \"Researchers noted that governance has emerged as a larger barrier to adoption than cost, leaving most enterprises unprepared for comprehensive audits of model and agent activity [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Source 12 states: 'Governance is now a bigger barrier to AI adoption than cost' and 'Most respondents aren’t ready for an audit of AI model and agent activity.'\"\n    }\n  ],\n  \"corrected_article\": \"# Headline\\n**Dek:** Enterprises scale AI agents in workflows while visibility and governance gaps persist.\\n\\n## Real-World Applications and Integration\\n\\nOrganizations are increasingly moving artificial intelligence beyond simple productivity prompts and individual tasks into complex business workflows [9, 11]. Recent deployments illustrate how enterprises utilize agentic systems across industries. For example, XMPro coordinates domain-specialized industrial agents under bounded autonomy using multi-agent generative systems [8]. Similarly, manufacturing organizations have implemented multi-agent assistants such as DataBot on Microsoft Teams to help employees look up standard operating procedures and find data tables [10]. \\n\\nTo support these deployments, platform providers are expanding infrastructure capabilities. SnapLogic announced updates to its Agentic Integration Platform that feature 545 prebuilt agentic-tool pipeline patterns, allowing enterprise systems to expose third-party services as standardized servers [9]. These tools are designed to help agents retrieve data, take actions, and automate tasks across complex business processes without requiring teams to build every integration manually [9].\\n\\n## Governance, Visibility, and ROI Challenges\\n\\nDespite these operational integrations, widespread adoption has surfaced significant governance and tracking challenges for enterprise leadership [12]. According to a market trend report released by Dataiku surveying 3,000 AI decision-makers, 63% of respondents stated that artificial intelligence exceeded their expectations, primarily by boosting productivity [12]. However, the same research highlights a substantial visibility deficit regarding agent behavior and financial returns [12].\\n\\nThe survey found that 62% of AI leaders say disclosing the true ROI of their investments would damage their credibility with investors, customers, or citizens [12]. Furthermore, many businesses lack a complete picture of what their agents are costing or how they are performing, with some organizations reporting they are unable to stop or revoke access for a compromised agent inside their systems [12]. Governance has emerged as a larger barrier to adoption than cost, leaving most enterprises unprepared for comprehensive audits of model and agent activity [12].\"\n}"
+}
