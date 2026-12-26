@@ -18,7 +18,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Publish with the service key
         env:
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

@@ -6,9 +6,6 @@ on:
       title:
         description: "Story title (any case, partial is fine)"
         required: true
-  push:
-    paths:
-      - ".github/workflows/story-status.yml"
 
 permissions:
   contents: read
@@ -17,7 +14,7 @@ jobs:
   status:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Look up the story
         env:
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
