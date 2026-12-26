@@ -66,20 +66,36 @@ jobs:
             echo "::error title=Database health check is not configured::Supabase URL or anonymous key is missing."
             exit 1
           fi
-          if ! ids=$(curl -fsS -L --max-redirs 5 --max-time 20 "$db/rest/v1/published_briefs?select=id&order=published_at.desc&limit=40" \
+          if ! curl -fsS -L --max-redirs 5 --max-time 20 "$db/rest/v1/published_briefs?select=id,cover_url&order=published_at.desc&limit=40" \
             -H "apikey: $anon" -H "Authorization: Bearer $anon" \
-            | python3 -c "import sys,json; rows=json.load(sys.stdin); assert isinstance(rows,list), 'Supabase response is not a row list'; [print(r['id']) for r in rows]"); then
+            -o "$RUNNER_TEMP/published-stories.json"; then
             echo "::error title=Published story database unavailable::Supabase could not return the published story list."
             exit 1
           fi
+          if ! jq -e 'type == "array"' "$RUNNER_TEMP/published-stories.json" >/dev/null; then
+            echo "::error title=Published story response invalid::Supabase did not return a story array."
+            exit 1
+          fi
 
-          count=$(printf '%s\n' "$ids" | awk 'NF { n++ } END { print n+0 }')
+          count=$(jq 'length' "$RUNNER_TEMP/published-stories.json")
           if [ "$count" -eq 0 ]; then
             echo "::error title=No published stories found::The published_briefs query returned zero stories."
             exit 1
           fi
           missing=0
-          for id in $ids; do
+          broken_covers=0
+          while IFS=
+          echo "Checking every local cover referenced by covers.json."
+          if ! python scripts/check-cover-assets.py --site-dir "$GITHUB_WORKSPACE" --base-url "$base"; then
+            fail=1
+          fi
+
+          if [ "$fail" != "0" ]; then
+            echo "::error title=Site health check failed::One or more public pages, feed, database queries or story assets need attention."
+            exit 1
+          fi
+          echo "All public pages respond, the headline feed is fresh, and published story assets are available."
+\t' read -r id cover_url; do
             p="stories/$id.html"
             if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
               code="000"
@@ -88,12 +104,49 @@ jobs:
               echo "::error title=Missing published story page::$p returned HTTP $code"
               missing=1
             fi
-          done
+
+            cover_ok=0
+            if [ -n "$cover_url" ]; then
+              if ! cover_code=$(curl -sS -L --range 0-0 -o /dev/null -w "%{http_code}" --max-time 20 "$cover_url"); then
+                cover_code="000"
+              fi
+              case "$cover_code" in
+                2??) cover_ok=1 ;;
+                *)
+                  broken_covers=$((broken_covers + 1))
+                  echo "::warning title=Published story cover unavailable::Story $id primary cover returned HTTP $cover_code; checking its local fallback."
+                  ;;
+              esac
+            else
+              echo "::warning title=Published story has no primary cover::Story $id has no cover_url; checking its local fallback."
+            fi
+
+            if [ "$cover_ok" -eq 0 ]; then
+              fallback_path=""
+              if [ -f "covers/story-$id.jpg" ]; then
+                fallback_path="covers/story-$id.jpg"
+              elif [ -f "thumbs/$id.png" ]; then
+                fallback_path="thumbs/$id.png"
+              else
+                fallback_path="og/newsroom-card.png"
+              fi
+              if ! fallback_code=$(curl -sS -L --range 0-0 -o /dev/null -w "%{http_code}" --max-time 20 "$base/$fallback_path"); then
+                fallback_code="000"
+              fi
+              case "$fallback_code" in
+                2??) echo "Story $id has a working fallback image: $fallback_path" ;;
+                *)
+                  echo "::error title=No usable story cover fallback::Story $id fallback $fallback_path returned HTTP $fallback_code."
+                  missing=1
+                  ;;
+              esac
+            fi
+          done < <(jq -r '.[] | [.id, (.cover_url // "")] | @tsv' "$RUNNER_TEMP/published-stories.json")
+
           if [ "$missing" != "0" ]; then
             fail=1
-          else
-            echo "Checked $count published stories: every story page responded. Cover assets are checked against covers.json below."
           fi
+          echo "Checked $count published stories: story pages verified; $broken_covers primary cover URL(s) unavailable or missing. Fallbacks were checked where needed."
 
           echo "Checking every local cover referenced by covers.json."
           if ! python scripts/check-cover-assets.py --site-dir "$GITHUB_WORKSPACE" --base-url "$base"; then
