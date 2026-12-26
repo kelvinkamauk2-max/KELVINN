@@ -612,4 +612,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { metaDescription, coverEntry, coverAlt, head };
+module.exports = { metaDescription, coverEntry, coverAlt, head, readerInviteHtml };
