@@ -12,9 +12,9 @@ const routes = [
 ];
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
 const keyboardRoutes = new Set([
-  "/admin.html", "/dashboard.html", "/newsroom.html", "/published.html",
+  "/", "/admin.html", "/dashboard.html", "/newsroom.html", "/published.html",
   "/story.html", "/login.html", "/board.html", "/growth.html",
-  "/search.html", "/members.html", "/account.html", "/profile.html", "/profile-view.html",
+  "/search.html", "/members.html", "/members-admin.html", "/account.html", "/profile.html", "/profile-view.html",
   "/community.html", "/following.html", "/messages.html", "/mind-games.html", "/join.html",
   "/desk.html", "/news-bots.html", "/write.html", "/advertise.html", "/help.html", "/policies.html"
 ]);
