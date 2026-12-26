@@ -180,7 +180,9 @@ def openai_intro(picked, stories):
     try:
         from openai import OpenAI
 
-        kwargs = {"api_key": api_key}
+        # The AI intro is optional: bound the provider call so a slow or unavailable
+        # endpoint falls back to the deterministic brief before the workflow timeout.
+        kwargs = {"api_key": api_key, "timeout": 20.0, "max_retries": 0}
         base = os.environ.get("OPENAI_BASE_URL", "").strip()
         if base:
             kwargs["base_url"] = base
