@@ -84,18 +84,7 @@ jobs:
           fi
           missing=0
           broken_covers=0
-          while IFS=
-          echo "Checking every local cover referenced by covers.json."
-          if ! python scripts/check-cover-assets.py --site-dir "$GITHUB_WORKSPACE" --base-url "$base"; then
-            fail=1
-          fi
-
-          if [ "$fail" != "0" ]; then
-            echo "::error title=Site health check failed::One or more public pages, feed, database queries or story assets need attention."
-            exit 1
-          fi
-          echo "All public pages respond, the headline feed is fresh, and published story assets are available."
-\t' read -r id cover_url; do
+          while IFS=$'\t' read -r id cover_url; do
             p="stories/$id.html"
             if ! code=$(curl -sS -L --max-redirs 5 -o /dev/null -w "%{http_code}" --max-time 20 "$base/$p"); then
               code="000"
