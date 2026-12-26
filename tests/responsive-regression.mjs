@@ -12,8 +12,12 @@ const routes = [
 ];
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
 const keyboardRoutes = new Set([
-  "/admin.html", "/dashboard.html", "/newsroom.html", "/published.html",
-  "/story.html", "/login.html", "/board.html", "/growth.html"
+  "/", "/admin.html", "/dashboard.html", "/newsroom.html", "/published.html",
+  "/story.html", "/search.html", "/login.html", "/members.html",
+  "/members-admin.html", "/board.html", "/growth.html"
+]);
+const landmarkRoutes = new Set([
+  "/search.html", "/members.html", "/members-admin.html"
 ]);
 
 async function main() {
@@ -88,6 +92,12 @@ async function main() {
       }
 
       if (keyboardRoutes.has(route)) {
+        if (landmarkRoutes.has(route)) {
+          const main = page.locator("main#main-content");
+          if (await main.count() !== 1) {
+            failures.push(route + ": expected one main landmark with id=main-content");
+          }
+        }
         const skip = page.locator("a.skip");
         if (await skip.count() !== 1) {
           failures.push(route + ": expected exactly one skip link");
@@ -122,6 +132,7 @@ async function main() {
     viewportWidths: widths,
     layoutChecks: results.length,
     keyboardSkipLinkPages: keyboardRoutes.size,
+    mainLandmarkPages: landmarkRoutes.size,
     failures
   };
   console.log(JSON.stringify(summary, null, 2));
