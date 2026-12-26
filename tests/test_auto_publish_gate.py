@@ -82,7 +82,7 @@ class PublicationGateTests(unittest.TestCase):
             articles.mkdir(parents=True)
             checks.mkdir()
             article = articles / "draft.md"
-            article.write_text(article_text() + source_text(), encoding="utf-8")
+            article.write_text(article_text().replace("[1]", "[9]") + source_text(), encoding="utf-8")
             (checks / "draft.json").write_text(json.dumps(factcheck(99)), encoding="utf-8")
             result = auto_publish_gate.evaluate(article)
             self.assertFalse(result["passed"])
