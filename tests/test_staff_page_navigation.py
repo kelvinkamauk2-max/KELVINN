@@ -13,6 +13,22 @@ PAGES_WITH_SKIP_LINKS = (
     "login.html",
     "board.html",
     "growth.html",
+    "search.html",
+    "members.html",
+    "account.html",
+    "profile.html",
+    "profile-view.html",
+    "community.html",
+    "following.html",
+    "messages.html",
+    "mind-games.html",
+    "join.html",
+    "desk.html",
+    "news-bots.html",
+    "write.html",
+    "advertise.html",
+    "help.html",
+    "policies.html",
 )
 
 
