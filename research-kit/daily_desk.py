@@ -135,11 +135,11 @@ def is_extractive(md):
 
 
 def beats_published_today(url, key):
-    """Beats already covered by a published story OR a submitted draft today.
+    """Beats already covered by a published, submitted or editor-approved story today.
 
-    The daily workflow may be retried after a deployment/commit failure. Treat
-    submitted drafts as occupied beats too, otherwise a retry creates duplicate
-    editorial submissions while the first run's stories are already in review.
+    Include approved stories scheduled for today (and approved unscheduled
+    stories created today), so the daily desk does not create a competing draft
+    while an editor-approved item is already awaiting publication.
     """
     if not (url and key):
         raise RuntimeError("Supabase credentials are required to verify existing publications.")
@@ -152,11 +152,14 @@ def beats_published_today(url, key):
                **({"Authorization": "Bearer " + key} if not key.startswith("sb_secret_") else {}),
                "Accept": "application/json"}
 
-    # Published rows are keyed by published_at; submitted drafts are keyed by
-    # created_at. Separate queries avoid relying on a mixed PostgREST OR filter.
+    # Use separate filters to avoid a mixed PostgREST OR expression.
+    # Approved rows with a schedule are keyed by scheduled_at; approved rows
+    # without a schedule are keyed by created_at.
     queries = (
         ("status=eq.published", "published_at"),
         ("status=eq.submitted", "created_at"),
+        ("status=eq.approved&scheduled_at=is.null", "created_at"),
+        ("status=eq.approved", "scheduled_at"),
     )
     covered = set()
     for status_filter, date_field in queries:
@@ -222,7 +225,7 @@ def run(args):
     pending = []
     for beat in beats:
         if beat in covered:
-            print("%s: already has a story published today; skipping." % beat)
+            print("%s: already has a published, submitted or approved story for today; skipping." % beat)
             continue
         pool = candidates(items, beat, seen, cutoff)
         if not pool:
