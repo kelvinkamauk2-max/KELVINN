@@ -18,7 +18,8 @@ class PublishingBundleTests(unittest.TestCase):
             "items": [{"headline": "Example story", "link": "https://example.com/story"}]
         }), encoding="utf-8")
         (root / "stories" / "story-1.html").write_text(
-            "<html><body><h1>Example story</h1><p>" + ("Editorial content " * 30) + "</p>" +
+            '<html><body><h1>Example story</h1><div class="storybody"><p>' +
+            ("Editorial content " * 30) + "</p></div>" +
             "<img src='../thumbs/story-1.png'></body></html>",
             encoding="utf-8")
         (root / "thumbs" / "story-1.png").write_bytes(b"image")
@@ -46,7 +47,7 @@ class PublishingBundleTests(unittest.TestCase):
             self.build_site(root)
             page = root / "stories" / "story-1.html"
             page.write_text(
-                "<html><body><h1>Example story</h1><div class=\\"storybody\\"><p>Only a few words.</p></div></body></html>",
+                '<html><body><h1>Example story</h1><div class="storybody"><p>Only a few words.</p></div></body></html>',
                 encoding="utf-8"
             )
             result = self.run_validator(root)
@@ -59,7 +60,7 @@ class PublishingBundleTests(unittest.TestCase):
             self.build_site(root)
             page = root / "stories" / "story-1.html"
             page.write_text(
-                "<html><body><h1>Example story</h1><div class=\\"storybody\\"><p>"
+                '<html><body><h1>Example story</h1><div class="storybody"><p>'
                 + ("This is editorial copy. " * 3)
                 + "The full text will be archived here shortly.</p></div></body></html>",
                 encoding="utf-8"
@@ -74,7 +75,7 @@ class PublishingBundleTests(unittest.TestCase):
             self.build_site(root)
             page = root / "stories" / "story-1.html"
             page.write_text(
-                "<html><body><h1>Untitled draft</h1><div class=\\"storybody\\"><p>"
+                '<html><body><h1>Untitled draft</h1><div class="storybody"><p>'
                 + ("Editorial content " * 30)
                 + "</p></div></body></html>",
                 encoding="utf-8"
