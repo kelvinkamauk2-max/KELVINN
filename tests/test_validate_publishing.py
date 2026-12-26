@@ -18,7 +18,8 @@ class PublishingBundleTests(unittest.TestCase):
             "items": [{"headline": "Example story", "link": "https://example.com/story"}]
         }), encoding="utf-8")
         (root / "stories" / "story-1.html").write_text(
-            "<html><body><h1>Example story</h1><p>" + ("Editorial content " * 30) + "</p>" +
+            '<html><body><h1>Example story</h1><div class="storybody"><p>' +
+            ("Editorial content " * 30) + "</p></div>" +
             "<img src='../thumbs/story-1.png'></body></html>",
             encoding="utf-8")
         (root / "thumbs" / "story-1.png").write_bytes(b"image")
@@ -39,6 +40,49 @@ class PublishingBundleTests(unittest.TestCase):
             self.build_site(root)
             result = self.run_validator(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_article_body_below_minimum_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.build_site(root)
+            page = root / "stories" / "story-1.html"
+            page.write_text(
+                '<html><body><h1>Example story</h1><div class="storybody"><p>Only a few words.</p></div>' + ("<!-- fixture padding -->" * 20) + '</body></html>',
+                encoding="utf-8"
+            )
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("article body is incomplete", result.stdout)
+
+    def test_placeholder_article_body_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.build_site(root)
+            page = root / "stories" / "story-1.html"
+            page.write_text(
+                '<html><body><h1>Example story</h1><div class="storybody"><p>'
+                + ("This is editorial copy. " * 3)
+                + "The full text will be archived here shortly.</p></div>" + ("<!-- fixture padding -->" * 20) + "</body></html>",
+                encoding="utf-8"
+            )
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("placeholder or fallback", result.stdout)
+
+    def test_placeholder_headline_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.build_site(root)
+            page = root / "stories" / "story-1.html"
+            page.write_text(
+                '<html><body><h1>Untitled draft</h1><div class="storybody"><p>'
+                + ("Editorial content " * 30)
+                + "</p></div></body></html>",
+                encoding="utf-8"
+            )
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("placeholder H1", result.stdout)
 
     def test_missing_story_page_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
