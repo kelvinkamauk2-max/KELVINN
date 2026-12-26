@@ -1,0 +1,134 @@
+import { chromium } from "playwright";
+
+const base = (process.env.SITE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
+const routes = [
+  "/", "/newsroom.html", "/published.html", "/story.html", "/search.html",
+  "/login.html", "/members.html", "/members-admin.html", "/account.html",
+  "/profile.html", "/profile-view.html", "/community.html", "/following.html",
+  "/messages.html", "/notifications.html", "/saved.html", "/mind-games.html",
+  "/join.html", "/desk.html", "/dashboard.html", "/board.html", "/growth.html",
+  "/admin.html", "/revenue.html", "/news-bots.html", "/newsletter-campaigns.html",
+  "/write.html", "/advertise.html", "/help.html", "/policies.html", "/work.html"
+];
+const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
+const keyboardRoutes = new Set([
+  "/admin.html", "/dashboard.html", "/newsroom.html", "/published.html",
+  "/story.html", "/login.html", "/board.html", "/growth.html"
+]);
+
+async function main() {
+  const browser = await chromium.launch({ headless: true });
+  const failures = [];
+  const results = [];
+  try {
+    for (const route of routes) {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        isMobile: true,
+        hasTouch: true
+      });
+      const page = await context.newPage();
+      await page.route("**/*", (request) => {
+        const target = new URL(request.request().url());
+        if (target.origin === new URL(base).origin) return request.continue();
+        return request.abort();
+      });
+
+      const response = await page.goto(base + route, {
+        waitUntil: "domcontentloaded",
+        timeout: 30000
+      });
+      if (!response?.ok()) {
+        failures.push(route + ": expected HTTP 200, received " + (response?.status() ?? "no response"));
+        await context.close();
+        continue;
+      }
+
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
+        await page.waitForTimeout(40);
+        const metrics = await page.evaluate(() => {
+          const root = document.documentElement;
+          const viewportWidth = window.innerWidth;
+          const offenders = Array.from(document.body.querySelectorAll("*"))
+            .filter((element) => {
+              const style = getComputedStyle(element);
+              const rect = element.getBoundingClientRect();
+              return style.display !== "none" &&
+                style.visibility !== "hidden" &&
+                rect.width > 0 &&
+                rect.right > viewportWidth + 1 &&
+                !["hidden", "clip", "auto", "scroll"].includes(style.overflowX);
+            })
+            .slice(0, 5)
+            .map((element) => ({
+              tag: element.tagName.toLowerCase(),
+              id: element.id || "",
+              className: String(element.className || "").toString().slice(0, 90),
+              right: Math.round(element.getBoundingClientRect().right),
+              width: Math.round(element.getBoundingClientRect().width)
+            }));
+          return {
+            viewportWidth,
+            documentWidth: root.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            visualViewportWidth: window.visualViewport ? Math.round(window.visualViewport.width) : null,
+            offenders
+          };
+        });
+
+        if (metrics.viewportWidth !== width) {
+          failures.push(route + " at " + width + "px: viewport measured " + metrics.viewportWidth + "px");
+        }
+        if (metrics.documentWidth > width + 1 || metrics.bodyWidth > width + 1) {
+          failures.push(route + " at " + width + "px: horizontal overflow " + JSON.stringify(metrics));
+        }
+        results.push({ route, width, documentWidth: metrics.documentWidth, bodyWidth: metrics.bodyWidth });
+      }
+
+      if (keyboardRoutes.has(route)) {
+        const skip = page.locator("a.skip");
+        if (await skip.count() !== 1) {
+          failures.push(route + ": expected exactly one skip link");
+        } else {
+          const href = await skip.getAttribute("href");
+          const targetExists = href?.startsWith("#")
+            ? await page.locator(href).count() > 0
+            : false;
+          if (!targetExists) failures.push(route + ": skip link target is missing (" + href + ")");
+          await page.keyboard.press("Tab");
+          const firstFocusIsSkip = await page.evaluate(() =>
+            document.activeElement?.matches("a.skip") === true
+          );
+          const visible = await skip.evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.top >= 0;
+          });
+          if (!firstFocusIsSkip || !visible) {
+            failures.push(route + ": skip link is not the first visible keyboard stop");
+          }
+        }
+      }
+
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+
+  const summary = {
+    pages: routes.length,
+    viewportWidths: widths,
+    layoutChecks: results.length,
+    keyboardSkipLinkPages: keyboardRoutes.size,
+    failures
+  };
+  console.log(JSON.stringify(summary, null, 2));
+  if (failures.length) process.exitCode = 1;
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
