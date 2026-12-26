@@ -1,0 +1,60 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.editorial_health import build_report, render
+
+
+class EditorialHealthTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "stories").mkdir()
+        (self.root / "stories" / "story-1.html").write_text("<h1>Story</h1>", encoding="utf-8")
+        (self.root / "news.json").write_text(json.dumps({
+            "items": [
+                {"headline": "A useful headline", "link": "https://example.com/story", "summary": "Summary"},
+                {"headline": "Another headline", "link": "https://example.org/news", "summary": "Summary"}
+            ],
+            "report": {"feeds_ok": 10, "feeds_failed": []}
+        }), encoding="utf-8")
+        (self.root / "feed.xml").write_text(
+            '<rss><channel><item><title>Story</title><link>https://ironteal.pages.dev/stories/story-1.html</link></item></channel></rss>',
+            encoding="utf-8"
+        )
+        (self.root / "covers.json").write_text(json.dumps({
+            "story-1": {"url": "https://images.example/1.jpg", "creator": "A",
+                        "license": "CC0", "landing": "https://images.example/source",
+                        "provider": "Example"}
+        }), encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_report_is_read_only_and_reports_healthy_bundle(self):
+        before = {p.name: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
+        report = build_report(self.root)
+        after = {p.name: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
+        self.assertEqual(before, after)
+        self.assertEqual(report["overall"], "HEALTHY")
+        self.assertEqual(report["metrics"]["headlines"], 2)
+        self.assertIn("Editorial health", render(report))
+
+    def test_missing_story_page_is_a_failure(self):
+        (self.root / "stories" / "story-1.html").unlink()
+        report = build_report(self.root)
+        self.assertEqual(report["overall"], "ATTENTION")
+        self.assertEqual(report["metrics"]["missing_story_pages"], 1)
+
+    def test_duplicate_headlines_are_flagged(self):
+        data = json.loads((self.root / "news.json").read_text(encoding="utf-8"))
+        data["items"].append(data["items"][0])
+        (self.root / "news.json").write_text(json.dumps(data), encoding="utf-8")
+        report = build_report(self.root)
+        self.assertEqual(report["metrics"]["duplicate_headlines"], 1)
+        self.assertEqual(report["overall"], "WATCH")
+
+
+if __name__ == "__main__":
+    unittest.main()
