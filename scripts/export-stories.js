@@ -157,6 +157,23 @@ const SCRIPTS =
   '<script src="../consent.js" defer></script>\n' +
   '<script src="../analytics.js" defer></script>\n';
 
+function readerInviteHtml(storyId) {
+  const next = encodeURIComponent("/stories/" + storyId + ".html");
+  return '<section class="reader-invite" data-reader-invite aria-labelledby="reader-invite-title">' +
+    '<div class="reader-invite-copy">' +
+    '<p class="reader-invite-eyebrow">Stay connected</p>' +
+    '<h2 id="reader-invite-title">Enjoying IronTeal?</h2>' +
+    '<p>Create a free reader account to save stories, follow your favourite beats and join the community. Every article remains free to read.</p>' +
+    '<p class="reader-invite-actions">' +
+    '<a class="reader-invite-join" href="../members.html?next=' + next + '">Join IronTeal free</a>' +
+    '<a class="reader-invite-login" href="../login.html?next=' + next + '">Already a member? Log in</a>' +
+    '</p></div>' +
+    '<button class="reader-invite-dismiss" type="button" data-reader-invite-dismiss aria-label="Dismiss account invitation">Maybe later</button>' +
+    '</section>' +
+    '<script>(function(){var box=document.querySelector("[data-reader-invite]");if(!box)return;' +
+    'var key="ironteal-reader-invite-dismissed";try{if(sessionStorage.getItem(key)==="1"){box.hidden=true;return;}}catch(e){}' +
+    'var button=box.querySelector("[data-reader-invite-dismiss]");if(button)button.addEventListener("click",function(){box.hidden=true;try{sessionStorage.setItem(key,"1");}catch(e){}});})();</script>\\n';
+}
 function commentInitScript(storyId) {
   return '<script>\n(function(){' +
     'if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||!window.IronTealComments)return;' +
@@ -434,6 +451,7 @@ async function main() {
       updatesHtml(ups) +
       '<div class="ad-slot" data-ad-slot></div>\n' +
       authorCardHtml +
+      readerInviteHtml(s.id) +
       '<p class="muted" style="margin-top:2rem"><a href="../published.html">← More published stories</a></p>\n' +
       "</article>\n" +
       "<section class=\"wrap\" style=\"max-width:46rem;margin-top:2rem\">\n" +
