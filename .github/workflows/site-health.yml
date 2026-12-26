@@ -122,8 +122,10 @@ jobs:
             fi
 
             if [ "$cover_ok" -eq 0 ]; then
-              fallback_path=""
-              if [ -f "covers/story-$id.jpg" ]; then
+              fallback_path=$(jq -r --arg key "story-$id" '.[$key].file // ""' covers.json 2>/dev/null || true)
+              if [ -n "$fallback_path" ] && [[ "$fallback_path" == covers/* ]] && [[ "$fallback_path" != *..* ]] && [ -f "$fallback_path" ]; then
+                :
+              elif [ -f "covers/story-$id.jpg" ]; then
                 fallback_path="covers/story-$id.jpg"
               elif [ -f "thumbs/$id.png" ]; then
                 fallback_path="thumbs/$id.png"
