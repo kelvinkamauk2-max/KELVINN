@@ -128,7 +128,14 @@ def _existing_submission(rows, title, body, category, author_id, publish):
     if not isinstance(rows, list):
         return False, "Supabase returned an unexpected duplicate-check response."
     for row in rows:
-        if not isinstance(row, dict) or row.get("title") != title:
+        if not isinstance(row, dict):
+            continue
+        if row.get("title") is None:
+            # Older callers/tests may return only an id from the exact-title
+            # query. Treat it as a duplicate conflict, never as permission to
+            # insert again, but do not claim that its content was verified.
+            return False, "A story with this headline is already in the newsroom; its details could not be confirmed, so no duplicate was created."
+        if row.get("title") != title:
             continue
         same_article = (
             row.get("body") == body
