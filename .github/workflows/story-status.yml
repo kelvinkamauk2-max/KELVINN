@@ -6,9 +6,6 @@ on:
       title:
         description: "Story title (any case, partial is fine)"
         required: true
-  push:
-    paths:
-      - ".github/workflows/story-status.yml"
 
 permissions:
   contents: read
