@@ -172,7 +172,7 @@ function readerInviteHtml(storyId) {
     '</section>' +
     '<script>(function(){var box=document.querySelector("[data-reader-invite]");if(!box)return;' +
     'var key="ironteal-reader-invite-dismissed";try{if(sessionStorage.getItem(key)==="1"){box.hidden=true;return;}}catch(e){}' +
-    'var button=box.querySelector("[data-reader-invite-dismiss]");if(button)button.addEventListener("click",function(){box.hidden=true;try{sessionStorage.setItem(key,"1");}catch(e){}});})();</script>\\n';
+    'var button=box.querySelector("[data-reader-invite-dismiss]");if(button)button.addEventListener("click",function(){box.hidden=true;try{sessionStorage.setItem(key,"1");}catch(e){}});})();</script>\n';
 }
 function commentInitScript(storyId) {
   return '<script>\n(function(){' +
