@@ -199,7 +199,7 @@ jobs:
         run: |
           if [ -f distributed.json ]; then git add distributed.json; fi
           bash scripts/safe-publish-commit.sh "Record story distribution"
-      - name: Report an unavailable writing model
+      - name: Report incomplete daily update
         if: always()
         run: |
           if [ "${{ steps.model_preflight.outcome }}" != "success" ]; then
@@ -215,6 +215,6 @@ jobs:
             exit 1
           fi
           if [ "${{ steps.newsletter_send.outcome }}" != "success" ]; then
-            echo "::error title=Newsletter delivery incomplete::The live site is deployed, but one or more subscriber emails were not confirmed. The saved delivery state and Resend idempotency keys allow safe retries from the daily recovery workflow."
+            echo "::error title=Newsletter delivery incomplete::The live site is deployed, but one or more subscriber emails were not confirmed. Inspect the Resend response and retry only after confirming the saved delivery state; identical message retries reuse their idempotency key."
             exit 1
           fi
