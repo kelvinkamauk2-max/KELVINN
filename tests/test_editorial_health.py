@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 from scripts.editorial_health import build_report, render
@@ -13,12 +14,16 @@ class EditorialHealthTests(unittest.TestCase):
         (self.root / "stories").mkdir()
         (self.root / "stories" / "story-1.html").write_text("<h1>Story</h1>", encoding="utf-8")
         (self.root / "news.json").write_text(json.dumps({
+            "updated": "2026-12-26T11:45:00+00:00",
             "items": [
                 {"headline": "A useful headline", "link": "https://example.com/story", "summary": "Summary"},
                 {"headline": "Another headline", "link": "https://example.org/news", "summary": "Summary"}
             ],
             "report": {"feeds_ok": 10, "feeds_failed": []}
         }), encoding="utf-8")
+        (self.root / "newsletter").mkdir()
+        (self.root / "newsletter" / "2026-12-26.html").write_text("<h1>Daily edition</h1>", encoding="utf-8")
+        self.now = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
         (self.root / "feed.xml").write_text(
             '<rss><channel><item><title>Story</title><link>https://ironteal.pages.dev/stories/story-1.html</link></item></channel></rss>',
             encoding="utf-8"
@@ -34,7 +39,7 @@ class EditorialHealthTests(unittest.TestCase):
 
     def test_report_is_read_only_and_reports_healthy_bundle(self):
         before = {p.name: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
-        report = build_report(self.root)
+        report = build_report(self.root, now=self.now)
         after = {p.name: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
         self.assertEqual(before, after)
         self.assertEqual(report["overall"], "HEALTHY")
@@ -76,6 +81,25 @@ class EditorialHealthTests(unittest.TestCase):
         report = build_report(self.root)
         self.assertEqual(report["metrics"]["published_stories_without_cover"], 1)
         self.assertEqual(report["overall"], "WATCH")
+
+
+    def test_stale_headline_feed_is_reported_as_warning(self):
+        data = json.loads((self.root / "news.json").read_text(encoding="utf-8"))
+        data["updated"] = "2026-12-24T08:00:00+00:00"
+        (self.root / "news.json").write_text(json.dumps(data), encoding="utf-8")
+        report = build_report(self.root, now=self.now)
+        self.assertGreater(report["metrics"]["headline_feed_age_hours"], 26)
+        self.assertEqual(report["overall"], "WATCH")
+        freshness = [row for row in report["checks"] if row[0] == "Headline feed freshness"]
+        self.assertEqual(freshness[0][1], "WARN")
+
+    def test_missing_daily_newsletter_edition_is_reported_as_warning(self):
+        (self.root / "newsletter" / "2026-12-26.html").unlink()
+        report = build_report(self.root, now=self.now)
+        self.assertEqual(report["metrics"]["daily_newsletter_bytes"], 0)
+        self.assertEqual(report["overall"], "WATCH")
+        edition = [row for row in report["checks"] if row[0] == "Daily newsletter edition"]
+        self.assertEqual(edition[0][1], "WARN")
 
     def test_duplicate_headlines_are_flagged(self):
         data = json.loads((self.root / "news.json").read_text(encoding="utf-8"))
