@@ -54,7 +54,7 @@ def check_live_asset(url: str, timeout: float = 15.0) -> int:
     """Fetch only the first byte of an asset and return its successful status."""
     request = Request(
         url,
-        headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"},
+        headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0", "Cache-Control": "no-cache"},
         method="GET",
     )
     try:
@@ -89,7 +89,8 @@ def verify_assets(
             present.append(relative)
 
     def check(relative: str) -> tuple[str, str | None]:
-        url = base_url.rstrip("/") + "/" + quote(relative, safe="/")
+        # Cache-bust a previous negative CDN response for newly deployed assets.
+        url = base_url.rstrip("/") + "/" + quote(relative, safe="/") + "?covercheck=20261227"
         try:
             status = check_live_asset(url, timeout)
             return relative, None if 200 <= status < 300 else f"HTTP {status}"
