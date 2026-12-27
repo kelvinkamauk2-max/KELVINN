@@ -966,7 +966,7 @@ def main():
     used = {
         identity
         for k, c in manifest.items() if k not in only and isinstance(c, dict)
-        for identity in (photo_identity(c.get("url")), photo_identity(c.get("landing")))
+        for identity in (photo_identity(c.get("url") or c.get("landing")),)
         if identity
     }
     print("%d targets, %d need a cover." % (len(targets), len(todo)))
@@ -1014,12 +1014,8 @@ def main():
                 for c in sorted(candidates, key=lambda x: score(x, q), reverse=True):
                     if not usable(c) or not candidate_matches_query(c, q, name):
                         continue
-                    candidate_ids = {
-                        identity for identity in (
-                            photo_identity(c.get("url")), photo_identity(c.get("landing"))
-                        ) if identity
-                    }
-                    if candidate_ids & used:
+                    candidate_id = photo_identity(c.get("url") or c.get("landing"))
+                    if candidate_id and candidate_id in used:
                         continue
                     if name == "Unsplash":
                         result = c.get("url") if usable(c) else None
@@ -1045,7 +1041,8 @@ def main():
                         # A verified replacement supersedes the broken URL found
                         # during the archive audit.
                         BROKEN_STORY_COVER_KEYS.discard(key)
-                        used.update(candidate_ids)
+                        if candidate_id:
+                            used.add(candidate_id)
                         chosen = c
                         break
                 if chosen:
