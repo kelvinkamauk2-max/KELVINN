@@ -4,13 +4,17 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/ops-run/*.trigger"
 
 permissions:
   contents: read
 
 concurrency:
   group: responsive-regression-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   responsive-browser-check:
