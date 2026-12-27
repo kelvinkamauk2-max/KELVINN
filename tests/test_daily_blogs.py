@@ -38,13 +38,13 @@ class DailyBlogsTests(unittest.TestCase):
     def test_reworking_submitted_draft_preserves_existing_headline(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             draft = Path(temp_dir) / "replacement.md"
-            draft.write_text("# A new generated title\\n\\nUpdated article body.", encoding="utf-8")
+            draft.write_text("# A new generated title\n\nUpdated article body.", encoding="utf-8")
             result = daily_blogs.preserve_existing_title(
                 str(draft), "The original published headline"
             )
             self.assertEqual(
                 Path(result).read_text(encoding="utf-8"),
-                "# The original published headline\\n\\nUpdated article body.",
+                "# The original published headline\n\nUpdated article body.",
             )
 
     def test_topic_marker_is_parsed_without_truncating_spaces(self):
@@ -69,7 +69,7 @@ class DailyBlogsTests(unittest.TestCase):
     ):
         with tempfile.TemporaryDirectory() as temp_dir:
             draft = Path(temp_dir) / "draft.md"
-            draft.write_text("# Headline\\n\\nBody", encoding="utf-8")
+            draft.write_text("# Headline\n\nBody", encoding="utf-8")
             ok, message = submit_story.submit_file(
                 "https://example.supabase.co", "test-secret", "admin-id",
                 str(draft), "Technology", publish=True
@@ -89,7 +89,7 @@ class DailyBlogsTests(unittest.TestCase):
         mock_request.return_value = (200, [{"id": "existing-story"}])
         with tempfile.TemporaryDirectory() as temp_dir:
             draft = Path(temp_dir) / "draft.md"
-            draft.write_text("# A Properly Descriptive Technology Headline\\n\\nBody", encoding="utf-8")
+            draft.write_text("# A Properly Descriptive Technology Headline\n\nBody", encoding="utf-8")
             ok, message = submit_story.submit_file(
                 "https://example.supabase.co", "test-secret", "admin-id",
                 str(draft), "Technology", publish=False
