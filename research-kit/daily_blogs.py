@@ -112,7 +112,7 @@ def preserve_existing_title(path, title):
         return path
     source = Path(path)
     raw = source.read_text(encoding="utf-8")
-    updated, count = re.subn(r"(?m)^#\\s+.+$", "# " + str(title).strip(), raw, count=1)
+    updated, count = re.subn(r"(?m)^#\s+.+$", "# " + str(title).strip(), raw, count=1)
     if count:
         source.write_text(updated, encoding="utf-8")
     return str(source)
