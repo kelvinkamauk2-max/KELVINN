@@ -187,26 +187,7 @@ jobs:
         run: |
           commit=$(git rev-parse HEAD)
           gh workflow run cloudflare-live-smoke.yml --ref main
-          for attempt in {1..36}; do
-            run_state=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 50 --json databaseId,headSha,status,conclusion --jq ".[] | select(.headSha == \"$commit\") | [.status, (.conclusion // \"\") , (.databaseId | tostring)] | @tsv" | head -n 1)
-            if [ -n "$run_state" ]; then
-              read -r smoke_status smoke_conclusion run_id <<< "$run_state"
-              echo "Cloudflare smoke run $run_id: $smoke_status / $smoke_conclusion"
-              if [ "$smoke_status" = "completed" ]; then
-                if [ "$smoke_conclusion" = "success" ]; then
-                  echo "Cloudflare live verification passed."
-                  exit 0
-                fi
-                echo "::error title=Cloudflare live verification failed::Smoke run $run_id concluded $smoke_conclusion."
-                exit 1
-              fi
-            else
-              echo "Waiting for the workflow-dispatched smoke test for $commit."
-            fi
-            sleep 10
-          done
-          echo "::error title=Cloudflare live verification timed out::No successful smoke-test conclusion was received for $commit."
-          exit 1
+          python scripts/wait-for-cloudflare-smoke.py "$commit" --attempts 36 --interval 10
       - name: Assign AutoBlog cover URLs after successful asset deployment
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'IronTeal AutoBlog publish run'))
         env:
