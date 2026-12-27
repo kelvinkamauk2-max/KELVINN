@@ -143,6 +143,20 @@ class PublishedStoryTests(unittest.TestCase):
     def test_story_without_headline_can_use_category_fallback(self):
         self.assertEqual(covers.story_query("", "Business"), ["business meeting office"])
 
+    def test_recent_unresolved_story_titles_have_subject_specific_cover_queries(self):
+        cases = {
+            "How to block apps from using mobile data on your Android phone": "Android phone",
+            "Contentious Hull equaliser earns draw with Liverpool": "Hull City Liverpool",
+            "Today’s Wordle answer and hints for #2017 on December 27": "Wordle",
+            "Big Tech Faces Revenue Reckoning as AI Capital Spending Surges": "AI data center",
+            "How long parents sleep predicts how long their children later sleep, study finds": "parent child",
+        }
+        for title, expected in cases.items():
+            with self.subTest(title=title):
+                queries = covers.story_query(title, "Technology")
+                self.assertTrue(queries)
+                self.assertIn(expected.lower(), " ".join(queries).lower())
+
     @patch.dict(os.environ, {}, clear=True)
     @patch.object(covers, "get_json")
     def test_published_story_lookup_paginates_beyond_first_page(self, mock_json):
