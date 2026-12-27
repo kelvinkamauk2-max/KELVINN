@@ -92,18 +92,21 @@ class UnsplashTests(unittest.TestCase):
 
 class CoverRetryTests(unittest.TestCase):
     @patch.object(covers.urllib.request, "urlopen")
-    def test_deployed_local_cover_must_return_an_image(self, mock_urlopen):
+    def test_deployed_local_cover_must_return_image_bytes(self, mock_urlopen):
         response = mock_urlopen.return_value.__enter__.return_value
-        response.status = 200
+        response.status = 206
         response.headers = {"Content-Type": "image/jpeg"}
+        response.read.return_value = b"\\xff"
         covers.verify_public_cover("https://ironteal.pages.dev/covers/story-1.jpg")
-        mock_urlopen.assert_called_once()
+        request = mock_urlopen.call_args.args[0]
+        self.assertEqual(request.get_header("Range"), "bytes=0-1")
 
     @patch.object(covers.urllib.request, "urlopen")
     def test_deployed_cover_rejects_non_image_response(self, mock_urlopen):
         response = mock_urlopen.return_value.__enter__.return_value
         response.status = 200
         response.headers = {"Content-Type": "text/html"}
+        response.read.return_value = b"<"
         with self.assertRaises(RuntimeError):
             covers.verify_public_cover("https://ironteal.pages.dev/covers/story-1.jpg")
 
