@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1] / "research-kit"
 sys.path.insert(0, str(ROOT))
 import daily_desk
 import submit_story
+import auto_publish_gate
 
 
 TITLE = "A sufficiently descriptive newsroom headline"
@@ -27,6 +28,20 @@ def existing_row(status="submitted", body=BODY):
         "status": status,
         "author_id": AUTHOR_ID,
     }
+
+
+class ReviewedAutoblogDraftTests(unittest.TestCase):
+    def test_two_corrected_stories_pass_the_fail_closed_editorial_gate(self):
+        paths = [
+            ROOT / "articles" / "2026-12-27-ai-agents-in-business-workflows.md",
+            ROOT / "articles" / "2026-12-27-health-systems-and-the-cost-of-medicines.md",
+        ]
+        for path in paths:
+            with self.subTest(story=path.name):
+                result = auto_publish_gate.evaluate(path)
+                self.assertTrue(result["passed"], result["reasons"])
+                self.assertGreaterEqual(result["source_count"], 3)
+                self.assertGreaterEqual(result["supported_claims"], 8)
 
 
 class SubmissionSafeguardTests(unittest.TestCase):
