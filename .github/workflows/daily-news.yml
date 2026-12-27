@@ -239,8 +239,8 @@ jobs:
             echo "::error title=Writing provider unavailable::The writing provider failed its preflight check. No article drafts were generated. Check OPENAI_API_KEY, OPENAI_BASE_URL and OPENAI_MODEL in GitHub Actions secrets, then run Test the writing model."
             exit 1
           fi
-          if [ -f "$RUNNER_TEMP/desk.log" ] && grep -q "extractive draft" "$RUNNER_TEMP/desk.log"; then
-            echo "::error title=Some articles were held back::At least one beat fell back to a bullet draft (model unavailable or out of quota) and was not published. Remaining cover, export and newsletter steps were still allowed to run. Inspect the research desk log and rerun after the writing provider recovers."
+          if [ -f "$RUNNER_TEMP/desk.log" ] && ! python scripts/check_daily_desk_quality.py "$RUNNER_TEMP/desk.log"; then
+            echo "::error title=Some articles were held back::The daily desk reported one or more extractive drafts. Remaining cover, export and newsletter steps were still allowed to run; inspect the research desk log before retrying."
             exit 1
           fi
           if [ "${{ steps.research_desk.outcome }}" != "success" ]; then
