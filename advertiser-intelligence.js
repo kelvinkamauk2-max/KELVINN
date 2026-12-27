@@ -178,10 +178,10 @@
     });
     if (prospects.length) setForm(prospects[0]);
     else refreshScore();
-    prospect.addEventListener("change", function () { var p = selectedProspect(); if (p) setForm(p); });
     renderRanked();
     status.textContent = "Prospect Intelligence ready · " + prospects.length + " prospects loaded. No outreach is sent or logged here.";
   }
+  prospect.addEventListener("change", function () { var p = selectedProspect(); if (p) setForm(p); });
   [audience,sponsorship,budget,access,researchStatus].forEach(function (control) {
     control.addEventListener("change", refreshScore);
   });
