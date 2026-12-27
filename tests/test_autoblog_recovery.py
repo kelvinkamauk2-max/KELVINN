@@ -15,7 +15,9 @@ class AutoBlogRecoveryWorkflowTests(unittest.TestCase):
     def test_github_lookup_failure_is_retried_instead_of_aborting(self):
         workflow = (ROOT / ".github" / "workflows" / "autoblog-recovery.yml").read_text(encoding="utf-8")
         self.assertIn("GitHub Actions run lookup failed on recovery attempt", workflow)
+        self.assertIn("for attempt in $(seq 1 3)", workflow)
         self.assertIn("for attempt in $(seq 1 12)", workflow)
+        self.assertIn("GitHub Actions scheduled-run lookup failed", workflow)
 
     def test_recovery_dispatches_only_the_existing_autoblog_workflow(self):
         workflow = (ROOT / ".github" / "workflows" / "autoblog-recovery.yml").read_text(encoding="utf-8")
