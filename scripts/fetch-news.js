@@ -122,7 +122,7 @@ function clean(s) {
 }
 
 function tag(block, name) {
-  const m = new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i").exec(block);
+  const m = new RegExp("<" + name + "(?:\s[^>]*)?>([\s\\S]*?)</" + name + ">", "i").exec(block);
   return m ? m[1] : "";
 }
 
@@ -142,7 +142,7 @@ function atomLink(block) {
 function shorten(s, max) {
   if (s.length <= max) return s;
   const cut = s.slice(0, max);
-  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 40)).replace(/[,;:.\\s]+$/, "") + "…";
+  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 40)).replace(/[,;:.\s]+$/, "") + "…";
 }
 
 // When a publisher supplies no description, produce a conservative
@@ -250,14 +250,14 @@ async function getGdelt(feed) {
       try {
         data = JSON.parse(responseText);
       } catch (e) {
-        throw new Error("non-JSON response: " + responseText.slice(0, 160).replace(/\\s+/g, " "));
+        throw new Error("non-JSON response: " + responseText.slice(0, 160).replace(/\s+/g, " "));
       }
       const items = [];
       for (const a of data.articles || []) {
         const headline = (a.title || "").trim();
         const link = cleanLink(a.url || "");
         if (!headline || !link) continue;
-        const m = /^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})/.exec(a.seendate || "");
+        const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(a.seendate || "");
         items.push({
           headline,
           link,
