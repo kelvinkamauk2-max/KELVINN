@@ -23,7 +23,18 @@ jobs:
         run: |
           set -euo pipefail
           today=$(TZ=Africa/Nairobi date +%F)
-          runs=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --limit 30 --json databaseId,status,conclusion,createdAt,event)
+          runs=""
+          for attempt in $(seq 1 3); do
+            if runs=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --limit 30 --json databaseId,status,conclusion,createdAt,event); then
+              break
+            fi
+            echo "GitHub Actions scheduled-run lookup failed on attempt $attempt/3; retrying."
+            sleep 5
+          done
+          if [ -z "$runs" ]; then
+            echo "::error title=AutoBlog recovery check unavailable::Could not safely inspect today's scheduled AutoBlog run."
+            exit 1
+          fi
           scheduled=$(printf '%s' "$runs" | jq --arg today "$today" '[.[] | select(.event == "schedule" and (.createdAt | startswith($today)))] | sort_by(.createdAt) | last // empty')
           if [ -n "$scheduled" ]; then
             status=$(printf '%s' "$scheduled" | jq -r '.status')
