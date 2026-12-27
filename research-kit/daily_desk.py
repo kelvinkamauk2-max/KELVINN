@@ -135,12 +135,7 @@ def is_extractive(md):
 
 
 def beats_published_today(url, key):
-    """Beats already covered by a published, submitted or editor-approved story today.
-
-    Include approved stories scheduled for today (and approved unscheduled
-    stories created today), so the daily desk does not create a competing draft
-    while an editor-approved item is already awaiting publication.
-    """
+    """Count today's published, submitted and editor-approved full articles by beat."""
     if not (url and key):
         raise RuntimeError("Supabase credentials are required to verify existing publications.")
     local_start = datetime.now(ZoneInfo("Africa/Nairobi")).replace(
@@ -151,17 +146,13 @@ def beats_published_today(url, key):
     headers = {"apikey": key,
                **({"Authorization": "Bearer " + key} if not key.startswith("sb_secret_") else {}),
                "Accept": "application/json"}
-
-    # Use separate filters to avoid a mixed PostgREST OR expression.
-    # Approved rows with a schedule are keyed by scheduled_at; approved rows
-    # without a schedule are keyed by created_at.
     queries = (
         ("status=eq.published", "published_at"),
         ("status=eq.submitted", "created_at"),
         ("status=eq.approved&scheduled_at=is.null", "created_at"),
         ("status=eq.approved", "scheduled_at"),
     )
-    covered = set()
+    counts = {}
     for status_filter, date_field in queries:
         req = urllib.request.Request(
             url + "/rest/v1/stories?select=category&" + status_filter
@@ -175,9 +166,11 @@ def beats_published_today(url, key):
             raise RuntimeError(
                 "Daily desk: could not verify today's published/submitted/approved articles; "
                 "automatic publication stopped (%s)." % e) from e
-        covered.update(str(row.get("category")) for row in rows if isinstance(row, dict))
-    return covered
-
+        for row in rows:
+            if isinstance(row, dict) and row.get("category"):
+                category = str(row["category"])
+                counts[category] = counts.get(category, 0) + 1
+    return counts
 
 def run(args):
     ra.configure_stdio()
@@ -214,69 +207,82 @@ def run(args):
 
     written = queued = extractive = published = held = submission_failures = 0
     try:
-        covered = beats_published_today(url, key) if url and key else set()
+        covered = beats_published_today(url, key) if url and key else {}
     except RuntimeError as e:
         if args.auto_publish:
             raise SystemExit(str(e))
         print(str(e))
-        covered = set()
+        covered = {}
     if covered:
-        print("Already covered today: %s" % ", ".join(sorted(covered)))
+        print("Already covered today: %s" % ", ".join(
+            "%s=%d" % (name, count) for name, count in sorted(covered.items())))
     pending = []
-    for beat in beats:
-        if beat in covered:
-            print("%s: already has a published, submitted or approved story for today; skipping." % beat)
-            continue
-        pool = candidates(items, beat, seen, cutoff)
-        if not pool:
-            print("%s: no fresh unused headline today; skipping." % beat)
-            continue
-        produced = False
-        for item in pool[: max(1, args.attempts)]:
-            angle = angle_for(item)
-            print("\n%s: %s" % (beat, item["headline"]))
-            try:
-                path = auto_writer.produce_one(build_opts(args, item["headline"], angle), cfg, author)
-            except Exception as e:
-                print("  write failed: %s" % e)
-                path = None
-            if not path:
-                print("  no usable draft; trying the next headline.")
-                continue
-            written += 1
-            seen[item["headline"]] = nairobi_today().isoformat()
-            save_seen(seen)
-            produced = True
-            with open(path, encoding="utf-8") as f:
-                raw = f.read()
-            if is_extractive(raw):
-                extractive += 1
-                print("  extractive draft (writing model unavailable); kept in articles/ for editorial recovery, NOT published.")
+    planned_count = sum(covered.values())
+    exhausted = set()
+    while planned_count < args.target:
+        progress = False
+        ordered_beats = sorted(enumerate(beats),
+                               key=lambda pair: (covered.get(pair[1], 0), pair[0]))
+        for _index, beat in ordered_beats:
+            if planned_count >= args.target:
                 break
-            if author_id:
+            if beat in exhausted:
+                continue
+            pool = candidates(items, beat, seen, cutoff)
+            if not pool:
+                exhausted.add(beat)
+                print("%s: no fresh unused headline today; moving to other beats." % beat)
+                continue
+            for item in pool[:max(1, args.attempts)]:
+                progress = True
+                seen[item["headline"]] = nairobi_today().isoformat()
+                save_seen(seen)
+                angle = angle_for(item)
+                print("\\n%s: %s" % (beat, item["headline"]))
+                try:
+                    path = auto_writer.produce_one(build_opts(args, item["headline"], angle), cfg, author)
+                except Exception as e:
+                    print("  write failed: %s" % e)
+                    path = None
+                if not path:
+                    print("  no usable draft; trying another headline.")
+                    continue
+                written += 1
+                with open(path, encoding="utf-8") as f:
+                    raw = f.read()
+                if is_extractive(raw):
+                    extractive += 1
+                    print("  extractive draft (writing model unavailable); held back, NOT published.")
+                    continue
+
                 publish_now = False
-                gate_result = {"passed": False, "reasons": ["automatic publication disabled"]}
-                if args.auto_publish:
-                    gate_result = gate.evaluate(path)
-                    publish_now = gate_result["passed"]
-                    if not publish_now:
-                        held += 1
-                        print("  QUALITY GATE: HOLD FOR EDITORIAL REVIEW — " + "; ".join(gate_result["reasons"]))
+                if author_id:
+                    gate_result = {"passed": False, "reasons": ["automatic publication disabled"]}
+                    if args.auto_publish:
+                        gate_result = gate.evaluate(path)
+                        publish_now = gate_result["passed"]
+                        if not publish_now:
+                            held += 1
+                            print("  QUALITY GATE: HOLD FOR EDITORIAL REVIEW — " + "; ".join(gate_result["reasons"]))
+                        else:
+                            print("  QUALITY GATE: PASS — %d words, %d independent sources, %d supported claims." % (
+                                gate_result["word_count"], gate_result["source_count"], gate_result["supported_claims"]))
+                    ok, msg = submit(url, key, author_id, path, beat, publish_now)
+                    print("  " + msg)
+                    if ok:
+                        if publish_now:
+                            published += 1
+                        else:
+                            queued += 1
                     else:
-                        print("  QUALITY GATE: PASS — %d words, %d independent sources, %d supported claims." % (
-                            gate_result["word_count"], gate_result["source_count"], gate_result["supported_claims"]))
-                ok, msg = submit(url, key, author_id, path, beat, publish_now)
-                print("  " + msg)
-                if ok:
-                    if publish_now:
-                        published += 1
-                    else:
-                        queued += 1
-                else:
-                    pending.append((path, beat, publish_now))
+                        pending.append((path, beat, publish_now))
+                # Reserve this beat slot for this run, preventing duplicate drafts
+                # while a transient submission error is retried below.
+                covered[beat] = covered.get(beat, 0) + 1
+                planned_count += 1
+                break
+        if not progress:
             break
-        if not produced:
-            print("%s: headlines had no readable sources today; skipping." % beat)
 
     for path, beat, publish_now in pending:
         print("\nRetrying submission of %s ..." % os.path.basename(path))
@@ -314,6 +320,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--site-dir", default=os.path.dirname(HERE))
     ap.add_argument("--beats", default=DEFAULT_BEATS)
+    ap.add_argument("--target", type=int, default=15, help="full prose articles to publish or submit per Nairobi day")
     ap.add_argument("--auto-publish", action="store_true",
                     help="publish each prose draft immediately instead of queueing it for review")
     ap.add_argument("--queries", type=int, default=4, help="search queries per article (default 4)")
@@ -324,7 +331,10 @@ def main():
     ap.add_argument("--timeout", type=int, default=20)
     ap.add_argument("--max-age-days", type=int, default=2, help="only use headlines up to N days old (default 2)")
     ap.add_argument("--attempts", type=int, default=2, help="headlines to try per beat (default 2)")
-    return run(ap.parse_args())
+    args = ap.parse_args()
+    if args.target < 1:
+        ap.error("--target must be at least 1")
+    return run(args)
 
 
 if __name__ == "__main__":
