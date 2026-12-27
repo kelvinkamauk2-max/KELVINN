@@ -81,7 +81,7 @@ def nairobi_window():
 
 
 def topic_from_marker(note):
-    match = re.search(r"(?:^|\\| )topic=(.*?) \\|", str(note or ""))
+    match = re.search(r"(?:^|\| )topic=(.*?) \|", str(note or ""))
     return match.group(1).strip() if match else ""
 
 
