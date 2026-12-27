@@ -7,7 +7,7 @@ on:
       - ".github/headline-refresh/*.trigger"
 
 concurrency:
-  group: ironteal-headline-refresh
+  group: site-writes
   cancel-in-progress: false
 
 permissions:
