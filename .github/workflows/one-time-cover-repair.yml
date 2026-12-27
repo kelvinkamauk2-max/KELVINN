@@ -72,6 +72,8 @@ jobs:
           echo "::error::Cloudflare did not serve the repaired cover manifest within six minutes."
           exit 1
 
+      - name: Verify all local cover assets are live before database assignment
+        run: python scripts/check-cover-assets.py --site-dir "$GITHUB_WORKSPACE" --base-url https://ironteal.pages.dev
       - name: Patch only verified missing, broken and duplicate story assignments
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
