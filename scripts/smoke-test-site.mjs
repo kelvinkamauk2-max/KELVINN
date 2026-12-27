@@ -46,7 +46,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html"];
+    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/masthead.html", "/newsletter.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       check.on("pageerror", (error) => errors.push(route + ": " + error.message));
@@ -59,6 +59,22 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
+      }
+
+      if (route === "/advertise.html") {
+        const orderForm = check.locator("#ad-form");
+        const paymentForm = check.locator("#payment-submit-form");
+        if (await orderForm.count() !== 1) throw new Error("Advertiser order form is missing or duplicated.");
+        if (await paymentForm.count() !== 1) throw new Error("Advertiser payment-reference form is missing or duplicated.");
+        for (const field of ["transaction_reference", "payment_method", "payer_phone"]) {
+          if (await paymentForm.locator('[name="' + field + '"]').count() !== 1) {
+            throw new Error("Advertiser payment-reference field is missing: " + field);
+          }
+        }
+        const priceText = await check.locator("#ad-packages").innerText();
+        if (!/USD 50 per story/.test(priceText) || !/USD 80 per edition/.test(priceText) || !/USD 150 per week/.test(priceText)) {
+          throw new Error("Advertiser page did not display the current database prices: " + priceText);
+        }
       }
 
       if (route === "/work.html") {
