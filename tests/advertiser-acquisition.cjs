@@ -28,7 +28,7 @@ assert.match(app, /aa-revenue-month/);
 assert.match(outreachPage, /id="outreach-studio"/);
 assert.match(outreachPage, /id="os-followups"/);
 assert.match(outreachPage, /outreach-studio\.js/);
-assert.ok(outreach.includes("Prepare draft"));
+assert.match(outreachPage, /id="os-generate"/);
 assert.ok(outreach.includes("Nothing has been sent"));
 assert.ok(outreach.includes("clipboard.writeText"));
 assert.ok(outreach.includes("next 14 days"));
