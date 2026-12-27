@@ -66,6 +66,10 @@ class CleanCanonicalUrlTests(unittest.TestCase):
         self.assertNotIn('"/stories/" + id + ".html"', story_page)
         self.assertNotIn('"/contributors/" + id + ".html"', contributor_page)
 
+    def test_noindex_community_page_still_uses_clean_canonical(self):
+        community = (ROOT / "community.html").read_text(encoding="utf-8")
+        self.assertIn('rel="canonical" href="https://ironteal.pages.dev/community"', community)
+
 
 if __name__ == "__main__":
     unittest.main()
