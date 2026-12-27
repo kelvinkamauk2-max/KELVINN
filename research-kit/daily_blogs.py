@@ -27,11 +27,13 @@ import auto_publish_gate as gate  # noqa: E402
 import research_agent as ra  # noqa: E402
 import submit_story as ss  # noqa: E402
 
-DEFAULT_MAX_ARTICLES = 0  # zero means process every configured topic
+DEFAULT_MAX_ARTICLES = 15  # fixed daily full-article target; quality gates may reduce the published count
 MARKER = "IRONTEAL_AUTOBLOG_V1"
 CATEGORIES = {
     "health": "Health",
     "medicine": "Health",
+    "renewable energy": "Business",
+    "grid reliability": "Business",
     "climate": "World",
     "disaster": "World",
     "conflict": "World",
@@ -85,6 +87,30 @@ def topic_from_marker(note):
     return match.group(1).strip() if match else ""
 
 
+TITLE_TOPIC_HINTS = (
+    ("global trade and tariffs shape supply chains", "global trade tariffs and supply chains"),
+    ("central bank interest rate decisions diverge", "central bank interest rate decisions and global markets"),
+    ("african trade and infrastructure face cross-border hurdles", "African infrastructure and cross-border trade"),
+    ("media and publishing economics shift", "media and publishing economics in the AI era"),
+    ("escalating energy costs strain consumers", "oil prices and energy costs for consumers"),
+    ("global extreme weather drives disaster response", "climate-driven disasters and disaster response"),
+    ("ai monetization strategies at big tech companies", "AI monetization strategies at big tech companies"),
+    ("big tech ai spending pressures cash flows", "tech earnings and AI capital spending"),
+    ("big tech faces revenue reckoning as ai capital spending", "tech earnings and AI capital spending"),
+    ("enterprise ai agent investments surge", "AI agents in business workflows"),
+    ("specialty therapies and utilization surges", "health systems and the cost of medicines"),
+    ("enterprise ai stumbles on oversight costs", "enterprise AI adoption and ROI"),
+)
+
+
+def topic_from_title(title):
+    normalized = " ".join(str(title or "").lower().split())
+    for prefix, topic in TITLE_TOPIC_HINTS:
+        if prefix in normalized:
+            return topic
+    return ""
+
+
 def already_processed_topics(url, key, start, end):
     """Read today's AutoBlog rows so published topics are skipped and held drafts can be reworked safely."""
     query = (
@@ -102,6 +128,26 @@ def already_processed_topics(url, key, start, end):
             continue
         topic = topic_from_marker(row.get("editor_note"))
         if topic:
+            existing[topic] = row
+
+    # Earlier publisher versions created today's long-form stories without the
+    # AutoBlog marker. Match only known, explicit headline patterns so a retry
+    # skips those stories instead of generating near-duplicate replacements.
+    published_query = (
+        "stories?select=id,title,status,category,author_id,editor_note,published_at"
+        "&status=eq.published"
+        "&published_at=gte." + quote(start, safe="") +
+        "&published_at=lt." + quote(end, safe="")
+    )
+    published_status, published_rows = ss.request(url, key, published_query)
+    if published_status == 0 or published_status >= 400 or not isinstance(published_rows, list):
+        raise RuntimeError("Could not verify today's published stories; stopping to prevent duplicate articles.")
+    for row in published_rows:
+        if not isinstance(row, dict):
+            continue
+        topic = topic_from_marker(row.get("editor_note")) or topic_from_title(row.get("title"))
+        if topic and topic not in existing:
+            row["_topic_inferred_from_title"] = not bool(topic_from_marker(row.get("editor_note")))
             existing[topic] = row
     return existing
 
@@ -178,6 +224,16 @@ def run(args):
         print("Skipping %d topic(s) already published or in a non-editable editorial state." % len(locked_topics))
     if revisiting:
         print("Reworking %d existing submitted draft(s); a draft will be promoted only if it passes the unchanged quality gate." % revisiting)
+    inferred = sum(1 for row in existing_by_topic.values() if row.get("_topic_inferred_from_title"))
+    if inferred:
+        print("Skipping %d already-published topic(s) identified by exact headline matching to prevent duplicates." % inferred)
+    held_but_published = [
+        topic for topic, row in existing_by_topic.items()
+        if str(row.get("status") or "").lower() == "published"
+        and "held for editorial review" in str(row.get("editor_note") or "").lower()
+    ]
+    if held_but_published:
+        print("EDITORIAL WARNING: %d already-published story row(s) still carry a prior quality-hold note; they are not being silently rewritten or unpublished." % len(held_but_published))
 
 
     print("IronTeal AutoBlog · %s · %s" % (day, author))
