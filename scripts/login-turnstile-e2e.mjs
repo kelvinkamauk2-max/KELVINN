@@ -1,8 +1,8 @@
 "use strict";
 
-const { chromium } = require("playwright");
-const fs = require("node:fs");
-const path = require("node:path");
+import { chromium } from "playwright";
+import fs from "node:fs";
+import path from "node:path";
 
 const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/+$/, "");
 const runId = String(process.env.GITHUB_RUN_ID || "local").replace(/[^a-zA-Z0-9-]/g, "");
