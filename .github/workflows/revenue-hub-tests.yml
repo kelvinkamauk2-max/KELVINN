@@ -6,6 +6,10 @@ on:
       - "advertise.html"
       - "revenue.html"
       - "revenue-payments.js"
+      - "advertiser-acquisition.js"
+      - "media-kit.html"
+      - "supabase/migration-45-advertiser-acquisition.sql"
+      - "tests/advertiser-acquisition.cjs"
       - "supabase/migration-38-advertiser-payment-verification.sql"
       - "tests/revenue-payments.cjs"
       - ".github/workflows/revenue-hub-tests.yml"
@@ -15,6 +19,10 @@ on:
       - "advertise.html"
       - "revenue.html"
       - "revenue-payments.js"
+      - "advertiser-acquisition.js"
+      - "media-kit.html"
+      - "supabase/migration-45-advertiser-acquisition.sql"
+      - "tests/advertiser-acquisition.cjs"
       - "supabase/migration-38-advertiser-payment-verification.sql"
       - "tests/revenue-payments.cjs"
       - ".github/workflows/revenue-hub-tests.yml"
@@ -31,6 +39,8 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check revenue-payments.js
+        run: node --check revenue-payments.js && node --check advertiser-acquisition.js
       - name: Check payment workflow and database guardrails
         run: node tests/revenue-payments.cjs
+      - name: Check advertiser acquisition, transparency and RLS
+        run: node tests/advertiser-acquisition.cjs

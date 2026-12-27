@@ -30,6 +30,7 @@
 .rh-status{display:inline-block;border-radius:20px;padding:.2rem .6rem;background:var(--panel,#eef2f1);font-size:.75rem;font-weight:700;text-transform:uppercase}
 .rh-empty{padding:2rem;border:1px dashed var(--rule);border-radius:12px;text-align:center}
 @media(max-width:850px){.rh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-list{grid-template-columns:1fr}}
+.aa-activity{border-top:1px solid var(--rule);padding:.65rem 0}.aa-activity p{margin:.25rem 0}.aa-activity-form{border-top:1px solid var(--rule);padding-top:.75rem;margin-top:.75rem}.aa-activity-form label{display:block;font-size:.82rem;font-weight:700;margin:.6rem 0 .25rem}.aa-activity-form input,.aa-activity-form select,.aa-activity-form textarea{width:100%;box-sizing:border-box;padding:.6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
 </style>
 <script src="theme.js"></script>
 </head>
@@ -105,6 +106,45 @@
     <div class="section-foot"><div><h2>Payment verification</h2><p class="sub">Review customer-submitted M-Pesa, PayPal or bank references. Verify against your actual payment statement before approving.</p></div><button class="btn alt" type="button" id="refresh-payments">Refresh payments</button></div>
     <p id="payment-list-status" class="status" role="status">Checking payment submissions…</p>
     <div id="payment-list" class="rh-list"><p class="rh-empty muted">Loading payment submissions…</p></div>
+  </div></section>
+  <section class="panel" style="margin-top:2rem" id="advertiser-acquisition"><div class="wrap">
+    <div class="section-foot"><div><h2>Advertiser acquisition · first three partners</h2><p class="sub">Private prospecting and outreach tracker. These are targets, not claimed customers. Only confirmed paid bookings count toward the milestone.</p></div><a class="btn alt" href="media-kit.html" target="_blank" rel="noopener">Open media kit</a></div>
+    <div class="rh-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="rh-kpi"><span>First advertiser milestone</span><strong id="aa-progress-total">—</strong></div>
+      <div class="rh-kpi"><span>Technology / fintech</span><strong id="aa-progress-technology_fintech">—</strong></div>
+      <div class="rh-kpi"><span>Business / professional</span><strong id="aa-progress-business_professional">—</strong></div>
+      <div class="rh-kpi"><span>Tourism / education / lifestyle</span><strong id="aa-progress-tourism_education_lifestyle">—</strong></div>
+    </div>
+    <div class="rh-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="rh-kpi"><span>Confirmed revenue this month</span><strong id="aa-revenue-month">—</strong></div>
+      <div class="rh-kpi"><span>Confirmed bookings</span><strong id="aa-revenue-paid">—</strong></div>
+      <div class="rh-kpi"><span>Open proposals</span><strong id="aa-revenue-proposals">—</strong></div>
+    </div>
+    <div class="rh-list">
+      <article class="rh-card"><h3>Add a prospect</h3><p class="muted">Record an organisation you have researched and intend to approach. Do not add purchased lists or sensitive personal information.</p>
+        <form id="aa-prospect-form">
+          <label>Business / organisation<input name="business_name" required maxlength="160"></label>
+          <label>Contact name<input name="contact_name" maxlength="120"></label>
+          <label>Business email<input name="email" type="email" maxlength="200"></label>
+          <label>Phone / WhatsApp<input name="phone" maxlength="60"></label>
+          <label>Website<input name="website" type="url" maxlength="300" placeholder="https://"></label>
+          <label>Target sponsor category<select name="target_segment"><option value="technology_fintech">Technology & fintech</option><option value="business_professional">Business & professional services</option><option value="tourism_education_lifestyle">Tourism, education & lifestyle</option></select></label>
+          <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+          <label>Lead source<input name="source" maxlength="160" placeholder="Company website, referral, event…"></label>
+          <label>Expected value · USD<input name="expected_value" type="number" min="0" step="1" value="0"></label>
+          <label>Next follow-up date<input name="next_follow_up_at" type="date"></label>
+          <label>Private research notes<textarea name="notes" maxlength="3000" rows="3"></textarea></label>
+          <button class="btn" type="submit">Add prospect</button>
+        </form>
+      </article>
+      <article class="rh-card"><h3>Acquisition approach</h3>
+        <ol><li>Research a real organisation and identify a relevant decision-maker.</li><li>Send a short, tailored introduction and the transparent media kit.</li><li>Log every conversation and set a next follow-up date.</li><li>Agree deliverables, price and reporting before creating a booking.</li><li>Count a partner only after its booking is verified as paid.</li></ol>
+        <p class="muted">Use the existing Advertise page and ad_orders workflow for quotations, payment verification and campaign delivery. The prospect tracker does not send email or messages automatically.</p>
+      </article>
+    </div>
+    <div class="rh-toolbar"><input id="aa-search" type="search" placeholder="Search prospects, contacts, category…" aria-label="Search prospects"><select id="aa-stage-filter" aria-label="Filter prospects"><option value="all">All pipeline stages</option><option value="identified">identified</option><option value="researching">researching</option><option value="contacted">contacted</option><option value="replied">replied</option><option value="meeting">meeting</option><option value="proposal">proposal</option><option value="customer">customer</option><option value="lost">lost</option><option value="nurture">nurture</option></select></div>
+    <p id="aa-status" class="status" role="status">Checking admin session…</p><p id="aa-record-count" class="muted"></p>
+    <div id="aa-prospects" class="rh-list"><p class="rh-empty muted">Loading prospects…</p></div>
   </div></section>
   <section class="panel" style="margin-top:2rem"><div class="wrap">
     <h2>Workflow</h2>
@@ -191,5 +231,6 @@
 </script>
 <script src="revenue-newsletters.js"></script>
 <script src="revenue-payments.js"></script>
+<script src="advertiser-acquisition.js"></script>
 </body>
 </html>
