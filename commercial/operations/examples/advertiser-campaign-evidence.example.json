@@ -1,0 +1,28 @@
+{
+  "campaign_id": "EXAMPLE-2026-001",
+  "advertiser": {
+    "organisation": "Example Organisation",
+    "category": "business_professional",
+    "crm_reference": null
+  },
+  "campaign_period": {
+    "start_date": "2026-12-01",
+    "end_date": "2026-12-08"
+  },
+  "currency": "USD",
+  "commercial_reference": null,
+  "deliverables": [
+    {
+      "deliverable_id": "STORY-01",
+      "type": "sponsored_story",
+      "description": "Clearly labelled sponsored editorial feature",
+      "status": "planned",
+      "approval": null,
+      "publication": null,
+      "delivery_evidence": [],
+      "metrics": [],
+      "notes": "Example only. Replace placeholders with verified campaign records."
+    }
+  ],
+  "record_updated_at": null
+}
