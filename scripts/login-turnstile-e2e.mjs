@@ -16,8 +16,23 @@ async function main() {
   const page = await context.newPage();
   const pageErrors = [];
   const authResponses = [];
+  const turnstileNetwork = [];
+  const consoleErrors = [];
 
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("requestfailed", (request) => {
+    if (request.url().includes("challenges.cloudflare.com")) {
+      turnstileNetwork.push({ kind: "requestfailed", url: request.url(), error: request.failure()?.errorText || "" });
+    }
+  });
+  page.on("response", (response) => {
+    if (response.url().includes("challenges.cloudflare.com")) {
+      turnstileNetwork.push({ kind: "response", url: response.url(), status: response.status() });
+    }
+  });
   page.on("response", async (response) => {
     if (!response.url().includes("/auth/v1/token") || response.request().method() !== "POST") return;
     let body = {};
@@ -79,6 +94,15 @@ async function main() {
         src: frame.src || "",
         title: frame.title || ""
       }));
+      const allElements = Array.from(document.querySelectorAll("*"));
+      const shadowFrames = allElements.flatMap((element) =>
+        element.shadowRoot ? Array.from(element.shadowRoot.querySelectorAll("iframe")).map((frame) => ({
+          src: frame.src || "",
+          title: frame.title || ""
+        })) : []
+      );
+      const rect = widget ? widget.getBoundingClientRect() : null;
+      const style = widget ? getComputedStyle(widget) : null;
       return {
         apiReady: Boolean(window.turnstile && typeof window.turnstile.render === "function"),
         enabled: window.Captcha.enabled(),
@@ -86,12 +110,14 @@ async function main() {
         tokenAvailable: Boolean(window.Captcha.token("turnstile")),
         widgetText: widget ? widget.textContent : "missing",
         widgetHtml: widget ? widget.innerHTML.slice(0, 1200) : "missing",
+        widgetBounds: rect ? { width: rect.width, height: rect.height, display: style.display, visibility: style.visibility } : null,
         iframeCount: frames.length,
-        challengeFrames: frames.filter((frame) => frame.src.includes("challenges.cloudflare.com"))
+        challengeFrames: frames.filter((frame) => frame.src.includes("challenges.cloudflare.com")),
+        shadowFrames
       };
     });
     if (widgetState.failed || !widgetState.challengeFrames.length) {
-      throw new Error("Turnstile widget did not render a verifiable challenge iframe: " + JSON.stringify(widgetState));
+      throw new Error("Turnstile widget did not render a verifiable challenge iframe: " + JSON.stringify({ widgetState, turnstileNetwork, consoleErrors }));
     }
 
     await page.locator('#login-form input[name="email"]').fill(testEmail);
