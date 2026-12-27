@@ -270,6 +270,18 @@ def query_tokens(value):
     }
 
 
+def photo_identity(value):
+    """Normalize a source-image or landing URL so one photo is never reused."""
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    parsed = urllib.parse.urlsplit(raw)
+    return urllib.parse.urlunsplit((
+        parsed.scheme.lower(), parsed.netloc.lower(),
+        parsed.path.rstrip("/"), "", ""
+    ))
+
+
 def score(c, query):
     text = " ".join(str(c.get(field) or "") for field in ("alt", "tags", "title"))
     candidate_tokens = query_tokens(text)
@@ -517,9 +529,11 @@ STORY_QUERY_HINTS = (
     ("musalia mudavadi convenes western kenya leaders", ["Musalia Mudavadi", "Kenya politician"]),
     ("sérgio dias announces retirement", ["Sergio Dias", "Os Mutantes"]),
     ("the new york times wordle has a homey theme", [
-        "Christmas holiday five letter word puzzle green yellow gray letter tiles",
-        "holiday word guessing game smartphone colored squares",
-        "word puzzle game keyboard green yellow gray tiles",
+        "Christmas word puzzle",
+        "holiday word game",
+        "word puzzle tiles",
+        "letter guessing game",
+        "colored letter tiles",
     ]),
     ("a horrible flu season arrives early", [
         "influenza flu vaccination healthcare doctor clinic",
@@ -531,9 +545,10 @@ STORY_QUERY_HINTS = (
     ("global trade and tariffs shape supply chains", ["container port", "global trade"]),
     ("enterprise ai agent investments surge", ["AI automation", "business workflow"]),
     ("media and publishing economics shift", [
-        "journalists working modern newsroom editorial desks computers",
-        "newspaper printing press rolls printed newspapers",
-        "digital publishing media office editors computers",
+        "newspaper printing press",
+        "newsroom journalists",
+        "publishing office",
+        "editorial newsroom",
     ]),
     ("specialty therapies and utilization surges", ["pharmaceutical research", "medicine laboratory"]),
     ("african trade and infrastructure face cross-border hurdles", ["African port", "cargo logistics"]),
@@ -924,8 +939,12 @@ def main():
             if (not only or item[0] in only) and needs(item[0])]
     if args.patch_only:
         todo = []
-    used = {c.get("landing") for k, c in manifest.items()
-            if k not in only and c.get("landing")}
+    used = {
+        identity
+        for k, c in manifest.items() if k not in only and isinstance(c, dict)
+        for identity in (photo_identity(c.get("url")), photo_identity(c.get("landing")))
+        if identity
+    }
     print("%d targets, %d need a cover." % (len(targets), len(todo)))
 
     fetched = 0
@@ -971,7 +990,12 @@ def main():
                 for c in sorted(candidates, key=lambda x: score(x, q), reverse=True):
                     if not usable(c) or not candidate_matches_query(c, q, name):
                         continue
-                    if c.get("landing") and c["landing"] in used:
+                    candidate_ids = {
+                        identity for identity in (
+                            photo_identity(c.get("url")), photo_identity(c.get("landing"))
+                        ) if identity
+                    }
+                    if candidate_ids & used:
                         continue
                     if name == "Unsplash":
                         result = c.get("url") if usable(c) else None
@@ -997,8 +1021,7 @@ def main():
                         # A verified replacement supersedes the broken URL found
                         # during the archive audit.
                         BROKEN_STORY_COVER_KEYS.discard(key)
-                        if c.get("landing"):
-                            used.add(c["landing"])
+                        used.update(candidate_ids)
                         chosen = c
                         break
                 if chosen:
