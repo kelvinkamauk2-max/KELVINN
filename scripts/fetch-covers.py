@@ -550,10 +550,6 @@ STORY_QUERY_HINTS = (
         "Wordle five letter word puzzle green yellow grey tiles",
         "word puzzle game letter tiles on screen",
     ]),
-    ("sérgio dias announces retirement from music", [
-        "Sergio Dias Os Mutantes Brazilian musician guitarist",
-        "Os Mutantes band live concert guitar",
-    ]),
     ("a horrible flu season arrives early", [
         "influenza flu vaccination healthcare doctor clinic",
         "flu vaccine syringe medical vaccination",
