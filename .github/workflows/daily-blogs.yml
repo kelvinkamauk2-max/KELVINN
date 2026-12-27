@@ -211,8 +211,11 @@ jobs:
           report = json.load(open(path, encoding="utf-8"))
           print("Post-deployment cover database updates confirmed:", report["database_updates_confirmed"])
           print("Unresolved cover assets:", report["unresolved_count"])
-          if report["database_update_errors"]:
-              print("\\n".join(report["database_update_errors"]))
+          if report["database_update_errors"] or report["unresolved_count"]:
+              if report["database_update_errors"]:
+                  print("\\n".join(report["database_update_errors"]))
+              if report["unresolved_count"]:
+                  print("Unresolved AutoBlog covers:", report["unresolved_count"])
               sys.exit(1)
           PY
       - name: Report partial topic failures after completing site publishing
