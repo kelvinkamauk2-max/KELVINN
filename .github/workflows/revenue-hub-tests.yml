@@ -3,6 +3,10 @@ name: Revenue Hub checks
 on:
   pull_request:
     paths:
+      - "scripts/smoke-test-site.mjs"
+      - "scripts/login-turnstile-e2e.mjs"
+      - "captcha.js"
+      - "login.html"
       - "advertise.html"
       - "revenue.html"
       - "revenue-payments.js"
@@ -20,6 +24,10 @@ on:
   push:
     branches: [main]
     paths:
+      - "scripts/smoke-test-site.mjs"
+      - "scripts/login-turnstile-e2e.mjs"
+      - "captcha.js"
+      - "login.html"
       - "advertise.html"
       - "revenue.html"
       - "revenue-payments.js"
@@ -47,10 +55,18 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check revenue-payments.js && node --check advertiser-acquisition.js && node --check outreach-studio.js && node --check advertiser-intelligence.js
+        run: node --check revenue-payments.js && node --check advertiser-acquisition.js && node --check outreach-studio.js && node --check advertiser-intelligence.js && node --check captcha.js && node --check scripts/login-turnstile-e2e.mjs
       - name: Check payment workflow and database guardrails
         run: node tests/revenue-payments.cjs
       - name: Check advertiser acquisition, transparency and RLS
         run: node tests/advertiser-acquisition.cjs
       - name: Check prospect intelligence scoring, evidence and write boundaries
         run: node tests/advertiser-intelligence.cjs
+      - name: Install Playwright for auth regression
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify login token guard and duplicate-submit protection (deterministic Turnstile harness)
+        env:
+          SITE_URL: https://ironteal.pages.dev
+        run: node scripts/login-turnstile-e2e.mjs
