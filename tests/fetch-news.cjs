@@ -79,7 +79,40 @@ async function main() {
     global.setTimeout = oldSetTimeout;
   }
 
-  console.log("Headline summary, archive refresh and GDELT retry tests passed.");
+  const fallbackFetch = global.fetch;
+  const fallbackTimeout = global.setTimeout;
+  let fallbackAttempts = 0;
+  global.fetch = async () => {
+    fallbackAttempts += 1;
+    if (fallbackAttempts <= 3) return { ok: false, status: 503 };
+    return {
+      ok: true,
+      text: async () => (
+        "<rss><channel><item><title>Kenya parliament reviews new policy</title>" +
+        "<link>https://example.test/kenya-policy</link>" +
+        "<description>Kenya lawmakers review a new public policy proposal.</description>" +
+        "<pubDate>Sat, 27 Dec 2026 10:00:00 GMT</pubDate>" +
+        "</item></channel></rss>"
+      )
+    };
+  };
+  global.setTimeout = (callback) => { callback(); return 0; };
+  try {
+    const fallbackItems = await getGdelt({
+      query: "sourcecountry:KE sourcelang:english",
+      category: "World",
+      outlet: "GDELT · Kenya",
+      fallbackUrl: "https://news.google.com/rss/search?q=Kenya"
+    });
+    assert.equal(fallbackAttempts, 4, "GDELT should use the RSS fallback after bounded retries");
+    assert.equal(fallbackItems[0].outlet, "Kenya News (Google News)");
+    assert.ok(fallbackItems[0].summary);
+  } finally {
+    global.fetch = fallbackFetch;
+    global.setTimeout = fallbackTimeout;
+  }
+
+  console.log("Headline summary, archive refresh and GDELT retry and Kenya RSS fallback tests passed.");
 }
 
 main().catch((error) => {
