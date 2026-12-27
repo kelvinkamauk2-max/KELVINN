@@ -110,3 +110,11 @@
     followups.textContent = "Could not verify the admin session.";
   });
 })();
+
+// Load the isolated prospect-intelligence module on the Revenue Hub only.
+(function () {
+  var script = document.createElement("script");
+  script.src = "advertiser-intelligence.js";
+  script.async = true;
+  document.body.appendChild(script);
+})();
