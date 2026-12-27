@@ -55,6 +55,7 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertLess(prepare, deploy)
         self.assertLess(deploy, patch)
         self.assertIn("--patch-only", workflow[patch:])
+        self.assertIn('report["unresolved_count"]', workflow[patch:])
 
 class PhotoIdentityTests(unittest.TestCase):
     def test_photo_identity_ignores_query_parameters(self):
@@ -223,6 +224,12 @@ class PublishedStoryTests(unittest.TestCase):
             "Today’s Wordle answer and hints for #2017 on December 27": "word puzzle",
             "Big Tech Faces Revenue Reckoning as AI Capital Spending Surges": "AI data center",
             "How long parents sleep predicts how long their children later sleep, study finds": "parent child",
+            "Massive Investments Transform Global Power Systems and Renewable Integration": "wind turbines",
+            "Enterprise Security and Consumer Privacy Face Escalating Pressures From AI Adoption and Rapid Threat Evolution": "cybersecurity computer",
+            "African Public Health Innovation and Access to Essential Medicines": "public health Africa",
+            "Media and Publishing Economics Shift as AI Alters Revenue Models and Workforce Demand": "newspaper printing press",
+            "The New York Times' Wordle has a homey theme for Christmas Eve": "Christmas word puzzle",
+            "AI regulation and policy affecting technology firms": "AI regulation",
         }
         for title, expected in cases.items():
             with self.subTest(title=title):
