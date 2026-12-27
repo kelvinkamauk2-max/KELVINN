@@ -36,3 +36,35 @@ class CanonicalHostTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class CleanCanonicalUrlTests(unittest.TestCase):
+    def test_root_page_canonicals_use_extensionless_cloudflare_paths(self):
+        expected = {
+            "advertise.html": "/advertise",
+            "media-kit.html": "/media-kit",
+            "newsletter.html": "/newsletter",
+            "newsroom.html": "/newsroom",
+            "published.html": "/published",
+            "work.html": "/work",
+            "write.html": "/write",
+        }
+        for relative, path in expected.items():
+            with self.subTest(path=relative):
+                content = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn('rel="canonical" href="https://ironteal.pages.dev' + path + '"', content)
+                self.assertIn('property="og:url" content="https://ironteal.pages.dev' + path + '"', content)
+
+    def test_story_and_contributor_generators_use_clean_canonical_urls(self):
+        exporter = (ROOT / "scripts/export-stories.js").read_text(encoding="utf-8")
+        story_page = (ROOT / "story.html").read_text(encoding="utf-8")
+        contributor_page = (ROOT / "contributor.html").read_text(encoding="utf-8")
+        self.assertIn('const canonical = SITE + "/stories/" + s.id;', exporter)
+        self.assertIn('const canonical = SITE + "/contributors/" + p.id;', exporter)
+        self.assertIn('loc: SITE + "/stories/" + s.id,', exporter)
+        self.assertIn('const link = SITE + "/stories/" + s.id;', exporter)
+        self.assertIn('var pageUrl = "https://ironteal.pages.dev/stories/" + id;', story_page)
+        self.assertIn('https://ironteal.pages.dev/contributors/" + id;', contributor_page)
+        self.assertNotIn('"/stories/" + id + ".html"', story_page)
+        self.assertNotIn('"/contributors/" + id + ".html"', contributor_page)
