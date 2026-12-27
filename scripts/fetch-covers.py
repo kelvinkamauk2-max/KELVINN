@@ -577,11 +577,12 @@ STORY_QUERY_HINTS = (
         "AI law parliament",
     ]),
     ("global ai regulation expands", [
-        "international AI governance",
-        "government AI policy hearing",
-        "parliament technology regulation",
-        "artificial intelligence law government",
-        "digital policy lawmakers",
+        "AI policy conference",
+        "AI governance",
+        "AI law hearing",
+        "European Parliament",
+        "artificial intelligence conference",
+        "AI safety summit",
     ]),
     ("enterprise ai stumbles on oversight costs", ["enterprise AI", "AI business software"]),
     ("today’s wordle answer and hints", [
