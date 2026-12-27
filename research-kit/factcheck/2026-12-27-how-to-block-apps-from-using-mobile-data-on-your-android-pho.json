@@ -1,0 +1,140 @@
+{
+  "topic": "How to block apps from using mobile data on your Android phone",
+  "angle": "Reported by Engadget: If the apps on your Android phone are driving up your mobile data bill, you have options for limiting it. Sometimes, you can turn off data usage entirely. Explain the background, the numbers behind it, and what happens next for a global audience.",
+  "generated": "2026-12-27T03:49:15",
+  "claims": [
+    {
+      "claim": "If applications are consuming your mobile data allowance in the background, Android provides several built-in options to limit usage, control per-app settings, or disable data entirely.",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Apps can operate with a mind of their own, choosing to sync or refresh content multiple times a day even when users are not actively interacting with them [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Popular platforms such as Spotify, YouTube, and Google Photos frequently communicate with their home servers quietly in the background, consuming parts of a mobile data plan [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Even the Android phone itself may claim a portion of mobile data during operation [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "To combat unexpected data consumption, users have been given options to control which apps are allowed to use mobile data ever since Android 7.0 [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "One primary method is utilizing Android's Data Saver feature, which blocks most apps and services from using mobile data in the background while still allowing the currently open app to use data [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "For users of a Google Pixel, Data Saver can be enabled by navigating to Settings, selecting Network & internet, and tapping Data Saver [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "When active, a Data Saver icon appears in the status bar [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Samsung devices house the same feature under Settings, Connections, Data usage, and Data saver [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Turning on Data Saver mode stops certain apps from sending or receiving data in the background, which also causes images on websites to require a manual tap to load instead of loading automatically [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "Similarly, audio and video will not start playing unless chosen by the user [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "If data restrictions are only needed for one or two applications, background data can be cut on a per-app basis [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "On a Google Pixel, users can go to Settings, select Apps, choose the app from the list, tap Mobile data usage, and toggle off Background data [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "On a Samsung phone, the path is found under Settings, Connections, Data usage, Mobile data usage, choosing the specific app, and turning off Allow background data usage [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Data Saver also includes a third option called Unrestricted data, which permits a chosen app to keep its background data while all other applications are held back [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Samsung owners have an additional option to instruct an app to use Wi-Fi only [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "This setting is located under Settings, Connections, Data usage, and Allowed networks for apps, allowing users to configure each app for Wi-Fi only, mobile data, or whichever network is available [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "When set to Wi-Fi only, an app cannot access the internet via mobile data [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1."
+    },
+    {
+      "claim": "Users can also monitor data usage and establish thresholds [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "On most Android phones, monitoring requires opening Settings, tapping Network & internet, selecting Internet, and tapping the settings icon next to the carrier name [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "On Pixel phones, the path routes through Network & internet directly to Data Saver [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "Under Data warning & limit settings, users can configure a Data warning to receive a notification when approaching a specific limit rather than disabling data entirely [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"If applications are consuming your mobile data allowance in the background, Android provides several built-in options to limit usage, control per-app settings, or disable data entirely.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Apps can operate with a mind of their own, choosing to sync or refresh content multiple times a day even when users are not actively interacting with them [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Popular platforms such as Spotify, YouTube, and Google Photos frequently communicate with their home servers quietly in the background, consuming parts of a mobile data plan [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Even the Android phone itself may claim a portion of mobile data during operation [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"To combat unexpected data consumption, users have been given options to control which apps are allowed to use mobile data ever since Android 7.0 [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"One primary method is utilizing Android's Data Saver feature, which blocks most apps and services from using mobile data in the background while still allowing the currently open app to use data [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"For users of a Google Pixel, Data Saver can be enabled by navigating to Settings, selecting Network & internet, and tapping Data Saver [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"When active, a Data Saver icon appears in the status bar [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Samsung devices house the same feature under Settings, Connections, Data usage, and Data saver [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Turning on Data Saver mode stops certain apps from sending or receiving data in the background, which also causes images on websites to require a manual tap to load instead of loading automatically [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"Similarly, audio and video will not start playing unless chosen by the user [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"If data restrictions are only needed for one or two applications, background data can be cut on a per-app basis [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"On a Google Pixel, users can go to Settings, select Apps, choose the app from the list, tap Mobile data usage, and toggle off Background data [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"On a Samsung phone, the path is found under Settings, Connections, Data usage, Mobile data usage, choosing the specific app, and turning off Allow background data usage [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Data Saver also includes a third option called Unrestricted data, which permits a chosen app to keep its background data while all other applications are held back [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Samsung owners have an additional option to instruct an app to use Wi-Fi only [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"This setting is located under Settings, Connections, Data usage, and Allowed networks for apps, allowing users to configure each app for Wi-Fi only, mobile data, or whichever network is available [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"When set to Wi-Fi only, an app cannot access the internet via mobile data [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1.\"\n    },\n    {\n      \"claim\": \"Users can also monitor data usage and establish thresholds [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"On most Android phones, monitoring requires opening Settings, tapping Network & internet, selecting Internet, and tapping the settings icon next to the carrier name [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"On Pixel phones, the path routes through Network & internet directly to Data Saver [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"Under Data warning & limit settings, users can configure a Data warning to receive a notification when approaching a specific limit rather than disabling data entirely [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    }\n  ],\n  \"corrected_article\": \"# How to block apps from using mobile data on your Android phone\\n\\n**Dek:** If applications are consuming your mobile data allowance in the background, Android provides several built-in options to limit usage, control per-app settings, or disable data entirely.\\n\\n## Managing Background Data\\n\\nApps can operate with a mind of their own, choosing to sync or refresh content multiple times a day even when users are not actively interacting with them [1]. Popular platforms such as Spotify, YouTube, and Google Photos frequently communicate with their home servers quietly in the background, consuming parts of a mobile data plan [1]. Even the Android phone itself may claim a portion of mobile data during operation [1]. \\n\\nTo combat unexpected data consumption, users have been given options to control which apps are allowed to use mobile data ever since Android 7.0 [1]. One primary method is utilizing Android's Data Saver feature, which blocks most apps and services from using mobile data in the background while still allowing the currently open app to use data [1]. \\n\\nFor users of a Google Pixel, Data Saver can be enabled by navigating to Settings, selecting Network & internet, and tapping Data Saver [1]. When active, a Data Saver icon appears in the status bar [1]. Samsung devices house the same feature under Settings, Connections, Data usage, and Data saver [1]. Turning on Data Saver mode stops certain apps from sending or receiving data in the background, which also causes images on websites to require a manual tap to load instead of loading automatically [6]. Similarly, audio and video will not start playing unless chosen by the user [6]. \\n\\n## Restricting Specific Apps and Total Limits\\n\\nIf data restrictions are only needed for one or two applications, background data can be cut on a per-app basis [1]. On a Google Pixel, users can go to Settings, select Apps, choose the app from the list, tap Mobile data usage, and toggle off Background data [1]. On a Samsung phone, the path is found under Settings, Connections, Data usage, Mobile data usage, choosing the specific app, and turning off Allow background data usage [1]. Data Saver also includes a third option called Unrestricted data, which permits a chosen app to keep its background data while all other applications are held back [1]. \\n\\nSamsung owners have an additional option to instruct an app to use Wi-Fi only [1]. This setting is located under Settings, Connections, Data usage, and Allowed networks for apps, allowing users to configure each app for Wi-Fi only, mobile data, or whichever network is available [1]. When set to Wi-Fi only, an app cannot access the internet via mobile data [1]. \\n\\nUsers can also monitor data usage and establish thresholds [4]. On most Android phones, monitoring requires opening Settings, tapping Network & internet, selecting Internet, and tapping the settings icon next to the carrier name [4]. On Pixel phones, the path routes through Network & internet directly to Data Saver [4]. Under Data warning & limit settings, users can configure a Data warning to receive a notification when approaching a specific limit rather than disabling data entirely [4].\"\n}"
+}

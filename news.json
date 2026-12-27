@@ -1,11 +1,22 @@
 {
-  "updated": "2026-12-27T03:12:52.155Z",
+  "updated": "2026-12-27T03:34:12.040Z",
   "report": {
-    "feeds_ok": 65,
-    "feeds_failed": [],
+    "feeds_ok": 64,
+    "feeds_failed": [
+      "World / GDELT · Kenya"
+    ],
     "newsapi_added": 29
   },
   "items": [
+    {
+      "headline": "Israel says Hezbollah’s chief of staff targeted in strike near Beirut",
+      "link": "https://www.aljazeera.com/news/2026/12/27/israel-says-hezbollahs-chief-of-staff-targeted-in-strike-near-beirut?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-27",
+      "time": "2026-12-27T03:11:59.000Z",
+      "summary": "The attack on Bilal Abu Issa was 'to remove an immediate threat', Israeli military says."
+    },
     {
       "headline": "The follies of opposition guns",
       "link": "https://nation.africa/kenya/blogs-opinion/opinion/the-follies-of-opposition-guns--11261510",
@@ -61,15 +72,6 @@
       "summary": "Border clashes raise fears that Sudan’s war could draw Ethiopia and other regional powers into a wider confrontation."
     },
     {
-      "headline": "ESPN scoreboard - ESPN",
-      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5VUmNCNG9yVzdYY0M1ZlFXOGZmRWhiMTBRdFlGaEVpUUxwWXcyQ0NnYVJHWTkySHVKS1NWaHgwXzliUlBOamI4eng5S2Rqb0kzdy1xbk9PaGloQWE4SnZGYkxSeVU?oc=5",
-      "outlet": "ESPN",
-      "category": "Football",
-      "date": "2026-12-27",
-      "time": "2026-12-27T01:57:27.000Z",
-      "summary": "ESPN scoreboard &nbsp;&nbsp; ESPN"
-    },
-    {
       "headline": "Beirut airport to suspend flights as Hezbollah stages longest sit-in yet",
       "link": "https://www.aljazeera.com/news/2026/12/27/beirut-airport-to-suspend-flights-as-hezbollah-stages-longest-sit-in-yet?traffic_source=rss",
       "outlet": "Al Jazeera",
@@ -95,6 +97,15 @@
       "date": "2026-12-27",
       "time": "2026-12-27T01:30:00.000Z",
       "summary": "Certain PC hardware upgrades just aren't worth it because they don't necessarily deliver the meaningful benefits and enhancements you'd expect."
+    },
+    {
+      "headline": "Israel says it 'struck' Hezbollah chief at 'hideout' near Beirut",
+      "link": "https://news.sky.com/story/israel-says-it-struck-hezbollah-chief-at-hideout-near-beirut-in-lebanon-13627768",
+      "outlet": "Sky News",
+      "category": "World",
+      "date": "2026-12-27",
+      "time": "2026-12-27T01:13:00.000Z",
+      "summary": "Hezbollah's chief of staff has been \"struck\" at a \"hideout\" in an airstrike south of Beirut, Israel's military has said."
     },
     {
       "headline": "How to block apps from using mobile data on your Android phone",
@@ -214,15 +225,6 @@
       "summary": "You’ve been framed The post Framed answer today – here’s the solution for December 27 appeared first on NME ."
     },
     {
-      "headline": "Dominican Republic seizes Cuba-bound fuel shipment",
-      "link": "https://www.aljazeera.com/news/2026/12/27/dominican-republic-seizes-cuba-bound-fuel-shipment?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2026-12-27",
-      "time": "2026-12-27T00:00:02.000Z",
-      "summary": "Dominican authorities confiscate diesel from Comoros-flagged vessel with help from two US government agencies."
-    },
-    {
       "headline": "Is it safe to leave LED lights on 24/7?",
       "link": "https://www.engadget.com/2353087/is-it-safe-leave-led-lights-on-24-7/",
       "outlet": "Engadget",
@@ -288,44 +290,68 @@
       "summary": "Famitsu has published the 2027 edition of its annual end-of-year interviews with Japanese game creators. The website interviewed 182 creators this year, several of which tease new titles and announ…"
     },
     {
-      "headline": "Bills' final play against Broncos delivered a powerful message to Greg Dortch",
-      "link": "https://www.sportingnews.com/us/nfl/buffalo-bills/news/bills-final-play-against-broncos-delivered-powerful-message-greg-dortch/91230f931c9d03ebedeaa22a",
-      "outlet": "Sporting News",
-      "category": "Football",
-      "date": "2026-12-26",
-      "summary": "Buffalo's victory over Denver featured a small but meaningful gesture toward a player who nearly experienced a disastrous Christmas Day."
-    },
-    {
-      "headline": "The fantasy football contingency plans owners should make at receiver in Week 16",
-      "link": "https://nypost.com/2026/12/25/betting/fantasy-football-contingency-plans-owners-should-make-at-receiver-in-week-16/",
+      "headline": "Trevor Lawrence opens up on life with second child: ‘Got our boy’",
+      "link": "https://nypost.com/2026/12/25/sports/jaguars-trevor-lawrence-opens-up-on-life-with-second-child-got-our-boy/",
       "outlet": "New York Post",
       "category": "Football",
       "date": "2026-12-26",
-      "summary": "Fantasy managers cannot afford to wait for a Sunday morning miracle"
+      "summary": "Trevor Lawrence couldn't stop smiling."
     },
     {
-      "headline": "LB TJ Dottery Declares For The 2027 NFL Draft After One Season in Baton Rouge",
-      "link": "https://roundtable.io/sports/ncaa/lsu/football/lb-tj-dottery-declares-for-the-2027-nfl-draft-after-one-season-in-baton-rouge",
-      "outlet": "Roundtable.io",
-      "category": "Football",
-      "date": "2026-12-26",
-      "summary": "The LSU Tigers have declared for the 2027 NFL draft after spending one season in Baton Rouge."
-    },
-    {
-      "headline": "‘Disrespect Is Outrageous,’ ‘Forgot the Giannis (Antetokounmpo) Trade Happened’ — Fans Roast ESPN for Christmas Blunder on Heat-Celtics Graphic",
-      "link": "https://www.profootballnetwork.com/nba/fans-roast-espn-christmas-giannis-antetokounmpo-graphic-blunder/",
+      "headline": "‘We Were Slaughtering People,’ ‘Look at Our Record’ — 76ers Star LeBron James Sends Blunt Message on 2020 Lakers Legacy",
+      "link": "https://www.profootballnetwork.com/nba/lebron-james-defends-lakers-2020-title-76ers/",
       "outlet": "Pro Football Network",
       "category": "Football",
       "date": "2026-12-26",
-      "summary": "Giannis Antetokounmpo has been with the Miami Heat for six months. On Christmas Day, one graphic made it look like nobody told ESPN."
+      "summary": "LeBron James didn’t let his return to Los Angeles pass without defending the banner he helped hang. After leading the Philadelphia 76ers to a 126-104 Christmas Day rout of the Lakers in his first…"
     },
     {
-      "headline": "Ex-Georgia Football Star Announces Return to Football After 1 Season Mental Health Break Under Kirby Smart",
-      "link": "https://www.essentiallysports.com/ncaa-college-football-news-ex-georgia-football-star-announces-return-to-football-after-1-season-mental-health-break-under-kirby-smart/",
-      "outlet": "Essentially Sports",
+      "headline": "How much will it cost BYU fans to attend the Peach Bowl against Georgia?",
+      "link": "https://www.deseret.com/sports/2026/12/25/how-much-will-it-cost-byu-fans-to-attend-the-peach-bowl-against-georgia/",
+      "outlet": "Deseret News",
       "category": "Football",
       "date": "2026-12-26",
-      "summary": "Nearly a year after his last competitive appearance and four months after announcing his retirement, Xzavier McLeod wants back in the trenches. The former Georgia defensive lineman stepped away from…"
+      "summary": "The No. 8 Cougars take on top-seeded Georgia on Jan. 1, and the get-in price on the secondary market is $363 per ticket, flat over the past three days according to TicketData."
+    },
+    {
+      "headline": "Bills’ Joe Brady Quickly Criticized Despite Game-Tying TD",
+      "link": "https://heavy.com/sports/nfl/buffalo-bills/bills-joe-brady-quickly-criticized-despite-game-tying-td/",
+      "outlet": "Heavy.com",
+      "category": "Football",
+      "date": "2026-12-26",
+      "summary": "The Buffalo Bills had a chance to tie the game and put together a long drive to do it. It might've helped to move more quickly. The post Bills’ Joe Brady Quickly Criticized Despite Game-Tying TD…"
+    },
+    {
+      "headline": "‘His Slightly Awkward, Self-Deprecating Energy Worked’ — Analyst Weighs In on Mike McDaniel’s Chances of Becoming a ‘Breakout Media Star’ After Netflix Debut",
+      "link": "https://www.profootballnetwork.com/mike-mcdaniel-breakout-media-star-netflix-debut-analyst-reaction/",
+      "outlet": "Pro Football Network",
+      "category": "Football",
+      "date": "2026-12-26",
+      "summary": "Mike McDaniel may have a future on television. After losing two coaching jobs in 2026, the former Miami Dolphins head coach made his TV debut as a guest analyst on Netflix’s “NFL Christmas Gameday”…"
+    },
+    {
+      "headline": "One-Of-A-Kind Mew Pokémon Card Pulls in $90,000 at Auction",
+      "link": "https://comicbook.com/collectibles/news/one-of-a-kind-mew-pokemon-card-pulls-in-90000-at-auction/",
+      "outlet": "ComicBook.com",
+      "category": "Arts",
+      "date": "2026-12-26",
+      "summary": "Image Courtesy The Pokémon Company One of the rarest Mew cards in the history of the Pokémon TCG just fetched an extraordinary $90,000 at auction, and its illustrator has something of an unusual…"
+    },
+    {
+      "headline": "Seattle's iconic Pike Place Market where Starbucks started now a ghost town as crime and chaos scare visitors away",
+      "link": "https://www.dailymail.com/news/article-16394055/seattle-pike-place-market-crime-chaos.html",
+      "outlet": "Dailymail.com",
+      "category": "Arts",
+      "date": "2026-12-26",
+      "summary": "A vendor who sells handmade clay flowers at the market said that his sales 'took a turn for the worst' at the start of the month and that the lack of Christmastime activity was 'very worrying.'"
+    },
+    {
+      "headline": "Rising motorsport talent quits racing at 16 in radical career change",
+      "link": "https://www.gpblog.com/en/news/rising-motorsport-talent-quits-racing-at-16-in-radical-career-change",
+      "outlet": "GPblog.com",
+      "category": "Arts",
+      "date": "2026-12-26",
+      "summary": "F1 Academy prospect Kaylee Countryman has made the brave decision to walk away from her motorsport career altogether at just 16 years of age to dedicate herself to a completely different field. The…"
     },
     {
       "headline": "Pope Leo XIV issues a Christmas Day wake-up call on AI",
@@ -342,30 +368,6 @@
       "category": "Arts",
       "date": "2026-12-26",
       "summary": "Explore five underrated horror comics, from Arctic body horror to supernatural mysteries and historical dread."
-    },
-    {
-      "headline": "My 16 Favorite Books of 2026 + TSLL Celebrates 17 Years!",
-      "link": "https://thesimplyluxuriouslife.com/favoritebooks2026tsll/",
-      "outlet": "Thesimplyluxuriouslife.com",
-      "category": "Arts",
-      "date": "2026-12-26",
-      "summary": "Between-the-Years time is officially happening, and I have a sneaking suspicion that many TSLL readers, like myself, are burrowing in somewhere quiet and cozy to read either new books that Santa put…"
-    },
-    {
-      "headline": "Tokyo Ghoul Creator Returns With Stunning Look At Its Most-Hyped Battle",
-      "link": "https://comicbook.com/anime/news/tokyo-ghoul-creator-returns-with-stunning-look-at-its-most-hyped-battle/",
-      "outlet": "ComicBook.com",
-      "category": "Arts",
-      "date": "2026-12-26",
-      "summary": "Image Courtesy of Studio Pierrot Tokyo Ghoul creator drops a brand new look at Kaneki’s fight against Arima. Sui Ishida is one of the most renowned manga creators of all time, and it’s all thanks to…"
-    },
-    {
-      "headline": "What is the mythical bird that controls the weather?",
-      "link": "https://www.lifesciencesworld.com/what-is-the-mythical-bird-that-controls-the-weather/",
-      "outlet": "Lifesciencesworld.com",
-      "category": "Arts",
-      "date": "2026-12-26",
-      "summary": "What is the Mythical Bird That Controls the Weather? Unveiling the Storm Bringer The mythical bird that most prominently controls the weather is the Thunderbird, a powerful and revered creature found…"
     },
     {
       "headline": "At least 74 injured as pro-Netanyahu protesters clash with police",
@@ -386,40 +388,13 @@
       "summary": "The Iran-backed Shiite militant group has been holding demonstrations for weeks to reverse Lebanese government decisions banning its ​military activities."
     },
     {
-      "headline": "Calls for peaceful 2027 campaigns dominate Christmas Day sermons",
-      "link": "https://www.standardmedia.co.ke/national/article/2001564916/calls-for-peaceful-2027-campaigns-dominate-christmas-day-sermons",
-      "outlet": "standardmedia.co.ke",
+      "headline": "Thousands answer Netanyahu’s call to protest Israel’s new government",
+      "link": "https://www.washingtonpost.com/world/2026/12/26/thousands-answer-netanyahus-call-protest-israels-new-government/",
+      "outlet": "The Washington Post",
       "category": "World",
       "date": "2026-12-26",
-      "time": "2026-12-26T23:00:00Z",
-      "summary": ""
-    },
-    {
-      "headline": "Kigia Wa Esther : Voice behind Reke Tumanwo falls silent",
-      "link": "https://www.standardmedia.co.ke/standard-entertainment/article/2001564925/kigia-wa-esther-voice-behind-reke-tumanwo-falls-silent",
-      "outlet": "standardmedia.co.ke",
-      "category": "World",
-      "date": "2026-12-26",
-      "time": "2026-12-26T23:00:00Z",
-      "summary": ""
-    },
-    {
-      "headline": "Maragoli elders urge youth to safeguard fading cultural heritage",
-      "link": "https://www.standardmedia.co.ke/western/article/2001564936/maragoli-elders-urge-youth-to-safeguard-fading-cultural-heritage",
-      "outlet": "standardmedia.co.ke",
-      "category": "World",
-      "date": "2026-12-26",
-      "time": "2026-12-26T23:00:00Z",
-      "summary": ""
-    },
-    {
-      "headline": "Man stabbed to death on Christmas Day in Thika",
-      "link": "https://www.standardmedia.co.ke/crime-and-justice/article/2001564939/man-stabbed-to-death-on-christmas-day-in-thika",
-      "outlet": "standardmedia.co.ke",
-      "category": "World",
-      "date": "2026-12-26",
-      "time": "2026-12-26T23:00:00Z",
-      "summary": ""
+      "time": "2026-12-26T22:39:44.000Z",
+      "summary": "At least 13 police officers were injured in clashes with protesters. Some officials have raised alarm about Netanyahu’s refusal to accept the election results."
     },
     {
       "headline": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
@@ -476,6 +451,15 @@
       "summary": "Arsenal not kept clean sheet since November League leaders visit Crystal Palace on Sunday Mikel Arteta has insisted he would prefer to win every match 3-2 rather than 1-0, but acknowledged that…"
     },
     {
+      "headline": "Israel targets senior Hezbollah commander in strike on Beirut suburb",
+      "link": "https://www.washingtonpost.com/world/2026/12/26/israel-targets-senior-hezbollah-commander-strike-beirut-suburb/",
+      "outlet": "The Washington Post",
+      "category": "World",
+      "date": "2026-12-26",
+      "time": "2026-12-26T22:24:46.000Z",
+      "summary": "The Israel Defense Forces said in a statement the target was Bilal Abu Issa, whom it identified as Hezbollah’s military chief of staff."
+    },
+    {
       "headline": "Donnarumma might 'need a rest' after latest error, admits Maresca",
       "link": "https://www.skysports.com/football/news/12040/13627751/gianluigi-donnarumma-man-city-goalkeeper-could-be-taken-out-of-team-for-a-break-after-newcastle-error-says-enzo-maresca",
       "outlet": "Sky Sports",
@@ -483,6 +467,15 @@
       "date": "2026-12-26",
       "time": "2026-12-26T22:24:00.000Z",
       "summary": "Manchester City boss Enzo Maresca has said he will consider taking goalkeeper Gianluigi Donnarumma out of the team to \"give him some rest\"."
+    },
+    {
+      "headline": "A temporary Secretary-General to lead the U.N. at the start of 2027",
+      "link": "https://www.npr.org/2026/12/26/nx-s1-6088789-e1/a-temporary-secretary-general-to-lead-the-u-n-at-the-start-of-2027",
+      "outlet": "NPR",
+      "category": "World",
+      "date": "2026-12-26",
+      "time": "2026-12-26T22:21:34.000Z",
+      "summary": "The UN names its first female Secretary-General — but only for two months."
     },
     {
       "headline": "Doku brilliance helps Man City overcome Donnarumma error to beat Newcastle",
@@ -620,6 +613,15 @@
       "summary": "Hull ain’t a bad place to be. Though visitors beware – Liverpool became the latest to depart East Yorkshire without a Premier League victory. They rued chances missed, Alexis Mac Allister’s header…"
     },
     {
+      "headline": "Premier League recap: Liverpool settle for draw at Hull; Spurs best Bournemouth - ESPN",
+      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOUUZxSjhxRXF1UUp3U3VXbzVtZURzNGxjTG84dVhtLXdzSzFsUmhBVUxvX1ZZVDNlNFNTYUk5X0lNSHBQZTJUUXRoQ2s2NTNMOU15NHRISW1ZQ0lFczVIellpVWRmSi04S2lySVhFQ21hWnpKbHAtREtTY3hJR2d6QkpiVjhkUW13WW5mUHVkRkJsOEdpOEZPdVVDN0ZETzBRZWxWLQ?oc=5",
+      "outlet": "ESPN",
+      "category": "Football",
+      "date": "2026-12-26",
+      "time": "2026-12-26T19:23:00.000Z",
+      "summary": "Premier League recap: Liverpool settle for draw at Hull; Spurs best Bournemouth &nbsp;&nbsp; ESPN"
+    },
+    {
       "headline": "North Carolina vs. Illinois Livestream: How to Watch the Duke’s Mayo Bowl Streaming Online Free",
       "link": "https://www.billboard.com/culture/product-recommendations/north-carolina-illinois-stream-dukes-mayo-bowl-online-free-1236413542/",
       "outlet": "Billboard",
@@ -690,15 +692,6 @@
       "date": "2026-12-26",
       "time": "2026-12-26T16:34:51.000Z",
       "summary": "The King's Christmas message remained a focal point of the day and was watched by at least 5 million this year across several channels."
-    },
-    {
-      "headline": "Alejandro Garnacho 'wants to leave' Aston Villa - Unai Emery - ESPN",
-      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQd2NkUGZPNFJqM1BvYkI2NDc1S21haWJ5eEZKaDVqOEpKVTNNTnZSSnU0ZW83UDBQc1dtOUpRcXNzOHFnWkpyMnJnaEQ3VUR2NXM4aEFPU0NTbXpwa3ZRNldURVJ5ME9iTmJnSDBDb1haMlFwd3V6ZHFqbTdqMUpnbzBnanprN0NUclVIYU1LWXlpTEpL?oc=5",
-      "outlet": "ESPN",
-      "category": "Football",
-      "date": "2026-12-26",
-      "time": "2026-12-26T16:31:00.000Z",
-      "summary": "Alejandro Garnacho 'wants to leave' Aston Villa - Unai Emery &nbsp;&nbsp; ESPN"
     },
     {
       "headline": "Drugs are a drain on Britain’s economy. Politicians must tackle the issue head on",
@@ -1312,6 +1305,15 @@
       "date": "2026-12-25",
       "time": "2026-12-25T08:54:00.000Z",
       "summary": "Less than a month before Nigeria’s presidential election on 16 January, legal uncertainty clouds the candidacy of former vice president Atiku Abubakar, a frontline challenger to incumbent President…"
+    },
+    {
+      "headline": "Roberto Martínez is a risky USMNT coach hire for these three reasons - ESPN",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNWFJ1UjlyTzR6b0Y4bGMwa0RhN0lpeXEtUkN4VTZlRGxMS2lkQ2tHZWNOVEZyYk9XTHA4LXJ2c3BVYkVlUUN0d3AxMTBtQkdYZ3BTRE1aTVlabl94U0tfVi1lT1dramlEVklhamhUZUVKZ19xV2JIbnBzZWFvck1DaGwyS2tfdlZDblpDX3Z3SnpUa2R5azNMeFc0d2tNa2R2?oc=5",
+      "outlet": "ESPN",
+      "category": "Football",
+      "date": "2026-12-25",
+      "time": "2026-12-25T08:34:00.000Z",
+      "summary": "Roberto Martínez is a risky USMNT coach hire for these three reasons &nbsp;&nbsp; ESPN"
     },
     {
       "headline": "Midnight East targets regional tourism market with four-city New Year’s Eve celebration",
