@@ -76,8 +76,10 @@ async function main() {
     await page.locator("#login-password").fill(testPassword);
 
     // First prove the client refuses to call Supabase without a fresh token.
-    await page.evaluate(() => window.Captcha.reset("turnstile"));
-    await page.waitForFunction(() => window.Captcha.token("turnstile") === "", null, { timeout: 5000 });
+    await page.evaluate(() => {
+      window.__ironTealRealCaptchaToken = window.Captcha.token;
+      window.Captcha.token = function () { return ""; };
+    });
     await page.locator('#login-form button[type="submit"]').click();
     await page.waitForFunction(() => /Please complete the Cloudflare human check|Cloudflare's human check did not load/.test(
       document.querySelector("#login-status")?.textContent || ""
@@ -85,6 +87,11 @@ async function main() {
     if (authResponses.length !== 0) {
       throw new Error("Login submitted to Supabase without a Turnstile token.");
     }
+    await page.evaluate(() => {
+      window.Captcha.token = window.__ironTealRealCaptchaToken;
+      delete window.__ironTealRealCaptchaToken;
+      window.Captcha.reset("turnstile");
+    });
 
     // Wait for a real production Turnstile token. If the challenge needs a human
     // interaction or is blocked in CI, fail clearly without submitting credentials.
