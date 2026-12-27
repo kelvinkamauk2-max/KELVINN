@@ -4,7 +4,7 @@
   var root = document.getElementById("advertiser-acquisition");
   if (!sb || !root) return;
 
-  var prospects = [], activities = [], orders = [];
+  var prospects = [], activities = [], orders = [], adminSession = null;
   var status = document.getElementById("aa-status");
   var list = document.getElementById("aa-prospects");
   var form = document.getElementById("aa-prospect-form");
@@ -47,12 +47,17 @@
       var order = orderFor(p.converted_order_id);
       return p.stage === "customer" && order && ["paid","live","done"].indexOf(order.status) >= 0;
     });
+    var allBusinesses = {};
     Object.keys(segmentLabels).forEach(function (key) {
-      var count = paid.filter(function (p) { return p.target_segment === key; }).length;
+      var businesses = {};
+      paid.filter(function (p) { return p.target_segment === key; }).forEach(function (p) {
+        var business = String(p.business_name || "").trim().toLowerCase();
+        if (business) { businesses[business] = true; allBusinesses[business] = true; }
+      });
       var node = document.getElementById("aa-progress-" + key);
-      if (node) node.textContent = count + " / 1 paying advertiser";
+      if (node) node.textContent = Object.keys(businesses).length + " / 1 paying advertiser";
     });
-    var total = paid.length;
+    var total = Object.keys(allBusinesses).length;
     document.getElementById("aa-progress-total").textContent = Math.min(total,3) + " / 3 first paying advertisers";
     var paidThisMonth = orders.filter(function (o) {
       if (!["paid","live","done"].includes(o.status) || !o.paid_at) return false;
@@ -120,20 +125,20 @@
         status.textContent="Prospect updated."; await load();
       });
       var activityForm=el("form",null,"aa-activity-form");
-      var channel=select(["email","phone","whatsapp","linkedin","meeting","other"],"email");
+      var channel=select(["email","phone","whatsapp","linkedin","meeting","other"],"email");\n      var direction=select(["outbound","inbound"],"outbound");
       var subject=input("text","",160); subject.placeholder="Subject / conversation";
       var summary=el("textarea"); summary.rows=2; summary.maxLength=3000; summary.placeholder="What was discussed? Record factual notes, not sensitive personal information.";
       var outcome=input("text","",500); outcome.placeholder="Outcome / response";
       var next=input("date","");
-      field(activityForm,"Channel",channel); field(activityForm,"Subject",subject); field(activityForm,"Activity summary",summary); field(activityForm,"Outcome",outcome); field(activityForm,"Next follow-up",next);
+      field(activityForm,"Channel",channel); field(activityForm,"Direction",direction); field(activityForm,"Subject",subject); field(activityForm,"Activity summary",summary); field(activityForm,"Outcome",outcome); field(activityForm,"Next follow-up",next);
       var log=el("button","Log outreach","btn-xs"); log.type="submit"; activityForm.appendChild(log);
       activityForm.addEventListener("submit",async function(e){
         e.preventDefault(); if(summary.value.trim().length<2){status.textContent="Add a short activity summary.";return;}
         log.disabled=true;
         var result=await sb.from("advertiser_outreach").insert({
-          prospect_id:p.id,channel:channel.value,direction:"outbound",subject:subject.value.trim(),
+          prospect_id:p.id,channel:channel.value,direction:direction.value,subject:subject.value.trim(),
           summary:summary.value.trim(),outcome:outcome.value.trim(),next_follow_up_at:next.value||null,
-          created_by:(window.__ironTealAdminUserId || null)
+          created_by:adminSession&&adminSession.user?adminSession.user.id:null
         });
         log.disabled=false;
         if(result.error){status.textContent="Could not save outreach: "+result.error.message;return;}
@@ -176,7 +181,7 @@
       stage:"identified",priority:String(fd.get("priority")||"normal"),
       source:String(fd.get("source")||"").trim(),expected_value_cents:Math.round(Number(fd.get("expected_value")||0)*100),
       currency:"USD",next_follow_up_at:String(fd.get("next_follow_up_at")||"")||null,
-      notes:String(fd.get("notes")||"").trim(),created_by:session&&session.user?session.user.id:null
+      notes:String(fd.get("notes")||"").trim(),created_by:adminSession&&adminSession.user?adminSession.user.id:null
     });
     button.disabled=false;
     if(result.error){status.textContent="Could not add prospect: "+result.error.message;return;}
