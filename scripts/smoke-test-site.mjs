@@ -46,7 +46,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/masthead.html", "/newsletter.html"];
+    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/masthead.html", "/newsletter.html", "/newsletter/"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       check.on("pageerror", (error) => errors.push(route + ": " + error.message));
@@ -104,6 +104,35 @@ async function main() {
 
       routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
       await check.close();
+    }
+
+    // Verify the static publishing artifacts Cloudflare must serve alongside the HTML pages.
+    const staticArtifacts = [
+      { path: "/robots.txt", type: "text" },
+      { path: "/sitemap.xml", type: "xml" },
+      { path: "/feed.xml", type: "xml" },
+      { path: "/news.json", type: "json" },
+      { path: "/covers.json", type: "json" }
+    ];
+    for (const artifact of staticArtifacts) {
+      const artifactResponse = await page.request.get(base + artifact.path);
+      if (!artifactResponse.ok()) {
+        throw new Error("Cloudflare Pages did not serve " + artifact.path + " (HTTP " + artifactResponse.status() + ").");
+      }
+      const body = await artifactResponse.text();
+      if (artifact.type === "json") {
+        try { JSON.parse(body); } catch { throw new Error("Invalid JSON publishing artifact: " + artifact.path); }
+      } else if (artifact.type === "xml") {
+        if (!/<\?xml|<rss|<urlset/.test(body) || /<parsererror/i.test(body)) {
+          throw new Error("Invalid XML publishing artifact: " + artifact.path);
+        }
+      }
+      if (artifact.path === "/robots.txt" && !body.includes("/sitemap.xml")) {
+        throw new Error("robots.txt does not point crawlers to the sitemap.");
+      }
+      if (artifact.path === "/sitemap.xml" && !body.includes("https://ironteal.pages.dev/published.html")) {
+        throw new Error("sitemap.xml is missing the published archive.");
+      }
     }
 
     await page.waitForFunction(() => {
