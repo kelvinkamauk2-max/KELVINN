@@ -571,6 +571,13 @@ STORY_QUERY_HINTS = (
         "government technology hearing",
         "AI law parliament",
     ]),
+    ("global ai regulation expands", [
+        "international AI governance",
+        "government AI policy hearing",
+        "parliament technology regulation",
+        "artificial intelligence law government",
+        "digital policy lawmakers",
+    ]),
     ("enterprise ai stumbles on oversight costs", ["enterprise AI", "AI business software"]),
     ("today’s wordle answer and hints", [
         "five letter word puzzle grid green yellow gray squares",
