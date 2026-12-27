@@ -9,16 +9,20 @@ The evidence register is an offline operational record for a single advertiser c
 - `../../scripts/validate-advertiser-evidence.js`: dependency-free Node.js validator.
 - `../../tests/advertiser-evidence-register.cjs`: validation tests.
 
-## Validate a register
+## Validate and generate a client report
 
 From the repository root, using Node.js 18 or later:
 
-```sh
+```powershell
 node scripts/validate-advertiser-evidence.js commercial/operations/examples/advertiser-campaign-evidence.example.json
 node tests/advertiser-evidence-register.cjs
+node tests/advertiser-report-generator.cjs
+node scripts/generate-advertiser-report.js commercial/operations/examples/advertiser-campaign-evidence.example.json commercial/operations/reports/EXAMPLE-2026-001-completion-report.md
 ```
 
-Exit code 0 means the register passed validation; 1 means invalid input or file/JSON error; 2 means the command was called without an input path.
+The report generator accepts this register directly. It transfers advertiser identity, campaign reference and period, deliverable status, approval evidence references, publication URLs/timestamps, delivery evidence and sourced metrics. Known metrics use the standard report labels; other metric names are retained as additional metrics. Missing standard metrics are clearly labelled **Not measured for this campaign**. A cancelled deliverable is shown as not delivered; planned or in-progress items remain pending.
+
+Exit code 0 means validation passed; 1 means invalid input or file/JSON error; 2 means the command was called without an input path. The report generator refuses to overwrite an existing output file. The sample is fictional; replace it with an actual confirmed campaign register before producing a client report.
 
 ## Recordkeeping rules
 
