@@ -519,6 +519,30 @@ CATEGORY_QUERIES = {
 # Precise, editorially safe queries for stories that previously had no match.
 # Use two subject-specific fallbacks, not generic category imagery.
 STORY_QUERY_HINTS = (
+    ("massive investments transform global power systems", [
+        "wind turbines",
+        "solar panels",
+        "electricity grid",
+        "power transmission lines",
+    ]),
+    ("enterprise security and consumer privacy face", [
+        "cybersecurity computer",
+        "data security",
+        "digital privacy",
+        "cyber security",
+    ]),
+    ("african public health innovation and access", [
+        "public health Africa",
+        "African hospital",
+        "medicine supply",
+        "health clinic",
+    ]),
+    ("ai regulation and policy affecting technology firms", [
+        "AI regulation",
+        "artificial intelligence policy",
+        "government technology hearing",
+        "AI law parliament",
+    ]),
     ("enterprise ai stumbles on oversight costs", ["enterprise AI", "AI business software"]),
     ("today’s wordle answer and hints", [
         "five letter word puzzle grid green yellow gray squares",
