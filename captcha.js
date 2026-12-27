@@ -88,12 +88,21 @@
   }
 
   function token(elId) {
-    if (!window.turnstile || handles[elId] == null) return "";
+    var el = document.getElementById(elId);
+    if (!window.turnstile || handles[elId] == null || failedElements[elId] ||
+        (el && el.dataset.expired === "1")) return "";
     return window.turnstile.getResponse(handles[elId]) || "";
   }
 
   function reset(elId) {
-    if (window.turnstile && handles[elId] != null) window.turnstile.reset(handles[elId]);
+    var el = document.getElementById(elId);
+    delete failedElements[elId];
+    if (el) delete el.dataset.expired;
+    if (window.turnstile && handles[elId] != null) {
+      try { window.turnstile.reset(handles[elId]); } catch (e) {
+        failedElements[elId] = true;
+      }
+    }
   }
 
   function enabled() { return !!window.TURNSTILE_SITE_KEY; }
