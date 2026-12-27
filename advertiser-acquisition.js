@@ -190,6 +190,7 @@
   });
   search.addEventListener("input",renderProspects); stageFilter.addEventListener("change",renderProspects);
   RMS.session().then(function(session){
+    adminSession = session;
     if(!session){status.textContent="Admin sign-in required.";return;}
     load();
   }).catch(function(){status.textContent="Could not verify the admin session.";});
