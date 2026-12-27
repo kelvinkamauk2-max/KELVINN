@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 
-const baseUrl = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\\/+$/, "");
+const baseUrl = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/+$/, "");
 
 async function main() {
   const browser = await chromium.launch({ headless: true });
@@ -21,18 +21,15 @@ async function main() {
     await route.fulfill({
       status: 200,
       contentType: "application/javascript",
-      body: `window.turnstile = {
-        render: function (element, options) {
-          if (options && typeof options.callback === "function") options.callback("ironTeal-test-token");
-          return "ironTeal-test-widget";
-        },
-        getResponse: function () { return "ironTeal-test-token"; },
-        reset: function () {}
-      };`
+      body: "window.turnstile = {" +
+        "render: function (element, options) { if (options && typeof options.callback === 'function') options.callback('ironTeal-test-token'); return 'ironTeal-test-widget'; }," +
+        "getResponse: function () { return 'ironTeal-test-token'; }," +
+        "reset: function () {}" +
+      "};"
     });
   });
 
-  await page.route(/\\/auth\\/v1\\/token\\?grant_type=password$/, async (route) => {
+  await page.route(/\/auth\/v1\/token\?grant_type=password$/, async (route) => {
     const request = route.request();
     if (request.method() !== "POST") return route.continue();
     authRequests.push(request.postDataJSON() || {});
@@ -46,7 +43,7 @@ async function main() {
   const localRoot = process.cwd();
   await page.route(baseUrl + "/**", async (route) => {
     const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
-    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     let filePath = path.resolve(localRoot, relative);
     if (!filePath.startsWith(localRoot + path.sep)) return route.abort();
     try {
