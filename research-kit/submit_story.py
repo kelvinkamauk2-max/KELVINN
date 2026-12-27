@@ -34,6 +34,8 @@ NOTE = (
     "needed, then publish."
 )
 
+MARKER = "IRONTEAL_AUTOBLOG_V1"
+
 
 def md_to_plain(md):
     """Markdown-ish draft -> the plain paragraphs the story pages render."""
@@ -119,7 +121,7 @@ def _lookup_title(url, key, title):
     quoted = urllib.parse.quote(title, safe="")
     return request(
         url, key,
-        "stories?select=id,title,body,category,status,author_id&title=eq." + quoted + "&limit=10"
+        "stories?select=id,title,body,category,status,author_id,editor_note,cover_url&title=eq." + quoted + "&limit=10"
     )
 
 
@@ -151,6 +153,68 @@ def _existing_submission(rows, title, body, category, author_id, publish):
             return False, "The matching story exists in unexpected status '%s'; no duplicate was created." % status
         return True, "The matching story already exists in the newsroom; confirmed without creating a duplicate."
     return False, ""
+
+
+def _autoblog_topic(note):
+    match = re.search(r"(?:^|\\| )topic=(.*?) \\|", str(note or ""))
+    return match.group(1).strip() if match else ""
+
+
+def _update_existing_autoblog(url, key, row, title, dek, body, category,
+                              author_id, publish, editor_note, cover):
+    """Refresh only this author's own submitted AutoBlog row; never overwrite editorial work."""
+    old_note = str(row.get("editor_note") or "")
+    if MARKER not in old_note or MARKER not in str(editor_note or ""):
+        return False, "An existing headline is not an AutoBlog-owned draft; no update was made."
+    if _autoblog_topic(old_note) != _autoblog_topic(editor_note):
+        return False, "The existing AutoBlog topic marker differs; no update was made."
+    if str(row.get("status") or "").lower() != "submitted":
+        return False, "The existing story is not a submitted draft; no automatic promotion or update was made."
+    if str(row.get("author_id") or "") != str(author_id or ""):
+        return False, "The existing draft belongs to a different author; no update was made."
+    if str(row.get("category") or "") != str(category or ""):
+        return False, "The existing draft category differs; no update was made."
+    story_id = str(row.get("id") or "")
+    if not story_id:
+        return False, "The existing AutoBlog draft has no verifiable ID; no update was made."
+
+    payload = {
+        "dek": dek,
+        "body": body,
+        "category": category,
+        "status": "published" if publish else "submitted",
+        "editor_note": editor_note,
+    }
+    if cover:
+        payload["cover_url"] = cover
+    if publish:
+        payload["published_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    query = (
+        "stories?id=eq." + urllib.parse.quote(story_id, safe="") +
+        "&status=eq.submitted&author_id=eq." +
+        urllib.parse.quote(str(author_id), safe="")
+    )
+    status, result = request(url, key, query, "PATCH", payload)
+    if status == 0 or status >= 400:
+        return False, "Could not safely refresh the existing AutoBlog draft (%s): %s" % (
+            status, str(result)[:200]
+        )
+
+    check_status, rows = _lookup_title(url, key, title)
+    if check_status == 0 or check_status >= 400 or not isinstance(rows, list):
+        return False, "The AutoBlog update was sent but read-back could not verify it; inspect Supabase before retrying."
+    for updated in rows:
+        if str(updated.get("id") or "") != story_id:
+            continue
+        expected_status = "published" if publish else "submitted"
+        if (updated.get("body") == body
+                and updated.get("category") == category
+                and str(updated.get("author_id") or "") == str(author_id)
+                and str(updated.get("status") or "") == expected_status
+                and updated.get("editor_note") == editor_note):
+            verb = "published" if publish else "refreshed as a submitted draft"
+            return True, "Research desk: existing AutoBlog story '%s' safely %s after read-back." % (title, verb)
+    return False, "The AutoBlog update could not be confirmed on read-back; no success was reported."
 
 
 def confirm_submission(url, key, title, body, category, author_id, publish):
@@ -213,6 +277,13 @@ def submit_file(url, key, author_id, src, category, publish=False, editor_note=N
     if st >= 400:
         return False, "Research desk: Supabase refused the duplicate check (%s): %s" % (st, str(rows)[:200])
     if rows:
+        if editor_note and MARKER in editor_note:
+            for row in rows:
+                if isinstance(row, dict) and row.get("title") == title:
+                    return _update_existing_autoblog(
+                        url, key, row, title, dek, body, category,
+                        author_id, publish, editor_note, manifest_cover(src)
+                    )
         return _existing_submission(rows, title, body, category, author_id, publish)
 
     payload = {
