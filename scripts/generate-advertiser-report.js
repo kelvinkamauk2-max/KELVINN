@@ -6,6 +6,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { validate: validateEvidenceRegister } = require("./validate-advertiser-evidence");
 
 const METRICS = [
   ["page_views", "Page views"],
@@ -58,6 +59,8 @@ function metricValue(metric, name) {
 }
 
 function fromEvidenceRegister(register) {
+  const registerErrors = validateEvidenceRegister(register);
+  if (registerErrors.length) fail("Evidence register is invalid:\\n" + registerErrors.join("\\n"));
   const period = register.campaign_period || {};
   const start = period.start_date || "";
   const end = period.end_date || "";
