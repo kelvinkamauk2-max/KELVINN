@@ -445,17 +445,21 @@ def llm_config():
     # Gemini's free tier allows ~20 Flash requests/day but ~500 on Flash-Lite, so
     # auxiliary calls (search queries, fact-check) and the quota fallback use Lite.
     lite = "gemini-flash-lite-latest" if "generativelanguage.googleapis.com" in base and model != "gemini-flash-lite-latest" else ""
+    aux_model = (os.environ.get("OPENAI_AUX_MODEL") or "").strip() or lite or model
+    fallback = (os.environ.get("OPENAI_FALLBACK_MODEL") or "").strip() or lite
+    if not fallback and aux_model != model:
+        fallback = aux_model
     return {
         "key": key,
         "base": base,
         "model": model,
-        "aux_model": (os.environ.get("OPENAI_AUX_MODEL") or "").strip() or lite or model,
-        "fallback": (os.environ.get("OPENAI_FALLBACK_MODEL") or "").strip() or lite,
+        "aux_model": aux_model,
+        "fallback": fallback,
     }
 
 
 RETRY_STATUS = {429, 500, 502, 503, 504, 529}
-CHAT_ATTEMPTS = 4
+CHAT_ATTEMPTS = 5
 
 
 def _retry_delay(err, attempt):
@@ -467,15 +471,15 @@ def _retry_delay(err, attempt):
         return None
     if err.retry_after:
         try:
-            return max(1.0, min(float(err.retry_after), 65.0))
+            return max(1.0, min(float(err.retry_after), 180.0))
         except ValueError:
             pass
     # Free tiers say "Please retry in 23.4s" (Gemini) or send a retryDelay field.
     m = (re.search(r"retry[\"'\s:=]*in\s+(\d+(?:\.\d+)?)\s*s", detail, re.I)
          or re.search(r"retryDelay[\"'\s:=]+(\d+(?:\.\d+)?)s", detail))
     if m:
-        return max(1.0, min(float(m.group(1)) + 1.0, 65.0))
-    return (8, 20, 45)[min(attempt, 2)]
+        return max(1.0, min(float(m.group(1)) + 1.0, 180.0))
+    return (15, 35, 75, 120)[min(attempt, 3)]
 
 
 def _fallback_worthy(err):
