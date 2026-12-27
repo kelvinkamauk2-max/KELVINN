@@ -12,6 +12,22 @@ from unittest.mock import patch
 
 
 class DailyBlogsTests(unittest.TestCase):
+    def test_default_daily_full_article_target_is_fifteen(self):
+        self.assertEqual(daily_blogs.DEFAULT_MAX_ARTICLES, 15)
+
+    def test_existing_published_headlines_map_to_topics_without_autoblog_markers(self):
+        cases = {
+            "Global Trade and Tariffs Shape Supply Chains Amid Economic Growth and Friction":
+                "global trade tariffs and supply chains",
+            "Specialty Therapies and Utilization Surges Reshape Global Medicine Spending":
+                "health systems and the cost of medicines",
+            "Big Tech AI Spending Pressures Cash Flows as Multi-Billion Dollar Outlays Stun Wall Street":
+                "tech earnings and AI capital spending",
+        }
+        for title, expected in cases.items():
+            with self.subTest(title=title):
+                self.assertEqual(daily_blogs.topic_from_title(title), expected)
+
     def test_selects_all_distinct_topics_by_default(self):
         topics = ["AI agents", "Global trade", "Health systems", "Climate response",
                   "AI agents", "Music economics", "Oil prices"]
