@@ -53,6 +53,20 @@ class PublishedBeatLookupTests(unittest.TestCase):
         self.assertIn("scheduled_at=gte.", requests[3])
 
     @patch("daily_desk.urllib.request.urlopen")
+    def test_failed_submission_does_not_advance_daily_target(self):
+        covered = {"World": 2}
+        self.assertEqual(
+            daily_desk.reserve_accepted_story(False, "World", covered, 5), 5
+        )
+        self.assertEqual(covered, {"World": 2})
+
+    def test_confirmed_submission_advances_daily_target_and_beat_count(self):
+        covered = {"World": 2}
+        self.assertEqual(
+            daily_desk.reserve_accepted_story(True, "World", covered, 5), 6
+        )
+        self.assertEqual(covered, {"World": 3})
+
     def test_counts_multiple_articles_in_the_same_category(self, urlopen):
         class Response:
             def __init__(self, rows):
