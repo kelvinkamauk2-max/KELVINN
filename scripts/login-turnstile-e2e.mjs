@@ -1,6 +1,8 @@
 "use strict";
 
 const { chromium } = require("playwright");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/+$/, "");
 const runId = String(process.env.GITHUB_RUN_ID || "local").replace(/[^a-zA-Z0-9-]/g, "");
@@ -21,6 +23,31 @@ async function main() {
     let body = {};
     try { body = await response.json(); } catch {}
     authResponses.push({ status: response.status(), error: body.error, error_code: body.error_code, message: body.msg || body.message });
+  });
+
+  // Serve the checked-out branch's static site files at the production hostname.
+  // This preserves the allow-listed Turnstile hostname while testing the exact
+  // login.html/captcha.js changes from this commit, without deploying a preview.
+  const localRoot = process.cwd();
+  await page.route(base + "/**", async (route) => {
+    const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+    let filePath = path.resolve(localRoot, relative);
+    if (!filePath.startsWith(localRoot + path.sep)) {
+      await route.abort();
+      return;
+    }
+    try {
+      const stat = fs.statSync(filePath);
+      if (stat.isDirectory()) filePath = path.join(filePath, "index.html");
+      if (!fs.existsSync(filePath)) {
+        await route.continue();
+        return;
+      }
+      await route.fulfill({ path: filePath });
+    } catch {
+      await route.continue();
+    }
   });
 
   try {
