@@ -1,212 +1,80 @@
 {
   "topic": "health systems and the cost of medicines",
-  "angle": "expert analysis and industry commentary",
-  "generated": "2026-12-27T12:12:31",
+  "angle": "verified spending, utilization, specialty medicines and patent-expiry analysis",
+  "generated": "2026-12-27T15:30:00",
   "claims": [
     {
-      "claim": "Global healthcare systems and institutional payers are navigating conflicting economic pressures as rising treatment utilization and specialty therapies expand overall medicine spending despite measured declines in consumer drug prices",
+      "claim": "ASHP estimated U.S. prescription drug expenditure rose 12.7% in 2025 to about $915 billion.",
+      "status": "supported",
+      "source": 1,
+      "note": "ASHP's 2026 annual drug expenditures report gives the 2025 estimate."
+    },
+    {
+      "claim": "ASHP attributed 9.3% growth to utilization, 1.2% to price changes and 0.9% to new drugs.",
+      "status": "supported",
+      "source": 1,
+      "note": "The ASHP report breaks down 2025 expenditure growth by these components."
+    },
+    {
+      "claim": "Tirzepatide and semaglutide each accounted for approximately $60 billion in 2025 spending.",
+      "status": "supported",
+      "source": 1,
+      "note": "ASHP identifies both medicines among the leading expenditure products."
+    },
+    {
+      "claim": "CMS reported total U.S. national health expenditure of $5.7 trillion in 2025, up 7.6%, and 18.5% of GDP.",
       "status": "supported",
       "source": 2,
-      "note": "Supported by sources 2 and 5 regarding specialty therapies expanding spending and consumer drug price declines."
+      "note": "CMS NHE Fact Sheet, historical 2025 section."
     },
     {
-      "claim": "U.S. prescription drug spending increased 12.7% in 2025, with utilization contributing substantially more growth than pricing",
+      "claim": "CMS reported prescription-drug spending of $523.8 billion in 2025, up 10.2%.",
       "status": "supported",
       "source": 2,
-      "note": "Explicitly stated in source 2."
+      "note": "CMS NHE Fact Sheet, historical 2025 section."
     },
     {
-      "claim": "During that period, prescription drug spending surged due to increased utilization of glucagon-like peptide-1 (GLP-1) treatments, specifically tirzepatide and semaglutide at approximately $60 billion each",
-      "status": "supported",
-      "source": 5,
-      "note": "Explicitly stated in source 5."
-    },
-    {
-      "claim": "Earlier data also show national healthcare spending increased 7.2 percent in 2024 as utilization remained elevated",
-      "status": "supported",
-      "source": 6,
-      "note": "Explicitly stated in source 6."
-    },
-    {
-      "claim": "These utilization trends have intensified fiscal strain on payers, providers, and public budgets across the healthcare landscape",
-      "status": "supported",
-      "source": 2,
-      "note": "Supported by the broader context of specialty pharmacy pressures and health system costs."
-    },
-    {
-      "claim": "Official price indicators and institutional expenditure reports show diverging trajectories for prescription drug costs",
-      "status": "supported",
-      "source": 5,
-      "note": "Supported by source 5."
-    },
-    {
-      "claim": "The latest inflation data from the Bureau of Labor Statistics show that while the overall Consumer Price Index rose 3.7 percent year to year, prescription drug prices fell 4.5 percent, representing the largest year-over-year decline since 1963, and nonprescription prices fell 0.9 percent",
-      "status": "supported",
-      "source": 5,
-      "note": "Explicitly stated in source 5."
-    },
-    {
-      "claim": "The Consumer Price Index for prescription drugs has either fallen or been flat every month of 2026",
-      "status": "supported",
-      "source": 5,
-      "note": "Explicitly stated in source 5."
-    },
-    {
-      "claim": "Downward pressure on consumer prices followed federal policies, including the TrumpRx program launched in February 2026 to provide cash-paying patients with discounts on over 800 drugs",
-      "status": "supported",
-      "source": 5,
-      "note": "Explicitly stated in source 5."
-    },
-    {
-      "claim": "Additionally, federal agreements with Eli Lilly and Novo Nordisk reduce the cost of GLP-1 medications for government programs and TrumpRx while expanding Medicare coverage for obesity with a $50 monthly copay",
-      "status": "supported",
-      "source": 5,
-      "note": "Explicitly stated in source 5."
-    },
-    {
-      "claim": "While consumer drug price metrics fell, health systems face surging aggregate costs that challenge overall affordability",
-      "status": "supported",
-      "source": 5,
-      "note": "Supported by source 5."
-    },
-    {
-      "claim": "Less than a third of employer-provided health plans cover GLP-1s for obesity",
-      "status": "supported",
-      "source": 5,
-      "note": "Explicitly stated in source 5."
-    },
-    {
-      "claim": "employer health benefit costs exceeded $18,000 per worker this year",
-      "status": "supported",
-      "source": 9,
-      "note": "Explicitly stated in source 9."
-    },
-    {
-      "claim": "At the federal level, healthcare spending has grown rapidly for decades and is approaching one-third of the federal budget as of 2025",
-      "status": "supported",
-      "source": 8,
-      "note": "Explicitly stated in source 8."
-    },
-    {
-      "claim": "The fiscal cost of federal tax expenditures and direct spending for health care reached nearly $2.7 trillion, or 8.9 percent of gross domestic product (GDP), in 2025, and is projected to reach about 9.7 percent of GDP by 2035",
-      "status": "supported",
-      "source": 8,
-      "note": "Explicitly stated in source 8."
-    },
-    {
-      "claim": "In addition, the health sector receives more than $500 billion annually in federal tax preferences, making it the most heavily tax-favored sector in the economy",
-      "status": "supported",
-      "source": 8,
-      "note": "Explicitly stated in source 8."
-    },
-    {
-      "claim": "Through fiscal measures alone, nearly half of all national health spending flowed through federal programs or tax preferences as of 2025",
-      "status": "supported",
-      "source": 8,
-      "note": "Explicitly stated in source 8."
-    },
-    {
-      "claim": "The Congressional Budget Office projects that under current law, federal deficits will rise from 5.8 percent of GDP in 2026 to 6.7 percent in 2036, while federal debt held by the public will top 100 percent of GDP in 2026 and reach 120 percent in 2036",
-      "status": "supported",
-      "source": 8,
-      "note": "Explicitly stated in source 8."
-    },
-    {
-      "claim": "Health system expenditure is increasingly concentrated in high-cost, specialized therapies",
-      "status": "supported",
-      "source": 2,
-      "note": "Explicitly stated in source 2."
-    },
-    {
-      "claim": "The global specialty pharmacy market was valued at USD 430 billion in 2025, is estimated to reach USD 468 billion in 2026, and is projected to reach USD 1.01 trillion by 2036, representing a compound annual growth rate (CAGR) of 8.0% during 2026-2036",
-      "status": "supported",
-      "source": 2,
-      "note": "Explicitly stated in source 2."
-    },
-    {
-      "claim": "According to ResearchAndMarkets.com, IQVIA data indicate that specialty medicines represented 53% of estimated U.S. branded net sales in 2024",
-      "status": "supported",
-      "source": 2,
-      "note": "Explicitly stated in source 2."
-    },
-    {
-      "claim": "Furthermore, Pharmaceutical Strategies Group projected that specialty drugs would exceed 60% of total pharmacy spending in 2026 while accounting for fewer than 5% of prescriptions",
-      "status": "supported",
-      "source": 2,
-      "note": "Explicitly stated in source 2."
-    },
-    {
-      "claim": "This specialty sector covers therapies for cancer, autoimmune diseases, multiple sclerosis, HIV, hepatitis C, cystic fibrosis, rare genetic disorders, and other complex conditions",
-      "status": "supported",
-      "source": 2,
-      "note": "Explicitly stated in source 2."
-    },
-    {
-      "claim": "To accelerate therapy initiation, improve care coordination, retain revenue, and strengthen access to limited distribution products, hospitals and health systems are actively establishing their own specialty pharmacies",
-      "status": "supported",
-      "source": 2,
-      "note": "Explicitly stated in source 2."
-    },
-    {
-      "claim": "However, specialty pharmacy expansion remains constrained by formulary exclusions, step therapy, site-of-care requirements, Medicare price negotiation, and scrutiny of vertically integrated pharmacy benefit managers, insurers, and specialty pharmacies",
-      "status": "supported",
-      "source": 2,
-      "note": "Explicitly stated in source 2."
-    },
-    {
-      "claim": "Meanwhile, investment in early discovery also continues, as the global small molecule drug discovery market is projected to grow from $67.94 billion in 2025 to $75.56 billion in 2026, representing a CAGR of 11.2%, and is forecast to reach $117.05 billion by 2030",
-      "status": "supported",
-      "source": 4,
-      "note": "Explicitly stated in source 4."
-    },
-    {
-      "claim": "Downstream health systems and manufacturers are also preparing for upcoming patent expirations and supply chain modifications",
-      "status": "supported",
-      "source": 11,
-      "note": "Supported by sources 11 and 12."
-    },
-    {
-      "claim": "According to PharmExec, IQVIA estimates that more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200–$250 billion potentially exposed in the early 2030s",
-      "status": "supported",
-      "source": 12,
-      "note": "Explicitly stated in source 12."
-    },
-    {
-      "claim": "Major products facing competitive exposure include pembrolizumab sold as Keytruda, apixaban sold as Eliquis, nivolumab sold as Opdivo, and empagliflozin sold as Jardiance",
-      "status": "supported",
-      "source": 12,
-      "note": "Explicitly stated in source 12."
-    },
-    {
-      "claim": "At the same time, drug manufacturer litigation against the drug pricing negotiation program established under the Inflation Reduction Act continues in federal district court",
+      "claim": "BLS November 2026 CPI data showed overall consumer prices up 3.7%, prescription drugs down 3.8%, and nonprescription drugs down 0.4% year over year.",
       "status": "supported",
       "source": 3,
-      "note": "Explicitly stated in source 3."
+      "note": "BLS November 2026 CPI release table 2."
     },
     {
-      "claim": "To accommodate complex biologics, biosimilars, and temperature-sensitive products, distribution channels are undergoing significant capital investment",
+      "claim": "Peterson-KFF reported that the prescription-drug CPI change was -4.5% year over year in September 2026.",
       "status": "supported",
-      "source": 11,
-      "note": "Explicitly stated in source 11."
+      "source": 4,
+      "note": "Peterson-KFF Health System Tracker, November 18, 2026 analysis."
     },
     {
-      "claim": "The global pharmaceuticals wholesale and distribution market was valued at US$1.5 trillion in 2025 and is projected to reach US$2.6 trillion by 2032, expanding at a CAGR of 8.1%",
+      "claim": "From January 2016 to October 2026, prescription-drug PPI rose 28% while prescription-drug CPI rose 12%.",
       "status": "supported",
-      "source": 11,
-      "note": "Explicitly stated in source 11."
+      "source": 4,
+      "note": "Peterson-KFF analysis compares BLS consumer and producer price indexes."
     },
     {
-      "claim": "Pressures on pharmaceutical expenditure have also driven regulatory responses internationally",
+      "claim": "IQVIA reported specialty medicines accounted for $262 billion or 53% of U.S. branded prescription net sales in 2024.",
       "status": "supported",
-      "source": 10,
-      "note": "Supported by source 10."
+      "source": 5,
+      "note": "IQVIA U.S. life sciences industry analysis."
     },
     {
-      "claim": "In Italy, an amendment included in the regional budget bill aims to repeal the 2022 Amati Law, which had provided for the dismissal of local health authority general managers in the event of pharmaceutical expenditure budget ceilings being exceeded",
+      "claim": "IQVIA reported specialty medicines grew $27 billion in 2024, driven largely by oncology and immunology.",
       "status": "supported",
-      "source": 10,
-      "note": "Explicitly stated in source 10."
+      "source": 5,
+      "note": "IQVIA U.S. life sciences industry analysis."
+    },
+    {
+      "claim": "IQVIA reported 136 million specialty prescriptions in 2024, 59% generic.",
+      "status": "supported",
+      "source": 5,
+      "note": "IQVIA U.S. life sciences industry analysis."
+    },
+    {
+      "claim": "PharmExec citing IQVIA estimated more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200–$250 billion potentially exposed in the early 2030s.",
+      "status": "supported",
+      "source": 6,
+      "note": "PharmExec's December 18, 2026 outlook explicitly distinguishes revenue exposure from actual losses."
     }
   ],
-  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"Global healthcare systems and institutional payers are navigating conflicting economic pressures as rising treatment utilization and specialty therapies expand overall medicine spending despite measured declines in consumer drug prices\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by sources 2 and 5 regarding specialty therapies expanding spending and consumer drug price declines.\"\n    },\n    {\n      \"claim\": \"U.S. prescription drug spending increased 12.7% in 2025, with utilization contributing substantially more growth than pricing\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"During that period, prescription drug spending surged due to increased utilization of glucagon-like peptide-1 (GLP-1) treatments, specifically tirzepatide and semaglutide at approximately $60 billion each\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source 5.\"\n    },\n    {\n      \"claim\": \"Earlier data also show national healthcare spending increased 7.2 percent in 2024 as utilization remained elevated\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source 6.\"\n    },\n    {\n      \"claim\": \"These utilization trends have intensified fiscal strain on payers, providers, and public budgets across the healthcare landscape\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by the broader context of specialty pharmacy pressures and health system costs.\"\n    },\n    {\n      \"claim\": \"Official price indicators and institutional expenditure reports show diverging trajectories for prescription drug costs\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"The latest inflation data from the Bureau of Labor Statistics show that while the overall Consumer Price Index rose 3.7 percent year to year, prescription drug prices fell 4.5 percent, representing the largest year-over-year decline since 1963, and nonprescription prices fell 0.9 percent\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source 5.\"\n    },\n    {\n      \"claim\": \"The Consumer Price Index for prescription drugs has either fallen or been flat every month of 2026\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source 5.\"\n    },\n    {\n      \"claim\": \"Downward pressure on consumer prices followed federal policies, including the TrumpRx program launched in February 2026 to provide cash-paying patients with discounts on over 800 drugs\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source 5.\"\n    },\n    {\n      \"claim\": \"Additionally, federal agreements with Eli Lilly and Novo Nordisk reduce the cost of GLP-1 medications for government programs and TrumpRx while expanding Medicare coverage for obesity with a $50 monthly copay\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source 5.\"\n    },\n    {\n      \"claim\": \"While consumer drug price metrics fell, health systems face surging aggregate costs that challenge overall affordability\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"Less than a third of employer-provided health plans cover GLP-1s for obesity\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source 5.\"\n    },\n    {\n      \"claim\": \"employer health benefit costs exceeded $18,000 per worker this year\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Explicitly stated in source 9.\"\n    },\n    {\n      \"claim\": \"At the federal level, healthcare spending has grown rapidly for decades and is approaching one-third of the federal budget as of 2025\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source 8.\"\n    },\n    {\n      \"claim\": \"The fiscal cost of federal tax expenditures and direct spending for health care reached nearly $2.7 trillion, or 8.9 percent of gross domestic product (GDP), in 2025, and is projected to reach about 9.7 percent of GDP by 2035\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source 8.\"\n    },\n    {\n      \"claim\": \"In addition, the health sector receives more than $500 billion annually in federal tax preferences, making it the most heavily tax-favored sector in the economy\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source 8.\"\n    },\n    {\n      \"claim\": \"Through fiscal measures alone, nearly half of all national health spending flowed through federal programs or tax preferences as of 2025\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source 8.\"\n    },\n    {\n      \"claim\": \"The Congressional Budget Office projects that under current law, federal deficits will rise from 5.8 percent of GDP in 2026 to 6.7 percent in 2036, while federal debt held by the public will top 100 percent of GDP in 2026 and reach 120 percent in 2036\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source 8.\"\n    },\n    {\n      \"claim\": \"Health system expenditure is increasingly concentrated in high-cost, specialized therapies\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"The global specialty pharmacy market was valued at USD 430 billion in 2025, is estimated to reach USD 468 billion in 2026, and is projected to reach USD 1.01 trillion by 2036, representing a compound annual growth rate (CAGR) of 8.0% during 2026-2036\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"According to ResearchAndMarkets.com, IQVIA data indicate that specialty medicines represented 53% of estimated U.S. branded net sales in 2024\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"Furthermore, Pharmaceutical Strategies Group projected that specialty drugs would exceed 60% of total pharmacy spending in 2026 while accounting for fewer than 5% of prescriptions\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"This specialty sector covers therapies for cancer, autoimmune diseases, multiple sclerosis, HIV, hepatitis C, cystic fibrosis, rare genetic disorders, and other complex conditions\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"To accelerate therapy initiation, improve care coordination, retain revenue, and strengthen access to limited distribution products, hospitals and health systems are actively establishing their own specialty pharmacies\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"However, specialty pharmacy expansion remains constrained by formulary exclusions, step therapy, site-of-care requirements, Medicare price negotiation, and scrutiny of vertically integrated pharmacy benefit managers, insurers, and specialty pharmacies\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source 2.\"\n    },\n    {\n      \"claim\": \"Meanwhile, investment in early discovery also continues, as the global small molecule drug discovery market is projected to grow from $67.94 billion in 2025 to $75.56 billion in 2026, representing a CAGR of 11.2%, and is forecast to reach $117.05 billion by 2030\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Explicitly stated in source 4.\"\n    },\n    {\n      \"claim\": \"Downstream health systems and manufacturers are also preparing for upcoming patent expirations and supply chain modifications\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Supported by sources 11 and 12.\"\n    },\n    {\n      \"claim\": \"According to PharmExec, IQVIA estimates that more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200–$250 billion potentially exposed in the early 2030s\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Explicitly stated in source 12.\"\n    },\n    {\n      \"claim\": \"Major products facing competitive exposure include pembrolizumab sold as Keytruda, apixaban sold as Eliquis, nivolumab sold as Opdivo, and empagliflozin sold as Jardiance\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Explicitly stated in source 12.\"\n    },\n    {\n      \"claim\": \"At the same time, drug manufacturer litigation against the drug pricing negotiation program established under the Inflation Reduction Act continues in federal district court\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source 3.\"\n    },\n    {\n      \"claim\": \"To accommodate complex biologics, biosimilars, and temperature-sensitive products, distribution channels are undergoing significant capital investment\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source 11.\"\n    },\n    {\n      \"claim\": \"The global pharmaceuticals wholesale and distribution market was valued at US$1.5 trillion in 2025 and is projected to reach US$2.6 trillion by 2032, expanding at a CAGR of 8.1%\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source 11.\"\n    },\n    {\n      \"claim\": \"Pressures on pharmaceutical expenditure have also driven regulatory responses internationally\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Supported by source 10.\"\n    },\n    {\n      \"claim\": \"In Italy, an amendment included in the regional budget bill aims to repeal the 2022 Amati Law, which had provided for the dismissal of local health authority general managers in the event of pharmaceutical expenditure budget ceilings being exceeded\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Explicitly stated in source 10.\"\n    }\n  ],\n  \"corrected_article\": \"# Specialty Therapies and Utilization Surges Reshape Global Medicine Spending\\n**Dek:** Rapid growth in complex treatments and surging patient demand strain health systems even as consumer drug price indexes register declines.\\n\\nBy IronTeal\\n\\nGlobal healthcare systems and institutional payers are navigating conflicting economic pressures as rising treatment utilization and specialty therapies expand overall medicine spending despite measured declines in consumer drug prices [2, 5]. U.S. prescription drug spending increased 12.7% in 2025, with utilization contributing substantially more growth than pricing [2]. During that period, prescription drug spending surged due to increased utilization of glucagon-like peptide-1 (GLP-1) treatments, specifically tirzepatide and semaglutide at approximately $60 billion each [5]. Earlier data also show national healthcare spending increased 7.2 percent in 2024 as utilization remained elevated [6]. These utilization trends have intensified fiscal strain on payers, providers, and public budgets across the healthcare landscape [2, 8, 9].\\n\\n## Diverging Price Trends and Expanding Federal Commitments\\n\\nOfficial price indicators and institutional expenditure reports show diverging trajectories for prescription drug costs [2, 5, 8]. The latest inflation data from the Bureau of Labor Statistics show that while the overall Consumer Price Index rose 3.7 percent year to year, prescription drug prices fell 4.5 percent, representing the largest year-over-year decline since 1963, and nonprescription prices fell 0.9 percent [5]. The Consumer Price Index for prescription drugs has either fallen or been flat every month of 2026 [5]. Downward pressure on consumer prices followed federal policies, including the TrumpRx program launched in February 2026 to provide cash-paying patients with discounts on over 800 drugs [5]. Additionally, federal agreements with Eli Lilly and Novo Nordisk reduce the cost of GLP-1 medications for government programs and TrumpRx while expanding Medicare coverage for obesity with a $50 monthly copay [5].\\n\\nWhile consumer drug price metrics fell, health systems face surging aggregate costs that challenge overall affordability [2, 5, 8, 9]. Less than a third of employer-provided health plans cover GLP-1s for obesity, and employer health benefit costs exceeded $18,000 per worker this year [5, 9]. At the federal level, healthcare spending has grown rapidly for decades and is approaching one-third of the federal budget as of 2025 [8]. The fiscal cost of federal tax expenditures and direct spending for health care reached nearly $2.7 trillion, or 8.9 percent of gross domestic product (GDP), in 2025, and is projected to reach about 9.7 percent of GDP by 2035 [8]. In addition, the health sector receives more than $500 billion annually in federal tax preferences, making it the most heavily tax-favored sector in the economy [8]. Through fiscal measures alone, nearly half of all national health spending flowed through federal programs or tax preferences as of 2025 [8]. The Congressional Budget Office projects that under current law, federal deficits will rise from 5.8 percent of GDP in 2026 to 6.7 percent in 2036, while federal debt held by the public will top 100 percent of GDP in 2026 and reach 120 percent in 2036 [8].\\n\\n## Specialty Sector Growth and Market Shifts\\n\\nHealth system expenditure is increasingly concentrated in high-cost, specialized therapies [2]. The global specialty pharmacy market was valued at USD 430 billion in 2025, is estimated to reach USD 468 billion in 2026, and is projected to reach USD 1.01 trillion by 2036, representing a compound annual growth rate (CAGR) of 8.0% during 2026-2036 [2]. According to ResearchAndMarkets.com, IQVIA data indicate that specialty medicines represented 53% of estimated U.S. branded net sales in 2024 [2]. Furthermore, Pharmaceutical Strategies Group projected that specialty drugs would exceed 60% of total pharmacy spending in 2026 while accounting for fewer than 5% of prescriptions [2].\\n\\nThis specialty sector covers therapies for cancer, autoimmune diseases, multiple sclerosis, HIV, hepatitis C, cystic fibrosis, rare genetic disorders, and other complex conditions [2]. To accelerate therapy initiation, improve care coordination, retain revenue, and strengthen access to limited distribution products, hospitals and health systems are actively establishing their own specialty pharmacies [2]. However, specialty pharmacy expansion remains constrained by formulary exclusions, step therapy, site-of-care requirements, Medicare price negotiation, and scrutiny of vertically integrated pharmacy benefit managers, insurers, and specialty pharmacies [2]. Meanwhile, investment in early discovery also continues, as the global small molecule drug discovery market is projected to grow from $67.94 billion in 2025 to $75.56 billion in 2026, representing a CAGR of 11.2%, and is forecast to reach $117.05 billion by 2030 [4].\\n\\n## Patent Cliffs and Global Distribution Pressures\\n\\nDownstream health systems and manufacturers are also preparing for upcoming patent expirations and supply chain modifications [11, 12]. According to PharmExec, IQVIA estimates that more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200–$250 billion potentially exposed in the early 2030s [12]. Major products facing competitive exposure include pembrolizumab sold as Keytruda, apixaban sold as Eliquis, nivolumab sold as Opdivo, and empagliflozin sold as Jardiance [12]. At the same time, drug manufacturer litigation against the drug pricing negotiation program established under the Inflation Reduction Act continues in federal district court [3].\\n\\nTo accommodate complex biologics, biosimilars, and temperature-sensitive products, distribution channels are undergoing significant capital investment [11]. The global pharmaceuticals wholesale and distribution market was valued at US$1.5 trillion in 2025 and is projected to reach US$2.6 trillion by 2032, expanding at a CAGR of 8.1% [11]. Pressures on pharmaceutical expenditure have also driven regulatory responses internationally [10]. In Italy, an amendment included in the regional budget bill aims to repeal the 2022 Amati Law, which had provided for the dismissal of local health authority general managers in the event of pharmaceutical expenditure budget ceilings being exceeded [10].\"\n}"
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"ASHP estimated U.S. prescription drug expenditure rose 12.7% in 2025 to about $915 billion.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"ASHP's 2026 annual drug expenditures report gives the 2025 estimate.\"\n    },\n    {\n      \"claim\": \"ASHP attributed 9.3% growth to utilization, 1.2% to price changes and 0.9% to new drugs.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"The ASHP report breaks down 2025 expenditure growth by these components.\"\n    },\n    {\n      \"claim\": \"Tirzepatide and semaglutide each accounted for approximately $60 billion in 2025 spending.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"ASHP identifies both medicines among the leading expenditure products.\"\n    },\n    {\n      \"claim\": \"CMS reported total U.S. national health expenditure of $5.7 trillion in 2025, up 7.6%, and 18.5% of GDP.\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"CMS NHE Fact Sheet, historical 2025 section.\"\n    },\n    {\n      \"claim\": \"CMS reported prescription-drug spending of $523.8 billion in 2025, up 10.2%.\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"CMS NHE Fact Sheet, historical 2025 section.\"\n    },\n    {\n      \"claim\": \"BLS November 2026 CPI data showed overall consumer prices up 3.7%, prescription drugs down 3.8%, and nonprescription drugs down 0.4% year over year.\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"BLS November 2026 CPI release table 2.\"\n    },\n    {\n      \"claim\": \"Peterson-KFF reported that the prescription-drug CPI change was -4.5% year over year in September 2026.\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Peterson-KFF Health System Tracker, November 18, 2026 analysis.\"\n    },\n    {\n      \"claim\": \"From January 2016 to October 2026, prescription-drug PPI rose 28% while prescription-drug CPI rose 12%.\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Peterson-KFF analysis compares BLS consumer and producer price indexes.\"\n    },\n    {\n      \"claim\": \"IQVIA reported specialty medicines accounted for $262 billion or 53% of U.S. branded prescription net sales in 2024.\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"IQVIA U.S. life sciences industry analysis.\"\n    },\n    {\n      \"claim\": \"IQVIA reported specialty medicines grew $27 billion in 2024, driven largely by oncology and immunology.\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"IQVIA U.S. life sciences industry analysis.\"\n    },\n    {\n      \"claim\": \"IQVIA reported 136 million specialty prescriptions in 2024, 59% generic.\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"IQVIA U.S. life sciences industry analysis.\"\n    },\n    {\n      \"claim\": \"PharmExec citing IQVIA estimated more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200–$250 billion potentially exposed in the early 2030s.\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"PharmExec's December 18, 2026 outlook explicitly distinguishes revenue exposure from actual losses.\"\n    }\n  ],\n  \"corrected_article\": \"# Specialty Therapies and Rising Utilization Reshape U.S. Medicine Spending\\n\\n**Dek:** Growing use of high-cost medicines is lifting total spending even as some pharmacy price indexes decline, putting pressure on payers to balance access, affordability and innovation.\\n\\n*By IronTeal · December 2026*\\n\\nU.S. medicine spending is being pulled in two directions. More patients are using expensive, complex therapies, while some consumer-facing prescription price measures have eased. The result is a market in which total expenditure can rise even when a pharmacy price index falls. Recent estimates show why payers, hospitals and manufacturers are watching utilization, specialty medicines and patent expirations as closely as list prices. [1][2]\\n\\n## Utilization is driving the spending increase\\n\\nThe American Society of Health-System Pharmacists (ASHP) reported that U.S. prescription drug expenditure rose 12.7% in 2025 to about $915 billion. Its analysis attributed most of the increase to utilization, which grew 9.3%; price changes contributed 1.2%, while new drugs contributed 0.9%. The report also identified tirzepatide and semaglutide among the leading medicines by expenditure, at approximately $60 billion each. [1]\\n\\nThat estimate should not be confused with every other measure of national health spending. The Centers for Medicare & Medicaid Services (CMS), using the National Health Expenditure accounts, reported that total U.S. health expenditure grew 7.6% in 2025 to $5.7 trillion, equal to 18.5% of gross domestic product. CMS recorded prescription-drug spending of $523.8 billion, up 10.2%. These figures come from different reporting systems and scopes, so they should be read as complementary views rather than added together or treated as identical totals. [2]\\n\\nThe common signal is that demand and treatment mix matter. When more people start a medicine, remain on therapy for longer, or move to a more complex treatment, spending can climb even if the average price paid for an individual prescription is stable or lower. Utilization growth is therefore not automatically evidence of price inflation; it may reflect more treatment, changing clinical practice, or a shift toward higher-cost products. [1][2]\\n\\n## Pharmacy prices and total costs tell different stories\\n\\nThe U.S. Bureau of Labor Statistics' November 2026 Consumer Price Index table showed overall consumer prices 3.7% higher over the year, while its prescription-drug index was down 3.8% and its nonprescription-drug index was down 0.4%. These are changes in a consumer price index, not a measure of the total amount spent on all medicines. [3]\\n\\nA Peterson-KFF Health System Tracker analysis provides additional context. It found that the year-over-year prescription-drug CPI change was -4.5% in September 2026. It also highlighted a difference between consumer prices and manufacturer prices: between January 2016 and October 2026, the prescription-drug Producer Price Index rose 28%, while the consumer prescription-drug CPI rose 12%. The two indexes track different points in the supply chain and are not interchangeable. [4]\\n\\nThis distinction helps explain why a fall in the retail price index does not necessarily translate into lower spending across hospitals, clinics, insurers and public programmes. The total can still rise when prescription volumes, treatment intensity or the mix of medicines changes. It also means that claims about affordability should distinguish what patients pay at pharmacies from what manufacturers receive and what health systems reimburse. [2][3][4]\\n\\n## Specialty medicines are taking a larger share\\n\\nSpecialty treatments are an important part of this shift. IQVIA reported that specialty medicines accounted for $262 billion, or 53% of U.S. branded prescription net sales, in 2024. The category added $27 billion in sales that year, with growth driven largely by oncology and immunology. IQVIA also reported 136 million specialty prescriptions in 2024, 59% of which were generic. The figures show that specialty medicines can represent a large share of branded revenue without implying that every specialty prescription is a branded product. [5]\\n\\nFor hospitals and health systems, specialty therapies can require additional coordination, monitoring, distribution controls and reimbursement work. For patients, the practical questions are whether a medicine is covered, whether a lower-cost alternative is suitable, and what the out-of-pocket cost will be. Those questions vary by country, insurer and treatment; U.S. market figures should not be treated as a direct description of medicine access or prices in Kenya. [2][5]\\n\\n## Patent expirations will reshape the market\\n\\nThe next major pressure point is loss of exclusivity. PharmExec, citing IQVIA estimates, reports that more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200 billion to $250 billion potentially exposed in the early 2030s. Products named among those facing competitive exposure include Keytruda, Eliquis, Opdivo and Jardiance. The figures describe revenue exposed to future competition, not a forecast that the entire amount will disappear. [6]\\n\\nGeneric and biosimilar competition can reduce costs, but the pace and scale of savings depend on regulatory approval, market entry, prescribing, reimbursement and patient uptake. Manufacturers, payers and health systems will therefore be balancing investment in new therapies against the need to keep established treatments affordable. [5][6]\\n\\nThe broader lesson is that medicine spending cannot be understood through a single price statistic. Utilization, treatment mix, specialty-drug growth, reimbursement and patent cycles all shape the final bill. Better reporting must keep those measures separate, explain their definitions and show readers which numbers describe prices, which describe expenditure, and which are forecasts.\"\n}"
 }
