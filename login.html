@@ -186,8 +186,11 @@
     pwInput.focus();
   });
 
+  var loginSubmitting = false;
   loginForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    if (loginSubmitting) return;
+
     var cap = Captcha.token("turnstile");
     if (Captcha.enabled() && !cap) {
       loginStatus.textContent = Captcha.failed("turnstile")
@@ -195,26 +198,42 @@
         : "Please complete the Cloudflare human check below the password, then submit again.";
       return;
     }
+
+    loginSubmitting = true;
+    var submitButton = loginForm.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
     loginStatus.textContent = "Signing in…";
-    var fd = new FormData(loginForm);
-    var r = await sb.auth.signInWithPassword({
-      email: String(fd.get("email") || "").trim(),
-      password: String(fd.get("password") || ""),
-      options: { captchaToken: cap || undefined }
-    });
-    if (r.error) {
-      Captcha.reset("turnstile");
-      loginStatus.textContent = "Could not sign in: " + r.error.message;
-      return;
-    }
     try {
-      await sb.from("login_events").insert({
-        user_id: r.data.user.id,
-        page: "login",
-        user_agent: (navigator.userAgent || "").slice(0, 300)
+      var fd = new FormData(loginForm);
+      var r = await sb.auth.signInWithPassword({
+        email: String(fd.get("email") || "").trim(),
+        password: String(fd.get("password") || ""),
+        options: { captchaToken: cap || undefined }
       });
-    } catch (err) {}
-    location.href = await route(r.data.user, await landing(r.data.user));
+      if (r.error) {
+        Captcha.reset("turnstile");
+        var message = r.error.message || "Authentication failed.";
+        if (/captcha protection.*timeout-or-duplicate/i.test(message)) {
+          message = "Cloudflare verification expired or was already used. Complete the check again and submit once.";
+        }
+        loginStatus.textContent = "Could not sign in: " + message;
+        return;
+      }
+      try {
+        await sb.from("login_events").insert({
+          user_id: r.data.user.id,
+          page: "login",
+          user_agent: (navigator.userAgent || "").slice(0, 300)
+        });
+      } catch (err) {}
+      location.href = await route(r.data.user, await landing(r.data.user));
+    } catch (err) {
+      Captcha.reset("turnstile");
+      loginStatus.textContent = "Sign-in could not be completed. Check your connection, complete the Cloudflare check again, and retry.";
+    } finally {
+      loginSubmitting = false;
+      if (submitButton) submitButton.disabled = false;
+    }
   });
 
   var googleBtn = document.getElementById("google");
