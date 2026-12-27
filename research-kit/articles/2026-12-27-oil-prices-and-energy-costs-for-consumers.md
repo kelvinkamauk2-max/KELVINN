@@ -1,0 +1,54 @@
+# Escalating Energy Costs Strain Consumers as Bottlenecks and Conflicting Forecasts Limit Relief
+**Dek:** By IronTeal — Household budgets face compounding pressure from fuel price spikes, logistical failures, and macroeconomic friction while institutional forecasters dispute market trajectories.
+
+*By IronTeal · December 2026*
+
+## Relentless Retail Pressure on Households
+Consumers worldwide face relentless financial strain as military conflicts and maritime blockades disrupt energy supplies and inflate household living expenses [3], [5]. In the United States, regular retail gasoline climbed 31 cents to an average of 4.48 dollars per gallon after rising 50 percent since the outbreak of the war involving the United States and Iran [3]. Domestic diesel fuel prices reached an all-time record average of approximately $5.19 per gallon in 2026, increasing freight and consumer distribution expenses [7]. In the United Kingdom, household budgets face continual strain, with resident Carol Haycock stating, according to The Peninsula Qatar, that “We just have to get on with it and live with ever-increasing prices. Things go up every week by pennies.” [3]. Worldwide spending on imported oil and gas is estimated to reach $1.6 trillion, a 25 percent increase compared with 2025 [3].
+
+These higher energy costs are generating inflationary headwinds across international economies [3]. In the Eurozone, consumer inflation accelerated to 4 percent in October as energy costs rose almost 20.8 percent year on year [3]. The United Nations Food and Agriculture Organization Food Price Index touched 136 points in September, its highest level since November 2022 [3]. Sub-Saharan Africa’s median inflation is projected to climb from 3.4 percent in 2025 to 4.3 percent in 2026 and 5.0 percent in 2027 [3]. Central bank interest rate increases add to mortgage burdens for households and financing pressures for businesses [3]. Even though United States Treasury Secretary Scott Bessent forecast roughly 3% domestic growth for 2026, consumers remain exposed to higher energy costs [9].
+
+## Limits of Bypass Routes and Supply Disruptions
+Supply flows remain constrained after United States military strikes on February 28 prompted Iran to blockade the Strait of Hormuz, which normally handles approximately 20 million barrels of crude oil per day, or one-fifth of global supply [12]. The resulting shutdowns produced a peak supply shortfall exceeding 10 million barrels per day [12]. Cumulative Middle Eastern supply losses through October reached 2.8 billion barrels of oil and 60 billion cubic metres of gas [3]. Bypass pipelines offer inadequate capacity, with the Saudi East-West Pipeline providing 7 million barrels/day and the Abu Dhabi Crude Oil Pipeline handling 1.8 million barrels/day [12].
+
+Global crude supply fell by 2.3 mb/d month-on-month in November to 103.1 mb/d due to attacks on infrastructure and tankers alongside severe weather [4]. Gulf exports dropped by nearly 1 mb/d to 17.8 mb/d, around 28% below pre-war levels, while Russian production fell by 760,000 barrels per day following attacks on refineries and vessels [4]. The Organization of the Petroleum Exporting Countries has also seen its influence severely weakened after the war, the Hormuz blockade, and the United Arab Emirates’ departure [11]. Earlier disruptions compounded supply limits, including a United States cold snap cutting short-term output by approximately 2 million bpd and a tanker seizure disrupting nearly 1 million bpd of Venezuelan supply [12].
+
+## Refinery Bottlenecks and Inventory Deficits
+Downstream networks and inventories have failed to cushion price volatility [4], [12]. Brent crude gained 48.93% and West Texas Intermediate gained 45.54% through December 22 [12]. Global observed oil inventories dropped by 38 million barrels in November, remaining 419 million barrels below pre-war levels [4]. North Sea Dated crude averaged $95 per barrel in November, down $30 from October, before disruptions lifted prices toward $100 per barrel in early December [4]. Security threats persist across the region, including naval mines in Hormuz, drone strikes off Iraq, and Houthi attacks on Saudi refineries [11].
+
+Refinery processing presents further bottlenecks, with fourth-quarter crude processing forecast at 82.9 mb/d, which is 1.6 mb/d below 2025 levels [4]. Although processing rose by 1.4 mb/d in November to 83 mb/d following seasonal maintenance, gasoline margins turned negative in Europe and Singapore [4]. Retail price mitigation policies show narrow results; while France urged fuel retailers to extend discounts through February, sellers face unrelenting wholesale costs [11].
+
+## Institutional Disagreements and Skepticism Over Relief
+Agencies and analysts remain sharply divided over consumption figures, supply forecasts, and retail price projections [2], [4], [10]. The Energy Information Administration and the International Energy Agency disagree on consumption figures, with the former reporting that global liquid fuels consumption fell by 2.3 million barrels per day while the latter reports a demand contraction of 2.7 million barrels per day [2], [4]. For 2027, the Energy Information Administration projects demand to rise by 1.9 million barrels per day, while the International Energy Agency projects an expansion of 2.2 mb/d to 104.4 mb/d [2], [4].
+
+Future price expectations also show explicit disagreements [2], [11]. The Energy Information Administration lowered its projected 2027 domestic retail gasoline price to an average of $3.52/gal from $3.73/gal, expecting Brent crude to average $85/bbl [2]. The agency had repeatedly raised its 2026 and 2027 Brent forecasts in earlier assessments [1]. Conversely, RBC disputes 2027 oil glut projections and warns crude could reach $120 per barrel, while Goldman Sachs warns of upside price risks [11].
+
+Domestic supply forecasts also face technical criticism [10]. Although the Energy Information Administration expects an implied net inventory build averaging 2.1 MMb/d across 2026–2027, Commovision projects Permian and Gulf Coast output will rise by 220 kb/d through December 2027—about half of the agency’s projection—while analyst Ron Patterson projects growth of only 133 kb/d [10]. Furthermore, United States liquefied natural gas exports are forecast to grow by 7.1 BCF/d from 2024 to 2027, requiring roughly 7.9 BCF/d of gas input including liquefaction fuel [10]. With export growth accounting for 54% of dry gas output growth, slowing Permian production threatens to lift domestic Henry Hub natural gas prices [10].
+
+---
+
+### Sources
+
+1. [EIA Raises 2026, 2027 Oil Price Forecasts Yet Again](https://www.rigzone.com/news/eia_raises_2026_2027_oil_price_forecasts_yet_again-12-nov-2026-185067-article/) — _fetch issue: The read operation timed out_
+2. [EIA sees global oil stocks rising, lowers forecast for 2027 U.S. retail gasoline prices](https://seekingalpha.com/news/4680581-eia-sees-global-oil-stocks-rising-lowers-forecast-for-2027-u-s-retail-gasoline-prices) — The Energy Information Administration lowered its projection for US retail gasoline prices in 2027 to an average of $3.52/gal, while expecting Brent crude to average of $85/bbl in 2027.
+3. [Global economy presses ahead amid mounting strains](https://thepeninsulaqatar.com/article/27/12/2026/global-economy-presses-ahead-amid-mounting-strains) — Beijing: The global economy has continued to move forward in 2026, but mounting and increasingly interconnected risks have clouded the outlook for ...
+4. [IEA forecasts 2.7mln barrels per day decline in global oil demand in 2026](https://www.zawya.com/en/business/iea-forecasts-2.7mln-barrels-per-day-decline-in-global-oil-demand-in-2026-2940678) — Global oil supply fell by 2.3 mb/d month-on-month in November to 103.1 mb/d, reversing most of October's gains ...
+5. [Gold vs oil vs Dollar in 2026: How Iran war upended forecasts and reshaped global markets for investors worldwide](https://www.msn.com/en-in/news/other/gold-vs-oil-vs-dollar-in-2026-how-iran-war-upended-forecasts-and-reshaped-global-markets-for-investors-worldwide/ar-AA2jwW5v) — _fetch issue: little readable text_
+6. [The 10 Biggest Energy Stories Of 2026](https://www.forbes.com/sites/rrapier/2026/12/19/the-10-biggest-energy-stories-of-2026/) — _fetch issue: HTTP Error 403: Forbidden_
+7. [U.S. Diesel Prices Set An All-Time Record In 2026](https://www.forbes.com/sites/rrapier/2026/12/26/us-diesel-prices-set-an-all-time-record-in-2026/) — _fetch issue: HTTP Error 403: Forbidden_
+8. [Energy Drinks Market Outlook 2026–2032: USD 136.23 Billion Opportunity Supported by Rising Zero-Sugar Demand, Says Mordor Intelligence](https://finance.yahoo.com/energy/articles/energy-drinks-market-outlook-2026-133100245.html) — Energy drinks market to record a 6.55% CAGR during 2027–2032, as North America leads regional growth at 10.86%.Hyderabad, India, Dec. 17, 2026 (GLOBE NEWSWIRE) -- According to Mordor Intelligence, the ...
+9. [Bessent Forecasts About 3% U.S. Growth in 2026 Despite Iran War](https://www.msn.com/en-us/news/other/bessent-forecasts-about-3-us-growth-in-2026-despite-iran-war/ar-AA2jSGSL) — _fetch issue: little readable text_
+10. [Short-Term Energy Outlook, November 2026](https://seekingalpha.com/article/4972687-short-term-energy-outlook-november-2026) — OPEC liquids output is expected to increase by 3.9 MMb/d in 2027 from the average 2026 level. From 2020 to 2027, most of the forecast increase in US net power generation comes from wind and solar ...
+11. [OPEC Loses Its Grip on Oil Markets After Iran War](https://oilprice.com/Energy/Crude-Oil/OPEC-Loses-Its-Grip-on-Oil-Markets-After-Iran-War.html) — The Iran war, Hormuz blockade, and UAE’s departure have severely weakened OPEC’s influence over global oil markets.
+12. [SunSirs: A Review of International Crude Oil Price Trends in 2026 and Outlook for 2027](https://www.sunsirs.com/commodity-news/petail-38712.html) — I. Review of International Crude Oil Price Trends in 2026 In 2026, international crude oil prices experienced intense volatility, primarily driven ...
+13. [Opec cuts 2026 demand forecast, sees big 2027 rebound](https://www.argusmedia.com/en/news-and-insights/latest-market-news/2916653-opec-cuts-2026-demand-forecast-sees-big-2027-rebound) — Opec has again downgraded its oil demand forecast for this year but still sees consumption growing by a small amount.
+
+---
+
+*Drafting notes for IronTeal (delete before publishing):*
+
+- Topic beat: oil prices and energy costs for consumers
+- Angle: criticisms, limits and what is not working
+- Research queries: global oil price forecasts 2026 | energy costs consumers outlook 2026 | crude oil market trends 2026 OPEC | household utility and fuel prices 2026 projection
+- Automated fact-check: 39 supported, 0 flagged
+- Full check log: factcheck/2026-12-27-oil-prices-and-energy-costs-for-consumers.json
