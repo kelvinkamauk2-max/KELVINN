@@ -156,7 +156,7 @@ def _existing_submission(rows, title, body, category, author_id, publish):
 
 
 def _autoblog_topic(note):
-    match = re.search(r"(?:^|\\| )topic=(.*?) \\|", str(note or ""))
+    match = re.search(r"(?:^|\| )topic=(.*?) \|", str(note or ""))
     return match.group(1).strip() if match else ""
 
 
