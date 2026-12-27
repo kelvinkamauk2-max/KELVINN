@@ -70,7 +70,7 @@
       }
       el.textContent = "";
       try {
-        handles[elId] = window.turnstile.render(el, {
+        var handle = window.turnstile.render(el, {
           sitekey: window.TURNSTILE_SITE_KEY,
           theme: "auto",
           "expired-callback": function () { el.dataset.expired = "1"; },
@@ -80,6 +80,12 @@
           },
           callback: function () { delete el.dataset.expired; delete failedElements[elId]; }
         });
+        if (handle == null || handle === "") {
+          failedElements[elId] = true;
+          el.textContent = "Cloudflare verification did not return a usable widget. Reload this page; if the problem continues, the Turnstile site-key and hostname configuration needs checking.";
+          return;
+        }
+        handles[elId] = handle;
       } catch (e) {
         failedElements[elId] = true;
         el.textContent = "Cloudflare verification could not start. Reload the page or contact the site administrator.";
