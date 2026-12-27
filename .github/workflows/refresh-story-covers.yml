@@ -51,6 +51,7 @@ jobs:
           --site-dir "$GITHUB_WORKSPACE"
           --max "${{ inputs.max_covers }}"
           --budget 420
+          --repair-existing
           --defer-db-patch
       - name: Publish cover files and attribution manifest first
         run: |
@@ -75,7 +76,7 @@ jobs:
       - name: Update only blank story cover URLs after assets are published
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
   skipped:
     if: ${{ inputs.confirm_activation != 'ACTIVATE' }}
     runs-on: ubuntu-latest
