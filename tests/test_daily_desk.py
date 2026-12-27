@@ -66,6 +66,17 @@ class PublishedBeatLookupTests(unittest.TestCase):
         )
         self.assertEqual(covered, {"World": 3})
 
+    def test_existing_duplicate_is_not_counted_as_a_new_story(self):
+        self.assertFalse(daily_desk.is_new_story_submission(
+            True, "The matching story already exists in the newsroom; confirmed without creating a duplicate."
+        ))
+        self.assertTrue(daily_desk.is_new_story_submission(
+            True, "Research desk: submitted 'A new article' [World]. Confirmed."
+        ))
+        self.assertFalse(daily_desk.is_new_story_submission(
+            False, "Submission failed."
+        ))
+
     @patch("daily_desk.urllib.request.urlopen")
     def test_counts_multiple_articles_in_the_same_category(self, urlopen):
         class Response:
