@@ -478,6 +478,16 @@ class CoverMatchingRecoveryTests(unittest.TestCase):
             candidate, "SpaceX Starlink Ukraine", "Unsplash"
         ))
 
+    def test_wikimedia_accepts_one_relevant_file_title_token(self):
+        candidate = {"title": "File:Central Bank of Kenya headquarters.jpg"}
+        self.assertTrue(covers.candidate_matches_query(
+            candidate, "central bank monetary policy committee meeting", "Wikimedia"
+        ))
+
+    def test_wikimedia_is_tried_before_rate_limited_openverse(self):
+        names = [name for name, _ in covers.PROVIDERS]
+        self.assertLess(names.index("Wikimedia"), names.index("Openverse"))
+
     def test_ranked_provider_without_metadata_keeps_provider_ranking(self):
         self.assertTrue(covers.candidate_matches_query({}, "Kenya safari", "Pexels"))
         self.assertFalse(covers.candidate_matches_query({}, "Kenya safari", "Openverse"))
