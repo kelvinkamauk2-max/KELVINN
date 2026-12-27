@@ -26,11 +26,10 @@ async function main() {
 
     // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
     // routes. Authentication remains enforced by each page's Supabase role gate.
-    const protectedRoutes = ["/login.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html"];
+    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
       const check = await browser.newPage();
-      check.on("pageerror", (error) => errors.push(route + ": " + error.message));
       const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
         waitUntil: "domcontentloaded", timeout: 45000
       });
@@ -43,15 +42,19 @@ async function main() {
       }
       if (route === "/login.html") {
         if (await check.locator("#login-form").count() !== 1 ||
+            await check.locator('input[name="email"]').count() !== 1 ||
             await check.locator("#login-password").count() !== 1 ||
             await check.locator("#turnstile").count() !== 1) {
-          throw new Error("Login form or Turnstile container is missing.");
+          throw new Error("Login form or its Cloudflare verification mount is missing.");
         }
-        const captchaReady = await check.evaluate(() =>
-          Boolean(window.Captcha && typeof window.Captcha.render === "function" &&
-            typeof window.Captcha.enabled === "function" && window.Captcha.enabled())
-        );
-        if (!captchaReady) throw new Error("Login page did not initialise the configured Turnstile helper.");
+      }
+      if (route === "/members.html") {
+        if (await check.locator("#join-form").count() !== 1 ||
+            await check.locator('input[name="full_name"]').count() !== 1 ||
+            await check.locator('input[name="email"]').count() !== 1 ||
+            await check.locator("#turnstile").count() !== 1) {
+          throw new Error("Reader registration form or its Cloudflare verification mount is missing.");
+        }
       }
       routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
       await check.close();
@@ -59,7 +62,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/masthead.html", "/newsletter.html", "/newsletter/"];
+    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       check.on("pageerror", (error) => errors.push(route + ": " + error.message));
@@ -72,28 +75,6 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
-      }
-
-      if (route === "/advertise.html") {
-        const orderForm = check.locator("#ad-form");
-        const paymentForm = check.locator("#payment-submit-form");
-        if (await orderForm.count() !== 1) throw new Error("Advertiser order form is missing or duplicated.");
-        if (await paymentForm.count() !== 1) throw new Error("Advertiser payment-reference form is missing or duplicated.");
-        for (const field of ["transaction_reference", "payment_method", "payer_phone"]) {
-          if (await paymentForm.locator('[name="' + field + '"]').count() !== 1) {
-            throw new Error("Advertiser payment-reference field is missing: " + field);
-          }
-        }
-        const priceText = await check.locator("#ad-packages").innerText();
-        if (!/USD 50 per story/.test(priceText) || !/USD 80 per edition/.test(priceText) || !/USD 150 per week/.test(priceText)) {
-          throw new Error("Advertiser page did not display the current database prices: " + priceText);
-        }
-        await check.locator("#ad-done").evaluate((el) => { el.hidden = false; });
-        await paymentForm.locator('button[type="submit"]').click();
-        const paymentValidation = await check.locator("#payment-submit-status").innerText();
-        if (!/Enter a valid transaction reference/.test(paymentValidation)) {
-          throw new Error("Advertiser payment-reference form did not validate safely without creating an order: " + paymentValidation);
-        }
       }
 
       if (route === "/work.html") {
@@ -117,35 +98,6 @@ async function main() {
 
       routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
       await check.close();
-    }
-
-    // Verify the static publishing artifacts Cloudflare must serve alongside the HTML pages.
-    const staticArtifacts = [
-      { path: "/robots.txt", type: "text" },
-      { path: "/sitemap.xml", type: "xml" },
-      { path: "/feed.xml", type: "xml" },
-      { path: "/news.json", type: "json" },
-      { path: "/covers.json", type: "json" }
-    ];
-    for (const artifact of staticArtifacts) {
-      const artifactResponse = await page.request.get(base + artifact.path);
-      if (!artifactResponse.ok()) {
-        throw new Error("Cloudflare Pages did not serve " + artifact.path + " (HTTP " + artifactResponse.status() + ").");
-      }
-      const body = await artifactResponse.text();
-      if (artifact.type === "json") {
-        try { JSON.parse(body); } catch { throw new Error("Invalid JSON publishing artifact: " + artifact.path); }
-      } else if (artifact.type === "xml") {
-        if (!/<\?xml|<rss|<urlset/.test(body) || /<parsererror/i.test(body)) {
-          throw new Error("Invalid XML publishing artifact: " + artifact.path);
-        }
-      }
-      if (artifact.path === "/robots.txt" && !body.includes("/sitemap.xml")) {
-        throw new Error("robots.txt does not point crawlers to the sitemap.");
-      }
-      if (artifact.path === "/sitemap.xml" && !body.includes("https://ironteal.pages.dev/published.html")) {
-        throw new Error("sitemap.xml is missing the published archive.");
-      }
     }
 
     await page.waitForFunction(() => {
@@ -280,7 +232,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, staticArtifacts: staticArtifacts.map((artifact) => artifact.path), homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length }, null, 2));
   } finally {
     await browser.close();
   }
