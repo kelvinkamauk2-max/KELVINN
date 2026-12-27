@@ -75,6 +75,12 @@ async function main() {
         if (!/USD 50 per story/.test(priceText) || !/USD 80 per edition/.test(priceText) || !/USD 150 per week/.test(priceText)) {
           throw new Error("Advertiser page did not display the current database prices: " + priceText);
         }
+        await check.locator("#ad-done").evaluate((el) => { el.hidden = false; });
+        await paymentForm.locator('button[type="submit"]').click();
+        const paymentValidation = await check.locator("#payment-submit-status").innerText();
+        if (!/Enter a valid transaction reference/.test(paymentValidation)) {
+          throw new Error("Advertiser payment-reference form did not validate safely without creating an order: " + paymentValidation);
+        }
       }
 
       if (route === "/work.html") {
