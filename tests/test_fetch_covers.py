@@ -20,6 +20,17 @@ SPEC.loader.exec_module(covers)
 
 
 class ProductionWorkflowSafetyTests(unittest.TestCase):
+    def test_daily_news_defers_cover_database_patch_until_after_live_deployment(self):
+        workflow = (ROOT / ".github" / "workflows" / "daily-news.yml").read_text(encoding="utf-8")
+        self.assertIn("--defer-db-patch", workflow)
+        self.assertLess(
+            workflow.index("Wait for Cloudflare deployment and verify the live site"),
+            workflow.index("Assign verified cover URLs after Cloudflare deployment"),
+        )
+        patch_section = workflow.split("Assign verified cover URLs after Cloudflare deployment", 1)[1]
+        self.assertIn("--patch-only", patch_section)
+        self.assertIn("--repair-existing", patch_section)
+
     def test_backfill_is_manual_gated_and_publishes_assets_before_database_patch(self):
         workflow = (
             Path(__file__).resolve().parents[1]
