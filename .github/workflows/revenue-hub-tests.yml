@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "advertise.html"
+      - "login.html"
+      - "captcha.js"
+      - "scripts/login-turnstile-e2e.mjs"
       - "index.html"
       - "scripts/smoke-test-site.mjs"
       - "tests/advertising-page.cjs"
@@ -49,3 +52,13 @@ jobs:
         run: node tests/advertiser-acquisition.cjs
       - name: Check advertising page pricing and payment form
         run: node tests/advertising-page.cjs
+      - name: Install Playwright for login and Turnstile E2E
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify live login and Turnstile token acceptance
+        env:
+          SITE_URL: https://ironteal.pages.dev
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: node scripts/login-turnstile-e2e.mjs
