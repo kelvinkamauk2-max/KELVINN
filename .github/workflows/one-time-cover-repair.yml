@@ -1,0 +1,102 @@
+name: One-time published story cover repair
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/cover-repair/ACTIVATE-20261227"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out the approved production revision
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install image processing
+        run: python -m pip install --quiet pillow
+
+      - name: Find story-matched, licence-attributed cover photos
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          python scripts/fetch-covers.py \
+            --site-dir "$GITHUB_WORKSPACE" \
+            --max 40 \
+            --budget 420 \
+            --repair-existing \
+            --defer-db-patch \
+            --report "$RUNNER_TEMP/cover-repair-assets.json"
+
+      - name: Publish cover files and attribution manifest safely
+        run: |
+          git add -A -- covers covers.json
+          GIT_COMMIT_NAME="ironteal-cover-bot" \
+          GIT_COMMIT_EMAIL="actions@users.noreply.github.com" \
+          bash scripts/safe-publish-commit.sh "Repair missing, broken and duplicate story covers"
+
+      - name: Verify Cloudflare serves the new cover manifest
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            if curl -fsS "$SITE_BASE_URL/covers.json?repair=$GITHUB_SHA" -o "$RUNNER_TEMP/live-covers.json" \
+              && cmp -s covers.json "$RUNNER_TEMP/live-covers.json"; then
+              echo "Cloudflare is serving the repaired cover manifest."
+              exit 0
+            fi
+            echo "Waiting for Cloudflare Pages deployment ($attempt/36)..."
+            sleep 10
+          done
+          echo "::error::Cloudflare did not serve the repaired cover manifest within six minutes."
+          exit 1
+
+      - name: Patch only verified missing, broken and duplicate story assignments
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          python scripts/fetch-covers.py \
+            --site-dir "$GITHUB_WORKSPACE" \
+            --patch-only \
+            --repair-existing \
+            --report "$RUNNER_TEMP/cover-repair-database.json"
+
+      - name: Publish repair report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ironteal-cover-repair-report
+          path: |
+            ${{ runner.temp }}/cover-repair-assets.json
+            ${{ runner.temp }}/cover-repair-database.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Remove the one-time trigger after a successful repair
+        if: success()
+        run: |
+          git rm -f .github/workflows/one-time-cover-repair.yml .github/cover-repair/ACTIVATE-20261227
+          GIT_COMMIT_NAME="ironteal-cover-bot" \
+          GIT_COMMIT_EMAIL="actions@users.noreply.github.com" \
+          bash scripts/safe-publish-commit.sh "Remove one-time cover repair trigger"
