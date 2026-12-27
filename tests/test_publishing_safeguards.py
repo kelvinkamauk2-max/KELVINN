@@ -146,7 +146,7 @@ class DailyBeatCoverageTests(unittest.TestCase):
                 "https://example.supabase.co", "secret"
             )
 
-        self.assertEqual(covered, {"World", "Business", "Arts", "Health"})
+        self.assertEqual(covered, {"World": 1, "Business": 1, "Arts": 1, "Health": 1})
         self.assertEqual(opener.call_count, 4)
         urls = [c.args[0].full_url for c in opener.call_args_list]
         self.assertTrue(any("status=eq.published" in url for url in urls))
