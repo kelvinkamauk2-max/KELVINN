@@ -30,6 +30,7 @@ async function main() {
     const routeChecks = [];
     for (const route of protectedRoutes) {
       const check = await browser.newPage();
+      check.on("pageerror", (error) => errors.push(route + ": " + error.message));
       const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
         waitUntil: "domcontentloaded", timeout: 45000
       });
@@ -39,6 +40,18 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Cloudflare challenge or error page intercepted " + route + " (title: " + routeTitle + ").");
+      }
+      if (route === "/login.html") {
+        if (await check.locator("#login-form").count() !== 1 ||
+            await check.locator("#login-password").count() !== 1 ||
+            await check.locator("#turnstile").count() !== 1) {
+          throw new Error("Login form or Turnstile container is missing.");
+        }
+        const captchaReady = await check.evaluate(() =>
+          Boolean(window.Captcha && typeof window.Captcha.render === "function" &&
+            typeof window.Captcha.enabled === "function" && window.Captcha.enabled())
+        );
+        if (!captchaReady) throw new Error("Login page did not initialise the configured Turnstile helper.");
       }
       routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
       await check.close();
