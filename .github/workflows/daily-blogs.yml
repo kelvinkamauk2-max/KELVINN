@@ -75,7 +75,7 @@ jobs:
           IRONTEAL_PROVIDER_TELEMETRY_FILE: ${{ runner.temp }}/provider-telemetry.jsonl
         id: autoblog_publish
         continue-on-error: true
-        run: python research-kit/daily_blogs.py --auto-publish --retries 2 --quality-retries 1
+        run: python research-kit/daily_blogs.py --auto-publish --max-articles 15 --retries 2 --quality-retries 1
       - name: Assign licensed covers to this run's AutoBlog submissions
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'IronTeal AutoBlog publish run'))
         id: autoblog_covers
