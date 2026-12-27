@@ -27,9 +27,11 @@ class ScheduledPublisherTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "daily-news.yml").read_text(encoding="utf-8")
         self.assertIn('cron: "30 3 * * *"', workflow)
         self.assertIn("gh workflow run cloudflare-live-smoke.yml", workflow)
-        self.assertIn("--event workflow_dispatch", workflow)
-        self.assertIn("select(.headSha == ", workflow)
-        self.assertIn("smoke_conclusion", workflow)
+        self.assertIn('python scripts/wait_for_cloudflare_smoke.py "$commit"', workflow)
+        helper = (ROOT / "scripts" / "wait_for_cloudflare_smoke.py").read_text(encoding="utf-8")
+        self.assertIn('"--event", "workflow_dispatch"', helper)
+        self.assertIn('run.get("headSha") == commit_sha', helper)
+        self.assertIn("GitHub Actions run lookup failed", helper)
         self.assertNotIn("gh run watch", workflow)
 
     def run_with_calls(self, side_effect):
