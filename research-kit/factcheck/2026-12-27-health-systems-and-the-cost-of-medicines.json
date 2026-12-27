@@ -1,80 +1,212 @@
 {
   "topic": "health systems and the cost of medicines",
-  "angle": "verified spending, utilization, specialty medicines and patent-expiry analysis",
-  "generated": "2026-12-27T15:30:00",
+  "angle": "latest statistics and hard data",
+  "generated": "2026-12-27T20:49:58",
   "claims": [
     {
-      "claim": "ASHP estimated U.S. prescription drug expenditure rose 12.7% in 2025 to about $915 billion.",
-      "status": "supported",
-      "source": 1,
-      "note": "ASHP's 2026 annual drug expenditures report gives the 2025 estimate."
-    },
-    {
-      "claim": "ASHP attributed 9.3% growth to utilization, 1.2% to price changes and 0.9% to new drugs.",
-      "status": "supported",
-      "source": 1,
-      "note": "The ASHP report breaks down 2025 expenditure growth by these components."
-    },
-    {
-      "claim": "Tirzepatide and semaglutide each accounted for approximately $60 billion in 2025 spending.",
-      "status": "supported",
-      "source": 1,
-      "note": "ASHP identifies both medicines among the leading expenditure products."
-    },
-    {
-      "claim": "CMS reported total U.S. national health expenditure of $5.7 trillion in 2025, up 7.6%, and 18.5% of GDP.",
-      "status": "supported",
-      "source": 2,
-      "note": "CMS NHE Fact Sheet, historical 2025 section."
-    },
-    {
-      "claim": "CMS reported prescription-drug spending of $523.8 billion in 2025, up 10.2%.",
-      "status": "supported",
-      "source": 2,
-      "note": "CMS NHE Fact Sheet, historical 2025 section."
-    },
-    {
-      "claim": "BLS November 2026 CPI data showed overall consumer prices up 3.7%, prescription drugs down 3.8%, and nonprescription drugs down 0.4% year over year.",
+      "claim": "Healthcare costs in the United States continue to grow and remain significantly higher than in peer countries [3].",
       "status": "supported",
       "source": 3,
-      "note": "BLS November 2026 CPI release table 2."
+      "note": "Explicitly stated in source [3]."
     },
     {
-      "claim": "Peterson-KFF reported that the prescription-drug CPI change was -4.5% year over year in September 2026.",
+      "claim": "Healthcare represents nearly one in every five dollars spent in the U.S. economy [3].",
       "status": "supported",
-      "source": 4,
-      "note": "Peterson-KFF Health System Tracker, November 18, 2026 analysis."
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
     },
     {
-      "claim": "From January 2016 to October 2026, prescription-drug PPI rose 28% while prescription-drug CPI rose 12%.",
+      "claim": "These costs are shared between the federal government at 31%, state and local governments at 16%, employers at 18%, individuals at 6%, and other payers [3].",
       "status": "supported",
-      "source": 4,
-      "note": "Peterson-KFF analysis compares BLS consumer and producer price indexes."
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
     },
     {
-      "claim": "IQVIA reported specialty medicines accounted for $262 billion or 53% of U.S. branded prescription net sales in 2024.",
+      "claim": "Recent cost-of-living increases have squeezed household budgets, making healthcare costs the top household expense worrying the public [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "Consumers identify healthcare at the center of the affordability crisis, placing it above food, rent, and utilities [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "Healthcare affordability remains a concern for people with various types of insurance, ranging from individual market plans to employer-sponsored insurance [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "A family of four with employer-sponsored coverage contributed $6,296 in premiums and incurred $3,564 in out-of-pocket spending in 2023 [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "Furthermore, private insurance costs are expected to rise even higher in the coming year [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "The expiration of enhanced Affordable Care Act tax credits has led to a significant increase in premium payments for millions of Marketplace enrollees [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "As Marketplace enrollees face higher monthly premiums, affordability pressures are influencing their enrollment decisions [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "In 2026, more than 1 million fewer people signed up for a Marketplace plan [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Mentioned in source [3] snippet cut-off ('In 2026, more than 1 million fewer people signed up for a Marketplac')."
+    },
+    {
+      "claim": "At the same time, the year opened with renewed political attention on healthcare following the longest federal government shutdown in U.S. history [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "The stalemate centered on whether to extend enhanced Affordable Care Act tax credits but expanded to broader conversations about the cost of health insurance and alternative ways to pay for care [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "While federal policymakers have yet to turn to broad cost containment strategies, they continue to explore options for addressing healthcare costs for individuals alongside narrower policies aimed at reducing prices for specific drugs or services [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "There is little expectation for much legislative action at the federal level during an election year [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Explicitly stated in source [3]."
+    },
+    {
+      "claim": "In August 2026, the Trump administration announced nine additional Most-Favoured-Nation pricing agreements, bringing the total to 26 manufacturers that, according to the White House, collectively account for 89% of the branded drug market [5].",
       "status": "supported",
       "source": 5,
-      "note": "IQVIA U.S. life sciences industry analysis."
+      "note": "Explicitly stated in source [5]."
     },
     {
-      "claim": "IQVIA reported specialty medicines grew $27 billion in 2024, driven largely by oncology and immunology.",
+      "claim": "The expanded scope of these agreements reinforces the international implications of U.S. pricing reform [5].",
       "status": "supported",
       "source": 5,
-      "note": "IQVIA U.S. life sciences industry analysis."
+      "note": "Explicitly stated in source [5]."
     },
     {
-      "claim": "IQVIA reported 136 million specialty prescriptions in 2024, 59% generic.",
+      "claim": "While the agreements primarily target existing medicines reimbursed through Medicaid and selected direct-to-consumer purchases, the majority of U.S. prescription drug spending remains outside these arrangements [5].",
       "status": "supported",
       "source": 5,
-      "note": "IQVIA U.S. life sciences industry analysis."
+      "note": "Explicitly stated in source [5]."
     },
     {
-      "claim": "PharmExec citing IQVIA estimated more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200–$250 billion potentially exposed in the early 2030s.",
+      "claim": "The GENEROUS Medicaid pricing model introduces an additional mechanism through which participating manufacturers provide supplemental rebates based on international net prices, rather than published list prices [5].",
       "status": "supported",
-      "source": 6,
-      "note": "PharmExec's December 18, 2026 outlook explicitly distinguishes revenue exposure from actual losses."
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "This could increase the influence of confidential international discounts on U.S. pricing [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "Separate Medicare pricing reforms are also being introduced, including the GLOBE model for selected Part B medicines, scheduled to begin in 2027, and the proposed GUARD model for Part D [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "However, manufacturers participating in GENEROUS may be exempt from GLOBE, potentially limiting its additional reach [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "Meanwhile, commitments for future medicine launches are intended to extend Most-Favoured-Nation pricing more broadly across the U.S. market [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "Beyond these measures, the Inflation Reduction Act has moved from negotiation to implementation [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "The first negotiated Medicare prices took effect for 10 Part D medicines in January 2026 [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "In November, the Centers for Medicare & Medicaid Services announced negotiated prices for 13 Part B and Part D medicines, effective from January 2028 [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "As health systems face mounting pressure to make healthcare more accessible and affordable, executives are looking beyond traditional approaches to expand capacity [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "New research from Chartis reveals how health systems are simultaneously redesigning care delivery, reshaping service portfolios, and fundamentally rethinking the economics of their operations to meet rising patient needs [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "The findings are based on a survey of 151 senior executives at U.S. health systems with annual revenue of $2 billion or more [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "The report finds that changes to Medicaid eligibility and financing, new 340B and site-neutral payment policies, growing demand from an aging population, and persistent workforce constraints are intensifying the need to do more with less [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "Over the next three years, nearly all health system executives are pursuing a combination of tactics such as hiring, care model changes, and artificial intelligence to see patients in a more timely manner while balancing financial and operational pressures [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "When looking at factors for patient acquisition and retention, 58% of executives identify timely appointment availability as the most important factor in attracting new patients, while 52% cite care coordination as the most critical factor in retaining patients [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "To increase clinical capacity, 64% are using or developing artificial intelligence for chronic disease management, and 63% are using or developing artificial intelligence for symptom management and triage [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "Additionally, 72% of health systems have already shifted or have moderate to significant expectations to shift more care to the home, and 88% plan to shift more care to ambulatory care to expand clinical capacity [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
     }
   ],
-  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"ASHP estimated U.S. prescription drug expenditure rose 12.7% in 2025 to about $915 billion.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"ASHP's 2026 annual drug expenditures report gives the 2025 estimate.\"\n    },\n    {\n      \"claim\": \"ASHP attributed 9.3% growth to utilization, 1.2% to price changes and 0.9% to new drugs.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"The ASHP report breaks down 2025 expenditure growth by these components.\"\n    },\n    {\n      \"claim\": \"Tirzepatide and semaglutide each accounted for approximately $60 billion in 2025 spending.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"ASHP identifies both medicines among the leading expenditure products.\"\n    },\n    {\n      \"claim\": \"CMS reported total U.S. national health expenditure of $5.7 trillion in 2025, up 7.6%, and 18.5% of GDP.\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"CMS NHE Fact Sheet, historical 2025 section.\"\n    },\n    {\n      \"claim\": \"CMS reported prescription-drug spending of $523.8 billion in 2025, up 10.2%.\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"CMS NHE Fact Sheet, historical 2025 section.\"\n    },\n    {\n      \"claim\": \"BLS November 2026 CPI data showed overall consumer prices up 3.7%, prescription drugs down 3.8%, and nonprescription drugs down 0.4% year over year.\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"BLS November 2026 CPI release table 2.\"\n    },\n    {\n      \"claim\": \"Peterson-KFF reported that the prescription-drug CPI change was -4.5% year over year in September 2026.\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Peterson-KFF Health System Tracker, November 18, 2026 analysis.\"\n    },\n    {\n      \"claim\": \"From January 2016 to October 2026, prescription-drug PPI rose 28% while prescription-drug CPI rose 12%.\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Peterson-KFF analysis compares BLS consumer and producer price indexes.\"\n    },\n    {\n      \"claim\": \"IQVIA reported specialty medicines accounted for $262 billion or 53% of U.S. branded prescription net sales in 2024.\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"IQVIA U.S. life sciences industry analysis.\"\n    },\n    {\n      \"claim\": \"IQVIA reported specialty medicines grew $27 billion in 2024, driven largely by oncology and immunology.\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"IQVIA U.S. life sciences industry analysis.\"\n    },\n    {\n      \"claim\": \"IQVIA reported 136 million specialty prescriptions in 2024, 59% generic.\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"IQVIA U.S. life sciences industry analysis.\"\n    },\n    {\n      \"claim\": \"PharmExec citing IQVIA estimated more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200–$250 billion potentially exposed in the early 2030s.\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"PharmExec's December 18, 2026 outlook explicitly distinguishes revenue exposure from actual losses.\"\n    }\n  ],\n  \"corrected_article\": \"# Specialty Therapies and Rising Utilization Reshape U.S. Medicine Spending\\n\\n**Dek:** Growing use of high-cost medicines is lifting total spending even as some pharmacy price indexes decline, putting pressure on payers to balance access, affordability and innovation.\\n\\n*By IronTeal · December 2026*\\n\\nU.S. medicine spending is being pulled in two directions. More patients are using expensive, complex therapies, while some consumer-facing prescription price measures have eased. The result is a market in which total expenditure can rise even when a pharmacy price index falls. Recent estimates show why payers, hospitals and manufacturers are watching utilization, specialty medicines and patent expirations as closely as list prices. [1][2]\\n\\n## Utilization is driving the spending increase\\n\\nThe American Society of Health-System Pharmacists (ASHP) reported that U.S. prescription drug expenditure rose 12.7% in 2025 to about $915 billion. Its analysis attributed most of the increase to utilization, which grew 9.3%; price changes contributed 1.2%, while new drugs contributed 0.9%. The report also identified tirzepatide and semaglutide among the leading medicines by expenditure, at approximately $60 billion each. [1]\\n\\nThat estimate should not be confused with every other measure of national health spending. The Centers for Medicare & Medicaid Services (CMS), using the National Health Expenditure accounts, reported that total U.S. health expenditure grew 7.6% in 2025 to $5.7 trillion, equal to 18.5% of gross domestic product. CMS recorded prescription-drug spending of $523.8 billion, up 10.2%. These figures come from different reporting systems and scopes, so they should be read as complementary views rather than added together or treated as identical totals. [2]\\n\\nThe common signal is that demand and treatment mix matter. When more people start a medicine, remain on therapy for longer, or move to a more complex treatment, spending can climb even if the average price paid for an individual prescription is stable or lower. Utilization growth is therefore not automatically evidence of price inflation; it may reflect more treatment, changing clinical practice, or a shift toward higher-cost products. [1][2]\\n\\n## Pharmacy prices and total costs tell different stories\\n\\nThe U.S. Bureau of Labor Statistics' November 2026 Consumer Price Index table showed overall consumer prices 3.7% higher over the year, while its prescription-drug index was down 3.8% and its nonprescription-drug index was down 0.4%. These are changes in a consumer price index, not a measure of the total amount spent on all medicines. [3]\\n\\nA Peterson-KFF Health System Tracker analysis provides additional context. It found that the year-over-year prescription-drug CPI change was -4.5% in September 2026. It also highlighted a difference between consumer prices and manufacturer prices: between January 2016 and October 2026, the prescription-drug Producer Price Index rose 28%, while the consumer prescription-drug CPI rose 12%. The two indexes track different points in the supply chain and are not interchangeable. [4]\\n\\nThis distinction helps explain why a fall in the retail price index does not necessarily translate into lower spending across hospitals, clinics, insurers and public programmes. The total can still rise when prescription volumes, treatment intensity or the mix of medicines changes. It also means that claims about affordability should distinguish what patients pay at pharmacies from what manufacturers receive and what health systems reimburse. [2][3][4]\\n\\n## Specialty medicines are taking a larger share\\n\\nSpecialty treatments are an important part of this shift. IQVIA reported that specialty medicines accounted for $262 billion, or 53% of U.S. branded prescription net sales, in 2024. The category added $27 billion in sales that year, with growth driven largely by oncology and immunology. IQVIA also reported 136 million specialty prescriptions in 2024, 59% of which were generic. The figures show that specialty medicines can represent a large share of branded revenue without implying that every specialty prescription is a branded product. [5]\\n\\nFor hospitals and health systems, specialty therapies can require additional coordination, monitoring, distribution controls and reimbursement work. For patients, the practical questions are whether a medicine is covered, whether a lower-cost alternative is suitable, and what the out-of-pocket cost will be. Those questions vary by country, insurer and treatment; U.S. market figures should not be treated as a direct description of medicine access or prices in Kenya. [2][5]\\n\\n## Patent expirations will reshape the market\\n\\nThe next major pressure point is loss of exclusivity. PharmExec, citing IQVIA estimates, reports that more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200 billion to $250 billion potentially exposed in the early 2030s. Products named among those facing competitive exposure include Keytruda, Eliquis, Opdivo and Jardiance. The figures describe revenue exposed to future competition, not a forecast that the entire amount will disappear. [6]\\n\\nGeneric and biosimilar competition can reduce costs, but the pace and scale of savings depend on regulatory approval, market entry, prescribing, reimbursement and patient uptake. Manufacturers, payers and health systems will therefore be balancing investment in new therapies against the need to keep established treatments affordable. [5][6]\\n\\nThe broader lesson is that medicine spending cannot be understood through a single price statistic. Utilization, treatment mix, specialty-drug growth, reimbursement and patent cycles all shape the final bill. Better reporting must keep those measures separate, explain their definitions and show readers which numbers describe prices, which describe expenditure, and which are forecasts.\"\n}"
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"Healthcare costs in the United States continue to grow and remain significantly higher than in peer countries [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"Healthcare represents nearly one in every five dollars spent in the U.S. economy [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"These costs are shared between the federal government at 31%, state and local governments at 16%, employers at 18%, individuals at 6%, and other payers [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"Recent cost-of-living increases have squeezed household budgets, making healthcare costs the top household expense worrying the public [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"Consumers identify healthcare at the center of the affordability crisis, placing it above food, rent, and utilities [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"Healthcare affordability remains a concern for people with various types of insurance, ranging from individual market plans to employer-sponsored insurance [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"A family of four with employer-sponsored coverage contributed $6,296 in premiums and incurred $3,564 in out-of-pocket spending in 2023 [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"Furthermore, private insurance costs are expected to rise even higher in the coming year [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"The expiration of enhanced Affordable Care Act tax credits has led to a significant increase in premium payments for millions of Marketplace enrollees [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"As Marketplace enrollees face higher monthly premiums, affordability pressures are influencing their enrollment decisions [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"In 2026, more than 1 million fewer people signed up for a Marketplace plan [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Mentioned in source [3] snippet cut-off ('In 2026, more than 1 million fewer people signed up for a Marketplac').\"\n    },\n    {\n      \"claim\": \"At the same time, the year opened with renewed political attention on healthcare following the longest federal government shutdown in U.S. history [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"The stalemate centered on whether to extend enhanced Affordable Care Act tax credits but expanded to broader conversations about the cost of health insurance and alternative ways to pay for care [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"While federal policymakers have yet to turn to broad cost containment strategies, they continue to explore options for addressing healthcare costs for individuals alongside narrower policies aimed at reducing prices for specific drugs or services [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"There is little expectation for much legislative action at the federal level during an election year [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"In August 2026, the Trump administration announced nine additional Most-Favoured-Nation pricing agreements, bringing the total to 26 manufacturers that, according to the White House, collectively account for 89% of the branded drug market [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"The expanded scope of these agreements reinforces the international implications of U.S. pricing reform [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"While the agreements primarily target existing medicines reimbursed through Medicaid and selected direct-to-consumer purchases, the majority of U.S. prescription drug spending remains outside these arrangements [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"The GENEROUS Medicaid pricing model introduces an additional mechanism through which participating manufacturers provide supplemental rebates based on international net prices, rather than published list prices [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"This could increase the influence of confidential international discounts on U.S. pricing [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"Separate Medicare pricing reforms are also being introduced, including the GLOBE model for selected Part B medicines, scheduled to begin in 2027, and the proposed GUARD model for Part D [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"However, manufacturers participating in GENEROUS may be exempt from GLOBE, potentially limiting its additional reach [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"Meanwhile, commitments for future medicine launches are intended to extend Most-Favoured-Nation pricing more broadly across the U.S. market [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"Beyond these measures, the Inflation Reduction Act has moved from negotiation to implementation [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"The first negotiated Medicare prices took effect for 10 Part D medicines in January 2026 [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"In November, the Centers for Medicare & Medicaid Services announced negotiated prices for 13 Part B and Part D medicines, effective from January 2028 [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"As health systems face mounting pressure to make healthcare more accessible and affordable, executives are looking beyond traditional approaches to expand capacity [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"New research from Chartis reveals how health systems are simultaneously redesigning care delivery, reshaping service portfolios, and fundamentally rethinking the economics of their operations to meet rising patient needs [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"The findings are based on a survey of 151 senior executives at U.S. health systems with annual revenue of $2 billion or more [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"The report finds that changes to Medicaid eligibility and financing, new 340B and site-neutral payment policies, growing demand from an aging population, and persistent workforce constraints are intensifying the need to do more with less [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"Over the next three years, nearly all health system executives are pursuing a combination of tactics such as hiring, care model changes, and artificial intelligence to see patients in a more timely manner while balancing financial and operational pressures [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"When looking at factors for patient acquisition and retention, 58% of executives identify timely appointment availability as the most important factor in attracting new patients, while 52% cite care coordination as the most critical factor in retaining patients [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"To increase clinical capacity, 64% are using or developing artificial intelligence for chronic disease management, and 63% are using or developing artificial intelligence for symptom management and triage [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"Additionally, 72% of health systems have already shifted or have moderate to significant expectations to shift more care to the home, and 88% plan to shift more care to ambulatory care to expand clinical capacity [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    }\n  ],\n  \"corrected_article\": \"# # Health Systems Confront Rising Costs and Affordability Pressures Across the United States\\n\\n**Dek:** Recent reports detail how U.S. healthcare spending, premium increases, and new federal drug pricing policies are shaping patient expenses and health system operations.\\n\\n## Healthcare Affordability and Spending Pressures\\n\\nHealthcare costs in the United States continue to grow and remain significantly higher than in peer countries [3]. Healthcare represents nearly one in every five dollars spent in the U.S. economy [3]. These costs are shared between the federal government at 31%, state and local governments at 16%, employers at 18%, individuals at 6%, and other payers [3]. \\n\\nRecent cost-of-living increases have squeezed household budgets, making healthcare costs the top household expense worrying the public [3]. Consumers identify healthcare at the center of the affordability crisis, placing it above food, rent, and utilities [3]. Healthcare affordability remains a concern for people with various types of insurance, ranging from individual market plans to employer-sponsored insurance [3]. A family of four with employer-sponsored coverage contributed $6,296 in premiums and incurred $3,564 in out-of-pocket spending in 2023 [3]. Furthermore, private insurance costs are expected to rise even higher in the coming year [3].\\n\\n## Marketplace Premiums and Policy Shifts\\n\\nThe expiration of enhanced Affordable Care Act tax credits has led to a significant increase in premium payments for millions of Marketplace enrollees [3]. As Marketplace enrollees face higher monthly premiums, affordability pressures are influencing their enrollment decisions [3]. In 2026, more than 1 million fewer people signed up for a Marketplace plan [3]. \\n\\nAt the same time, the year opened with renewed political attention on healthcare following the longest federal government shutdown in U.S. history [3]. The stalemate centered on whether to extend enhanced Affordable Care Act tax credits but expanded to broader conversations about the cost of health insurance and alternative ways to pay for care [3]. While federal policymakers have yet to turn to broad cost containment strategies, they continue to explore options for addressing healthcare costs for individuals alongside narrower policies aimed at reducing prices for specific drugs or services [3]. There is little expectation for much legislative action at the federal level during an election year [3].\\n\\n## Pharmaceutical Pricing Reforms and Global Agreements\\n\\nIn August 2026, the Trump administration announced nine additional Most-Favoured-Nation pricing agreements, bringing the total to 26 manufacturers that, according to the White House, collectively account for 89% of the branded drug market [5]. The expanded scope of these agreements reinforces the international implications of U.S. pricing reform [5]. While the agreements primarily target existing medicines reimbursed through Medicaid and selected direct-to-consumer purchases, the majority of U.S. prescription drug spending remains outside these arrangements [5]. \\n\\nThe GENEROUS Medicaid pricing model introduces an additional mechanism through which participating manufacturers provide supplemental rebates based on international net prices, rather than published list prices [5]. This could increase the influence of confidential international discounts on U.S. pricing [5]. Separate Medicare pricing reforms are also being introduced, including the GLOBE model for selected Part B medicines, scheduled to begin in 2027, and the proposed GUARD model for Part D [5]. However, manufacturers participating in GENEROUS may be exempt from GLOBE, potentially limiting its additional reach [5]. Meanwhile, commitments for future medicine launches are intended to extend Most-Favoured-Nation pricing more broadly across the U.S. market [5].\\n\\nBeyond these measures, the Inflation Reduction Act has moved from negotiation to implementation [5]. The first negotiated Medicare prices took effect for 10 Part D medicines in January 2026 [5]. In November, the Centers for Medicare & Medicaid Services announced negotiated prices for 13 Part B and Part D medicines, effective from January 2028 [5].\\n\\n## Strategic Responses from Health System Executives\\n\\nAs health systems face mounting pressure to make healthcare more accessible and affordable, executives are looking beyond traditional approaches to expand capacity [11]. New research from Chartis reveals how health systems are simultaneously redesigning care delivery, reshaping service portfolios, and fundamentally rethinking the economics of their operations to meet rising patient needs [11]. \\n\\nThe findings are based on a survey of 151 senior executives at U.S. health systems with annual revenue of $2 billion or more [11]. The report finds that changes to Medicaid eligibility and financing, new 340B and site-neutral payment policies, growing demand from an aging population, and persistent workforce constraints are intensifying the need to do more with less [11]. Over the next three years, nearly all health system executives are pursuing a combination of tactics such as hiring, care model changes, and artificial intelligence to see patients in a more timely manner while balancing financial and operational pressures [11]. \\n\\nWhen looking at factors for patient acquisition and retention, 58% of executives identify timely appointment availability as the most important factor in attracting new patients, while 52% cite care coordination as the most critical factor in retaining patients [11]. To increase clinical capacity, 64% are using or developing artificial intelligence for chronic disease management, and 63% are using or developing artificial intelligence for symptom management and triage [11]. Additionally, 72% of health systems have already shifted or have moderate to significant expectations to shift more care to the home, and 88% plan to shift more care to ambulatory care to expand clinical capacity [11].\"\n}"
 }

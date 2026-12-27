@@ -1,54 +1,59 @@
-# Specialty Therapies and Rising Utilization Reshape U.S. Medicine Spending
+# # Health Systems Confront Rising Costs and Affordability Pressures Across the United States
 
-**Dek:** Growing use of high-cost medicines is lifting total spending even as some pharmacy price indexes decline, putting pressure on payers to balance access, affordability and innovation.
+**Dek:** Recent reports detail how U.S. healthcare spending, premium increases, and new federal drug pricing policies are shaping patient expenses and health system operations.
 
 *By IronTeal · December 2026*
 
-U.S. medicine spending is being pulled in two directions. More patients are using expensive, complex therapies, while some consumer-facing prescription price measures have eased. The result is a market in which total expenditure can rise even when a pharmacy price index falls. Recent estimates show why payers, hospitals and manufacturers are watching utilization, specialty medicines and patent expirations as closely as list prices. [1][2]
+## Healthcare Affordability and Spending Pressures
 
-## Utilization is driving the spending increase
+Healthcare costs in the United States continue to grow and remain significantly higher than in peer countries [3]. Healthcare represents nearly one in every five dollars spent in the U.S. economy [3]. These costs are shared between the federal government at 31%, state and local governments at 16%, employers at 18%, individuals at 6%, and other payers [3]. 
 
-The American Society of Health-System Pharmacists (ASHP) reported that U.S. prescription drug expenditure rose 12.7% in 2025 to about $915 billion. Its analysis attributed most of the increase to utilization, which grew 9.3%; price changes contributed 1.2%, while new drugs contributed 0.9%. The report also identified tirzepatide and semaglutide among the leading medicines by expenditure, at approximately $60 billion each. [1]
+Recent cost-of-living increases have squeezed household budgets, making healthcare costs the top household expense worrying the public [3]. Consumers identify healthcare at the center of the affordability crisis, placing it above food, rent, and utilities [3]. Healthcare affordability remains a concern for people with various types of insurance, ranging from individual market plans to employer-sponsored insurance [3]. A family of four with employer-sponsored coverage contributed $6,296 in premiums and incurred $3,564 in out-of-pocket spending in 2023 [3]. Furthermore, private insurance costs are expected to rise even higher in the coming year [3].
 
-That estimate should not be confused with every other measure of national health spending. The Centers for Medicare & Medicaid Services (CMS), using the National Health Expenditure accounts, reported that total U.S. health expenditure grew 7.6% in 2025 to $5.7 trillion, equal to 18.5% of gross domestic product. CMS recorded prescription-drug spending of $523.8 billion, up 10.2%. These figures come from different reporting systems and scopes, so they should be read as complementary views rather than added together or treated as identical totals. [2]
+## Marketplace Premiums and Policy Shifts
 
-The common signal is that demand and treatment mix matter. When more people start a medicine, remain on therapy for longer, or move to a more complex treatment, spending can climb even if the average price paid for an individual prescription is stable or lower. Utilization growth is therefore not automatically evidence of price inflation; it may reflect more treatment, changing clinical practice, or a shift toward higher-cost products. [1][2]
+The expiration of enhanced Affordable Care Act tax credits has led to a significant increase in premium payments for millions of Marketplace enrollees [3]. As Marketplace enrollees face higher monthly premiums, affordability pressures are influencing their enrollment decisions [3]. In 2026, more than 1 million fewer people signed up for a Marketplace plan [3]. 
 
-## Pharmacy prices and total costs tell different stories
+At the same time, the year opened with renewed political attention on healthcare following the longest federal government shutdown in U.S. history [3]. The stalemate centered on whether to extend enhanced Affordable Care Act tax credits but expanded to broader conversations about the cost of health insurance and alternative ways to pay for care [3]. While federal policymakers have yet to turn to broad cost containment strategies, they continue to explore options for addressing healthcare costs for individuals alongside narrower policies aimed at reducing prices for specific drugs or services [3]. There is little expectation for much legislative action at the federal level during an election year [3].
 
-The U.S. Bureau of Labor Statistics' November 2026 Consumer Price Index table showed overall consumer prices 3.7% higher over the year, while its prescription-drug index was down 3.8% and its nonprescription-drug index was down 0.4%. These are changes in a consumer price index, not a measure of the total amount spent on all medicines. [3]
+## Pharmaceutical Pricing Reforms and Global Agreements
 
-A Peterson-KFF Health System Tracker analysis provides additional context. It found that the year-over-year prescription-drug CPI change was -4.5% in September 2026. It also highlighted a difference between consumer prices and manufacturer prices: between January 2016 and October 2026, the prescription-drug Producer Price Index rose 28%, while the consumer prescription-drug CPI rose 12%. The two indexes track different points in the supply chain and are not interchangeable. [4]
+In August 2026, the Trump administration announced nine additional Most-Favoured-Nation pricing agreements, bringing the total to 26 manufacturers that, according to the White House, collectively account for 89% of the branded drug market [5]. The expanded scope of these agreements reinforces the international implications of U.S. pricing reform [5]. While the agreements primarily target existing medicines reimbursed through Medicaid and selected direct-to-consumer purchases, the majority of U.S. prescription drug spending remains outside these arrangements [5]. 
 
-This distinction helps explain why a fall in the retail price index does not necessarily translate into lower spending across hospitals, clinics, insurers and public programmes. The total can still rise when prescription volumes, treatment intensity or the mix of medicines changes. It also means that claims about affordability should distinguish what patients pay at pharmacies from what manufacturers receive and what health systems reimburse. [2][3][4]
+The GENEROUS Medicaid pricing model introduces an additional mechanism through which participating manufacturers provide supplemental rebates based on international net prices, rather than published list prices [5]. This could increase the influence of confidential international discounts on U.S. pricing [5]. Separate Medicare pricing reforms are also being introduced, including the GLOBE model for selected Part B medicines, scheduled to begin in 2027, and the proposed GUARD model for Part D [5]. However, manufacturers participating in GENEROUS may be exempt from GLOBE, potentially limiting its additional reach [5]. Meanwhile, commitments for future medicine launches are intended to extend Most-Favoured-Nation pricing more broadly across the U.S. market [5].
 
-## Specialty medicines are taking a larger share
+Beyond these measures, the Inflation Reduction Act has moved from negotiation to implementation [5]. The first negotiated Medicare prices took effect for 10 Part D medicines in January 2026 [5]. In November, the Centers for Medicare & Medicaid Services announced negotiated prices for 13 Part B and Part D medicines, effective from January 2028 [5].
 
-Specialty treatments are an important part of this shift. IQVIA reported that specialty medicines accounted for $262 billion, or 53% of U.S. branded prescription net sales, in 2024. The category added $27 billion in sales that year, with growth driven largely by oncology and immunology. IQVIA also reported 136 million specialty prescriptions in 2024, 59% of which were generic. The figures show that specialty medicines can represent a large share of branded revenue without implying that every specialty prescription is a branded product. [5]
+## Strategic Responses from Health System Executives
 
-For hospitals and health systems, specialty therapies can require additional coordination, monitoring, distribution controls and reimbursement work. For patients, the practical questions are whether a medicine is covered, whether a lower-cost alternative is suitable, and what the out-of-pocket cost will be. Those questions vary by country, insurer and treatment; U.S. market figures should not be treated as a direct description of medicine access or prices in Kenya. [2][5]
+As health systems face mounting pressure to make healthcare more accessible and affordable, executives are looking beyond traditional approaches to expand capacity [11]. New research from Chartis reveals how health systems are simultaneously redesigning care delivery, reshaping service portfolios, and fundamentally rethinking the economics of their operations to meet rising patient needs [11]. 
 
-## Patent expirations will reshape the market
+The findings are based on a survey of 151 senior executives at U.S. health systems with annual revenue of $2 billion or more [11]. The report finds that changes to Medicaid eligibility and financing, new 340B and site-neutral payment policies, growing demand from an aging population, and persistent workforce constraints are intensifying the need to do more with less [11]. Over the next three years, nearly all health system executives are pursuing a combination of tactics such as hiring, care model changes, and artificial intelligence to see patients in a more timely manner while balancing financial and operational pressures [11]. 
 
-The next major pressure point is loss of exclusivity. PharmExec, citing IQVIA estimates, reports that more than $230 billion in biopharmaceutical revenue faces loss-of-exclusivity exposure by 2030, with another $200 billion to $250 billion potentially exposed in the early 2030s. Products named among those facing competitive exposure include Keytruda, Eliquis, Opdivo and Jardiance. The figures describe revenue exposed to future competition, not a forecast that the entire amount will disappear. [6]
-
-Generic and biosimilar competition can reduce costs, but the pace and scale of savings depend on regulatory approval, market entry, prescribing, reimbursement and patient uptake. Manufacturers, payers and health systems will therefore be balancing investment in new therapies against the need to keep established treatments affordable. [5][6]
-
-The broader lesson is that medicine spending cannot be understood through a single price statistic. Utilization, treatment mix, specialty-drug growth, reimbursement and patent cycles all shape the final bill. Better reporting must keep those measures separate, explain their definitions and show readers which numbers describe prices, which describe expenditure, and which are forecasts.
-
-### Sources
-
-1. [U.S. Prescription Drug Spending Poised to Cross $1 Trillion, With Weight Loss Drugs Driving Historic Growth in 2025](https://news.ashp.org/news/ashp-news/2026/04/30/us-prescription-drug-spending-poised-to-cross-1-trillion-with-weight-loss-drugs) — ASHP annual expenditure estimates, utilization growth and leading medicines.
-2. [National Health Expenditure Fact Sheet](https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet) — CMS historical 2025 national health and prescription-drug spending.
-3. [Consumer Price Index Table 2: November 2026](https://www.bls.gov/news.release/cpi.t02.htm) — BLS consumer price changes for prescription and nonprescription drugs.
-4. [How Does Medical Inflation Compare to Inflation in the Rest of the Economy?](https://www.healthsystemtracker.org/spending/how-does-medical-inflation-compare-to-inflation-in-the-rest-of-the-economy/) — Peterson-KFF comparison of consumer and producer price indexes.
-5. [U.S. Life Sciences Industry Thrives with Robust Growth and Innovation](https://www.iqvia.com/locations/united-states/blogs/2025/10/us-life-sciences-industry-thrives-with-robust-growth-and-innovation) — IQVIA analysis of specialty medicine net sales and prescription mix.
-6. [Pharma Outlook 2027: 18 Issues That Will Shape the Industry](https://www.pharmexec.com/view/pharma-outlook-2027-issues-shape-industry) — IQVIA patent-expiry exposure estimates and product examples.
+When looking at factors for patient acquisition and retention, 58% of executives identify timely appointment availability as the most important factor in attracting new patients, while 52% cite care coordination as the most critical factor in retaining patients [11]. To increase clinical capacity, 64% are using or developing artificial intelligence for chronic disease management, and 63% are using or developing artificial intelligence for symptom management and triage [11]. Additionally, 72% of health systems have already shifted or have moderate to significant expectations to shift more care to the home, and 88% plan to shift more care to ambulatory care to expand clinical capacity [11].
 
 ---
 
-*Drafting notes for IronTeal (remove before publishing):*
+### Sources
 
-- Topic beat: health systems and the cost of medicines.
-- Editorial correction: replaced inaccessible or secondary source claims with current CMS, BLS, Peterson-KFF and IQVIA evidence; clarified that CPI, total expenditure and patent-exposure figures measure different things.
-- Automated claim review: 12 supported claims; 0 unsupported claims retained.
+1. [National trends in prescription drug expenditures and projections for 2026](https://academic.oup.com/ajhp/article/83/14/728/8662887) — _fetch issue: HTTP Error 403: Forbidden_
+2. [Eight Trends Shaping 2026 Health Care Costs - KFF](https://www.kff.org/health-costs/eight-trends-shaping-2026-health-care-costs/)
+3. [Eight Trends Shaping 2026 Healthcare Costs - Peterson-KFF Health System ...](https://www.healthsystemtracker.org/chart-collection/eight-trends-shaping-2026-healthcare-costs/)
+4. [U.S. Medicine Use Trends 2026 - IQVIA](https://www.iqvia.com/insights/the-iqvia-institute/reports-and-publications/reports/us-medicine-use-trends-2026)
+5. [Pharma pricing and market access trends: 2026 in review](https://remapconsulting.com/market-access-trends/pharma-pricing-market-access-trends-2026/)
+6. [Costco Wholesale Corporation (COST ) - Yahoo Finance](https://finance.yahoo.com/quote/COST/) — Find the latest Costco Wholesale Corporation (COST) stock quote, history, news and other vital information to help you with your …
+7. [COST Definition & Meaning - Merriam-Webster](https://www.merriam-webster.com/dictionary/cost) — _fetch issue: HTTP Error 403: Forbidden_
+8. [Cost - Wikipedia](https://en.wikipedia.org/wiki/Cost) — In accounting, costs are the monetary value of expenditures for supplies, services, labor, products, equipment and other items …
+9. [Fees - Illinois Secretary of State](https://www.ilsos.gov/departments/vehicles/basicfees.html) — _fetch issue: The read operation timed out_
+10. [ASEAN Pharmaceutical Cold Chain Logistics Market Research Report 2026-2030 | 8.5% CAGR Fueled by Biopharma and Vaccine Demand](https://markets.businessinsider.com/news-release/2026/12/23/3426922/28124/en/asean-pharmaceutical-cold-chain-logistics-market-research-report-2026-2030-8-5-cagr-fueled-by-biopharma-and-vaccine-demand-3d4zjj) — (GLOBE NEWSWIRE)-- "ASEAN Pharmaceutical Cold Chain Logistics Industry Research Report 2026-2030" has been added to ResearchAndMarkets.com's offering. The ASEAN pharmaceutical cold chain logistics ...
+11. [Chartis report: Health systems plan to reshape portfolios, care models, and administrative functions for better access, affordability](https://www.morningstar.com/news/pr-newswire/20261208cg14317/chartis-report-health-systems-plan-to-reshape-portfolios-care-models-and-administrative-functions-for-better-access-affordability) — Over the next three years, nearly all health system executives are pursuing a combination of tactics such as hiring, care model changes, and AI to see patients in a more timely manner while balancing ...
+
+---
+
+*Drafting notes for IronTeal (delete before publishing):*
+
+- Topic beat: health systems and the cost of medicines
+- Angle: latest statistics and hard data
+- Research queries: health systems drug pricing trends 2026 | cost of medicines impact on healthcare systems 2026 | pharmaceutical expenditure health systems policy 2026 | drug affordability healthcare systems outlook 2026
+- Automated fact-check: 34 supported, 0 flagged
+- Full check log: factcheck/2026-12-27-health-systems-and-the-cost-of-medicines.json
