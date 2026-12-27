@@ -35,6 +35,25 @@ class DailyBlogsTests(unittest.TestCase):
     def test_all_topics_can_be_selected_when_count_is_zero(self):
         self.assertEqual(len(daily_blogs.select_topics(["AI", "Health", "Trade"], {}, 0)), 3)
 
+    def test_reworking_submitted_draft_preserves_existing_headline(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            draft = Path(temp_dir) / "replacement.md"
+            draft.write_text("# A new generated title\\n\\nUpdated article body.", encoding="utf-8")
+            result = daily_blogs.preserve_existing_title(
+                str(draft), "The original published headline"
+            )
+            self.assertEqual(
+                Path(result).read_text(encoding="utf-8"),
+                "# The original published headline\\n\\nUpdated article body.",
+            )
+
+    def test_topic_marker_is_parsed_without_truncating_spaces(self):
+        note = "IRONTEAL_AUTOBLOG_V1 | date=2026-12-27 | topic=African infrastructure and trade | held"
+        self.assertEqual(
+            daily_blogs.topic_from_marker(note),
+            "African infrastructure and trade",
+        )
+
     def test_autoblog_marker_persists_stable_draft_key(self):
         note = daily_blogs.marker_note(
             "2026-12-25", "AI agents", {"passed": True, "word_count": 800,
