@@ -7,6 +7,7 @@ import argparse
 import concurrent.futures
 import json
 import sys
+import time
 from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
@@ -57,19 +58,29 @@ def check_live_asset(url: str, timeout: float = 15.0) -> int:
         headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0", "Cache-Control": "no-cache"},
         method="GET",
     )
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            status = getattr(response, "status", None)
-            if status is None:
-                status = response.getcode()
-            if not 200 <= status < 300:
-                raise RuntimeError(f"HTTP {status}")
-            response.read(1)
-            return status
-    except HTTPError as exc:
-        raise RuntimeError(f"HTTP {exc.code}") from exc
-    except (URLError, TimeoutError, OSError) as exc:
-        raise RuntimeError(str(exc)) from exc
+    last_error: Exception | None = None
+    # Cloudflare Pages can expose the new manifest at an edge before every
+    # newly uploaded object is visible there. Retry transient 404/5xx responses
+    # briefly rather than failing the whole repair on the first edge miss.
+    for attempt in range(6):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                status = getattr(response, "status", None)
+                if status is None:
+                    status = response.getcode()
+                if not 200 <= status < 300:
+                    raise RuntimeError(f"HTTP {status}")
+                response.read(1)
+                return status
+        except HTTPError as exc:
+            last_error = RuntimeError(f"HTTP {exc.code}")
+            if exc.code not in (404, 408, 425, 429, 500, 502, 503, 504):
+                raise last_error from exc
+        except (URLError, TimeoutError, OSError) as exc:
+            last_error = RuntimeError(str(exc))
+        if attempt < 5:
+            time.sleep(min(2 + attempt * 2, 10))
+    raise last_error or RuntimeError("asset check failed after retries")
 
 
 def verify_assets(
