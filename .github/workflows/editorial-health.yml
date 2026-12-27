@@ -2,6 +2,10 @@ name: Editorial health dashboard
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/ops-run/*.trigger"
 
 permissions:
   contents: read
