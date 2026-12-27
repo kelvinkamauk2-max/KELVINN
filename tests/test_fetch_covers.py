@@ -56,6 +56,20 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertLess(deploy, patch)
         self.assertIn("--patch-only", workflow[patch:])
 
+class PhotoIdentityTests(unittest.TestCase):
+    def test_photo_identity_ignores_query_parameters(self):
+        self.assertEqual(
+            covers.photo_identity("https://images.example/photo.jpg?size=large"),
+            covers.photo_identity("https://images.example/photo.jpg?size=small"),
+        )
+
+    def test_photo_identity_keeps_different_image_paths_distinct(self):
+        self.assertNotEqual(
+            covers.photo_identity("https://images.example/photo-one.jpg"),
+            covers.photo_identity("https://images.example/photo-two.jpg"),
+        )
+
+
 class UnsplashTests(unittest.TestCase):
     @patch.dict(os.environ, {"UNSPLASH_ACCESS_KEY": "test-key"}, clear=False)
     @patch.object(covers, "get_json")
