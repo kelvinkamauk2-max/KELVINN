@@ -12,6 +12,11 @@ from unittest.mock import patch
 
 
 class DailyBlogsTests(unittest.TestCase):
+    def test_writer_prompt_requires_a_real_headline_not_placeholder_text(self):
+        prompt = (ROOT / "research-kit" / "prompts" / "writer.txt").read_text(encoding="utf-8")
+        self.assertIn("Never output the literal word 'Headline' or 'Title'", prompt)
+        self.assertIn("specific, factual headline", prompt)
+
     def test_default_daily_full_article_target_is_fifteen(self):
         self.assertEqual(daily_blogs.DEFAULT_MAX_ARTICLES, 15)
 
