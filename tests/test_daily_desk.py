@@ -52,7 +52,6 @@ class PublishedBeatLookupTests(unittest.TestCase):
         self.assertIn("status=eq.approved", requests[3])
         self.assertIn("scheduled_at=gte.", requests[3])
 
-    @patch("daily_desk.urllib.request.urlopen")
     def test_failed_submission_does_not_advance_daily_target(self):
         covered = {"World": 2}
         self.assertEqual(
@@ -67,6 +66,7 @@ class PublishedBeatLookupTests(unittest.TestCase):
         )
         self.assertEqual(covered, {"World": 3})
 
+    @patch("daily_desk.urllib.request.urlopen")
     def test_counts_multiple_articles_in_the_same_category(self, urlopen):
         class Response:
             def __init__(self, rows):
