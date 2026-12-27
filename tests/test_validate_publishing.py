@@ -41,6 +41,22 @@ class PublishingBundleTests(unittest.TestCase):
             result = self.run_validator(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+
+    def test_valid_bundle_accepts_clean_story_url(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.build_site(root)
+            feed = root / "feed.xml"
+            feed.write_text(
+                feed.read_text(encoding="utf-8").replace(
+                    "/stories/story-1.html", "/stories/story-1"
+                ),
+                encoding="utf-8"
+            )
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
     def test_article_body_below_minimum_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
