@@ -330,12 +330,8 @@
     function kindLabel(k) {
       return k === "update" ? "Update" : k === "clarification" ? "Clarification" : "Correction";
     }
-    fetch("stories/" + id + ".html", { method: "HEAD" }).then(function (res) {
-      if (res.ok) {
-        document.getElementById("canonical").href =
-          "https://ironteal.pages.dev/stories/" + id + ".html";
-      }
-    }).catch(function () {});
+    var pageUrl = "https://ironteal.pages.dev/stories/" + id;
+    document.getElementById("canonical").href = pageUrl;
     var meta = document.querySelector('meta[name="description"]');
     if (!meta) {
       meta = document.createElement("meta");
@@ -355,7 +351,6 @@
       }
       m.content = content;
     }
-    var pageUrl = location.href;
     var thumbUrl = base + "thumbs/" + id + ".png";
     var shareImage = s.cover_url || thumbUrl;
     setMeta("og:title", s.title);

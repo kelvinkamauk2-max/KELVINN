@@ -360,15 +360,15 @@ async function main() {
               ? SITE + "/contributors/" + s.author_id
               : SITE + "/contributor.html?id=" + encodeURIComponent(s.author_id || "") },
           publisher: { "@type": "Organization", name: "IronTeal",
-            url: SITE + "/newsroom.html",
+            url: SITE + "/newsroom",
             logo: { "@type": "ImageObject", url: SITE + "/og/logo-512.png", width: 512, height: 512 } },
           mainEntityOfPage: { "@type": "WebPage", "@id": canonical }
         },
         {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Newsroom", item: SITE + "/newsroom.html" },
-            { "@type": "ListItem", position: 2, name: "Published", item: SITE + "/published.html" },
+            { "@type": "ListItem", position: 1, name: "Newsroom", item: SITE + "/newsroom" },
+            { "@type": "ListItem", position: 2, name: "Published", item: SITE + "/published" },
             { "@type": "ListItem", position: 3, name: s.title, item: canonical }
           ]
         }
@@ -559,7 +559,8 @@ async function main() {
   const seenLoc = new Set(urls.map(function (u) { return u.loc; }));
   const newsletterUrls = [];
   for (const m of existingSitemap.matchAll(/<url><loc>([^<]*\/newsletter\/[^<]*)<\/loc><\/url>/g)) {
-    if (!seenLoc.has(m[1])) { seenLoc.add(m[1]); newsletterUrls.push(m[1]); }
+    const clean = m[1].replace(/\.html$/, "");
+    if (!seenLoc.has(clean)) { seenLoc.add(clean); newsletterUrls.push(clean); }
   }
 
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
