@@ -1,0 +1,32 @@
+name: Read-only website security posture audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run read-only HTTPS, TLS and security-header checks
+        run: |
+          python3 -m unittest tests.test_security_posture_audit -v
+          python3 scripts/security_posture_audit.py \
+            --output-dir security-posture-audit \
+            --url homepage=https://ironteal.pages.dev/ \
+            --url login=https://ironteal.pages.dev/login.html \
+            --url advertising=https://ironteal.pages.dev/advertise.html
+      - name: Upload security posture report
+        uses: actions/upload-artifact@v7
+        with:
+          name: ironteal-security-posture-audit
+          path: security-posture-audit/
+          if-no-files-found: error
+          retention-days: 14
