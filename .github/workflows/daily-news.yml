@@ -17,6 +17,7 @@ on:
     paths:
       - "research-kit/daily_desk.py"
       - "scripts/test_model.py"
+      - ".github/workflows/daily-news.yml"
 
 permissions:
   contents: write
@@ -135,6 +136,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Build the daily newsletter
+        continue-on-error: ${{ github.event_name == 'push' }}
         timeout-minutes: 6
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
@@ -174,6 +176,7 @@ jobs:
           echo "::error title=Production verification failed::Cloudflare live smoke did not pass after three attempts."
           exit 1
       - name: Email the daily digest after the live site is verified
+        if: github.event_name != 'push'
         id: newsletter_send
         continue-on-error: true
         timeout-minutes: 8
@@ -185,6 +188,7 @@ jobs:
           NEWSLETTER_STATE_FILE: ${{ runner.temp }}/newsletter-state/last-send.json
         run: python scripts/send-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Distribute new stories to Telegram and WhatsApp
+        if: github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 5
         env:
@@ -214,7 +218,7 @@ jobs:
             echo "::error title=Research desk did not finish::The writing step failed or reached its timeout. Inspect the research desk log and rerun after the writing provider recovers."
             exit 1
           fi
-          if [ "${{ steps.newsletter_send.outcome }}" != "success" ]; then
+          if [ "$GITHUB_EVENT_NAME" != "push" ] && [ "${{ steps.newsletter_send.outcome }}" != "success" ]; then
             echo "::error title=Newsletter delivery incomplete::The live site is deployed, but one or more subscriber emails were not confirmed. Inspect the Resend response and retry only after confirming the saved delivery state; identical message retries reuse their idempotency key."
             exit 1
           fi
