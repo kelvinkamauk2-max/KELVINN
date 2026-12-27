@@ -164,7 +164,7 @@ jobs:
         run: |
           commit=$(git rev-parse HEAD)
           gh workflow run cloudflare-live-smoke.yml --ref main
-          python scripts/wait-for-cloudflare-smoke.py "$commit" --attempts 36 --interval 10
+          python scripts/wait_for_cloudflare_smoke.py "$commit" --attempts 36 --interval 10
       - name: Assign verified cover URLs after Cloudflare deployment
         id: cover_patch
         continue-on-error: true
