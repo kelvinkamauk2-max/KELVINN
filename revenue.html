@@ -34,11 +34,15 @@
 <script src="theme.js"></script>
 </head>
 <body>
+<a class="skip" href="#main-content">Skip to main content</a>
 <div class="wrap">
   <div class="bar">
     <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · Revenue Hub</span>
     <nav aria-label="Revenue navigation"><a href="admin.html">Admin home</a> <a href="advertise.html">Public booking page</a> <a href="index.html">View site</a></nav>
   </div>
+</div>
+<main id="main-content">
+<div class="wrap">
   <div class="rh-head">
     <div><p class="kicker">Commercial operations</p><h1 class="page-title">Revenue Hub</h1><p class="sub">Advertiser relationships, campaign pipeline and payment follow-up in one place.</p></div>
     <button class="btn alt" type="button" id="refresh">Refresh records</button>
@@ -108,6 +112,7 @@
     <p class="muted">Current release uses the existing secure advertising-order records. Automated Safaricom Daraja confirmation, invoices and newsletter inventory scheduling are planned as later modules and are not represented as active.</p>
   </div></section>
 </div>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="gate.js" data-role="admin"></script>
