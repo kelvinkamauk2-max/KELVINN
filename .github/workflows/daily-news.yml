@@ -43,6 +43,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+      - name: Test headline summaries and GDELT retry handling
+        run: node tests/fetch-news.cjs
       - name: Fetch the latest headlines
         timeout-minutes: 10
         run: node scripts/fetch-news.js
@@ -160,19 +162,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for attempt in 1 2 3; do
-            echo "Cloudflare live verification attempt $attempt/3."
-            if gh workflow run cloudflare-live-smoke.yml --ref main; then
-              sleep 5
-              run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
-              if [ -n "$run_id" ] && [ "$run_id" != "null" ] && gh run watch "$run_id" --exit-status; then
-                echo "Cloudflare live verification passed."
-                exit 0
+          commit=$(git rev-parse HEAD)
+          for attempt in {1..36}; do
+            run_state=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event push --limit 50 --json databaseId,headSha,status,conclusion --jq ".[] | select(.headSha == \"$commit\") | [.status, (.conclusion // \"\") , (.databaseId | tostring)] | @tsv" | head -n 1)
+            if [ -n "$run_state" ]; then
+              read -r smoke_status smoke_conclusion run_id <<< "$run_state"
+              echo "Cloudflare smoke run $run_id: $smoke_status / $smoke_conclusion"
+              if [ "$smoke_status" = "completed" ]; then
+                if [ "$smoke_conclusion" = "success" ]; then
+                  echo "Cloudflare live verification passed."
+                  exit 0
+                fi
+                echo "::error title=Cloudflare live verification failed::Smoke run $run_id concluded $smoke_conclusion."
+                exit 1
               fi
+            else
+              echo "Waiting for the push-triggered smoke test for $commit."
             fi
-            sleep "$((attempt * 10))"
+            sleep 10
           done
-          echo "::error title=Production verification failed::Cloudflare live smoke did not pass after three attempts."
+          echo "::error title=Cloudflare live verification timed out::No successful smoke-test conclusion was received for $commit."
           exit 1
       - name: Assign verified cover URLs after Cloudflare deployment
         id: cover_patch

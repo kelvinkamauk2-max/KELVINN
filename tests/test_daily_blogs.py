@@ -12,6 +12,14 @@ from unittest.mock import patch
 
 
 class DailyBlogsTests(unittest.TestCase):
+    def test_autoblog_smoke_verification_polls_matching_push_run(self):
+        workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
+        self.assertIn("select(.headSha == ", workflow)
+        self.assertIn("smoke_status", workflow)
+        self.assertIn("smoke_conclusion", workflow)
+        self.assertNotIn("gh run watch", workflow)
+        self.assertNotIn("gh workflow run cloudflare-live-smoke.yml", workflow)
+
     def test_publish_workflow_waits_for_push_smoke_run_not_manual_dispatch(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
         self.assertIn("--event push", workflow)

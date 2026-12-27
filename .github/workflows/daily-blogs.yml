@@ -186,16 +186,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           commit=$(git rev-parse HEAD)
-          run_id=""
-          for attempt in {1..24}; do
-            run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event push --limit 20 --json databaseId,headSha --jq ".[] | select(.headSha == \"$commit\") | .databaseId" | head -n 1)
-            if [ -n "$run_id" ] && [ "$run_id" != "null" ]; then
-              break
+          for attempt in {1..36}; do
+            run_state=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event push --limit 50 --json databaseId,headSha,status,conclusion --jq ".[] | select(.headSha == \"$commit\") | [.status, (.conclusion // \"\") , (.databaseId | tostring)] | @tsv" | head -n 1)
+            if [ -n "$run_state" ]; then
+              read -r smoke_status smoke_conclusion run_id <<< "$run_state"
+              echo "Cloudflare smoke run $run_id: $smoke_status / $smoke_conclusion"
+              if [ "$smoke_status" = "completed" ]; then
+                if [ "$smoke_conclusion" = "success" ]; then
+                  echo "Cloudflare live verification passed."
+                  exit 0
+                fi
+                echo "::error title=Cloudflare live verification failed::Smoke run $run_id concluded $smoke_conclusion."
+                exit 1
+              fi
+            else
+              echo "Waiting for the push-triggered smoke test for $commit."
             fi
-            sleep 5
+            sleep 10
           done
-          test -n "$run_id" && test "$run_id" != "null"
-          gh run watch "$run_id" --exit-status
+          echo "::error title=Cloudflare live verification timed out::No successful smoke-test conclusion was received for $commit."
+          exit 1
       - name: Assign AutoBlog cover URLs after successful asset deployment
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'IronTeal AutoBlog publish run'))
         env:
