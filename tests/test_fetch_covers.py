@@ -206,7 +206,7 @@ class PublishedStoryTests(unittest.TestCase):
         cases = {
             "How to block apps from using mobile data on your Android phone": "Android phone",
             "Contentious Hull equaliser earns draw with Liverpool": "Hull City Liverpool",
-            "Today’s Wordle answer and hints for #2017 on December 27": "Wordle",
+            "Today’s Wordle answer and hints for #2017 on December 27": "word puzzle",
             "Big Tech Faces Revenue Reckoning as AI Capital Spending Surges": "AI data center",
             "How long parents sleep predicts how long their children later sleep, study finds": "parent child",
         }
