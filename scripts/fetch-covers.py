@@ -41,6 +41,7 @@ ARTICLES = os.path.join(SITE_DIR, "research-kit", "articles")
 COVERS_DIR = os.path.join(SITE_DIR, "covers")
 MANIFEST = os.path.join(SITE_DIR, "covers.json")
 DEFAULT_SITE = "https://ironteal.pages.dev"
+BROKEN_STORY_COVER_KEYS = set()
 
 UA = "IronTealBot/1.0 (+%s; cover photos)" % DEFAULT_SITE
 TIMEOUT = 25
@@ -578,7 +579,7 @@ def story_targets(url, anon):
         offset = 0
         while True:
             page = get_json(
-                url + "/rest/v1/published_briefs?select=id,title,category,cover_url"
+                url + "/rest/v1/published_briefs?select=id,title,category,cover_url,published_at"
                 "&order=published_at.desc&limit=%d&offset=%d" % (page_size, offset),
                 {"apikey": anon, "Authorization": "Bearer " + anon})
             if not isinstance(page, list) or not page:
@@ -644,6 +645,16 @@ def story_targets(url, anon):
         except Exception as exc:
             print("  stories missing covers unavailable (%s)." % exc)
     targets = []
+    # Check the newest published covers for broken HTTP URLs. Failed images
+    # become eligible for replacement; article content and status stay untouched.
+    for row in sorted((r for r in rows if isinstance(r, dict)),
+                      key=lambda r: str(r.get("published_at") or ""), reverse=True)[:60]:
+        current_url = str(row.get("cover_url") or "").strip()
+        if current_url.startswith(("https://", "http://")):
+            try:
+                verify_public_cover(current_url, timeout=6)
+            except Exception:
+                BROKEN_STORY_COVER_KEYS.add("story-" + str(row.get("id")))
     for row in rows:
         if not isinstance(row, dict) or row.get("id") is None:
             continue
@@ -659,11 +670,11 @@ def story_targets(url, anon):
     return targets
 
 
-def verify_public_cover(url):
+def verify_public_cover(url, timeout=TIMEOUT):
     """Confirm a deployed local cover URL responds as an image before DB assignment."""
     request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             content_type = str(response.headers.get("Content-Type", "")).lower()
             if response.status != 200 or not content_type.startswith("image/"):
                 raise RuntimeError("HTTP %s with content type %s" % (response.status, content_type or "unknown"))
@@ -730,6 +741,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--max", type=int, default=20, help="max new covers per run")
     ap.add_argument("--force", action="store_true", help="refetch existing covers")
+    ap.add_argument("--repair-existing", action="store_true",
+                    help="replace only duplicate or broken existing story cover URLs")
     ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
     ap.add_argument("--patch-only", action="store_true",
                     help="set missing cover_url values from covers.json without downloading new covers")
@@ -755,6 +768,7 @@ def main():
     if not args.dry_run:
         os.makedirs(COVERS_DIR, exist_ok=True)
 
+    BROKEN_STORY_COVER_KEYS.clear()
     manifest = load_manifest()
     site_url = os.environ.get("SITE_BASE_URL", DEFAULT_SITE).rstrip("/")
     db_url, anon = read_project_config()
@@ -770,13 +784,16 @@ def main():
         print("DRY RUN: cover files, manifest, and Supabase rows will not be changed.")
 
     duplicate_keys = duplicate_story_cover_keys(manifest)
+    repair_keys = duplicate_keys | BROKEN_STORY_COVER_KEYS
     if duplicate_keys:
         print("Duplicate story covers detected: %d; attempting safe replacements." % len(duplicate_keys))
+    if BROKEN_STORY_COVER_KEYS:
+        print("Broken existing story cover URLs detected: %d; attempting safe replacements." % len(BROKEN_STORY_COVER_KEYS))
 
     def needs(key):
         return cover_needs_refresh(
             key, manifest, COVERS_DIR, force=args.force,
-            duplicate_keys=duplicate_keys
+            duplicate_keys=repair_keys
         )
 
     todo = [(item[0], item[1], item[2]) for item in targets
@@ -914,7 +931,8 @@ def main():
                     print("  ! " + message)
                     continue
             query = "id=eq.%s" % urllib.parse.quote(sid)
-            if not args.force:
+            replace_existing = args.repair_existing and key in repair_keys
+            if not args.force and not replace_existing:
                 query += "&or=(cover_url.is.null,cover_url.eq.)"
             url = "%s/rest/v1/stories?%s" % (db_url, query)
             try:
@@ -923,7 +941,7 @@ def main():
                     db_url, urllib.parse.quote(sid)), headers)
                 if not isinstance(existing, list) or not existing:
                     raise RuntimeError("story row was not found in the stories table")
-                if not args.force and existing[0].get("cover_url"):
+                if not args.force and not replace_existing and existing[0].get("cover_url"):
                     already_assigned += 1
                     continue
                 response = get(url, {**headers,
@@ -968,6 +986,7 @@ def main():
         "covers_assigned_or_available": len(story_targets_list) - len(unresolved),
         "unresolved_count": len(unresolved),
         "duplicate_story_cover_count": len(remaining_duplicates),
+        "broken_existing_cover_count": len(BROKEN_STORY_COVER_KEYS),
         "duplicate_story_cover_keys": sorted(remaining_duplicates),
         "database_updates_confirmed": patched,
         "database_already_assigned": already_assigned,

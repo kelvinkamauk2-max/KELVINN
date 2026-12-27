@@ -32,7 +32,7 @@ jobs:
   refresh:
     if: ${{ inputs.confirm_activation == 'ACTIVATE' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -51,6 +51,7 @@ jobs:
           --site-dir "$GITHUB_WORKSPACE"
           --max "${{ inputs.max_covers }}"
           --budget 420
+          --repair-existing
           --defer-db-patch
       - name: Publish cover files and attribution manifest first
         run: |
@@ -72,10 +73,10 @@ jobs:
           done
           echo "::error::Cloudflare did not serve the new cover manifest within six minutes."
           exit 1
-      - name: Update only blank story cover URLs after assets are published
+      - name: Update missing, duplicate and broken story cover URLs after assets are published
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
   skipped:
     if: ${{ inputs.confirm_activation != 'ACTIVATE' }}
     runs-on: ubuntu-latest

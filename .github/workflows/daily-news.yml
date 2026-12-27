@@ -25,7 +25,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - name: Prepare the private newsletter delivery-state cache
@@ -69,7 +69,7 @@ jobs:
         id: research_desk
         if: steps.model_preflight.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 55
+        timeout-minutes: 80
         working-directory: research-kit
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -79,7 +79,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -o pipefail
-          python daily_desk.py --site-dir "$GITHUB_WORKSPACE" --auto-publish 2>&1 | tee "$RUNNER_TEMP/desk.log"
+          python daily_desk.py --site-dir "$GITHUB_WORKSPACE" --auto-publish --target 15 2>&1 | tee "$RUNNER_TEMP/desk.log"
       - name: Build branded social thumbnails
         continue-on-error: true
         timeout-minutes: 5
