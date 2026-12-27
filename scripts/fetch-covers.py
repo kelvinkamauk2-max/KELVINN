@@ -693,6 +693,30 @@ def story_targets(url, anon):
                 offset += 1000
         except Exception as exc:
             print("  stories missing covers unavailable (%s)." % exc)
+    # Detect duplicate assignments in the live database as well as in covers.json.
+    # The manifest can be correct while two story rows still point at the same
+    # image (for example, after an earlier partial patch). Preserve the newest
+    # row's image and queue later rows for a fresh, story-matched replacement.
+    live_cover_owners = {}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("id") is None:
+            continue
+        current = str(row.get("cover_url") or "").strip()
+        if not current.startswith(("https://", "http://")):
+            continue
+        parsed = urllib.parse.urlsplit(current)
+        identity = urllib.parse.urlunsplit((
+            parsed.scheme.lower(), parsed.netloc.lower(), parsed.path.rstrip("/"), "", ""
+        ))
+        key = "story-" + str(row["id"])
+        if identity in live_cover_owners:
+            BROKEN_STORY_COVER_KEYS.add(key)
+            print("  Duplicate live cover URL: %s shares an image with %s; scheduling replacement." % (
+                key, live_cover_owners[identity]
+            ))
+        else:
+            live_cover_owners[identity] = key
+
     targets = []
     # Check every published/story cover URL, not just the newest page. Use a
     # bounded worker pool so a full archive audit fits the recovery time budget.
