@@ -70,6 +70,12 @@ class CleanCanonicalUrlTests(unittest.TestCase):
         community = (ROOT / "community.html").read_text(encoding="utf-8")
         self.assertIn('rel="canonical" href="https://ironteal.pages.dev/community"', community)
 
+    def test_empty_stories_directory_redirects_without_matching_story_routes(self):
+        redirects = (ROOT / "_redirects").read_text(encoding="utf-8")
+        self.assertIn("/stories /published 301", redirects)
+        self.assertIn("/stories/ /published 301", redirects)
+        self.assertNotIn("/stories/*", redirects)
+
 
 if __name__ == "__main__":
     unittest.main()
