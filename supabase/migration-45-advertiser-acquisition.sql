@@ -79,5 +79,7 @@ create policy "advertiser_outreach: admin access"
 
 grant select, insert, update, delete on public.advertiser_prospects to authenticated;
 grant select, insert, update, delete on public.advertiser_outreach to authenticated;
-revoke all on public.advertiser_prospects from anon;
-revoke all on public.advertiser_outreach from anon;
+revoke all on public.advertiser_prospects from anon, authenticated;
+revoke all on public.advertiser_outreach from anon, authenticated;
+grant select, insert, update, delete on public.advertiser_prospects to authenticated;
+grant select, insert, update, delete on public.advertiser_outreach to authenticated;
