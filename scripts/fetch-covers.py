@@ -282,6 +282,13 @@ def photo_identity(value):
     ))
 
 
+def candidate_identity(candidate):
+    """Use the actual image URL first; landing pages can share generic paths."""
+    if not isinstance(candidate, dict):
+        return ""
+    return photo_identity(candidate.get("url") or candidate.get("landing"))
+
+
 def score(c, query):
     text = " ".join(str(c.get(field) or "") for field in ("alt", "tags", "title"))
     candidate_tokens = query_tokens(text)
@@ -966,7 +973,7 @@ def main():
     used = {
         identity
         for k, c in manifest.items() if k not in only and isinstance(c, dict)
-        for identity in (photo_identity(c.get("url") or c.get("landing")),)
+        for identity in (candidate_identity(c),)
         if identity
     }
     print("%d targets, %d need a cover." % (len(targets), len(todo)))
