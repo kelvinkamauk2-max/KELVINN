@@ -17,7 +17,6 @@ on:
     paths:
       - "research-kit/daily_desk.py"
       - "scripts/test_model.py"
-      - ".github/workflows/daily-news.yml"
 
 permissions:
   contents: write
