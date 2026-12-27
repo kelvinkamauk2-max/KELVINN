@@ -127,6 +127,46 @@ class UnsplashTests(unittest.TestCase):
         )
 
 
+class ExternalLicensedCoverTests(unittest.TestCase):
+    def test_external_licensed_image_can_replace_a_missing_local_copy(self):
+        entry = {
+            "url": "https://thumb.wikimedia.org/example/thumb.jpg",
+            "original_url": "https://upload.wikimedia.org/example/original.jpg",
+            "creator": "Photo creator",
+            "license": "CC BY 2.0",
+            "license_url": "https://creativecommons.org/licenses/by/2.0/",
+            "landing": "https://commons.wikimedia.org/wiki/File:Example.jpg",
+            "provider": "Wikimedia Commons",
+        }
+        with patch.object(covers, "verify_public_cover") as verify:
+            self.assertFalse(covers.cover_needs_refresh(
+                "story-example", {"story-example": entry}, "/missing/covers"
+            ))
+            verify.assert_called_once_with(entry["original_url"], timeout=6)
+
+    def test_external_cover_url_requires_complete_attribution(self):
+        entry = {
+            "url": "https://upload.wikimedia.org/example/original.jpg",
+            "provider": "Wikimedia Commons",
+            "license": "CC BY 2.0",
+        }
+        self.assertEqual(covers.public_cover_url(entry, "https://ironteal.pages.dev"), "")
+
+    def test_external_cover_uses_original_image_url_when_attributed(self):
+        entry = {
+            "url": "https://thumb.wikimedia.org/example/thumb.jpg",
+            "original_url": "https://upload.wikimedia.org/example/original.jpg",
+            "creator": "Photo creator",
+            "license": "CC BY 2.0",
+            "landing": "https://commons.wikimedia.org/wiki/File:Example.jpg",
+            "provider": "Wikimedia Commons",
+        }
+        self.assertEqual(
+            covers.public_cover_url(entry, "https://ironteal.pages.dev"),
+            entry["original_url"],
+        )
+
+
 class CoverRetryTests(unittest.TestCase):
     def test_duplicate_detection_uses_image_url_not_shared_wikimedia_landing(self):
         manifest = {
