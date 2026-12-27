@@ -238,7 +238,7 @@ def run(args):
                 seen[item["headline"]] = nairobi_today().isoformat()
                 save_seen(seen)
                 angle = angle_for(item)
-                print("\\n%s: %s" % (beat, item["headline"]))
+                print("\n%s: %s" % (beat, item["headline"]))
                 try:
                     path = auto_writer.produce_one(build_opts(args, item["headline"], angle), cfg, author)
                 except Exception as e:
@@ -303,8 +303,8 @@ def run(args):
             submission_failures += 1
 
     if args.auto_publish:
-        print("\nDaily desk: %d draft(s) written; %d published, %d sent to editorial review, %d held as extractive, %d failed submission(s)." % (
-            written, published, queued, extractive, submission_failures))
+        print("\\nDaily desk: target %d; %d prose draft(s) written; %d published, %d sent to editorial review, %d extractive draft(s) held, %d failed submission(s)." % (
+            args.target, written, published, queued, extractive, submission_failures))
     else:
         print("\nDaily desk: %d draft(s) written, %d queued for editorial review." % (written, queued))
     if extractive and not queued:
