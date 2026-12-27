@@ -197,55 +197,70 @@
     }
     loginStatus.textContent = "Signing in…";
     var fd = new FormData(loginForm);
-    var r = await sb.auth.signInWithPassword({
-      email: String(fd.get("email") || "").trim(),
-      password: String(fd.get("password") || ""),
-      options: { captchaToken: cap || undefined }
-    });
-    if (r.error) {
-      Captcha.reset("turnstile");
-      loginStatus.textContent = "Could not sign in: " + r.error.message;
-      return;
-    }
+    var submitButton = loginForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
     try {
-      await sb.from("login_events").insert({
-        user_id: r.data.user.id,
-        page: "login",
-        user_agent: (navigator.userAgent || "").slice(0, 300)
+      var r = await sb.auth.signInWithPassword({
+        email: String(fd.get("email") || "").trim(),
+        password: String(fd.get("password") || ""),
+        options: { captchaToken: cap || undefined }
       });
-    } catch (err) {}
-    location.href = await route(r.data.user, await landing(r.data.user));
+      if (r.error) {
+        Captcha.reset("turnstile");
+        loginStatus.textContent = "Could not sign in: " + r.error.message;
+        return;
+      }
+      if (!r.data || !r.data.user) {
+        loginStatus.textContent = "Sign-in did not return an account. Please try again.";
+        return;
+      }
+      try {
+        await sb.from("login_events").insert({
+          user_id: r.data.user.id,
+          page: "login",
+          user_agent: (navigator.userAgent || "").slice(0, 300)
+        });
+      } catch (err) {}
+      location.href = await route(r.data.user, await landing(r.data.user));
+    } catch (err) {
+      Captcha.reset("turnstile");
+      loginStatus.textContent = "Sign-in could not reach the authentication service. Check your connection and try again.";
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   var googleBtn = document.getElementById("google");
   var googleEnabled = null;
   googleBtn.addEventListener("click", async function () {
     loginStatus.textContent = "";
-    if (googleEnabled === null) {
-      googleBtn.disabled = true;
-      try {
+    googleBtn.disabled = true;
+    try {
+      if (googleEnabled === null) {
         var sr = await fetch(String(window.SUPABASE_URL).replace(/\/+$/, "") + "/auth/v1/settings", {
           headers: {
             apikey: window.SUPABASE_ANON_KEY,
             Authorization: "Bearer " + window.SUPABASE_ANON_KEY
           }
         });
+        if (!sr.ok) throw new Error("Authentication settings could not be checked.");
         var sj = await sr.json();
         googleEnabled = !!(sj && sj.external && sj.external.google);
-      } catch (err) {
-        googleEnabled = false;
       }
+      if (!googleEnabled) {
+        loginStatus.textContent = "Google sign-in is not enabled for this Supabase project. Use your email and password for now.";
+        return;
+      }
+      var g = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: location.origin + location.pathname + (explicitNext ? "?next=" + encodeURIComponent(next) : "") }
+      });
+      if (g.error) loginStatus.textContent = "Could not start Google sign-in: " + g.error.message;
+    } catch (err) {
+      loginStatus.textContent = "Google sign-in could not be checked or started. Please use email and password, or try again later.";
+    } finally {
       googleBtn.disabled = false;
     }
-    if (!googleEnabled) {
-      loginStatus.textContent = "Google sign-in is not switched on yet. Use your email and password, or ask the editor to enable it.";
-      return;
-    }
-    var g = await sb.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: location.origin + location.pathname + (explicitNext ? "?next=" + encodeURIComponent(next) : "") }
-    });
-    if (g.error) loginStatus.textContent = "Could not start Google sign-in: " + g.error.message;
   });
 
   var hashQs = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -272,14 +287,23 @@
       return;
     }
     resetStatus.textContent = "Sending…";
-    var r = await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname,
-      captchaToken: cap || undefined
-    });
-    if (r.error) Captcha.reset("turnstile-reset");
-    resetStatus.textContent = r.error
-      ? "Could not send the reset link: " + r.error.message
-      : "Check your inbox — the reset link opens this page, where you set a new password twice.";
+    var resetButton = document.getElementById("reset-send");
+    resetButton.disabled = true;
+    try {
+      var r = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + location.pathname,
+        captchaToken: cap || undefined
+      });
+      if (r.error) Captcha.reset("turnstile-reset");
+      resetStatus.textContent = r.error
+        ? "Could not send the reset link: " + r.error.message
+        : "Check your inbox — the reset link opens this page, where you set a new password twice.";
+    } catch (err) {
+      Captcha.reset("turnstile-reset");
+      resetStatus.textContent = "The password-reset service could not be reached. Check your connection and try again.";
+    } finally {
+      resetButton.disabled = false;
+    }
   });
 
   sb.auth.onAuthStateChange(function (event) {
@@ -293,10 +317,18 @@
       newpassStatus.textContent = "The two passwords do not match.";
       return;
     }
+    var saveButton = document.getElementById("newpass-save");
+    saveButton.disabled = true;
     newpassStatus.textContent = "Saving…";
-    var r = await sb.auth.updateUser({ password: newpass.value });
-    if (r.error) { newpassStatus.textContent = "Could not save the password: " + r.error.message; return; }
-    location.href = next;
+    try {
+      var r = await sb.auth.updateUser({ password: newpass.value });
+      if (r.error) { newpassStatus.textContent = "Could not save the password: " + r.error.message; return; }
+      location.href = next;
+    } catch (err) {
+      newpassStatus.textContent = "The password service could not be reached. Please try again.";
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 
   (async function () {
