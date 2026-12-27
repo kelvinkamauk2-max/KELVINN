@@ -30,7 +30,7 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("inputs.confirm_activation == 'ACTIVATE'", workflow)
         self.assertIn("group: site-writes", workflow)
         publish = workflow.index("Publish cover files and attribution manifest first")
-        patch = workflow.index("Update only blank story cover URLs after assets are published")
+        patch = workflow.index("Update missing, duplicate and broken story cover URLs after assets are published")
         self.assertLess(publish, patch)
 
     def test_autoblog_cover_urls_are_patched_only_after_live_deployment(self):
