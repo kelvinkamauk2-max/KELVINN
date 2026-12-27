@@ -74,9 +74,14 @@
           sitekey: window.TURNSTILE_SITE_KEY,
           theme: "auto",
           "expired-callback": function () { el.dataset.expired = "1"; },
-          "error-callback": function () {
+          "error-callback": function (errorCode) {
             failedElements[elId] = true;
-            el.textContent = "Cloudflare rejected or could not complete this verification. Reload the page; if the problem continues, the Turnstile site key/domain configuration needs checking.";
+            var code = errorCode ? " (code " + String(errorCode).slice(0, 32) + ")" : "";
+            el.textContent = "Cloudflare verification failed" + code + " on " + location.hostname + ". Check that this exact hostname is allowed in the Turnstile widget, then reload and try again.";
+          },
+          "timeout-callback": function () {
+            failedElements[elId] = true;
+            el.textContent = "Cloudflare verification timed out. Please try the human check again.";
           },
           callback: function () { delete el.dataset.expired; delete failedElements[elId]; }
         });
