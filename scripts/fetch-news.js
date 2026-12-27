@@ -122,7 +122,7 @@ function clean(s) {
 }
 
 function tag(block, name) {
-  const m = new RegExp("<" + name + "(?:\s[^>]*)?>([\s\\S]*?)</" + name + ">", "i").exec(block);
+  const m = new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i").exec(block);
   return m ? m[1] : "";
 }
 
@@ -359,10 +359,9 @@ async function main() {
 
   // Preserve recent items from providers not represented in the RSS list
   // (notably NewsAPI) during an isolated headline refresh.
-  const rssOutlets = new Set(FEEDS.map((feed) => feed.outlet));
   const previousCutoff = Date.now() - MAX_AGE_DAYS * 86400000;
   for (const item of previous.items || []) {
-    if (!item || !item.link || rssOutlets.has(item.outlet)) continue;
+    if (!item || !item.link) continue;
     const published = item.date ? Date.parse(item.date + "T23:59:59Z") : 0;
     if (published && published < previousCutoff) continue;
     all.push({ ...item, summary: item.summary || fallbackSummary(item.headline, item.outlet) });
