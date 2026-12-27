@@ -206,7 +206,7 @@ def openverse(query):
 def wikimedia(query):
     url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search",
-        "gsrnamespace": 6, "gsrsearch": query + " filetype:bitmap", "gsrlimit": 6,
+        "gsrnamespace": 6, "gsrsearch": query, "gsrlimit": 12,
         "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1600,
     })
     pages = (get_json(url, provider="Wikimedia").get("query") or {}).get("pages") or {}
@@ -248,8 +248,8 @@ def track_unsplash_download(candidate):
         print("    ! Unsplash download tracking failed: %s" % exc)
 
 
-PROVIDERS = [("Pexels", pexels), ("Unsplash", unsplash),
-             ("Openverse", openverse), ("Wikimedia", wikimedia)]
+PROVIDERS = [("Pexels", pexels), ("Wikimedia", wikimedia),
+             ("Openverse", openverse), ("Unsplash", unsplash)]
 # Pexels and Unsplash rank results by relevance themselves; the keyword score
 # is only needed to filter loose matches from Openverse and Wikimedia.
 RANKED_PROVIDERS = {"Pexels", "Unsplash"}
@@ -288,7 +288,7 @@ def candidate_matches_query(candidate, query, provider=None):
     tokens = query_tokens(query)
     if not tokens:
         return False
-    minimum_overlap = 1 if len(tokens) <= 3 else 2
+    minimum_overlap = 1 if provider == "Wikimedia" or len(tokens) <= 3 else 2
     return score(candidate, query) >= minimum_overlap
 
 
@@ -513,17 +513,14 @@ STORY_QUERY_HINTS = (
     ("musalia mudavadi convenes western kenya leaders", ["Musalia Mudavadi", "Kenya politician"]),
     ("sérgio dias announces retirement", ["Sergio Dias", "Os Mutantes"]),
     ("the new york times wordle has a homey theme", [
-        "Christmas themed five letter word puzzle tiles green red letters",
-        "holiday word guessing game letter grid smartphone",
+        "Wordle five letter word puzzle green yellow grey tiles",
+        "word puzzle game letter tiles on screen",
     ]),
     ("a horrible flu season arrives early", [
-        "influenza vaccination nurse administering flu shot clinic",
-        "flu vaccine syringe doctor public health vaccination campaign",
+        "influenza flu vaccination healthcare doctor clinic",
+        "flu vaccine syringe medical vaccination",
     ]),
-    ("ai integration strains newsroom independence", [
-        "newsroom journalists using AI editing tools computers",
-        "news editor journalist digital newsroom media production",
-    ]),
+    ("ai integration strains newsroom independence", ["AI newsroom", "journalists artificial intelligence"]),
     ("ai monetization strategies at big tech companies", ["AI data center", "technology servers"]),
     ("central bank interest rate decisions diverge", ["central bank", "interest rates"]),
     ("global trade and tariffs shape supply chains", ["container port", "global trade"]),
@@ -945,6 +942,9 @@ def main():
                     if exc.code == 429:
                         DISABLED_PROVIDERS.add(name)
                         print("    %s rate-limited; skipping it for the rest of this run." % name)
+                    elif exc.code in (401, 403, 404, 406, 410):
+                        DISABLED_PROVIDERS.add(name)
+                        print("    %s returned HTTP %s; disabling it for the rest of this run." % (name, exc.code))
                     else:
                         print("    %s: %s" % (name, exc))
                     continue
