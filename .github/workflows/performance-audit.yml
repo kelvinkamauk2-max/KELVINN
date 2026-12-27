@@ -1,0 +1,35 @@
+name: Read-only performance and SEO audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install pinned Lighthouse and Playwright
+        run: |
+          npm init -y
+          npm install --no-save lighthouse@12.6.1 playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Run read-only mobile Lighthouse audits
+        run: bash scripts/run-performance-audit.sh performance-audit
+      - name: Test and build the audit summary
+        run: |
+          python3 -m unittest tests.test_lighthouse_audit -v
+          python3 scripts/summarize_lighthouse_audit.py --reports performance-audit --output performance-audit/SUMMARY.md
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: ironteal-performance-seo-audit
+          path: performance-audit/
+          if-no-files-found: error
+          retention-days: 14
