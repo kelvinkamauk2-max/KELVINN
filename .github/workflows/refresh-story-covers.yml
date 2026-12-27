@@ -32,7 +32,7 @@ jobs:
   refresh:
     if: ${{ inputs.confirm_activation == 'ACTIVATE' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
