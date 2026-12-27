@@ -52,6 +52,31 @@ class PublishedBeatLookupTests(unittest.TestCase):
         self.assertIn("status=eq.approved", requests[3])
         self.assertIn("scheduled_at=gte.", requests[3])
 
+    def test_failed_submission_does_not_advance_daily_target(self):
+        covered = {"World": 2}
+        self.assertEqual(
+            daily_desk.reserve_accepted_story(False, "World", covered, 5), 5
+        )
+        self.assertEqual(covered, {"World": 2})
+
+    def test_confirmed_submission_advances_daily_target_and_beat_count(self):
+        covered = {"World": 2}
+        self.assertEqual(
+            daily_desk.reserve_accepted_story(True, "World", covered, 5), 6
+        )
+        self.assertEqual(covered, {"World": 3})
+
+    def test_existing_duplicate_is_not_counted_as_a_new_story(self):
+        self.assertFalse(daily_desk.is_new_story_submission(
+            True, "The matching story already exists in the newsroom; confirmed without creating a duplicate."
+        ))
+        self.assertTrue(daily_desk.is_new_story_submission(
+            True, "Research desk: submitted 'A new article' [World]. Confirmed."
+        ))
+        self.assertFalse(daily_desk.is_new_story_submission(
+            False, "Submission failed."
+        ))
+
     @patch("daily_desk.urllib.request.urlopen")
     def test_counts_multiple_articles_in_the_same_category(self, urlopen):
         class Response:

@@ -134,6 +134,21 @@ def is_extractive(md):
     return "\n## Highlights\n" in md and "_Extractive summary." in md
 
 
+def reserve_accepted_story(accepted, beat, covered, planned_count):
+    """Advance the daily target only after a complete story is accepted by Supabase."""
+    if not accepted:
+        return planned_count
+    covered[beat] = covered.get(beat, 0) + 1
+    return planned_count + 1
+
+
+def is_new_story_submission(ok, message):
+    """Do not count an already-existing duplicate twice toward today's target."""
+    return bool(ok and str(message).startswith((
+        "Research desk: submitted ", "Research desk: published "
+    )))
+
+
 def beats_published_today(url, key):
     """Count today's published, submitted and editor-approved full articles by beat."""
     if not (url and key):
@@ -216,7 +231,6 @@ def run(args):
     if covered:
         print("Already covered today: %s" % ", ".join(
             "%s=%d" % (name, count) for name, count in sorted(covered.items())))
-    pending = []
     planned_count = sum(covered.values())
     exhausted = set()
     while planned_count < args.target:
@@ -256,6 +270,8 @@ def run(args):
                     continue
 
                 publish_now = False
+                accepted = False
+                duplicate_confirmed = False
                 if author_id:
                     gate_result = {"passed": False, "reasons": ["automatic publication disabled"]}
                     if args.auto_publish:
@@ -269,38 +285,34 @@ def run(args):
                                 gate_result["word_count"], gate_result["source_count"], gate_result["supported_claims"]))
                     ok, msg = submit(url, key, author_id, path, beat, publish_now)
                     print("  " + msg)
-                    if ok:
+                    if not ok:
+                        # submit_story verifies exact-title duplicates before POST,
+                        # so one immediate retry is safe after a transient failure.
+                        print("  Submission not confirmed; retrying once safely.")
+                        ok, msg = submit(url, key, author_id, path, beat, publish_now)
+                        print("  " + msg)
+                    if is_new_story_submission(ok, msg):
+                        accepted = True
                         if publish_now:
                             published += 1
                         else:
                             queued += 1
-                    else:
-                        pending.append((path, beat, publish_now))
-                # Reserve this beat slot for this run, preventing duplicate drafts
-                # while a transient submission error is retried below.
-                covered[beat] = covered.get(beat, 0) + 1
-                planned_count += 1
-                break
+                    elif ok:
+                        duplicate_confirmed = True
+                        print("  Existing story confirmed; it is not counted twice toward today's target.")
+                else:
+                    # Non-publishing desk mode counts local full-prose drafts.
+                    accepted = not args.auto_publish
+                if accepted:
+                    planned_count = reserve_accepted_story(True, beat, covered, planned_count)
+                    break
+                if duplicate_confirmed:
+                    continue
+                submission_failures += 1
+                print("  Submission remains unconfirmed; trying another headline.")
+                planned_count = reserve_accepted_story(False, beat, covered, planned_count)
         if not progress:
             break
-
-    for path, beat, publish_now in pending:
-        print("\nRetrying submission of %s ..." % os.path.basename(path))
-        if args.auto_publish and publish_now:
-            retry_gate = gate.evaluate(path)
-            if not retry_gate["passed"]:
-                publish_now = False
-                held += 1
-                print("  QUALITY GATE: HOLD FOR EDITORIAL REVIEW — " + "; ".join(retry_gate["reasons"]))
-        ok, msg = submit(url, key, author_id, path, beat, publish_now)
-        print("  " + msg)
-        if ok:
-            if publish_now:
-                published += 1
-            else:
-                queued += 1
-        else:
-            submission_failures += 1
 
     if args.auto_publish:
         print("\nDaily desk: target %d; %d draft(s) written; %d published, %d sent to editorial review, %d extractive draft(s) held, %d failed submission(s)." % (
@@ -330,7 +342,7 @@ def main():
     ap.add_argument("--delay", type=float, default=0.7)
     ap.add_argument("--timeout", type=int, default=20)
     ap.add_argument("--max-age-days", type=int, default=2, help="only use headlines up to N days old (default 2)")
-    ap.add_argument("--attempts", type=int, default=2, help="headlines to try per beat (default 2)")
+    ap.add_argument("--attempts", type=int, default=3, help="headlines to try per beat (default 3)")
     args = ap.parse_args()
     if args.target < 1:
         ap.error("--target must be at least 1")
