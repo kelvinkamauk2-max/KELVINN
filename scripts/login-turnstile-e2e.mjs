@@ -65,12 +65,34 @@ async function main() {
       { timeout: 30000 }
     );
 
-    const widget = await page.waitForFunction(() => {
-      const frame = document.querySelector('#turnstile iframe[src*="challenges.cloudflare.com"]');
-      return frame ? frame.getAttribute("src") : false;
-    }, null, { timeout: 30000 });
-    const widgetFrameSrc = await widget.jsonValue();
-    if (!widgetFrameSrc) throw new Error("Turnstile did not render its Cloudflare challenge iframe.");
+    await page.waitForFunction(() => {
+      const widget = document.getElementById("turnstile");
+      const frames = Array.from(document.querySelectorAll("iframe"));
+      return window.Captcha.failed("turnstile") ||
+        frames.some((frame) => (frame.src || "").includes("challenges.cloudflare.com")) ||
+        (widget && /verification could not|could not start/i.test(widget.textContent || ""));
+    }, null, { timeout: 30000 }).catch(() => null);
+
+    const widgetState = await page.evaluate(() => {
+      const widget = document.getElementById("turnstile");
+      const frames = Array.from(document.querySelectorAll("iframe")).map((frame) => ({
+        src: frame.src || "",
+        title: frame.title || ""
+      }));
+      return {
+        apiReady: Boolean(window.turnstile && typeof window.turnstile.render === "function"),
+        enabled: window.Captcha.enabled(),
+        failed: window.Captcha.failed("turnstile"),
+        tokenAvailable: Boolean(window.Captcha.token("turnstile")),
+        widgetText: widget ? widget.textContent : "missing",
+        widgetHtml: widget ? widget.innerHTML.slice(0, 1200) : "missing",
+        iframeCount: frames.length,
+        challengeFrames: frames.filter((frame) => frame.src.includes("challenges.cloudflare.com"))
+      };
+    });
+    if (widgetState.failed || !widgetState.challengeFrames.length) {
+      throw new Error("Turnstile widget did not render a verifiable challenge iframe: " + JSON.stringify(widgetState));
+    }
 
     await page.locator('#login-form input[name="email"]').fill(testEmail);
     await page.locator("#login-password").fill(testPassword);
