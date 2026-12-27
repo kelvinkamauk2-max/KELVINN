@@ -508,7 +508,7 @@ CATEGORY_QUERIES = {
 # Use two subject-specific fallbacks, not generic category imagery.
 STORY_QUERY_HINTS = (
     ("enterprise ai stumbles on oversight costs", ["enterprise AI", "AI business software"]),
-    ("today’s wordle answer and hints", ["Wordle puzzle", "five letter word puzzle"]),
+    ("today’s wordle answer and hints", ["crossword puzzle grid letters", "word game letter tiles"]),
     ("de zerbi says tottenham must spend", ["De Zerbi Tottenham", "Tottenham Hotspur"]),
     ("musalia mudavadi convenes western kenya leaders", ["Musalia Mudavadi", "Kenya politician"]),
     ("sérgio dias announces retirement", ["Sergio Dias", "Os Mutantes"]),
@@ -522,15 +522,15 @@ STORY_QUERY_HINTS = (
     ]),
     ("ai integration strains newsroom independence", ["AI newsroom", "journalists artificial intelligence"]),
     ("ai monetization strategies at big tech companies", ["AI data center", "technology servers"]),
-    ("central bank interest rate decisions diverge", ["central bank", "interest rates"]),
+    ("central bank interest rate decisions diverge", ["central bank building", "Federal Reserve building"]),
     ("global trade and tariffs shape supply chains", ["container port", "global trade"]),
     ("enterprise ai agent investments surge", ["AI automation", "business workflow"]),
-    ("media and publishing economics shift", ["newsroom journalists", "newspaper publishing"]),
+    ("media and publishing economics shift", ["newsroom interior journalists", "newspaper printing press"]),
     ("specialty therapies and utilization surges", ["pharmaceutical research", "medicine laboratory"]),
     ("african trade and infrastructure face cross-border hurdles", ["African port", "cargo logistics"]),
-    ("big tech ai spending pressures cash flows", ["AI data center", "GPU servers"]),
+    ("big tech ai spending pressures cash flows", ["data center server racks", "computer server racks"]),
     ("escalating energy costs strain consumers", ["electricity power grid", "oil refinery"]),
-    ("global extreme weather drives disaster response", ["flood disaster", "storm damage"]),
+    ("global extreme weather drives disaster response", ["flood rescue emergency response", "storm damaged buildings"]),
     ("how to block apps from using mobile data", [
         "Android phone app mobile data usage settings screen",
         "Android smartphone restrict mobile data app settings",
@@ -778,19 +778,25 @@ def story_targets(url, anon):
 
 
 def verify_public_cover(url, timeout=TIMEOUT):
-    """Confirm a cover URL serves actual image bytes before database assignment."""
-    request = urllib.request.Request(
-        url, headers={"User-Agent": UA, "Range": "bytes=0-1"}
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            content_type = str(response.headers.get("Content-Type", "")).lower()
-            first_byte = response.read(1)
-            if response.status not in (200, 206) or not content_type.startswith("image/") or not first_byte:
-                raise RuntimeError("HTTP %s with content type %s or empty image body" % (
+    """Confirm a cover URL serves actual image bytes, allowing CDN propagation."""
+    last_error = None
+    for attempt in range(4):
+        request = urllib.request.Request(
+            url, headers={"User-Agent": UA, "Range": "bytes=0-1"}
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                content_type = str(response.headers.get("Content-Type", "")).lower()
+                first_byte = response.read(1)
+                if response.status in (200, 206) and content_type.startswith("image/") and first_byte:
+                    return
+                last_error = RuntimeError("HTTP %s with content type %s or empty image body" % (
                     response.status, content_type or "unknown"))
-    except Exception as exc:
-        raise RuntimeError("public cover URL is not yet a reachable image: %s" % exc)
+        except Exception as exc:
+            last_error = exc
+        if attempt < 3:
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError("public cover URL is not yet a reachable image after CDN retries: %s" % last_error)
 
 
 def duplicate_story_cover_keys(manifest):
