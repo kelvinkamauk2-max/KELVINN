@@ -142,6 +142,13 @@ def reserve_accepted_story(accepted, beat, covered, planned_count):
     return planned_count + 1
 
 
+def is_new_story_submission(ok, message):
+    """Do not count an already-existing duplicate twice toward today's target."""
+    return bool(ok and str(message).startswith((
+        "Research desk: submitted ", "Research desk: published "
+    )))
+
+
 def beats_published_today(url, key):
     """Count today's published, submitted and editor-approved full articles by beat."""
     if not (url and key):
@@ -263,6 +270,8 @@ def run(args):
                     continue
 
                 publish_now = False
+                accepted = False
+                duplicate_confirmed = False
                 if author_id:
                     gate_result = {"passed": False, "reasons": ["automatic publication disabled"]}
                     if args.auto_publish:
@@ -282,17 +291,23 @@ def run(args):
                         print("  Submission not confirmed; retrying once safely.")
                         ok, msg = submit(url, key, author_id, path, beat, publish_now)
                         print("  " + msg)
-                    if ok:
+                    if is_new_story_submission(ok, msg):
+                        accepted = True
                         if publish_now:
                             published += 1
                         else:
                             queued += 1
+                    elif ok:
+                        duplicate_confirmed = True
+                        print("  Existing story confirmed; it is not counted twice toward today's target.")
                 else:
                     # Non-publishing desk mode counts local full-prose drafts.
-                    ok = not args.auto_publish
-                if ok:
+                    accepted = not args.auto_publish
+                if accepted:
                     planned_count = reserve_accepted_story(True, beat, covered, planned_count)
                     break
+                if duplicate_confirmed:
+                    continue
                 submission_failures += 1
                 print("  Submission remains unconfirmed; trying another headline.")
                 planned_count = reserve_accepted_story(False, beat, covered, planned_count)
