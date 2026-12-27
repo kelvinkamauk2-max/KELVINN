@@ -34,9 +34,6 @@ class CanonicalHostTests(unittest.TestCase):
                 )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 
 class CleanCanonicalUrlTests(unittest.TestCase):
@@ -68,3 +65,7 @@ class CleanCanonicalUrlTests(unittest.TestCase):
         self.assertIn('https://ironteal.pages.dev/contributors/" + id;', contributor_page)
         self.assertNotIn('"/stories/" + id + ".html"', story_page)
         self.assertNotIn('"/contributors/" + id + ".html"', contributor_page)
+
+
+if __name__ == "__main__":
+    unittest.main()
