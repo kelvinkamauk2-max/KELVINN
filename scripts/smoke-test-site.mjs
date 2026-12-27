@@ -158,6 +158,35 @@ async function main() {
     }
     await storyPage.close();
 
+    // Verify the specifically repaired health-story cover in a real browser.
+    // The database field and HTML src are not enough: require decoded image pixels.
+    const healthStoryId = "653a235d-0006-4dea-970b-ffd5d0828251";
+    const healthPage = await browser.newPage();
+    const healthResponse = await healthPage.goto(
+      base + "/stories/" + healthStoryId + "?smoke=" + Date.now(),
+      { waitUntil: "domcontentloaded", timeout: 45000 }
+    );
+    if (!healthResponse?.ok()) {
+      throw new Error("Repaired health story did not open (HTTP " + (healthResponse?.status() || "no response") + ").");
+    }
+    const healthCanonical = await healthPage.locator('link[rel="canonical"]').getAttribute("href");
+    if (healthCanonical !== base + "/stories/" + healthStoryId) {
+      throw new Error("Repaired health story has an inconsistent canonical URL: " + healthCanonical);
+    }
+    const healthHero = healthPage.locator("article img.hero");
+    if (await healthHero.count() !== 1) throw new Error("Repaired health story is missing its hero cover.");
+    await healthHero.evaluate((img) => img.decode().catch(() => {}));
+    const healthHeroState = await healthHero.evaluate((img) => ({
+      src: img.currentSrc || img.src,
+      complete: img.complete,
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight
+    }));
+    if (!healthHeroState.complete || healthHeroState.naturalWidth < 1 || healthHeroState.naturalHeight < 1) {
+      throw new Error("Repaired health-story cover failed to load image pixels: " + JSON.stringify(healthHeroState));
+    }
+    await healthPage.close();
+
     const images = archive.locator(".storycard img.thumb");
     const imageCount = await images.count();
     let loadedImages = 0;
