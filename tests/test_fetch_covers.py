@@ -446,7 +446,7 @@ class StorySpecificQueryTests(unittest.TestCase):
             "Lazio Wins Italian Super Cup": "SS Lazio football team players",
             "Clint Eastwood Ran for Carmel Mayor to Make Ice Cream Great Again": "Clint Eastwood Carmel mayor portrait",
             "US Homeland Security Orders Somali Refugees to Leave Country or Deportation": "United States immigration federal building",
-            "Sérgio Dias Announces Retirement from Music Following Neurological Diagnosis": "Sergio Dias Brazilian musician Os Mutantes",
+            "Sérgio Dias Announces Retirement from Music Following Neurological Diagnosis": "Sergio Dias Os Mutantes guitarist portrait",
             "Gallows Reunite With Frank Carter for Two New Singles and Brixton Academy Show": "Gallows Frank Carter punk band live performance",
             "ACCA Warns Human Judgment Must Lead as Autonomous AI Enters Financial Systems": "accountants financial analysis office computers",
             "Wordle Puzzle 2010 Challenges Solvers With Rare Consonant on December 20": "five letter word puzzle letter tiles",
@@ -457,8 +457,8 @@ class StorySpecificQueryTests(unittest.TestCase):
         for title, expected in cases.items():
             with self.subTest(title=title):
                 queries = covers.story_query(title, "News")
-                self.assertIn("Sergio Dias", queries[0])
-        self.assertIn("Os Mutantes", queries[0])
+                self.assertTrue(queries)
+                self.assertEqual(queries[0], expected)
                 self.assertGreaterEqual(len(queries), 2)
 
 
