@@ -92,6 +92,26 @@ class UnsplashTests(unittest.TestCase):
 
 class CoverRetryTests(unittest.TestCase):
     @patch.object(covers.urllib.request, "urlopen")
+    def test_duplicate_detection_uses_image_url_not_shared_wikimedia_landing(self):
+        manifest = {
+            "story-one": {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/first.jpg",
+                "landing": "https://commons.wikimedia.org/w/index.php?curid=1",
+            },
+            "story-two": {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/second.jpg",
+                "landing": "https://commons.wikimedia.org/w/index.php?curid=2",
+            },
+        }
+        self.assertEqual(covers.duplicate_story_cover_keys(manifest), set())
+
+    def test_duplicate_detection_flags_same_image_url(self):
+        manifest = {
+            "story-one": {"url": "https://images.example/photo.jpg?size=large"},
+            "story-two": {"url": "https://images.example/photo.jpg?size=small"},
+        }
+        self.assertEqual(covers.duplicate_story_cover_keys(manifest), {"story-two"})
+
     def test_deployed_local_cover_must_return_image_bytes(self, mock_urlopen):
         response = mock_urlopen.return_value.__enter__.return_value
         response.status = 206
@@ -137,6 +157,31 @@ class CoverRetryTests(unittest.TestCase):
 
 
 class PublishedStoryTests(unittest.TestCase):
+    def test_all_current_cover_repair_topics_have_specific_search_queries(self):
+        titles = [
+            "Enterprise AI Stumbles on Oversight Costs and Opaque Returns Despite Surging Adoption",
+            "Today’s Wordle answer and hints for #2017 on December 27",
+            "De Zerbi says Tottenham must spend in January to keep up with competition",
+            "Musalia Mudavadi Convenes Western Kenya Leaders at Bukhungu III to Define Political Path for 2027",
+            "Sérgio Dias Announces Retirement from Music Following Neurological Diagnosis",
+            "The New York Times' Wordle has a homey theme for Christmas Eve",
+            "A Horrible Flu Season Arrives Early as Vaccination Rates Lag",
+            "AI Integration Strains Newsroom Independence as Market Pressures Mount",
+            "AI Monetization Strategies at Big Tech Companies Face Scrutiny and Rising Costs",
+            "Central Bank Interest Rate Decisions Diverge as Global Authorities Navigate Inflation Pressures",
+            "Global Trade and Tariffs Shape Supply Chains Amid Economic Growth and Friction",
+            "Enterprise AI Agent Investments Surge as Workflow Automation Demands Challenge Legacy Systems",
+            "Media and Publishing Economics Shift as AI Alters Revenue Models and Workforce Demand",
+            "Specialty Therapies and Utilization Surges Reshape Global Medicine Spending",
+            "African Trade and Infrastructure Face Cross-Border Hurdles Despite Capital Inflows",
+            "Big Tech AI Spending Pressures Cash Flows as Multi-Billion Dollar Outlays Stun Wall Street",
+            "Escalating Energy Costs Strain Consumers as Bottlenecks and Conflicting Forecasts Limit Relief",
+            "Global Extreme Weather Drives Disaster Response Overhaul",
+        ]
+        for title in titles:
+            with self.subTest(title=title):
+                self.assertTrue(covers.story_query(title, "Technology"))
+
     def test_story_query_does_not_fall_back_to_generic_category_images(self):
         queries = covers.story_query(
             "AI adoption inside public relations agencies", "Business"
