@@ -508,13 +508,18 @@ CATEGORY_QUERIES = {
 # Use two subject-specific fallbacks, not generic category imagery.
 STORY_QUERY_HINTS = (
     ("enterprise ai stumbles on oversight costs", ["enterprise AI", "AI business software"]),
-    ("today’s wordle answer and hints", ["crossword puzzle grid letters", "word game letter tiles"]),
+    ("today’s wordle answer and hints", [
+        "five letter word puzzle grid green yellow gray squares",
+        "letter guessing game smartphone colored tiles keyboard",
+        "word puzzle game letter tiles close up",
+    ]),
     ("de zerbi says tottenham must spend", ["De Zerbi Tottenham", "Tottenham Hotspur"]),
     ("musalia mudavadi convenes western kenya leaders", ["Musalia Mudavadi", "Kenya politician"]),
     ("sérgio dias announces retirement", ["Sergio Dias", "Os Mutantes"]),
     ("the new york times wordle has a homey theme", [
-        "Wordle five letter word puzzle green yellow grey tiles",
-        "word puzzle game letter tiles on screen",
+        "Christmas holiday five letter word puzzle green yellow gray letter tiles",
+        "holiday word guessing game smartphone colored squares",
+        "word puzzle game keyboard green yellow gray tiles",
     ]),
     ("a horrible flu season arrives early", [
         "influenza flu vaccination healthcare doctor clinic",
@@ -525,7 +530,11 @@ STORY_QUERY_HINTS = (
     ("central bank interest rate decisions diverge", ["central bank building", "Federal Reserve building"]),
     ("global trade and tariffs shape supply chains", ["container port", "global trade"]),
     ("enterprise ai agent investments surge", ["AI automation", "business workflow"]),
-    ("media and publishing economics shift", ["newsroom interior journalists", "newspaper printing press"]),
+    ("media and publishing economics shift", [
+        "journalists working modern newsroom editorial desks computers",
+        "newspaper printing press rolls printed newspapers",
+        "digital publishing media office editors computers",
+    ]),
     ("specialty therapies and utilization surges", ["pharmaceutical research", "medicine laboratory"]),
     ("african trade and infrastructure face cross-border hurdles", ["African port", "cargo logistics"]),
     ("big tech ai spending pressures cash flows", ["data center server racks", "computer server racks"]),
@@ -570,10 +579,6 @@ STORY_QUERY_HINTS = (
     ("musalia mudavadi convenes western kenya leaders", [
         "Musalia Mudavadi Kenya politician portrait",
         "Western Kenya leaders Bukhungu Stadium public meeting",
-    ]),
-    ("the new york times wordle has a homey theme", [
-        "Wordle five letter word puzzle green yellow grey tiles",
-        "word puzzle game letter tiles on screen",
     ]),
     ("a horrible flu season arrives early", [
         "influenza flu vaccination healthcare doctor clinic",
@@ -1044,7 +1049,10 @@ def main():
             if cover.get("provider") == "Unsplash":
                 cover_url = cover.get("url")
             else:
-                cover_url = site_url + "/" + cover["file"] if cover.get("file") else ""
+                cover_url = (
+                    site_url + "/" + cover["file"] + "?v=" +
+                    urllib.parse.quote(str(cover.get("fetched") or "1"), safe="")
+                ) if cover.get("file") else ""
             if not cover_url:
                 continue
             try:
