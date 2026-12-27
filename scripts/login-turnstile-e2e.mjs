@@ -1,0 +1,108 @@
+"use strict";
+
+const { chromium } = require("playwright");
+
+const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\\/$/, "");
+const runId = String(process.env.GITHUB_RUN_ID || "local").replace(/[^a-zA-Z0-9-]/g, "");
+const attempt = String(process.env.GITHUB_RUN_ATTEMPT || "1").replace(/[^a-zA-Z0-9-]/g, "");
+const testEmail = "ironteal-turnstile-e2e-" + runId + "-" + attempt + "@example.invalid";
+const testPassword = "NeverValid-IronTeal-E2E-" + runId + "-" + attempt;
+
+async function main() {
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const pageErrors = [];
+  const authResponses = [];
+
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("response", async (response) => {
+    if (!response.url().includes("/auth/v1/token") || response.request().method() !== "POST") return;
+    let body = {};
+    try { body = await response.json(); } catch {}
+    authResponses.push({ status: response.status(), error: body.error, error_code: body.error_code, message: body.msg || body.message });
+  });
+
+  try {
+    const response = await page.goto(base + "/login.html?turnstile-e2e=" + encodeURIComponent(runId + "-" + attempt), {
+      waitUntil: "domcontentloaded",
+      timeout: 45000
+    });
+    if (!response || !response.ok()) throw new Error("Login page did not load (HTTP " + (response && response.status()) + ").");
+
+    await page.locator("#login-form").waitFor({ state: "visible", timeout: 15000 });
+    await page.waitForFunction(() =>
+      window.Captcha && window.Captcha.enabled() &&
+      window.turnstile && typeof window.turnstile.render === "function",
+      null,
+      { timeout: 30000 }
+    );
+
+    const widget = await page.waitForFunction(() => {
+      const frame = document.querySelector('#turnstile iframe[src*="challenges.cloudflare.com"]');
+      return frame ? frame.getAttribute("src") : false;
+    }, null, { timeout: 30000 });
+    const widgetFrameSrc = await widget.jsonValue();
+    if (!widgetFrameSrc) throw new Error("Turnstile did not render its Cloudflare challenge iframe.");
+
+    await page.locator('#login-form input[name="email"]').fill(testEmail);
+    await page.locator("#login-password").fill(testPassword);
+
+    // First prove the client refuses to call Supabase without a fresh token.
+    await page.evaluate(() => window.Captcha.reset("turnstile"));
+    await page.waitForFunction(() => window.Captcha.token("turnstile") === "", null, { timeout: 5000 });
+    await page.locator('#login-form button[type="submit"]').click();
+    await page.waitForFunction(() => /Please complete the Cloudflare human check|Cloudflare's human check did not load/.test(
+      document.querySelector("#login-status")?.textContent || ""
+    ), null, { timeout: 10000 });
+    if (authResponses.length !== 0) {
+      throw new Error("Login submitted to Supabase without a Turnstile token.");
+    }
+
+    // Wait for a real production Turnstile token. If the challenge needs a human
+    // interaction or is blocked in CI, fail clearly without submitting credentials.
+    await page.waitForFunction(() => {
+      return window.Captcha && window.Captcha.token("turnstile").length > 0;
+    }, null, { timeout: 90000 });
+
+    // A reserved .invalid address cannot receive mail or belong to a real reader.
+    // One deliberately invalid password request verifies Supabase accepts the
+    // Turnstile token and then rejects the non-existent account as expected.
+    await page.locator('#login-form button[type="submit"]').click({ clickCount: 2, delay: 40 });
+    await page.waitForFunction(() => {
+      return document.querySelector("#login-status")?.textContent?.includes("Could not sign in:");
+    }, null, { timeout: 30000 });
+    await page.waitForTimeout(1200);
+
+    if (authResponses.length !== 1) {
+      throw new Error("Expected exactly one auth request despite a double-click; received " + authResponses.length + ".");
+    }
+    const auth = authResponses[0];
+    if (auth.error_code === "captcha_failed") {
+      throw new Error("Supabase rejected the live Turnstile token: " + (auth.error || auth.message || "captcha_failed"));
+    }
+    if (auth.status !== 400 || auth.error_code !== "invalid_credentials") {
+      throw new Error("Expected Supabase to accept Turnstile then reject the synthetic account with invalid_credentials; received " + JSON.stringify(auth));
+    }
+    if (pageErrors.length) throw new Error("Browser JavaScript errors: " + pageErrors.join(" | "));
+
+    console.log(JSON.stringify({
+      loginPage: response.status(),
+      turnstileWidgetRendered: true,
+      missingTokenBlockedBeforeAuth: true,
+      productionTurnstileTokenAcceptedBySupabase: true,
+      syntheticCredentialsRejectedAsExpected: true,
+      duplicateSubmitGuard: "one auth request for a double-click",
+      authResult: { status: auth.status, error_code: auth.error_code },
+      browserErrors: pageErrors.length
+    }, null, 2));
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
