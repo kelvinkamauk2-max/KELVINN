@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "login.html"
+      - "captcha.js"
+      - "scripts/login-turnstile-e2e.mjs"
+      - ".github/workflows/cloudflare-live-smoke.yml"
   schedule:
     - cron: "17 */6 * * *"
 
@@ -32,3 +39,9 @@ jobs:
         env:
           SITE_URL: https://ironteal.pages.dev
         run: node scripts/smoke-test-site.mjs
+      - name: Run live login and Turnstile end-to-end verification
+        env:
+          SITE_URL: https://ironteal.pages.dev
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: node scripts/login-turnstile-e2e.mjs
