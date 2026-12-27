@@ -1,0 +1,37 @@
+{
+  "campaign": {
+    "advertiser": "Example Advertiser Ltd",
+    "reference": "IT-2027-001",
+    "package": "Sponsored story + newsletter sponsor block + seven-day display placement",
+    "agreed_period": "[agreed dates]",
+    "actual_period": "[actual dates]",
+    "reporting_period": "[reporting dates]",
+    "prepared_on": "[date]",
+    "ironteal_contact": "[authorised contact]"
+  },
+  "deliverables": [
+    {
+      "name": "Sponsored story",
+      "agreed_period": "[date]",
+      "actual_period": "[date]",
+      "evidence": "[published URL and dated evidence reference]",
+      "url": "https://example.com/sponsored-story",
+      "status": "Pending"
+    }
+  ],
+  "metrics": {
+    "page_views": {"value": null, "source": "", "period": "", "limitation": ""},
+    "unique_visitors": {"value": null, "source": "", "period": "", "limitation": ""},
+    "newsletter_delivered": {"value": null, "source": "", "period": "", "limitation": ""},
+    "newsletter_clicks": {"value": null, "source": "", "period": "", "limitation": ""},
+    "display_impressions": {"value": null, "source": "", "period": "", "limitation": ""},
+    "leads_or_sales": {"value": null, "source": "", "period": "", "limitation": ""}
+  },
+  "delivery_notes": {
+    "delivered": "",
+    "changes": "",
+    "corrections": "",
+    "outstanding": ""
+  },
+  "evidence_links": []
+}
