@@ -95,7 +95,7 @@ jobs:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
-        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --budget 300 --report "$RUNNER_TEMP/cover-assignment-report.json"
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --budget 300 --defer-db-patch --report "$RUNNER_TEMP/cover-assignment-report.json"
       - name: Publish cover assignment report
         if: always()
         env:
@@ -174,6 +174,26 @@ jobs:
           done
           echo "::error title=Production verification failed::Cloudflare live smoke did not pass after three attempts."
           exit 1
+      - name: Assign verified cover URLs after Cloudflare deployment
+        id: cover_patch
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --report "$RUNNER_TEMP/cover-database-patch-report.json"
+          python - "$RUNNER_TEMP/cover-database-patch-report.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("Stories checked:", report["stories_checked"])
+          print("Cover URLs confirmed:", report["database_updates_confirmed"])
+          print("Unresolved covers:", report["unresolved_count"])
+          print("Database update errors:", len(report["database_update_errors"]))
+          if report["database_update_errors"]:
+              raise SystemExit("One or more cover URLs could not be verified and saved.")
+          PY
       - name: Email the daily digest after the live site is verified
         if: github.event_name != 'push'
         id: newsletter_send
