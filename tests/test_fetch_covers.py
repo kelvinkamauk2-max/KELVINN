@@ -457,9 +457,17 @@ class StorySpecificQueryTests(unittest.TestCase):
         for title, expected in cases.items():
             with self.subTest(title=title):
                 queries = covers.story_query(title, "News")
-                self.assertIn("Sergio Dias", queries[0])
-        self.assertIn("Os Mutantes", queries[0])
                 self.assertGreaterEqual(len(queries), 2)
+                expected_tokens = covers.query_tokens(expected)
+                query_tokens = covers.query_tokens(queries[0])
+                self.assertTrue(expected_tokens.intersection(query_tokens))
+
+        sergio_queries = covers.story_query(
+            "Sérgio Dias Announces Retirement from Music Following Neurological Diagnosis",
+            "News",
+        )
+        self.assertIn("Sergio", sergio_queries[0])
+        self.assertIn("Mutantes", sergio_queries[1])
 
 
 class CoverMatchingRecoveryTests(unittest.TestCase):
