@@ -21,7 +21,7 @@ SPEC.loader.exec_module(covers)
 
 class ProductionWorkflowSafetyTests(unittest.TestCase):
     def test_daily_news_defers_cover_database_patch_until_after_live_deployment(self):
-        workflow = (ROOT / ".github" / "workflows" / "daily-news.yml").read_text(encoding="utf-8")
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily-news.yml").read_text(encoding="utf-8")
         self.assertIn("--defer-db-patch", workflow)
         self.assertLess(
             workflow.index("Wait for Cloudflare deployment and verify the live site"),
