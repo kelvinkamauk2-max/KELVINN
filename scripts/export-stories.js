@@ -323,7 +323,7 @@ async function main() {
     const file = s.id + ".html";
     keep.add(file);
     storyRows.push(s);
-    const canonical = SITE + "/stories/" + file;
+    const canonical = SITE + "/stories/" + s.id;
     const person = people[s.author_id];
     const authorName = s.author_name || (person && person.full_name) || "IronTeal";
     const authorHref = contribIds.has(s.author_id)
@@ -357,18 +357,18 @@ async function main() {
           inLanguage: "en",
           author: { "@type": "Person", name: authorName,
             url: contribIds.has(s.author_id)
-              ? SITE + "/contributors/" + s.author_id + ".html"
+              ? SITE + "/contributors/" + s.author_id
               : SITE + "/contributor.html?id=" + encodeURIComponent(s.author_id || "") },
           publisher: { "@type": "Organization", name: "IronTeal",
-            url: SITE + "/newsroom.html",
+            url: SITE + "/newsroom",
             logo: { "@type": "ImageObject", url: SITE + "/og/logo-512.png", width: 512, height: 512 } },
           mainEntityOfPage: { "@type": "WebPage", "@id": canonical }
         },
         {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Newsroom", item: SITE + "/newsroom.html" },
-            { "@type": "ListItem", position: 2, name: "Published", item: SITE + "/published.html" },
+            { "@type": "ListItem", position: 1, name: "Newsroom", item: SITE + "/newsroom" },
+            { "@type": "ListItem", position: 2, name: "Published", item: SITE + "/published" },
             { "@type": "ListItem", position: 3, name: s.title, item: canonical }
           ]
         }
@@ -482,7 +482,7 @@ async function main() {
     const initials = name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
     const role = p.role === "journalist" ? "Journalist" : "Editorial board";
     const roleLine = role + (p.beat ? " · " + p.beat + " beat" : "") + " · IronTeal";
-    const canonical = SITE + "/contributors/" + file;
+    const canonical = SITE + "/contributors/" + p.id;
     const page =
       head({
         title: name,
@@ -525,16 +525,16 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const staticPages = [
     { p: "", priority: "1.0" },
-    { p: "newsroom.html", priority: "0.9" },
-    { p: "published.html", priority: "0.9" },
-    { p: "work.html", priority: "0.7" },
-    { p: "advertise.html", priority: "0.7" },
-    { p: "write.html", priority: "0.6" },
-    { p: "newsletter.html", priority: "0.6" },
-    { p: "join.html", priority: "0.5" },
-    { p: "help.html", priority: "0.4" },
-    { p: "masthead.html", priority: "0.4" },
-    { p: "policies.html", priority: "0.3" }
+    { p: "newsroom", priority: "0.9" },
+    { p: "published", priority: "0.9" },
+    { p: "work", priority: "0.7" },
+    { p: "advertise", priority: "0.7" },
+    { p: "write", priority: "0.6" },
+    { p: "newsletter", priority: "0.6" },
+    { p: "join", priority: "0.5" },
+    { p: "help", priority: "0.4" },
+    { p: "masthead", priority: "0.4" },
+    { p: "policies", priority: "0.3" }
   ];
 
   const urls = [];
@@ -543,13 +543,13 @@ async function main() {
   });
   storyRows.forEach(function (s) {
     urls.push({
-      loc: SITE + "/stories/" + s.id + ".html",
+      loc: SITE + "/stories/" + s.id,
       lastmod: (s.published_at || today).slice(0, 10),
       priority: "0.8"
     });
   });
   contribRows.forEach(function (p) {
-    urls.push({ loc: SITE + "/contributors/" + p.id + ".html", lastmod: today, priority: "0.5" });
+    urls.push({ loc: SITE + "/contributors/" + p.id, lastmod: today, priority: "0.5" });
   });
 
   // build-newsletter.py appends digest URLs after this script runs; keep them
@@ -559,7 +559,8 @@ async function main() {
   const seenLoc = new Set(urls.map(function (u) { return u.loc; }));
   const newsletterUrls = [];
   for (const m of existingSitemap.matchAll(/<url><loc>([^<]*\/newsletter\/[^<]*)<\/loc><\/url>/g)) {
-    if (!seenLoc.has(m[1])) { seenLoc.add(m[1]); newsletterUrls.push(m[1]); }
+    const clean = m[1].replace(/\\.html$/, "");
+    if (!seenLoc.has(clean)) { seenLoc.add(clean); newsletterUrls.push(clean); }
   }
 
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -574,7 +575,7 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
   const rssItem = function (s) {
-    const link = SITE + "/stories/" + s.id + ".html";
+    const link = SITE + "/stories/" + s.id;
     const pub = s.published_at && !isNaN(new Date(s.published_at))
       ? new Date(s.published_at).toUTCString() : new Date().toUTCString();
     return "    <item>\n" +
@@ -593,7 +594,7 @@ async function main() {
   const feed = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<rss version="2.0"><channel>\n' +
     "  <title>IronTeal</title>\n" +
-    "  <link>" + SITE + "/published.html</link>\n" +
+    "  <link>" + SITE + "/published</link>\n" +
     "  <description>Independent journalism from IronTeal.</description>\n" +
     "  <language>en</language>\n" +
     "  <lastBuildDate>" + buildDate + "</lastBuildDate>\n" +
