@@ -303,7 +303,7 @@ def run(args):
             submission_failures += 1
 
     if args.auto_publish:
-        print("\\nDaily desk: target %d; %d prose draft(s) written; %d published, %d sent to editorial review, %d extractive draft(s) held, %d failed submission(s)." % (
+        print("\nDaily desk: target %d; %d draft(s) written; %d published, %d sent to editorial review, %d extractive draft(s) held, %d failed submission(s)." % (
             args.target, written, published, queued, extractive, submission_failures))
     else:
         print("\nDaily desk: %d draft(s) written, %d queued for editorial review." % (written, queued))
