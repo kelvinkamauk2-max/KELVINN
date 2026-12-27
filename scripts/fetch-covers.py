@@ -730,13 +730,17 @@ def story_targets(url, anon):
 
 
 def verify_public_cover(url, timeout=TIMEOUT):
-    """Confirm a deployed local cover URL responds as an image before DB assignment."""
-    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
+    """Confirm a cover URL serves actual image bytes before database assignment."""
+    request = urllib.request.Request(
+        url, headers={"User-Agent": UA, "Range": "bytes=0-1"}
+    )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             content_type = str(response.headers.get("Content-Type", "")).lower()
-            if response.status != 200 or not content_type.startswith("image/"):
-                raise RuntimeError("HTTP %s with content type %s" % (response.status, content_type or "unknown"))
+            first_byte = response.read(1)
+            if response.status not in (200, 206) or not content_type.startswith("image/") or not first_byte:
+                raise RuntimeError("HTTP %s with content type %s or empty image body" % (
+                    response.status, content_type or "unknown"))
     except Exception as exc:
         raise RuntimeError("public cover URL is not yet a reachable image: %s" % exc)
 
@@ -1034,10 +1038,13 @@ def main():
          "reason": (
              "The same source photo is assigned to another story; no replacement was found."
              if key in remaining_duplicates
+             else "The existing cover URL failed live image verification; no replacement was found."
+             if key in BROKEN_STORY_COVER_KEYS
              else "No suitable licence-attributed cover was found or assigned."
          )}
         for key, title, _query in story_targets_list
         if not (manifest.get(key) or {}).get("url") or key in remaining_duplicates
+        or key in BROKEN_STORY_COVER_KEYS
     ]
     report = {
         "generated": date.today().isoformat(),
