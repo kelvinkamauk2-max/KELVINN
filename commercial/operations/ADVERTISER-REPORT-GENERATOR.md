@@ -1,6 +1,6 @@
 # Offline advertiser report generator
 
-This tool converts a manually prepared campaign evidence JSON file into a Markdown completion report. It is deliberately offline: it does not connect to IronTeal, Supabase, analytics services, email, WhatsApp, or advertisers.
+This tool converts either the campaign evidence register or the legacy report-input JSON into a Markdown completion report. The evidence register is the preferred source: approval references, deliverables, publication details, delivery evidence and sourced metrics flow directly into the report, without re-entering them. It is deliberately offline: it does not connect to IronTeal, Supabase, analytics services, email, WhatsApp, or advertisers.
 
 ## Requirements
 
