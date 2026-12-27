@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "advertise.html"
+      - "index.html"
+      - "scripts/smoke-test-site.mjs"
+      - "tests/advertising-page.cjs"
       - "revenue.html"
       - "revenue-payments.js"
       - "advertiser-acquisition.js"
@@ -44,3 +47,5 @@ jobs:
         run: node tests/revenue-payments.cjs
       - name: Check advertiser acquisition, transparency and RLS
         run: node tests/advertiser-acquisition.cjs
+      - name: Check advertising page pricing and payment form
+        run: node tests/advertising-page.cjs
