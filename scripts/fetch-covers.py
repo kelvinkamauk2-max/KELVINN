@@ -579,7 +579,7 @@ def story_targets(url, anon):
         offset = 0
         while True:
             page = get_json(
-                url + "/rest/v1/published_briefs?select=id,title,category,cover_url"
+                url + "/rest/v1/published_briefs?select=id,title,category,cover_url,published_at"
                 "&order=published_at.desc&limit=%d&offset=%d" % (page_size, offset),
                 {"apikey": anon, "Authorization": "Bearer " + anon})
             if not isinstance(page, list) or not page:
