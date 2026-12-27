@@ -168,6 +168,7 @@ function main(argv) {
   if (inputPath === outputPath) fail("Input and output paths must be different.");
   const raw = fs.readFileSync(inputPath, "utf8");
   const data = validate(JSON.parse(raw));
+  fs.mkdirSync(path.dirname(outputPath), {recursive: true});
   fs.writeFileSync(outputPath, render(data), {flag: "wx"});
   process.stdout.write("Report created: " + outputPath + "\n");
 }
