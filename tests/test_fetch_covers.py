@@ -58,6 +58,17 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertIn('report["unresolved_count"]', workflow[patch:])
 
 class PhotoIdentityTests(unittest.TestCase):
+    def test_wikimedia_image_urls_remain_distinct_when_landing_paths_match(self):
+        first = {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/first.jpg",
+            "landing": "https://commons.wikimedia.org/w/index.php?curid=1",
+        }
+        second = {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/second.jpg",
+            "landing": "https://commons.wikimedia.org/w/index.php?curid=2",
+        }
+        self.assertNotEqual(covers.candidate_identity(first), covers.candidate_identity(second))
+
     def test_photo_identity_ignores_query_parameters(self):
         self.assertEqual(
             covers.photo_identity("https://images.example/photo.jpg?size=large"),
