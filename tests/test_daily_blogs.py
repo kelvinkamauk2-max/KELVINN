@@ -15,15 +15,16 @@ class DailyBlogsTests(unittest.TestCase):
     def test_autoblog_smoke_verification_dispatches_and_polls_matching_run(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
         self.assertIn("gh workflow run cloudflare-live-smoke.yml", workflow)
-        self.assertIn("--event workflow_dispatch", workflow)
-        self.assertIn("select(.headSha == ", workflow)
-        self.assertIn("smoke_conclusion", workflow)
+        self.assertIn('python scripts/wait_for_cloudflare_smoke.py "$commit"', workflow)
+        helper = (ROOT / "scripts" / "wait_for_cloudflare_smoke.py").read_text(encoding="utf-8")
+        self.assertIn('"--event", "workflow_dispatch"', helper)
+        self.assertIn('run.get("headSha") == commit_sha', helper)
+        self.assertIn("GitHub Actions run lookup failed", helper)
         self.assertNotIn("gh run watch", workflow)
 
     def test_publish_workflow_dispatches_and_polls_live_smoke_run(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
-        self.assertIn("--event workflow_dispatch", workflow)
-        self.assertIn("select(.headSha == ", workflow)
+        self.assertIn('python scripts/wait_for_cloudflare_smoke.py "$commit"', workflow)
         self.assertIn("gh workflow run cloudflare-live-smoke.yml", workflow)
 
     def test_live_smoke_runs_are_not_cancelled_by_later_pushes(self):
