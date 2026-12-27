@@ -143,25 +143,34 @@
       status.textContent = "Please complete the human check, then submit again.";
       return;
     }
+    var submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
     status.textContent = "Creating your account…";
-    var r = await sb.auth.signUp({
-      email: email,
-      password: password,
-      options: {
-        data: { account_type: "reader", full_name: name },
-        captchaToken: cap || undefined
+    try {
+      var r = await sb.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: { account_type: "reader", full_name: name },
+          captchaToken: cap || undefined
+        }
+      });
+      if (r.error) {
+        Captcha.reset("turnstile");
+        status.textContent = "Could not create the account: " + r.error.message;
+        return;
       }
-    });
-    if (r.error) {
+      if (r.data && r.data.session) {
+        location.href = dest;
+        return;
+      }
+      status.textContent = "Check your inbox and confirm your email, then log in. Your reading access is ready immediately — no approval step.";
+    } catch (err) {
       Captcha.reset("turnstile");
-      status.textContent = "Could not create the account: " + r.error.message;
-      return;
+      status.textContent = "Registration could not reach the authentication service. Check your connection and try again.";
+    } finally {
+      submitButton.disabled = false;
     }
-    if (r.data && r.data.session) {
-      location.href = dest;
-      return;
-    }
-    status.textContent = "Check your inbox and confirm your email, then log in. Your reading access is ready immediately — no approval step.";
   });
 })();
 </script>
