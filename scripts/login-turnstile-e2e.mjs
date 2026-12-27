@@ -29,6 +29,7 @@ async function main() {
   // This preserves the allow-listed Turnstile hostname while testing the exact
   // login.html/captcha.js changes from this commit, without deploying a preview.
   const localRoot = process.cwd();
+  await page.route(base + "/**", async (route) => {
     const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
     const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     let filePath = path.resolve(localRoot, relative);
