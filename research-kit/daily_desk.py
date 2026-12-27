@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Write one article per beat from today's global headlines.
+"""Build a daily batch of full articles balanced across newsroom beats.
 
 Runs right after fetch-news.js in the daily GitHub Action. It reads the
-freshly refreshed news.json, picks the newest unused headline for each beat
-(World, Business, Technology, Health, Football, Music, Arts), researches and
-drafts it with auto_writer, then submits every draft to the newsroom. With
---auto-publish each prose draft goes live immediately (status published,
-published_at now); extractive fallback drafts are never published.
+freshly refreshed news.json, selects distinct recent headlines across the
+seven allowed beats, and works toward the configured full-article target.
+Articles must pass the existing research, fact-checking and editorial quality
+gate before automatic publication; held prose drafts go to editorial review,
+and extractive fallback drafts are never published.
 
     python daily_desk.py --site-dir ..
     python daily_desk.py --site-dir .. --auto-publish
