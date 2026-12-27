@@ -2,7 +2,7 @@
 
 const { chromium } = require("playwright");
 
-const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\\/+$/, "");
+const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/+$/, "");
 const runId = String(process.env.GITHUB_RUN_ID || "local").replace(/[^a-zA-Z0-9-]/g, "");
 const attempt = String(process.env.GITHUB_RUN_ATTEMPT || "1").replace(/[^a-zA-Z0-9-]/g, "");
 const testEmail = "ironteal-turnstile-e2e-" + runId + "-" + attempt + "@example.invalid";
