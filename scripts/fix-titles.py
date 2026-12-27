@@ -16,7 +16,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE_DIR = os.path.dirname(HERE)
 LABEL = re.compile(r"^\s*(?:headline|title)\s*[:\-–—]\s*", re.I)
-MARKDOWN_HEADING = re.compile(r"^#{1,6}\\s+")
+MARKDOWN_HEADING = re.compile(r"^#{1,6}\s+")
 PLACEHOLDER = {"", "headline", "title", "untitled", "untitled draft"}
 CITATION = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
