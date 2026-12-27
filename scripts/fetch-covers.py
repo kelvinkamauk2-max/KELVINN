@@ -559,7 +559,7 @@ STORY_QUERY_HINTS = (
     ("de zerbi says tottenham must spend", ["De Zerbi Tottenham", "Tottenham Hotspur"]),
     ("musalia mudavadi convenes western kenya leaders", ["Musalia Mudavadi", "Kenya politician"]),
     ("sérgio dias announces retirement", ["Sergio Dias", "Os Mutantes"]),
-    ("the new york times wordle has a homey theme", [
+    ("the new york times' wordle has a homey theme", [
         "Christmas word puzzle",
         "holiday word game",
         "word puzzle tiles",
