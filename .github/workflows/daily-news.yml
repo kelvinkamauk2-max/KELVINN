@@ -43,6 +43,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+      - name: Test headline summaries and GDELT retry handling
+        run: node tests/fetch-news.cjs
       - name: Fetch the latest headlines
         timeout-minutes: 10
         run: node scripts/fetch-news.js
