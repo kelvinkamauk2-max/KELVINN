@@ -559,7 +559,7 @@ async function main() {
   const seenLoc = new Set(urls.map(function (u) { return u.loc; }));
   const newsletterUrls = [];
   for (const m of existingSitemap.matchAll(/<url><loc>([^<]*\/newsletter\/[^<]*)<\/loc><\/url>/g)) {
-    const clean = m[1].replace(/\\.html$/, "");
+    const clean = m[1].replace(/\.html$/, "");
     if (!seenLoc.has(clean)) { seenLoc.add(clean); newsletterUrls.push(clean); }
   }
 
