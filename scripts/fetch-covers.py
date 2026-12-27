@@ -512,7 +512,7 @@ STORY_QUERY_HINTS = (
         "corporate technology executives AI investment data center office",
     ]),
     ("today’s wordle answer and hints", [
-        "five letter word puzzle tiles green yellow gray letters",
+        "Wordle style five letter word puzzle tiles green yellow gray letters",
         "word puzzle grid letters smartphone game",
     ]),
     ("de zerbi says tottenham must spend", [
