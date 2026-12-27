@@ -75,6 +75,7 @@ class CanonicalHostTests(unittest.TestCase):
         content = (ROOT / "published.html").read_text(encoding="utf-8")
         self.assertIn("Explore original IronTeal reporting", content)
         self.assertIn("published corrections or updates", content)
+        self.assertIn("Newest stories appear first", content)
 
     def test_public_urls_use_cloudflare_pages_host(self):
         for relative in PUBLIC_URL_FILES:
