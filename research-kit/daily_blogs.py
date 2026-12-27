@@ -80,10 +80,15 @@ def nairobi_window():
             start.date().isoformat())
 
 
+def topic_from_marker(note):
+    match = re.search(r"(?:^|\\| )topic=(.*?) \\|", str(note or ""))
+    return match.group(1).strip() if match else ""
+
+
 def already_processed_topics(url, key, start, end):
-    """Fail closed if today's AutoBlog markers cannot be checked in Supabase."""
+    """Read today's AutoBlog rows so published topics are skipped and held drafts can be reworked safely."""
     query = (
-        "stories?select=editor_note"
+        "stories?select=id,title,status,category,author_id,editor_note"
         "&created_at=gte." + quote(start, safe="") +
         "&created_at=lt." + quote(end, safe="") +
         "&editor_note=ilike.*" + MARKER + "*"
@@ -91,13 +96,26 @@ def already_processed_topics(url, key, start, end):
     status, rows = ss.request(url, key, query)
     if status == 0 or status >= 400 or not isinstance(rows, list):
         raise RuntimeError("Could not verify today's AutoBlog submissions; stopping to prevent duplicates.")
-    done = set()
+    existing = {}
     for row in rows:
-        note = str((row or {}).get("editor_note") or "")
-        match = re.search(r"(?:^|\| )topic=(.*?) \|", note)
-        if match:
-            done.add(match.group(1).strip())
-    return done
+        if not isinstance(row, dict):
+            continue
+        topic = topic_from_marker(row.get("editor_note"))
+        if topic:
+            existing[topic] = row
+    return existing
+
+
+def preserve_existing_title(path, title):
+    """Keep a held AutoBlog row's exact headline when refreshing its body."""
+    if not path or not title:
+        return path
+    source = Path(path)
+    raw = source.read_text(encoding="utf-8")
+    updated, count = re.subn(r"(?m)^#\\s+.+$", "# " + str(title).strip(), raw, count=1)
+    if count:
+        source.write_text(updated, encoding="utf-8")
+    return str(source)
 
 
 def marker_note(day, topic, gate_result):
@@ -136,7 +154,7 @@ def run(args):
     out_dir = str(HERE / "articles")
     url, key = ss.credentials(str(SITE_DIR))
     author_id = ""
-    processed = set()
+    existing_by_topic = {}
     start, end, day = nairobi_window()
 
     if args.auto_publish and not args.dry_run:
@@ -145,11 +163,22 @@ def run(args):
         author_id = ss.admin_id(url, key)
         if not author_id:
             raise SystemExit("No admin profile found; AutoBlog publication stopped.")
-        processed = already_processed_topics(url, key, start, end)
+        existing_by_topic = already_processed_topics(url, key, start, end)
 
-    selected = [topic for topic in ordered_topics if topic not in processed]
-    if processed:
-        print("Skipping %d topic(s) already processed today." % len(processed))
+    locked_topics = {
+        topic for topic, row in existing_by_topic.items()
+        if str(row.get("status") or "").lower() != "submitted"
+    }
+    revisiting = sum(
+        1 for topic, row in existing_by_topic.items()
+        if str(row.get("status") or "").lower() == "submitted"
+    )
+    selected = [topic for topic in ordered_topics if topic not in locked_topics]
+    if locked_topics:
+        print("Skipping %d topic(s) already published or in a non-editable editorial state." % len(locked_topics))
+    if revisiting:
+        print("Reworking %d existing submitted draft(s); a draft will be promoted only if it passes the unchanged quality gate." % revisiting)
+
 
     print("IronTeal AutoBlog · %s · %s" % (day, author))
     print("Selected %d distinct topic(s): %s" % (len(selected), " | ".join(selected) or "none"))
@@ -160,8 +189,9 @@ def run(args):
     generated = published = held = skipped = failed = 0
     cover_targets = set()
     for topic in selected:
-        if topic in processed:
-            print("SKIP already processed today: " + topic)
+        existing = existing_by_topic.get(topic)
+        if topic in locked_topics:
+            print("SKIP locked topic already processed today: " + topic)
             skipped += 1
             continue
 
@@ -191,8 +221,23 @@ def run(args):
             continue
 
         generated += 1
+        if existing and str(existing.get("status") or "").lower() == "submitted":
+            path = preserve_existing_title(path, existing.get("title") or "")
         try:
             result = gate.evaluate(path)
+            for quality_attempt in range(args.quality_retries):
+                if result["passed"]:
+                    break
+                print("QUALITY REWORK: %s failed the gate; generating a fresh sourced draft (attempt %d of %d)." %
+                      (topic, quality_attempt + 1, args.quality_retries))
+                retry_path = auto_writer.produce_one(opts, cfg, author)
+                if not retry_path:
+                    print("QUALITY REWORK: no replacement draft was produced for " + topic)
+                    break
+                path = retry_path
+                if existing and str(existing.get("status") or "").lower() == "submitted":
+                    path = preserve_existing_title(path, existing.get("title") or "")
+                result = gate.evaluate(path)
         except Exception as exc:
             print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
             failed += 1
@@ -251,16 +296,18 @@ def main():
                         help="publish every selected article that passes the existing fail-closed quality gate")
     parser.add_argument("--max-articles", type=int, default=DEFAULT_MAX_ARTICLES,
                         help="maximum topics to process; 0 (default) processes every distinct topic")
-    parser.add_argument("--retries", type=int, default=1,
-                        help="additional generation attempts per topic (default 1)")
+    parser.add_argument("--retries", type=int, default=2,
+                        help="additional generation attempts per topic (default 2)")
+    parser.add_argument("--quality-retries", type=int, default=1,
+                        help="fresh generation attempts for drafts that fail the unchanged quality gate (default 1)")
     parser.add_argument("--queries", type=int, default=4)
     parser.add_argument("--results", type=int, default=5)
     parser.add_argument("--pages", type=int, default=8)
     parser.add_argument("--delay", type=float, default=0.7)
     parser.add_argument("--timeout", type=int, default=20)
     args = parser.parse_args()
-    if args.max_articles < 0 or args.retries < 0:
-        parser.error("--max-articles and --retries must be zero or greater")
+    if args.max_articles < 0 or args.retries < 0 or args.quality_retries < 0:
+        parser.error("--max-articles, --retries and --quality-retries must be zero or greater")
     if not args.dry_run and not args.auto_publish:
         parser.error("choose --dry-run or --auto-publish")
     return run(args)
