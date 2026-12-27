@@ -7,6 +7,10 @@ on:
       - "revenue.html"
       - "revenue-payments.js"
       - "advertiser-acquisition.js"
+      - "outreach-studio.js"
+      - "advertiser-intelligence.js"
+      - "supabase/migration-46-advertiser-prospect-intelligence.sql"
+      - "tests/advertiser-intelligence.cjs"
       - "media-kit.html"
       - "supabase/migration-45-advertiser-acquisition.sql"
       - "tests/advertiser-acquisition.cjs"
@@ -39,8 +43,10 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check revenue-payments.js && node --check advertiser-acquisition.js
+        run: node --check revenue-payments.js && node --check advertiser-acquisition.js && node --check outreach-studio.js && node --check advertiser-intelligence.js
       - name: Check payment workflow and database guardrails
         run: node tests/revenue-payments.cjs
       - name: Check advertiser acquisition, transparency and RLS
         run: node tests/advertiser-acquisition.cjs
+      - name: Check prospect intelligence scoring, evidence and write boundaries
+        run: node tests/advertiser-intelligence.cjs
