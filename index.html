@@ -466,7 +466,8 @@
         : '<span class="tick-item">' + title + "<em>" + esc(h.outlet || "") + "</em></span>";
       return body;
     }).join("");
-    track.innerHTML = '<div class="tick-group">' + html + '</div><div class="tick-group" aria-hidden="true">' + html + "</div>";
+    var decorativeHtml = html.replace(/<a class="tick-item"/g, '<a class="tick-item" tabindex="-1"');
+    track.innerHTML = '<div class="tick-group">' + html + '</div><div class="tick-group" aria-hidden="true">' + decorativeHtml + "</div>";
     tickerEl.hidden = false;
   }
 

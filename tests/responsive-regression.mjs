@@ -94,6 +94,16 @@ async function main() {
         results.push({ route, width, documentWidth: metrics.documentWidth, bodyWidth: metrics.bodyWidth });
       }
 
+      if (route === "/") {
+        await page.waitForTimeout(300);
+        const hiddenTickerLinks = page.locator('#hero-ticker [aria-hidden="true"] a');
+        const hiddenTickerCount = await hiddenTickerLinks.count();
+        if (hiddenTickerCount) {
+          const focusableHiddenLinks = await page.locator('#hero-ticker [aria-hidden="true"] a:not([tabindex="-1"])').count();
+          if (focusableHiddenLinks) failures.push("/: decorative ticker copy contains " + focusableHiddenLinks + " keyboard-focusable link(s)");
+        }
+      }
+
       if (keyboardRoutes.has(route)) {
         const skip = page.locator("a.skip");
         if (await skip.count() !== 1) {

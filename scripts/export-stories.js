@@ -131,17 +131,17 @@ function head(o) {
 const BAR =
   '<header><div class="wrap"><div class="bar">' +
   '<span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal</span>' +
-  '<nav aria-label="Site"><a href="../index.html">Home</a><a href="../newsroom.html">Newsroom</a>' +
-  ' <a href="../published.html">Published</a><a href="../community.html">Community</a><a href="../saved.html">Saved</a><a href="../notifications.html">Notifications</a><a href="../write.html">Write for us</a>' +
-  '<a href="../advertise.html">Advertise</a></nav>' +
+  '<nav aria-label="Site"><a href="../">Home</a><a href="../newsroom">Newsroom</a>' +
+  ' <a href="../published">Published</a><a href="../community">Community</a><a href="../saved">Saved</a><a href="../notifications">Notifications</a><a href="../write">Write for us</a>' +
+  '<a href="../advertise">Advertise</a></nav>' +
   "</div></div></header>\n";
 
 const FOOTER =
   '<footer class="site-footer"><div class="wrap foot">' +
   '<div><strong>IronTeal</strong><p>Independent journalism and media services, worldwide. © 2026 IronTeal.</p></div>' +
-  '<div><strong>Read</strong><p><a href="../index.html">Home</a> · <a href="../published.html">Published stories</a> · ' +
-  '<a href="../newsroom.html">Newsroom</a> · <a href="../newsletter.html">Newsletter</a></p></div>' +
-  '<div><strong>Work with us</strong><p><a href="../write.html">Write for us</a> · <a href="../advertise.html">Advertise</a> · ' +
+  '<div><strong>Read</strong><p><a href="../">Home</a> · <a href="../published">Published stories</a> · ' +
+  '<a href="../newsroom">Newsroom</a> · <a href="../newsletter">Newsletter</a></p></div>' +
+  '<div><strong>Work with us</strong><p><a href="../write">Write for us</a> · <a href="../advertise">Advertise</a> · ' +
   '<a href="../work.html">Portfolio</a></p></div>' +
   '<div><strong>About</strong><p><a href="../masthead.html">Masthead</a> · <a href="../policies.html">Policies</a> · ' +
   '<a href="../help.html">Help</a></p></div>' +
@@ -158,7 +158,7 @@ const SCRIPTS =
   '<script src="../analytics.js" defer></script>\n';
 
 function readerInviteHtml(storyId) {
-  const next = encodeURIComponent("/stories/" + storyId + ".html");
+  const next = encodeURIComponent("/stories/" + storyId);
   return '<section class="reader-invite" data-reader-invite aria-labelledby="reader-invite-title">' +
     '<div class="reader-invite-copy">' +
     '<p class="reader-invite-eyebrow">Stay connected</p>' +
@@ -241,7 +241,7 @@ function storyCard(s) {
   }
   return '<div class="storycard">' + img + sponsorLabel(s) +
     '<p class="kicker">' + esc(s.category) + "</p>" +
-    '<h3><a href="../stories/' + s.id + '.html">' + esc(s.title) + "</a></h3>" +
+    '<h3><a href="../stories/' + s.id + '">' + esc(s.title) + "</a></h3>" +
     (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
     '<p class="muted">' + dateLabel(s.published_at) + "</p></div>";
 }
@@ -323,11 +323,11 @@ async function main() {
     const file = s.id + ".html";
     keep.add(file);
     storyRows.push(s);
-    const canonical = SITE + "/stories/" + file;
+    const canonical = SITE + "/stories/" + s.id;
     const person = people[s.author_id];
     const authorName = s.author_name || (person && person.full_name) || "IronTeal";
     const authorHref = contribIds.has(s.author_id)
-      ? "../contributors/" + s.author_id + ".html"
+      ? "../contributors/" + s.author_id
       : "../contributor.html?id=" + encodeURIComponent(s.author_id || "");
     const description = metaDescription(s.dek, s.title);
     const thumbRel = "../thumbs/" + s.id + ".png";
@@ -357,7 +357,7 @@ async function main() {
           inLanguage: "en",
           author: { "@type": "Person", name: authorName,
             url: contribIds.has(s.author_id)
-              ? SITE + "/contributors/" + s.author_id + ".html"
+              ? SITE + "/contributors/" + s.author_id
               : SITE + "/contributor.html?id=" + encodeURIComponent(s.author_id || "") },
           publisher: { "@type": "Organization", name: "IronTeal",
             url: SITE + "/newsroom.html",
@@ -411,7 +411,7 @@ async function main() {
         '<p class="muted">' + esc(roleLine) + "</p>" +
         (person && person.about ? "<p>" + esc(person.about) + "</p>" : "") +
         (mine.length ? '<p class="muted">More by ' + esc(authorName) + ": " + mine.map(function (x) {
-          return '<a href="../stories/' + x.id + '.html">' + esc(x.title) + "</a>";
+          return '<a href="../stories/' + x.id + '">' + esc(x.title) + "</a>";
         }).join(" · ") + "</p>" : "") +
         "</div></aside>\n";
     }
@@ -452,7 +452,7 @@ async function main() {
       '<div class="ad-slot" data-ad-slot></div>\n' +
       authorCardHtml +
       readerInviteHtml(s.id) +
-      '<p class="muted" style="margin-top:2rem"><a href="../published.html">← More published stories</a></p>\n' +
+      '<p class="muted" style="margin-top:2rem"><a href="../published">← More published stories</a></p>\n' +
       "</article>\n" +
       "<section class=\"wrap\" style=\"max-width:46rem;margin-top:2rem\">\n" +
       "<h2>Get the daily brief by email</h2>\n" +
@@ -482,7 +482,7 @@ async function main() {
     const initials = name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
     const role = p.role === "journalist" ? "Journalist" : "Editorial board";
     const roleLine = role + (p.beat ? " · " + p.beat + " beat" : "") + " · IronTeal";
-    const canonical = SITE + "/contributors/" + file;
+    const canonical = SITE + "/contributors/" + p.id;
     const page =
       head({
         title: name,
@@ -513,7 +513,7 @@ async function main() {
       mine.map(storyCard).join("") +
       "</div>\n" +
       '<div class="ad-slot" data-ad-slot></div>\n' +
-      '<p class="btns" style="margin-top:2rem"><a class="btn" href="../write.html">Write for IronTeal</a></p>\n' +
+      '<p class="btns" style="margin-top:2rem"><a class="btn" href="../write">Write for IronTeal</a></p>\n' +
       "</div></section></main>\n" + FOOTER + SCRIPTS + "</body>\n</html>\n";
     fs.writeFileSync(path.join(contributorsDir, file), page);
   }
@@ -525,16 +525,16 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const staticPages = [
     { p: "", priority: "1.0" },
-    { p: "newsroom.html", priority: "0.9" },
-    { p: "published.html", priority: "0.9" },
-    { p: "work.html", priority: "0.7" },
-    { p: "advertise.html", priority: "0.7" },
-    { p: "write.html", priority: "0.6" },
-    { p: "newsletter.html", priority: "0.6" },
-    { p: "join.html", priority: "0.5" },
-    { p: "help.html", priority: "0.4" },
-    { p: "masthead.html", priority: "0.4" },
-    { p: "policies.html", priority: "0.3" }
+    { p: "newsroom", priority: "0.9" },
+    { p: "published", priority: "0.9" },
+    { p: "work", priority: "0.7" },
+    { p: "advertise", priority: "0.7" },
+    { p: "write", priority: "0.6" },
+    { p: "newsletter", priority: "0.6" },
+    { p: "join", priority: "0.5" },
+    { p: "help", priority: "0.4" },
+    { p: "masthead", priority: "0.4" },
+    { p: "policies", priority: "0.3" }
   ];
 
   const urls = [];
@@ -543,13 +543,13 @@ async function main() {
   });
   storyRows.forEach(function (s) {
     urls.push({
-      loc: SITE + "/stories/" + s.id + ".html",
+      loc: SITE + "/stories/" + s.id,
       lastmod: (s.published_at || today).slice(0, 10),
       priority: "0.8"
     });
   });
   contribRows.forEach(function (p) {
-    urls.push({ loc: SITE + "/contributors/" + p.id + ".html", lastmod: today, priority: "0.5" });
+    urls.push({ loc: SITE + "/contributors/" + p.id, lastmod: today, priority: "0.5" });
   });
 
   // build-newsletter.py appends digest URLs after this script runs; keep them
@@ -574,7 +574,7 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
   const rssItem = function (s) {
-    const link = SITE + "/stories/" + s.id + ".html";
+    const link = SITE + "/stories/" + s.id;
     const pub = s.published_at && !isNaN(new Date(s.published_at))
       ? new Date(s.published_at).toUTCString() : new Date().toUTCString();
     return "    <item>\n" +
@@ -593,7 +593,7 @@ async function main() {
   const feed = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<rss version="2.0"><channel>\n' +
     "  <title>IronTeal</title>\n" +
-    "  <link>" + SITE + "/published.html</link>\n" +
+    "  <link>" + SITE + "/published</link>\n" +
     "  <description>Independent journalism from IronTeal.</description>\n" +
     "  <language>en</language>\n" +
     "  <lastBuildDate>" + buildDate + "</lastBuildDate>\n" +
