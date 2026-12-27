@@ -20,6 +20,7 @@ Run:
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import html
 import json
 import os
@@ -693,16 +694,26 @@ def story_targets(url, anon):
         except Exception as exc:
             print("  stories missing covers unavailable (%s)." % exc)
     targets = []
-    # Check the newest published covers for broken HTTP URLs. Failed images
-    # become eligible for replacement; article content and status stay untouched.
-    for row in sorted((r for r in rows if isinstance(r, dict)),
-                      key=lambda r: str(r.get("published_at") or ""), reverse=True)[:60]:
-        current_url = str(row.get("cover_url") or "").strip()
-        if current_url.startswith(("https://", "http://")):
-            try:
-                verify_public_cover(current_url, timeout=6)
-            except Exception:
-                BROKEN_STORY_COVER_KEYS.add("story-" + str(row.get("id")))
+    # Check every published/story cover URL, not just the newest page. Use a
+    # bounded worker pool so a full archive audit fits the recovery time budget.
+    cover_checks = [
+        ("story-" + str(row.get("id")), str(row.get("cover_url") or "").strip())
+        for row in rows if isinstance(row, dict) and row.get("id") is not None
+        and str(row.get("cover_url") or "").strip().startswith(("https://", "http://"))
+    ]
+
+    def check_cover(item):
+        key, current_url = item
+        try:
+            verify_public_cover(current_url, timeout=6)
+            return ""
+        except Exception:
+            return key
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for broken_key in pool.map(check_cover, cover_checks):
+            if broken_key:
+                BROKEN_STORY_COVER_KEYS.add(broken_key)
     for row in rows:
         if not isinstance(row, dict) or row.get("id") is None:
             continue
