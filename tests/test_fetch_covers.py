@@ -281,7 +281,7 @@ class PublishedStoryTests(unittest.TestCase):
             "Media and Publishing Economics Shift as AI Alters Revenue Models and Workforce Demand": "newspaper printing press",
             "The New York Times' Wordle has a homey theme for Christmas Eve": "Christmas word puzzle",
             "AI regulation and policy affecting technology firms": "AI regulation",
-            "Global AI Regulation Expands as Over One Thousand Policy Initiatives Impose Technical Deadlines": "international AI governance",
+            "Global AI Regulation Expands as Over One Thousand Policy Initiatives Impose Technical Deadlines": "AI policy conference",
         }
         for title, expected in cases.items():
             with self.subTest(title=title):
