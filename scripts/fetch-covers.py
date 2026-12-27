@@ -988,14 +988,13 @@ def main():
                 cover_url = site_url + "/" + cover["file"] if cover.get("file") else ""
             if not cover_url:
                 continue
-            if cover.get("provider") != "Unsplash":
-                try:
-                    verify_public_cover(cover_url)
-                except Exception as exc:
-                    message = "cover asset for %s was not verified after deployment: %s" % (sid, exc)
-                    patch_errors.append(message)
-                    print("  ! " + message)
-                    continue
+            try:
+                verify_public_cover(cover_url)
+            except Exception as exc:
+                message = "cover asset for %s was not verified after deployment: %s" % (sid, exc)
+                patch_errors.append(message)
+                print("  ! " + message)
+                continue
             query = "id=eq.%s" % urllib.parse.quote(sid)
             replace_existing = args.repair_existing and key in repair_keys
             if not args.force and not replace_existing:
@@ -1018,6 +1017,7 @@ def main():
                 if not isinstance(updated, list) or not updated:
                     raise RuntimeError("database returned no updated story row")
                 patched += len(updated)
+                BROKEN_STORY_COVER_KEYS.discard(key)
             except Exception as exc:
                 message = "could not confirm cover_url for %s: %s" % (sid, exc)
                 patch_errors.append(message)
