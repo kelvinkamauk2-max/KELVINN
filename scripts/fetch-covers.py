@@ -930,6 +930,9 @@ def main():
                         c["alt"] = c.get("alt") or title
                         c["title"] = title
                         manifest[key] = c
+                        # A verified replacement supersedes the broken URL found
+                        # during the archive audit.
+                        BROKEN_STORY_COVER_KEYS.discard(key)
                         if c.get("landing"):
                             used.add(c["landing"])
                         chosen = c
