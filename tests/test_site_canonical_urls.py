@@ -61,6 +61,21 @@ class CanonicalHostTests(unittest.TestCase):
         self.assertIn('var decorativeHtml = html.replace(/<a class="tick-item"/g', content)
         self.assertIn('tabindex="-1"', content)
 
+
+    def test_public_metadata_stays_within_search_snippet_limits(self):
+        for relative in ("join.html", "masthead.html", "write.html"):
+            with self.subTest(path=relative):
+                content = (ROOT / relative).read_text(encoding="utf-8")
+                title = content.split("<title>", 1)[1].split("</title>", 1)[0]
+                description = content.split('<meta name="description" content="', 1)[1].split('"', 1)[0]
+                self.assertLessEqual(len(title), 60)
+                self.assertLessEqual(len(description), 160)
+
+    def test_published_archive_has_static_editorial_context(self):
+        content = (ROOT / "published.html").read_text(encoding="utf-8")
+        self.assertIn("Explore original IronTeal reporting", content)
+        self.assertIn("published corrections or updates", content)
+
     def test_public_urls_use_cloudflare_pages_host(self):
         for relative in PUBLIC_URL_FILES:
             with self.subTest(path=relative):
