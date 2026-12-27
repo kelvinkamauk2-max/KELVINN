@@ -14,7 +14,7 @@ Requirements:
 - Quote only if the exact words appear in the sources; attribute as "according to [source name]".
 - If sources disagree, say so explicitly.
 - No fabricated people, quotes, examples, or events.
-- Structure: a first line '# Headline', then a '**Dek:**' line, then '## ' subheads and paragraphs.
+- Structure: the first line must be a real, specific, factual headline formatted as a Markdown H1 (for example, '# Regulators Set New Rules for AI Firms'). Never output the literal word 'Headline' or 'Title', a placeholder, or a generic topic label. Use an 8–18 word headline grounded in the sources. Then add a '**Dek:**' line, followed by '## ' subheads and paragraphs.
 - Write flowing paragraphs only. No bullet points, numbered lists, tables or a "Highlights" section.
 - Do not include a sources list at the end; it is appended automatically.
 - Neutral, reportorial register. Avoid hype words ("revolutionary", "game-changing", "unprecedented").
