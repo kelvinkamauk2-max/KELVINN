@@ -7,6 +7,10 @@ concurrency:
   cancel-in-progress: false
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/refresh-story-covers.yml"
   workflow_dispatch:
     inputs:
       confirm_activation:
@@ -30,7 +34,7 @@ permissions:
 
 jobs:
   refresh:
-    if: ${{ inputs.confirm_activation == 'ACTIVATE' }}
+    if: ${{ inputs.confirm_activation == 'ACTIVATE' || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal cover backfill once') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -78,7 +82,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
   skipped:
-    if: ${{ inputs.confirm_activation != 'ACTIVATE' }}
+    if: ${{ inputs.confirm_activation != 'ACTIVATE' && !(github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal cover backfill once') }}
     runs-on: ubuntu-latest
     steps:
       - name: Keep production unchanged
