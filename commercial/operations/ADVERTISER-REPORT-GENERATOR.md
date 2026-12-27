@@ -11,10 +11,10 @@ Node.js 18 or later. No third-party packages.
 From the repository root:
 
 ```powershell
-node scripts/generate-advertiser-report.js commercial/operations/examples/advertiser-report.example.json commercial/operations/reports/campaign-report.md
+node scripts/generate-advertiser-report.js commercial/operations/examples/advertiser-campaign-evidence.example.json commercial/operations/reports/EXAMPLE-2026-001-completion-report.md
 ```
 
-The output file must not already exist; the tool refuses to overwrite it. Copy the example JSON and replace placeholders with verified campaign facts before generating a report.
+The output file must not already exist; the tool refuses to overwrite it. The preferred input is the campaign evidence register. Complete and validate that register first; the generator validates it again before creating the report. The legacy report-input format remains supported for existing users. The output file must not already exist; the tool refuses to overwrite it. Replace fictional sample values with verified campaign facts before generating a client report.
 
 ## Validation rules
 
