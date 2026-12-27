@@ -46,11 +46,15 @@ jobs:
           gh workflow run daily-blogs.yml --repo "$GH_REPO" --ref main -f mode=publish
           for attempt in $(seq 1 12); do
             sleep 5
-            retry_id=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --event workflow_dispatch --limit 20 --json databaseId,createdAt --jq --arg dispatched "$dispatch_time" '[.[] | select(.createdAt >= $dispatched)] | sort_by(.createdAt) | last | .databaseId // empty')
-            if [ -n "$retry_id" ] && [ "$retry_id" != "null" ]; then
-              echo "Watching recovery AutoBlog run $retry_id."
-              gh run watch "$retry_id" --repo "$GH_REPO" --exit-status
-              exit $?
+            if retry_runs=$(gh run list --repo "$GH_REPO" --workflow daily-blogs.yml --branch main --event workflow_dispatch --limit 20 --json databaseId,createdAt); then
+              retry_id=$(printf '%s' "$retry_runs" | jq --arg dispatched "$dispatch_time" '[.[] | select(.createdAt >= $dispatched)] | sort_by(.createdAt) | last | .databaseId // empty')
+              if [ -n "$retry_id" ] && [ "$retry_id" != "null" ]; then
+                echo "Watching recovery AutoBlog run $retry_id."
+                gh run watch "$retry_id" --repo "$GH_REPO" --exit-status
+                exit $?
+              fi
+            else
+              echo "GitHub Actions run lookup failed on recovery attempt $attempt; retrying."
             fi
           done
           echo "::error title=AutoBlog recovery did not start::GitHub did not report the dispatched recovery run."
