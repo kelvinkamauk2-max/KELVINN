@@ -146,7 +146,7 @@
       item.appendChild(el("p", (p.target_segment || "").replace(/_/g," ") + " · " + p.stage + " · " + (p.research_status || "unresearched"), "muted"));
       if (p.recommended_next_action) item.appendChild(el("p", "Next: " + p.recommended_next_action));
       if (p.research_verified_at) item.appendChild(el("small", "Last verified: " + new Date(p.research_verified_at).toLocaleDateString("en-GB"), "muted"));
-      if (p.evidence_url && /^https?:\\/\\//i.test(p.evidence_url)) {
+      if (p.evidence_url && /^https?:\/\//i.test(p.evidence_url)) {
         var link = el("a", "Open evidence");
         link.href = p.evidence_url; link.target = "_blank"; link.rel = "noopener noreferrer";
         item.appendChild(link);
