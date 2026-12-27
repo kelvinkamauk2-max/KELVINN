@@ -26,7 +26,7 @@ async function main() {
 
     // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
     // routes. Authentication remains enforced by each page's Supabase role gate.
-    const protectedRoutes = ["/login.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html"];
+    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
       const check = await browser.newPage();
@@ -39,6 +39,22 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Cloudflare challenge or error page intercepted " + route + " (title: " + routeTitle + ").");
+      }
+      if (route === "/login.html") {
+        if (await check.locator("#login-form").count() !== 1 ||
+            await check.locator('input[name="email"]').count() !== 1 ||
+            await check.locator("#login-password").count() !== 1 ||
+            await check.locator("#turnstile").count() !== 1) {
+          throw new Error("Login form or its Cloudflare verification mount is missing.");
+        }
+      }
+      if (route === "/members.html") {
+        if (await check.locator("#join-form").count() !== 1 ||
+            await check.locator('input[name="full_name"]').count() !== 1 ||
+            await check.locator('input[name="email"]').count() !== 1 ||
+            await check.locator("#turnstile").count() !== 1) {
+          throw new Error("Reader registration form or its Cloudflare verification mount is missing.");
+        }
       }
       routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
       await check.close();
