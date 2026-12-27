@@ -55,16 +55,21 @@ class PublishedBeatLookupTests(unittest.TestCase):
     @patch("daily_desk.urllib.request.urlopen")
     def test_counts_multiple_articles_in_the_same_category(self, urlopen):
         class Response:
+            def __init__(self, rows):
+                self.rows = rows
             def __enter__(self):
                 return self
             def __exit__(self, *_args):
                 return False
             def read(self):
-                return json.dumps([{"category": "World"}, {"category": "World"}]).encode()
+                return json.dumps(self.rows).encode()
 
-        urlopen.side_effect = [Response(), Response(), Response(), Response()]
+        urlopen.side_effect = [
+            Response([{"category": "World"}, {"category": "World"}]),
+            Response([]), Response([]), Response([])
+        ]
         counts = daily_desk.beats_published_today("https://project.supabase.co", "service-key")
-        self.assertEqual(counts["World"], 8)
+        self.assertEqual(counts, {"World": 2})
 
 
 if __name__ == "__main__":
