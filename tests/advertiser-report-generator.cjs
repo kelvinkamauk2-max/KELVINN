@@ -34,6 +34,9 @@ const {validate: validateRegister} = require("../scripts/validate-advertiser-evi
 const registerPath = path.join(__dirname, "../commercial/operations/examples/advertiser-campaign-evidence.example.json");
 const register = JSON.parse(fs.readFileSync(registerPath, "utf8"));
 assert.deepEqual(validateRegister(register), [], "evidence-register example should validate");
+const invalidRegister = structuredClone(register);
+invalidRegister.deliverables[0].status = "delivered";
+assert.throws(() => validate(invalidRegister), /Evidence register is invalid/);
 const completedRegister = structuredClone(register);
 completedRegister.deliverables[0].status = "delivered";
 completedRegister.deliverables[0].approval = {
