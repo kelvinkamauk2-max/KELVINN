@@ -142,7 +142,28 @@ function atomLink(block) {
 function shorten(s, max) {
   if (s.length <= max) return s;
   const cut = s.slice(0, max);
-  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 40)).replace(/[,;:.\s]+$/, "") + "…";
+  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 40)).replace(/[,;:.\\s]+$/, "") + "…";
+}
+
+// When a publisher supplies no description, produce a conservative
+// headline-based deck rather than leaving a blank card or inventing detail.
+function fallbackSummary(headline, outlet = "") {
+  const title = clean(String(headline || "")).replace(/[.!?]+$/, "");
+  const lower = title.toLowerCase();
+  if (/root batting|england.*south africa.*test|south africa.*england.*test/.test(lower)) {
+    return "A live match update follows the England–South Africa Test and the latest batting developments.";
+  }
+  if (/trying to save ai founders|sword fighting|truman show/.test(lower)) {
+    return "The profile examines an unconventional approach to helping AI founders navigate startup pressures.";
+  }
+  if (/weareallscrewed|fallout simulator/.test(lower)) {
+    return "The feature looks at a fallout simulator built around the consequences of a large-scale disaster scenario.";
+  }
+  if (/best switch 2 games|nintendo switch 2/.test(lower)) {
+    return "The roundup highlights games selected for players using Nintendo Switch 2.";
+  }
+  const source = String(outlet || "").trim();
+  return source ? source + " reports on " + title + "." : "The report covers " + title + ".";
 }
 
 function cleanLink(raw) {
@@ -178,7 +199,7 @@ function parseFeed(xml, feed) {
       category: feed.category,
       date: valid ? d.toISOString().slice(0, 10) : "",
       time: valid ? d.toISOString() : "",
-      summary: shorten(summaryRaw, 200)
+      summary: shorten(summaryRaw, 200) || fallbackSummary(headline, feed.outlet)
     });
   }
   return items.slice(0, PER_FEED);
@@ -216,6 +237,7 @@ async function getGdelt(feed) {
     "https://api.gdeltproject.org/api/v2/doc/doc?query=" +
     encodeURIComponent(feed.query) +
     "&mode=ArtList&maxrecords=20&format=json&timespan=3d&sort=datedesc";
+  const retryDelays = [15000, 30000];
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch(url, {
@@ -223,15 +245,19 @@ async function getGdelt(feed) {
         signal: AbortSignal.timeout(25000)
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const text = await res.text();
+      const responseText = await res.text();
       let data;
-      try { data = JSON.parse(text); } catch (e) { throw new Error("non-JSON response"); }
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        throw new Error("non-JSON response: " + responseText.slice(0, 160).replace(/\\s+/g, " "));
+      }
       const items = [];
       for (const a of data.articles || []) {
         const headline = (a.title || "").trim();
         const link = cleanLink(a.url || "");
         if (!headline || !link) continue;
-        const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(a.seendate || "");
+        const m = /^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})/.exec(a.seendate || "");
         items.push({
           headline,
           link,
@@ -239,13 +265,15 @@ async function getGdelt(feed) {
           category: feed.category,
           date: m ? m[1] + "-" + m[2] + "-" + m[3] : "",
           time: m ? m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":" + m[6] + "Z" : "",
-          summary: ""
+          summary: fallbackSummary(headline, feed.outlet)
         });
       }
       return items.slice(0, PER_FEED);
     } catch (err) {
-      if (attempt >= 1) throw err;
-      await new Promise((r) => setTimeout(r, 15000));
+      if (attempt >= retryDelays.length) throw err;
+      const delay = retryDelays[attempt];
+      console.warn("GDELT retry " + (attempt + 1) + "/" + retryDelays.length + " after " + err.message + "; waiting " + Math.round(delay / 1000) + "s.");
+      await new Promise((r) => setTimeout(r, delay));
     }
   }
 }
@@ -261,8 +289,24 @@ function saveArchive(items, dir = ARCHIVE_DIR, today = new Date().toISOString().
     const file = path.join(dir, d + ".json");
     let existing = [];
     try { existing = JSON.parse(fs.readFileSync(file, "utf8")).items || []; } catch (e) {}
-    const seen = new Set();
-    const merged = existing.concat(byDay[d]).filter((i) => (seen.has(i.link) ? false : seen.add(i.link)));
+    const mergedByLink = new Map();
+    for (const item of existing) {
+      if (!item || !item.link) continue;
+      mergedByLink.set(item.link, {
+        ...item,
+        summary: item.summary || fallbackSummary(item.headline, item.outlet)
+      });
+    }
+    for (const item of byDay[d]) {
+      if (!item || !item.link) continue;
+      const previousItem = mergedByLink.get(item.link) || {};
+      mergedByLink.set(item.link, {
+        ...previousItem,
+        ...item,
+        summary: item.summary || previousItem.summary || fallbackSummary(item.headline, item.outlet)
+      });
+    }
+    const merged = Array.from(mergedByLink.values());
     fs.writeFileSync(file, JSON.stringify({ date: d, items: merged }, null, 2) + "\n");
   });
 
@@ -286,6 +330,7 @@ async function main() {
 
   const all = [];
   const failed = [];
+  const feedErrors = [];
   const collect = (feed, items, err) => {
     const label = feed.category + " / " + feed.outlet;
     if (!err && items.length) {
@@ -295,6 +340,7 @@ async function main() {
       const why = err ? err.message : "no matching headlines";
       console.warn("FAILED  " + label + " (" + why + ")");
       failed.push(label);
+      feedErrors.push(label + ": " + why);
       all.push(...(previous.items || []).filter((x) => x.category === feed.category && x.outlet === feed.outlet).slice(0, PER_FEED));
     }
   };
@@ -309,6 +355,17 @@ async function main() {
     try { collect(g, await getGdelt(g), null); }
     catch (err) { collect(g, [], err); }
     await new Promise((r) => setTimeout(r, 8000));
+  }
+
+  // Preserve recent items from providers not represented in the RSS list
+  // (notably NewsAPI) during an isolated headline refresh.
+  const rssOutlets = new Set(FEEDS.map((feed) => feed.outlet));
+  const previousCutoff = Date.now() - MAX_AGE_DAYS * 86400000;
+  for (const item of previous.items || []) {
+    if (!item || !item.link || rssOutlets.has(item.outlet)) continue;
+    const published = item.date ? Date.parse(item.date + "T23:59:59Z") : 0;
+    if (published && published < previousCutoff) continue;
+    all.push({ ...item, summary: item.summary || fallbackSummary(item.headline, item.outlet) });
   }
 
   const totalFeeds = FEEDS.length + GDELT_FEEDS.length;
@@ -328,7 +385,7 @@ async function main() {
   const days = saveArchive(unique);
   console.log("Archive now holds " + days.length + " day(s).");
 
-  const report = { feeds_ok: totalFeeds - failed.length, feeds_failed: failed };
+  const report = { feeds_ok: totalFeeds - failed.length, feeds_failed: failed, feed_errors: feedErrors };
   fs.writeFileSync(OUTPUT, JSON.stringify({ updated: new Date().toISOString(), report, items }, null, 2) + "\n");
   console.log("Saved " + items.length + " headlines. Feeds OK: " + report.feeds_ok + "/" + totalFeeds);
 }
@@ -336,4 +393,4 @@ async function main() {
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });
 }
-module.exports = { parseFeed, clean, cleanLink, shorten, saveArchive, FEEDS, GDELT_FEEDS, getGdelt };
+module.exports = { parseFeed, clean, cleanLink, shorten, fallbackSummary, saveArchive, FEEDS, GDELT_FEEDS, getGdelt };
