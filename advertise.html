@@ -57,20 +57,20 @@
     <div class="grid3" id="ad-packages">
       <div class="storycard">
         <p class="kicker">Sponsored story</p>
-        <h3 id="ad-story-price">USD 150 per story</h3>
+        <h3 id="ad-story-price">USD 50 per story</h3>
         <p class="muted">A clearly labelled partner story written to your brief, edited by
           our board, published on the site and listed in the feed. One round of revisions
           included.</p>
       </div>
       <div class="storycard">
         <p class="kicker">Newsletter</p>
-        <h3 id="ad-newsletter-price">USD 60 per edition</h3>
+        <h3 id="ad-newsletter-price">USD 80 per edition</h3>
         <p class="muted">A short sponsor block in the IronTeal Daily email: one headline,
           two lines of copy and a link. Booked per edition, weekday runs.</p>
       </div>
       <div class="storycard">
         <p class="kicker">Display</p>
-        <h3 id="ad-display-price">USD 40 per week</h3>
+        <h3 id="ad-display-price">USD 150 per week</h3>
         <p class="muted">A banner placement in the newsroom and published pages for seven
           days. You supply the creative (max 1200×300, under 150 KB); we check it fits.</p>
       </div>
@@ -113,9 +113,9 @@
       </label>
       <label class="auth-field">Placement
         <select name="package">
-          <option value="15000" data-package="story">Sponsored story — USD 150</option>
-          <option value="6000" data-package="newsletter">Newsletter sponsor block — USD 60 per edition</option>
-          <option value="4000" data-package="display">Display, one week — USD 40</option>
+          <option value="5000" data-package="story">Sponsored story — USD 50</option>
+          <option value="8000" data-package="newsletter">Newsletter sponsor block — USD 80 per edition</option>
+          <option value="15000" data-package="display">Display, one week — USD 150</option>
         </select>
       </label>
       <label class="auth-field">Preferred start date (optional)
@@ -140,6 +140,25 @@
       <p>To secure the slot, pay <strong>USD <span id="ad-amount"></span></strong>:</p>
       <p><a class="btn" id="ad-paypal" target="_blank" rel="noopener">Pay with PayPal</a></p>
       <p class="muted" id="ad-mpesa"></p>
+      <form id="payment-submit-form" class="auth-body" novalidate style="max-width:36rem">
+        <h3>Submit your payment reference</h3>
+        <label class="auth-field">Payment method
+          <select name="payment_method" required>
+            <option value="mpesa">M-Pesa</option>
+            <option value="paypal">PayPal</option>
+          </select>
+        </label>
+        <label class="auth-field">Transaction reference
+          <input type="text" name="transaction_reference" required minlength="5" maxlength="80" autocomplete="off" aria-describedby="payment-reference-help">
+        </label>
+        <p class="muted" id="payment-reference-help">Enter the M-Pesa transaction code or PayPal transaction reference.</p>
+        <label class="auth-field">Phone used for payment (optional)
+          <input type="tel" name="payer_phone" autocomplete="tel" maxlength="40">
+        </label>
+        <button class="btn full" type="submit" id="payment-submit">Submit payment reference</button>
+        <p id="payment-submit-status" class="status" role="status" aria-live="polite"></p>
+        <p class="muted">Your reference remains pending until an administrator verifies the transaction. Submitting a reference does not mark an order as paid.</p>
+      </form>
       <p class="muted">Send the payment confirmation and your reference to
         <a href="mailto:kelvinkamauk2@gmail.com?subject=Advertising%20payment">kelvinkamauk2@gmail.com</a>.
         We confirm the placement and the exact wording within two working days.</p>
@@ -165,7 +184,7 @@
   if (!sb) { form.hidden = true; statusEl.textContent = "Online ordering is not switched on yet. Email kelvinkamauk2@gmail.com with the placement you want and we will reply with payment details."; return; }
 
 
-  var packageDefaults = { story: 15000, newsletter: 6000, display: 4000 };
+  var packageDefaults = { story: 5000, newsletter: 8000, display: 15000 };
   var packageSelect = form.querySelector('select[name="package"]');
   function paintPrices(row) {
     var values = {
