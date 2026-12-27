@@ -12,6 +12,16 @@ from unittest.mock import patch
 
 
 class DailyBlogsTests(unittest.TestCase):
+    def test_publish_workflow_waits_for_push_smoke_run_not_manual_dispatch(self):
+        workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
+        self.assertIn("--event push", workflow)
+        self.assertIn("select(.headSha == ", workflow)
+        self.assertNotIn("gh workflow run cloudflare-live-smoke.yml", workflow)
+
+    def test_live_smoke_runs_are_not_cancelled_by_later_pushes(self):
+        workflow = (ROOT / ".github" / "workflows" / "cloudflare-live-smoke.yml").read_text(encoding="utf-8")
+        self.assertIn("cancel-in-progress: false", workflow)
+
     def test_writer_prompt_requires_a_real_headline_not_placeholder_text(self):
         prompt = (ROOT / "research-kit" / "prompts" / "writer.txt").read_text(encoding="utf-8")
         self.assertIn("Never output the literal word 'Headline' or 'Title'", prompt)
