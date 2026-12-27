@@ -33,6 +33,8 @@ async function main() {
     const request = route.request();
     if (request.method() !== "POST") return route.continue();
     authRequests.push(request.postDataJSON() || {});
+    // Keep the request in flight long enough for the second click to overlap.
+    await new Promise((resolve) => setTimeout(resolve, 500));
     return route.fulfill({
       status: 400,
       contentType: "application/json",
