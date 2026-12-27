@@ -70,16 +70,27 @@
       }
       el.textContent = "";
       try {
-        handles[elId] = window.turnstile.render(el, {
+        var handle = window.turnstile.render(el, {
           sitekey: window.TURNSTILE_SITE_KEY,
           theme: "auto",
           "expired-callback": function () { el.dataset.expired = "1"; },
-          "error-callback": function () {
+          "error-callback": function (errorCode) {
             failedElements[elId] = true;
-            el.textContent = "Cloudflare rejected or could not complete this verification. Reload the page; if the problem continues, the Turnstile site key/domain configuration needs checking.";
+            var code = errorCode ? " (code " + String(errorCode).slice(0, 32) + ")" : "";
+            el.textContent = "Cloudflare verification failed" + code + " on " + location.hostname + ". Check that this exact hostname is allowed in the Turnstile widget, then reload and try again.";
+          },
+          "timeout-callback": function () {
+            failedElements[elId] = true;
+            el.textContent = "Cloudflare verification timed out. Please try the human check again.";
           },
           callback: function () { delete el.dataset.expired; delete failedElements[elId]; }
         });
+        if (handle == null || handle === "") {
+          failedElements[elId] = true;
+          el.textContent = "Cloudflare verification did not return a usable widget. Reload this page; if the problem continues, the Turnstile site-key and hostname configuration needs checking.";
+          return;
+        }
+        handles[elId] = handle;
       } catch (e) {
         failedElements[elId] = true;
         el.textContent = "Cloudflare verification could not start. Reload the page or contact the site administrator.";
@@ -88,12 +99,21 @@
   }
 
   function token(elId) {
-    if (!window.turnstile || handles[elId] == null) return "";
+    var el = document.getElementById(elId);
+    if (!window.turnstile || handles[elId] == null || failedElements[elId] ||
+        (el && el.dataset.expired === "1")) return "";
     return window.turnstile.getResponse(handles[elId]) || "";
   }
 
   function reset(elId) {
-    if (window.turnstile && handles[elId] != null) window.turnstile.reset(handles[elId]);
+    var el = document.getElementById(elId);
+    delete failedElements[elId];
+    if (el) delete el.dataset.expired;
+    if (window.turnstile && handles[elId] != null) {
+      try { window.turnstile.reset(handles[elId]); } catch (e) {
+        failedElements[elId] = true;
+      }
+    }
   }
 
   function enabled() { return !!window.TURNSTILE_SITE_KEY; }
