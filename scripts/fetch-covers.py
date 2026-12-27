@@ -506,6 +506,58 @@ CATEGORY_QUERIES = {
 # Precise, editorially safe queries for stories that previously had no match.
 # Use two subject-specific fallbacks, not generic category imagery.
 STORY_QUERY_HINTS = (
+    ("how to block apps from using mobile data", [
+        "Android phone app mobile data usage settings screen",
+        "Android smartphone restrict mobile data app settings",
+    ]),
+    ("contentious hull equaliser earns draw with liverpool", [
+        "Hull City Liverpool football match players stadium",
+        "English Premier League football match stadium action",
+    ]),
+    ("today’s wordle answer and hints", [
+        "Wordle five letter word puzzle green yellow grey tiles",
+        "word guessing puzzle game letter tiles",
+    ]),
+    ("big tech faces revenue reckoning as ai capital spending", [
+        "AI data center GPU server racks computing infrastructure",
+        "hyperscale data centre servers artificial intelligence",
+    ]),
+    ("how long parents sleep predicts how long their children", [
+        "parent child sleeping bedroom night family",
+        "mother child sleeping peacefully bedroom",
+    ]),
+    ("big tech expands ai capital spending", [
+        "AI data center GPU server racks computing infrastructure",
+        "data centre servers artificial intelligence investment",
+    ]),
+    ("de zerbi says tottenham must spend", [
+        "Roberto De Zerbi Tottenham Hotspur football manager",
+        "Tottenham Hotspur football players stadium",
+    ]),
+    ("library and ecology center host open house", [
+        "community library ecology nature centre open house",
+        "public library reading room community event",
+    ]),
+    ("meloni waters down planned exit tax", [
+        "Giorgia Meloni Italian prime minister portrait",
+        "Italian parliament chamber government building",
+    ]),
+    ("musalia mudavadi convenes western kenya leaders", [
+        "Musalia Mudavadi Kenya politician portrait",
+        "Western Kenya leaders Bukhungu Stadium public meeting",
+    ]),
+    ("the new york times wordle has a homey theme", [
+        "Wordle five letter word puzzle green yellow grey tiles",
+        "word puzzle game letter tiles on screen",
+    ]),
+    ("sérgio dias announces retirement from music", [
+        "Sergio Dias Os Mutantes Brazilian musician guitarist",
+        "Os Mutantes band live concert guitar",
+    ]),
+    ("a horrible flu season arrives early", [
+        "influenza flu vaccination healthcare doctor clinic",
+        "flu vaccine syringe medical vaccination",
+    ]),
     ("african infrastructure", ["African port cargo freight railway infrastructure", "East Africa container port logistics"]),
     ("oil prices and energy markets", ["oil refinery petroleum storage tanks", "oil production pumpjack energy industry"]),
     ("dutch court bans sale of meta smart glasses", ["Meta Ray Ban smart glasses wearable camera", "smart glasses wearable technology closeup"]),
