@@ -446,7 +446,7 @@ class StorySpecificQueryTests(unittest.TestCase):
             "Lazio Wins Italian Super Cup": "SS Lazio football team players",
             "Clint Eastwood Ran for Carmel Mayor to Make Ice Cream Great Again": "Clint Eastwood Carmel mayor portrait",
             "US Homeland Security Orders Somali Refugees to Leave Country or Deportation": "United States immigration federal building",
-            "Sérgio Dias Announces Retirement from Music Following Neurological Diagnosis": "Sergio Dias Os Mutantes guitarist portrait",
+            "Sérgio Dias Announces Retirement from Music Following Neurological Diagnosis": "Sergio Dias",
             "Gallows Reunite With Frank Carter for Two New Singles and Brixton Academy Show": "Gallows Frank Carter punk band live performance",
             "ACCA Warns Human Judgment Must Lead as Autonomous AI Enters Financial Systems": "accountants financial analysis office computers",
             "Wordle Puzzle 2010 Challenges Solvers With Rare Consonant on December 20": "five letter word puzzle letter tiles",
