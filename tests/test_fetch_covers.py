@@ -158,6 +158,21 @@ class PublishedStoryTests(unittest.TestCase):
                 self.assertIn(expected.lower(), " ".join(queries).lower())
 
     @patch.dict(os.environ, {}, clear=True)
+    @patch.object(covers, "verify_public_cover")
+    @patch.object(covers, "get_json")
+    def test_broken_cover_audit_checks_every_published_story(self, mock_json, mock_verify):
+        rows = [
+            {"id": "story-%d" % index, "title": "Story %d" % index,
+             "category": "Business", "cover_url": "https://images.example/%d.jpg" % index,
+             "published_at": "2026-12-27T00:00:00Z"}
+            for index in range(75)
+        ]
+        mock_json.return_value = rows
+        covers.BROKEN_STORY_COVER_KEYS.clear()
+        covers.story_targets("https://example.supabase.co", "anon-key")
+        self.assertEqual(mock_verify.call_count, 75)
+
+    @patch.dict(os.environ, {}, clear=True)
     @patch.object(covers, "get_json")
     def test_published_story_lookup_paginates_beyond_first_page(self, mock_json):
         first_page = [
