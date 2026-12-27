@@ -224,6 +224,7 @@ def wikimedia(query):
             artist = (first if len(first) > 3 else artist[:90]).strip()
         out.append({
             "url": info.get("thumburl") or info.get("url"),
+            "original_url": info.get("url"),
             "width": info.get("thumbwidth") or info.get("width"),
             "height": info.get("thumbheight") or info.get("height"),
             "creator": artist or "Wikimedia contributor",
@@ -374,17 +375,31 @@ def save_cover(candidate, key):
     try:
         raw = fetch_image(candidate["url"])
     except Exception as exc:
-        thumb = candidate.get("thumbnail")
-        if not thumb:
-            print("    ! download failed: %s" % exc)
-            return "blocked"
-        try:
-            raw = get(thumb, headers={"Accept": "image/*"})[:MAX_BYTES]
-            candidate["low_res"] = True
-            print("    (using 600px proxy; original blocked)")
-        except Exception:
-            print("    ! download failed: %s" % exc)
-            return "blocked"
+        # Wikimedia thumbnail hosts can reject automated requests while the
+        # original upload.wikimedia.org file remains downloadable. Try that
+        # licensed original before giving up on an otherwise valid result.
+        original = candidate.get("original_url")
+        if original and original != candidate.get("url"):
+            try:
+                raw = fetch_image(original)
+                candidate["url"] = original
+                print("    (using the original Wikimedia upload; thumbnail blocked)")
+            except Exception:
+                original = None
+        else:
+            original = None
+        if not original:
+            thumb = candidate.get("thumbnail")
+            if not thumb:
+                print("    ! download failed: %s" % exc)
+                return "blocked"
+            try:
+                raw = get(thumb, headers={"Accept": "image/*"})[:MAX_BYTES]
+                candidate["low_res"] = True
+                print("    (using 600px proxy; original blocked)")
+            except Exception:
+                print("    ! download failed: %s" % exc)
+                return "blocked"
     path = os.path.join(COVERS_DIR, key + ".jpg")
     try:
         from PIL import Image
@@ -528,21 +543,27 @@ CATEGORY_QUERIES = {
 STORY_QUERY_HINTS = (
     ("massive investments transform global power systems", [
         "wind turbines",
-        "solar panels",
-        "electricity grid",
-        "power transmission lines",
+        "solar farm",
+        "solar power station",
+        "electricity transmission towers",
+        "hydroelectric dam",
+        "power grid infrastructure",
     ]),
     ("enterprise security and consumer privacy face", [
         "cybersecurity computer",
-        "data security",
+        "computer network security",
+        "server room",
+        "data center security",
+        "computer security lock",
         "digital privacy",
-        "cyber security",
     ]),
     ("african public health innovation and access", [
+        "African healthcare workers hospital",
+        "African medical clinic",
+        "healthcare clinic Africa",
+        "medical supplies hospital",
+        "pharmacy medicines",
         "public health Africa",
-        "African hospital",
-        "medicine supply",
-        "health clinic",
     ]),
     ("ai regulation and policy affecting technology firms", [
         "AI regulation",
@@ -563,8 +584,10 @@ STORY_QUERY_HINTS = (
         "Christmas word puzzle",
         "holiday word game",
         "word puzzle tiles",
-        "letter guessing game",
-        "colored letter tiles",
+        "letter tiles puzzle",
+        "crossword puzzle grid",
+        "word game letter tiles",
+        "scrabble letter tiles",
     ]),
     ("a horrible flu season arrives early", [
         "influenza flu vaccination healthcare doctor clinic",
