@@ -102,7 +102,12 @@ const FEEDS = [
 // GDELT is a free, keyless, global news API. It throttles hard, so we make a
 // single request per run and fall back to the previous items when it refuses.
 const GDELT_FEEDS = [
-  { category: "World", outlet: "GDELT · Kenya", query: "sourcecountry:KE sourcelang:english" }
+  {
+    category: "World",
+    outlet: "GDELT · Kenya",
+    query: "sourcecountry:KE sourcelang:english",
+    fallbackUrl: "https://news.google.com/rss/search?q=Kenya+when%3A3d&hl=en-KE&gl=KE&ceid=KE%3Aen"
+  }
 ];
 
 function decode(s) {
@@ -270,7 +275,17 @@ async function getGdelt(feed) {
       }
       return items.slice(0, PER_FEED);
     } catch (err) {
-      if (attempt >= retryDelays.length) throw err;
+      if (attempt >= retryDelays.length) {
+        if (feed.fallbackUrl) {
+          console.warn("GDELT unavailable after retries (" + err.message + "); using the Kenya Google News RSS fallback.");
+          return getFeed({
+            category: feed.category,
+            outlet: "Kenya News (Google News)",
+            url: feed.fallbackUrl
+          });
+        }
+        throw err;
+      }
       const delay = retryDelays[attempt];
       console.warn("GDELT retry " + (attempt + 1) + "/" + retryDelays.length + " after " + err.message + "; waiting " + Math.round(delay / 1000) + "s.");
       await new Promise((r) => setTimeout(r, delay));
@@ -331,10 +346,14 @@ async function main() {
   const all = [];
   const failed = [];
   const feedErrors = [];
+  const feedFallbacks = [];
   const collect = (feed, items, err) => {
     const label = feed.category + " / " + feed.outlet;
     if (!err && items.length) {
       console.log("OK      " + label + ": " + items.length + " headlines");
+      if (feed.outlet === "GDELT · Kenya" && items.some((item) => item.outlet === "Kenya News (Google News)")) {
+        feedFallbacks.push(label + " -> Kenya Google News RSS");
+      }
       all.push(...items);
     } else {
       const why = err ? err.message : "no matching headlines";
@@ -384,7 +403,7 @@ async function main() {
   const days = saveArchive(unique);
   console.log("Archive now holds " + days.length + " day(s).");
 
-  const report = { feeds_ok: totalFeeds - failed.length, feeds_failed: failed, feed_errors: feedErrors };
+  const report = { feeds_ok: totalFeeds - failed.length, feeds_failed: failed, feed_errors: feedErrors, feed_fallbacks: feedFallbacks };
   fs.writeFileSync(OUTPUT, JSON.stringify({ updated: new Date().toISOString(), report, items }, null, 2) + "\n");
   console.log("Saved " + items.length + " headlines. Feeds OK: " + report.feeds_ok + "/" + totalFeeds);
 }
