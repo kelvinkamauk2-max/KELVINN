@@ -3,6 +3,10 @@ name: IronTeal AutoBlog (daily publish, manual preview or publish)
 on:
   schedule:
     - cron: "30 5 * * *" # 05:30 UTC = 08:30 Africa/Nairobi
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/daily-blogs.yml"
   workflow_dispatch:
     inputs:
       mode:
@@ -53,7 +57,7 @@ jobs:
           IRONTEAL_PROVIDER_TELEMETRY_FILE: ${{ runner.temp }}/provider-telemetry.jsonl
         run: python research-kit/daily_blogs.py --dry-run
       - name: Publish all quality-gated topic-led blogs
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once')
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
@@ -67,7 +71,7 @@ jobs:
         continue-on-error: true
         run: python research-kit/daily_blogs.py --auto-publish
       - name: Assign licensed covers to this run's AutoBlog submissions
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once')
         id: autoblog_covers
         continue-on-error: true
         timeout-minutes: 7
@@ -90,7 +94,7 @@ jobs:
           python -m pip install --quiet pillow
           python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --only "$targets" --max 20 --budget 240 --defer-db-patch --report "$RUNNER_TEMP/autoblog-cover-report.json"
       - name: Summarize AutoBlog cover assignment
-        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish'))
+        if: always() && ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once'))
         env:
           COVER_OUTCOME: ${{ steps.autoblog_covers.outcome }}
         run: |
@@ -138,19 +142,19 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Export published stories and sitemap
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once')
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
       - name: Validate generated stories and publishing bundle
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once')
         run: |
           python -m py_compile research-kit/daily_blogs.py research-kit/auto_writer.py research-kit/submit_story.py
           python -m unittest discover -s tests -v
           python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
       - name: Commit blog drafts, pages and feed updates
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once')
         run: |
           set -euo pipefail
           # Exported story pages live in stories/, not articles/. Stage only
@@ -171,7 +175,7 @@ jobs:
           done
           bash scripts/safe-publish-commit.sh "Publish topic-led IronTeal blogs"
       - name: Wait for Cloudflare deployment and verify the live site
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -181,7 +185,7 @@ jobs:
           test -n "$run_id" && test "$run_id" != "null"
           gh run watch "$run_id" --exit-status
       - name: Assign AutoBlog cover URLs after successful asset deployment
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once')
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
@@ -206,7 +210,7 @@ jobs:
               sys.exit(1)
           PY
       - name: Report partial topic failures after completing site publishing
-        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish'))
+        if: always() && ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')) || (github.event_name == 'push' && github.event.head_commit.message == 'Run IronTeal AutoBlog publish once'))
         env:
           AUTOBLOG_OUTCOME: ${{ steps.autoblog_publish.outcome }}
         run: |
