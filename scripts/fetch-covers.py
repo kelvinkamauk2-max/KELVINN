@@ -648,11 +648,11 @@ def story_targets(url, anon):
     # Check the newest published covers for broken HTTP URLs. Failed images
     # become eligible for replacement; article content and status stay untouched.
     for row in sorted((r for r in rows if isinstance(r, dict)),
-                      key=lambda r: str(r.get("published_at") or ""), reverse=True)[:100]:
+                      key=lambda r: str(r.get("published_at") or ""), reverse=True)[:60]:
         current_url = str(row.get("cover_url") or "").strip()
         if current_url.startswith(("https://", "http://")):
             try:
-                verify_public_cover(current_url)
+                verify_public_cover(current_url, timeout=6)
             except Exception:
                 BROKEN_STORY_COVER_KEYS.add("story-" + str(row.get("id")))
     for row in rows:
@@ -670,11 +670,11 @@ def story_targets(url, anon):
     return targets
 
 
-def verify_public_cover(url):
+def verify_public_cover(url, timeout=TIMEOUT):
     """Confirm a deployed local cover URL responds as an image before DB assignment."""
     request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             content_type = str(response.headers.get("Content-Type", "")).lower()
             if response.status != 200 or not content_type.startswith("image/"):
                 raise RuntimeError("HTTP %s with content type %s" % (response.status, content_type or "unknown"))
