@@ -474,7 +474,11 @@ def reuse_research_covers(targets, manifest, only_keys=None):
         title = norm_title(article_titles.get(draft_key) or entry.get("title") or "")
         src = os.path.join(COVERS_DIR, draft_key + ".jpg")
         # Unsplash is intentionally hotlinked; other providers need their local asset.
-        asset_ok = entry.get("provider") == "Unsplash" or os.path.isfile(src)
+        asset_ok = (
+            entry.get("provider") == "Unsplash"
+            or os.path.isfile(src)
+            or bool(external_cover_url(entry))
+        )
         if title and entry.get("url") and asset_ok:
             by_title.setdefault(title, []).append((draft_key, entry, src))
 
@@ -489,7 +493,8 @@ def reuse_research_covers(targets, manifest, only_keys=None):
         existing_is_usable = (
             bool(existing_story_cover.get("url"))
             and (existing_story_cover.get("provider") == "Unsplash"
-                 or os.path.isfile(existing_asset))
+                 or os.path.isfile(existing_asset)
+                 or bool(external_cover_url(existing_story_cover)))
         )
         if existing_is_usable:
             continue
@@ -904,6 +909,30 @@ def duplicate_story_cover_keys(manifest):
     return duplicates
 
 
+def external_cover_url(entry):
+    """Return a directly hosted, licence-attributed image URL when no local copy exists."""
+    if not isinstance(entry, dict):
+        return ""
+    if not all(str(entry.get(field) or "").strip() for field in ("creator", "license", "landing", "provider")):
+        return ""
+    candidate = str(entry.get("original_url") or entry.get("url") or "").strip()
+    parsed = urllib.parse.urlsplit(candidate)
+    return candidate if parsed.scheme == "https" and parsed.netloc else ""
+
+
+def public_cover_url(entry, site_url):
+    if not isinstance(entry, dict):
+        return ""
+    if entry.get("provider") == "Unsplash":
+        return str(entry.get("url") or "")
+    if entry.get("file"):
+        return (
+            site_url.rstrip("/") + "/" + str(entry["file"]) + "?v=" +
+            urllib.parse.quote(str(entry.get("fetched") or "1"), safe="")
+        )
+    return external_cover_url(entry)
+
+
 def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=None):
     """Retry missing, corrupt, low-resolution, and duplicated story covers.
 
@@ -920,9 +949,19 @@ def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=N
     if entry.get("provider") == "Unsplash":
         return False
     local_path = os.path.join(covers_dir, key + ".jpg")
-    if not valid_local_cover(local_path):
-        return True
-    return bool(entry.get("low_res"))
+    if valid_local_cover(local_path):
+        return bool(entry.get("low_res"))
+    # A directly hosted Wikimedia/Openverse image is acceptable when its
+    # creator, licence and source landing page are recorded and the URL serves
+    # real image bytes. This avoids broken CDN copies while retaining credit.
+    external = external_cover_url(entry)
+    if external:
+        try:
+            verify_public_cover(external, timeout=6)
+            return bool(entry.get("low_res"))
+        except Exception:
+            pass
+    return True
 
 
 # --- main ------------------------------------------------------------------
@@ -1127,13 +1166,7 @@ def main():
             if not cover:
                 continue
             sid = key[len("story-"):]
-            if cover.get("provider") == "Unsplash":
-                cover_url = cover.get("url")
-            else:
-                cover_url = (
-                    site_url + "/" + cover["file"] + "?v=" +
-                    urllib.parse.quote(str(cover.get("fetched") or "1"), safe="")
-                ) if cover.get("file") else ""
+            cover_url = public_cover_url(cover, site_url)
             if not cover_url:
                 continue
             try:
