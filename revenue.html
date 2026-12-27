@@ -142,6 +142,32 @@
         <p class="muted">Use the existing Advertise page and ad_orders workflow for quotations, payment verification and campaign delivery. The prospect tracker does not send email or messages automatically.</p>
       </article>
     </div>
+    <div class="rh-list" style="margin-top:1rem">
+      <article class="rh-card" id="outreach-studio">
+        <h3>Outreach Studio · prepare, review, copy</h3>
+        <p class="muted">Create a tailored first-contact draft for a selected sponsor category. Nothing is sent from this page; you choose whether and when to send it using your own email or messaging account.</p>
+        <label for="os-category">Sponsor category</label>
+        <select id="os-category">
+          <option value="technology_fintech">Technology & fintech</option>
+          <option value="business_professional">Business & professional services</option>
+          <option value="tourism_education_lifestyle">Tourism, education & lifestyle</option>
+        </select>
+        <label for="os-business">Organisation</label>
+        <input id="os-business" type="text" maxlength="160" placeholder="Choose a prospect below or enter a name">
+        <label for="os-contact">Contact name (optional)</label>
+        <input id="os-contact" type="text" maxlength="120" placeholder="Marketing / partnerships lead">
+        <label for="os-draft">Email draft</label>
+        <textarea id="os-draft" rows="10" maxlength="5000" aria-label="Editable outreach email draft"></textarea>
+        <div class="rh-actions"><button class="btn" type="button" id="os-generate">Prepare draft</button><button class="btn alt" type="button" id="os-copy">Copy draft</button></div>
+        <p class="muted">Drafts make no audience-size claims and do not guarantee reach or results. Personalise the recipient, verify the facts and review the offer before sending.</p>
+        <p id="os-status" class="status" role="status">Drafts are local to this browser until you copy them.</p>
+      </article>
+      <article class="rh-card">
+        <h3>Follow-up queue</h3>
+        <p class="muted">Prospects with follow-ups due or scheduled in the next 14 days. This is a reminder list, not an automatic messaging queue.</p>
+        <div id="os-followups" aria-live="polite"><p class="muted">Loading follow-ups…</p></div>
+      </article>
+    </div>
     <div class="rh-toolbar"><input id="aa-search" type="search" placeholder="Search prospects, contacts, category…" aria-label="Search prospects"><select id="aa-stage-filter" aria-label="Filter prospects"><option value="all">All pipeline stages</option><option value="identified">identified</option><option value="researching">researching</option><option value="contacted">contacted</option><option value="replied">replied</option><option value="meeting">meeting</option><option value="proposal">proposal</option><option value="customer">customer</option><option value="lost">lost</option><option value="nurture">nurture</option></select></div>
     <p id="aa-status" class="status" role="status">Checking admin session…</p><p id="aa-record-count" class="muted"></p>
     <div id="aa-prospects" class="rh-list"><p class="rh-empty muted">Loading prospects…</p></div>
@@ -232,5 +258,6 @@
 <script src="revenue-newsletters.js"></script>
 <script src="revenue-payments.js"></script>
 <script src="advertiser-acquisition.js"></script>
+<script src="outreach-studio.js"></script>
 </body>
 </html>
