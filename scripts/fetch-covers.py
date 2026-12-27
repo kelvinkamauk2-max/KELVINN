@@ -507,6 +507,78 @@ CATEGORY_QUERIES = {
 # Precise, editorially safe queries for stories that previously had no match.
 # Use two subject-specific fallbacks, not generic category imagery.
 STORY_QUERY_HINTS = (
+    ("enterprise ai stumbles on oversight costs", [
+        "enterprise AI adoption business team reviewing software dashboard",
+        "corporate technology executives AI investment data center office",
+    ]),
+    ("today’s wordle answer and hints", [
+        "five letter word puzzle tiles green yellow gray letters",
+        "word puzzle grid letters smartphone game",
+    ]),
+    ("de zerbi says tottenham must spend", [
+        "Roberto De Zerbi Tottenham Hotspur manager portrait",
+        "Tottenham football manager press conference training ground",
+    ]),
+    ("musalia mudavadi convenes western kenya leaders", [
+        "Musalia Mudavadi official portrait Kenya cabinet secretary",
+        "Musalia Mudavadi Kenya press conference Bukhungu Stadium leaders",
+    ]),
+    ("sérgio dias announces retirement", [
+        "Sergio Dias Os Mutantes guitarist portrait",
+        "Os Mutantes Brazilian psychedelic rock band live performance",
+    ]),
+    ("the new york times wordle has a homey theme", [
+        "Christmas themed five letter word puzzle tiles green red letters",
+        "holiday word guessing game letter grid smartphone",
+    ]),
+    ("a horrible flu season arrives early", [
+        "influenza vaccination nurse administering flu shot clinic",
+        "flu vaccine syringe doctor public health vaccination campaign",
+    ]),
+    ("ai integration strains newsroom independence", [
+        "newsroom journalists using AI editing tools computers",
+        "news editor journalist digital newsroom media production",
+    ]),
+    ("ai monetization strategies at big tech companies", [
+        "AI data center server racks technology company investment",
+        "software developers workstation artificial intelligence business",
+    ]),
+    ("central bank interest rate decisions diverge", [
+        "central bank monetary policy committee meeting",
+        "central bank building currency financial markets interest rates",
+    ]),
+    ("global trade and tariffs shape supply chains", [
+        "container ship cargo port cranes global trade logistics",
+        "shipping containers freight port international supply chain",
+    ]),
+    ("enterprise ai agent investments surge", [
+        "enterprise workflow automation business software team",
+        "AI automation digital workflow dashboard office",
+    ]),
+    ("media and publishing economics shift", [
+        "newsroom journalists editing newspaper computers",
+        "newspaper printing press media publishing office",
+    ]),
+    ("specialty therapies and utilization surges", [
+        "pharmaceutical research laboratory medical scientist",
+        "hospital pharmacist medicine shelves healthcare clinic",
+    ]),
+    ("african trade and infrastructure face cross-border hurdles", [
+        "East African freight railway port logistics infrastructure",
+        "African cargo port shipping containers bridge construction",
+    ]),
+    ("big tech ai spending pressures cash flows", [
+        "hyperscale data center server racks AI computing",
+        "GPU servers technology infrastructure financial investment",
+    ]),
+    ("escalating energy costs strain consumers", [
+        "electricity meter household energy costs power grid",
+        "oil refinery power plant energy supply infrastructure",
+    ]),
+    ("global extreme weather drives disaster response", [
+        "flood rescue emergency response workers storm damage",
+        "extreme weather disaster relief community emergency teams",
+    ]),
     ("how to block apps from using mobile data", [
         "Android phone app mobile data usage settings screen",
         "Android smartphone restrict mobile data app settings",
@@ -776,7 +848,9 @@ def duplicate_story_cover_keys(manifest):
     for key, entry in sorted(manifest.items()):
         if not key.startswith("story-") or not isinstance(entry, dict):
             continue
-        raw_identity = str(entry.get("landing") or entry.get("url") or "").strip()
+        # The image URL identifies the photo. Wikimedia landing URLs share
+        # the generic /w/index.php path, so using them creates false duplicates.
+        raw_identity = str(entry.get("url") or entry.get("landing") or "").strip()
         if not raw_identity:
             continue
         parsed = urllib.parse.urlsplit(raw_identity)
