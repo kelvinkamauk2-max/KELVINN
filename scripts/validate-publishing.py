@@ -106,9 +106,9 @@ def main():
         for item in rss_items:
             title = (item.findtext("title") or "").strip()
             link = (item.findtext("link") or "").strip()
-            match = re.search(r"/stories/([A-Za-z0-9_-]+)\.html$", urlparse(link).path)
+            match = re.search(r"/stories/([A-Za-z0-9_-]+)(?:\.html)?$", urlparse(link).path)
             if not title or not match:
-                fail("RSS item is missing a title or valid /stories/<id>.html link: " + link, errors)
+                fail("RSS item is missing a title or valid /stories/<id> link: " + link, errors)
                 continue
             story_id = match.group(1)
             if story_id in feed_ids:
