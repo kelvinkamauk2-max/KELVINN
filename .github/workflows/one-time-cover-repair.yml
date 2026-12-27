@@ -82,6 +82,24 @@ jobs:
             --repair-existing \
             --report "$RUNNER_TEMP/cover-repair-database.json"
 
+      - name: Require every published story to have a verified unique cover
+        run: |
+          python - "$RUNNER_TEMP/cover-repair-database.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              report = json.load(f)
+          unresolved = report.get("unresolved_count", 0)
+          duplicates = report.get("duplicate_story_cover_count", 0)
+          errors = report.get("database_update_errors", [])
+          print("Stories checked:", report.get("stories_checked"))
+          print("Verified covers:", report.get("covers_assigned_or_available"))
+          print("Unresolved:", unresolved)
+          print("Duplicate assignments:", duplicates)
+          print("Database update errors:", len(errors))
+          if unresolved or duplicates or errors:
+              raise SystemExit("Cover repair is incomplete; retain the repair workflow for investigation.")
+          PY
+
       - name: Publish repair report
         if: always()
         uses: actions/upload-artifact@v7
