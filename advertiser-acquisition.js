@@ -125,7 +125,8 @@
         status.textContent="Prospect updated."; await load();
       });
       var activityForm=el("form",null,"aa-activity-form");
-      var channel=select(["email","phone","whatsapp","linkedin","meeting","other"],"email");\n      var direction=select(["outbound","inbound"],"outbound");
+      var channel=select(["email","phone","whatsapp","linkedin","meeting","other"],"email");
+      var direction=select(["outbound","inbound"],"outbound");
       var subject=input("text","",160); subject.placeholder="Subject / conversation";
       var summary=el("textarea"); summary.rows=2; summary.maxLength=3000; summary.placeholder="What was discussed? Record factual notes, not sensitive personal information.";
       var outcome=input("text","",500); outcome.placeholder="Outcome / response";
