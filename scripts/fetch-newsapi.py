@@ -49,7 +49,7 @@ EVERYTHING = {
 
 
 def shorten(text, limit=200):
-    text = re.sub(r"\\s+", " ", text or "").strip()
+    text = re.sub(r"\s+", " ", text or "").strip()
     if len(text) <= limit:
         return text
     cut = text[:limit]
@@ -57,7 +57,7 @@ def shorten(text, limit=200):
 
 
 def fallback_summary(headline):
-    title = re.sub(r"\\s+", " ", str(headline or "")).strip().rstrip(".!?")
+    title = re.sub(r"\s+", " ", str(headline or "")).strip().rstrip(".!?")
     lower = title.lower()
     if "root batting" in lower or ("england" in lower and "south africa" in lower and "test" in lower):
         return "A live match update follows the England–South Africa Test and the latest batting developments."
