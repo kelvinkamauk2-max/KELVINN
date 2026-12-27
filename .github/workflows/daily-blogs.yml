@@ -185,9 +185,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow run cloudflare-live-smoke.yml --ref main
-          sleep 5
-          run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+          commit=$(git rev-parse HEAD)
+          run_id=""
+          for attempt in {1..24}; do
+            run_id=$(gh run list --workflow cloudflare-live-smoke.yml --branch main --event push --limit 20 --json databaseId,headSha --jq ".[] | select(.headSha == \"$commit\") | .databaseId" | head -n 1)
+            if [ -n "$run_id" ] && [ "$run_id" != "null" ]; then
+              break
+            fi
+            sleep 5
+          done
           test -n "$run_id" && test "$run_id" != "null"
           gh run watch "$run_id" --exit-status
       - name: Assign AutoBlog cover URLs after successful asset deployment
