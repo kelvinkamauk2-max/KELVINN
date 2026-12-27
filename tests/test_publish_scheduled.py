@@ -26,10 +26,11 @@ class ScheduledPublisherTests(unittest.TestCase):
     def test_daily_news_keeps_0630_nairobi_schedule_and_matches_smoke_commit(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-news.yml").read_text(encoding="utf-8")
         self.assertIn('cron: "30 3 * * *"', workflow)
+        self.assertIn("gh workflow run cloudflare-live-smoke.yml", workflow)
+        self.assertIn("--event workflow_dispatch", workflow)
         self.assertIn("select(.headSha == ", workflow)
         self.assertIn("smoke_conclusion", workflow)
         self.assertNotIn("gh run watch", workflow)
-        self.assertNotIn("gh workflow run cloudflare-live-smoke.yml", workflow)
 
     def run_with_calls(self, side_effect):
         with patch.dict(os.environ, {"SUPABASE_SERVICE_KEY": "test-key"}), patch.object(

@@ -12,19 +12,19 @@ from unittest.mock import patch
 
 
 class DailyBlogsTests(unittest.TestCase):
-    def test_autoblog_smoke_verification_polls_matching_push_run(self):
+    def test_autoblog_smoke_verification_dispatches_and_polls_matching_run(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
+        self.assertIn("gh workflow run cloudflare-live-smoke.yml", workflow)
+        self.assertIn("--event workflow_dispatch", workflow)
         self.assertIn("select(.headSha == ", workflow)
-        self.assertIn("smoke_status", workflow)
         self.assertIn("smoke_conclusion", workflow)
         self.assertNotIn("gh run watch", workflow)
-        self.assertNotIn("gh workflow run cloudflare-live-smoke.yml", workflow)
 
-    def test_publish_workflow_waits_for_push_smoke_run_not_manual_dispatch(self):
+    def test_publish_workflow_dispatches_and_polls_live_smoke_run(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
-        self.assertIn("--event push", workflow)
+        self.assertIn("--event workflow_dispatch", workflow)
         self.assertIn("select(.headSha == ", workflow)
-        self.assertNotIn("gh workflow run cloudflare-live-smoke.yml", workflow)
+        self.assertIn("gh workflow run cloudflare-live-smoke.yml", workflow)
 
     def test_live_smoke_runs_are_not_cancelled_by_later_pushes(self):
         workflow = (ROOT / ".github" / "workflows" / "cloudflare-live-smoke.yml").read_text(encoding="utf-8")
