@@ -8,7 +8,7 @@ if (missing.length) {
   console.log("SKIP preview API authorization test; missing: " + missing.join(", "));
   process.exit(0);
 }
-const base = process.env.SUPABASE_PREVIEW_URL.replace(/\\/$/, "");
+const base = process.env.SUPABASE_PREVIEW_URL.replace(/\/$/, "");
 if (process.env.CONFIRM_PREVIEW_ONLY !== "YES") throw new Error("Set CONFIRM_PREVIEW_ONLY=YES only after verifying this is a disposable preview project.");
 if (base === "https://cdfxfyfaienxromeokxw.supabase.co") throw new Error("Refusing to run preview tests against IronTeal production.");
 const anonKey = process.env.SUPABASE_PREVIEW_ANON_KEY;
