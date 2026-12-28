@@ -698,6 +698,9 @@ class StoryPressTokenRegressionTests(unittest.TestCase):
     def test_all_25_unresolved_published_titles_have_subject_specific_queries(self):
         cases = {
             "Big Tech Infrastructure Spending Surges as Industry Weighs Returns on Artificial Intelligence Investments": "AI data center servers",
+            "Big Tech Ramps Up AI Capital Spending to $725 Billion Amid Financial Scrutiny": "AI data center servers",
+            "Enterprises scale autonomous AI workflows in 2026 amid persistent infrastructure and": "business workflow automation",
+            "Publishers Weekly Rounds Up 2026’s Best Books for Children and Teens": "children books bookshelf",
             "African Nations Drive Regulatory Reforms and Manufacturing Investments to Overcome Medicine Import Reliance": "medicine manufacturing",
             "Strained Economics and Falling Referrals Define Publishing in the Age of Artificial Intelligence": "newsroom journalists",
             "Global Central Banks Maintain Monetary Tightening Cycle Amid Persistent Inflation and Energy Market Pressures": "central bank building",
@@ -728,3 +731,13 @@ class StoryPressTokenRegressionTests(unittest.TestCase):
                 queries = covers.story_query(title, "News")
                 self.assertTrue(queries)
                 self.assertEqual(queries[0], expected)
+
+    def test_placeholder_headline_cover_is_refreshed_after_real_title_exists(self):
+        entry = {
+            "url": "https://images.unsplash.com/photo-placeholder",
+            "provider": "Unsplash",
+            "title": "Headline",
+        }
+        self.assertTrue(covers.cover_needs_refresh(
+            "story-placeholder", {"story-placeholder": entry}, "/tmp/covers"
+        ))
