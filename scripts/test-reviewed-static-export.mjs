@@ -70,7 +70,7 @@ try {
       status: "submitted"
     })
   });
-  assert.equal(created.ok, true, "Admin could not create the disposable story: " + await created.text());
+  if (!created.ok) throw new Error("Admin could not create the disposable story: " + await created.text());
   storyId = (await created.json())?.[0]?.id;
   assert.ok(storyId, "Story insert returned no ID.");
 
@@ -79,7 +79,7 @@ try {
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify({ status: "published", published_at: new Date().toISOString() })
   });
-  assert.equal(publish.ok, true, "Admin could not publish the disposable test story: " + await publish.text());
+  if (!publish.ok) throw new Error("Admin could not publish the disposable test story: " + await publish.text());
 
   const source = await request("story_editorial_sources?select=id", editorJwt, {
     method: "POST",
@@ -91,7 +91,7 @@ try {
       verification_note: "Disposable local export test."
     })
   });
-  assert.equal(source.ok, true, "Editor could not create the private source: " + await source.text());
+  if (!source.ok) throw new Error("Editor could not create the private source: " + await source.text());
   sourceIds.push(...(await source.json()).map((row) => row.id));
 
   const image = await request("story_editorial_sources?select=id", editorJwt, {
@@ -106,7 +106,7 @@ try {
       credit_is_public: true
     })
   });
-  assert.equal(image.ok, true, "Editor could not create the image-credit source: " + await image.text());
+  if (!image.ok) throw new Error("Editor could not create the image-credit source: " + await image.text());
   sourceIds.push(...(await image.json()).map((row) => row.id));
 
   // An unreviewed published story must export as a safe holding page.
@@ -128,7 +128,7 @@ try {
       source_privacy_reviewed_by: adminId
     })
   });
-  assert.equal(reviewed.ok, true, "Could not mark the disposable story reviewed: " + await reviewed.text());
+  if (!reviewed.ok) throw new Error("Could not mark the disposable story reviewed: " + await reviewed.text());
 
   runExporter();
   page = fs.readFileSync(pagePath, "utf8");
