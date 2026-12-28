@@ -43,17 +43,21 @@ unreviewed and cannot be moved to the new public reader.
 2. Apply migration 45 to preview only.
 3. Run `node scripts/test-editorial-source-privacy.mjs`.
 4. Run `psql "$PREVIEW_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/editorial-source-privacy.sql`.
-5. Exercise anonymous, ordinary-reader, editor and administrator access with real
+5. Configure the six `SUPABASE_PREVIEW_*` / `PREVIEW_*` CI secrets plus
+   `CONFIRM_PREVIEW_ONLY=YES`, then run `node scripts/test-editorial-source-privacy-api.mjs`.
+   It creates and removes a temporary fixture in preview only. The script refuses
+   the known production project URL.
+6. Exercise anonymous, ordinary-reader, editor and administrator access with real
    preview JWTs. Anonymous/readers must not read source URLs; editor/admin must
    be able to read/manage them. Public RPCs must return only reviewed body text
    and approved image-credit text.
-6. Complete and independently review the historical URL inventory and reader-safe
+7. Complete and independently review the historical URL inventory and reader-safe
    body for every affected article.
-7. Prepare a separate cutover PR to switch the public story page to the safe RPC
+8. Prepare a separate cutover PR to switch the public story page to the safe RPC
    and revoke direct anonymous access to the working editorial body. Regression
    test archive, canonical links, social previews, comments, related stories,
    corrections, saved stories and mobile reading.
-8. Obtain explicit approval before any production migration, merge or deployment.
+9. Obtain explicit approval before any production migration, merge or deployment.
 
 ## Explicit non-goals
 
