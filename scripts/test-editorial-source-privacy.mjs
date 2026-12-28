@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../supabase/migration-45-editorial-source-privacy.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/patches/editorial-source-privacy-already-applied.sql", import.meta.url), "utf8");
 const review = await readFile(new URL("../supabase/migration-47-editorial-review-access.sql", import.meta.url), "utf8");
 const protection = await readFile(new URL("../supabase/migration-48-protect-story-working-copy.sql", import.meta.url), "utf8");
 const protectionTest = await readFile(new URL("../supabase/tests/story-working-copy-access.sql", import.meta.url), "utf8");
