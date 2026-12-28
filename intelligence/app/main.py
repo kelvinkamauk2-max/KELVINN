@@ -6,8 +6,9 @@ import os
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from .auth import StaffPrincipal, require_editor
+from .auth import StaffPrincipal, require_editor, require_research_access
 from .comparison import compare_evidence
 from .config import intelligence_enabled, research_provider_name
 from .discovery import discover_sources
@@ -26,7 +27,7 @@ app = FastAPI(
 
 _origins = [x.strip() for x in os.getenv(
     "INTELLIGENCE_ALLOWED_ORIGINS",
-    "https://ironteal.pages.dev,http://localhost:5500,http://127.0.0.1:5500",
+    "https://ironteal.pages.dev",
 ).split(",") if x.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -35,6 +36,26 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+
+_MAX_REQUEST_BYTES = 64 * 1024
+
+
+@app.middleware("http")
+async def limit_request_size_and_private_caching(request, call_next):
+    """Reject oversized JSON requests and prevent private research responses caching."""
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            size = int(content_length)
+        except ValueError:
+            return JSONResponse({"detail": "Invalid Content-Length."}, status_code=400)
+        if size > _MAX_REQUEST_BYTES:
+            return JSONResponse({"detail": "Request body exceeds the 64 KB limit."}, status_code=413)
+    response = await call_next(request)
+    if request.url.path.startswith("/v1/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/healthz", include_in_schema=False)
@@ -69,7 +90,7 @@ async def who_am_i(staff: StaffPrincipal = Depends(require_editor)) -> dict[str,
 @app.post("/v1/research/discover")
 async def research_discover(
     request: DiscoveryRequest,
-    staff: StaffPrincipal = Depends(require_editor),
+    staff: StaffPrincipal = Depends(require_research_access),
 ) -> dict[str, object]:
     if not intelligence_enabled():
         raise HTTPException(status_code=503, detail="IronTeal Intelligence is disabled.")
@@ -113,7 +134,7 @@ async def evidence_compare(
 @app.post("/v1/evidence/validate", response_model=EvidenceValidationResponse)
 async def validate_evidence(
     record: EvidenceRecord,
-    staff: StaffPrincipal = Depends(require_editor),
+    staff: StaffPrincipal = Depends(require_research_access),
 ) -> EvidenceValidationResponse:
     if not intelligence_enabled():
         raise HTTPException(status_code=503, detail="IronTeal Intelligence is disabled.")
