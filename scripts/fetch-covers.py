@@ -549,6 +549,16 @@ CATEGORY_QUERIES = {
 # Targeted searches for the remaining live archive records with blank covers.
 # Keep these story-specific; do not fall back to generic category stock imagery.
 STORY_QUERY_HINTS = (
+    ("big tech ramps up ai capital spending", [
+        "AI data center servers", "GPU server racks", "hyperscale data center",
+    ]),
+    ("enterprises scale autonomous ai workflows", [
+        "business workflow automation", "AI workflow software", "business automation computers",
+    ]),
+    ("publishers weekly rounds up", [
+        "children books bookshelf", "children reading books", "library children's books",
+    ]),
+
     ("big tech infrastructure spending surges", [
         "AI data center servers", "GPU server racks", "hyperscale data center",
     ]),
@@ -1038,6 +1048,9 @@ def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=N
     if key in (duplicate_keys or set()):
         return True
     entry = manifest.get(key) or {}
+    # Replace generic images assigned while the story title was still a placeholder.
+    if is_placeholder_headline(entry.get("title") or ""):
+        return True
     if not entry.get("url"):
         return True
     if entry.get("provider") == "Unsplash":
