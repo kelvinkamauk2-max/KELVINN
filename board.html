@@ -186,23 +186,9 @@
   document.getElementById("tab-social").addEventListener("click", function () { relabel("social"); show("social"); loadSocial(); });
 
   async function loadQueue() {
-    var base = "id,title,dek,author_id,author_name,category,status,editor_note,updated_at,body,cover_url";
-    var attempts = [
-      base + ",fee_cents,fee_paid,scheduled_at",
-      base + ",fee_cents,fee_paid",
-      base + ",fee_cents",
-      base
-    ];
-    var r;
-    for (var ai = 0; ai < attempts.length; ai++) {
-      r = await sb.from("stories")
-        .select(attempts[ai])
-        .in("status", ["submitted", "approved"])
-        .order("updated_at", { ascending: true });
-      if (!r.error) break;
-    }
+    var r = await sb.rpc("get_editorial_queue");
     if (r.error) { queueEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
-    if (!r.data.length) { queueEl.innerHTML = '<p class="muted">Nothing waiting. The queue is clear.</p>'; return; }
+    if (!r.data || !r.data.length) { queueEl.innerHTML = '<p class="muted">Nothing waiting. The queue is clear.</p>'; return; }
     queueEl.innerHTML = r.data.map(function (x) {
       var scheduleLine = "";
       if (x.status === "approved") {
@@ -294,33 +280,9 @@
   }
 
   async function loadPublished() {
-    var cols = "id,title,author_name,category,published_at,cover_url,sponsored,sponsor_name,fee_cents,fee_paid,fee_method";
-    var r = await sb.from("stories")
-      .select(cols)
-      .eq("status", "published")
-      .order("published_at", { ascending: false });
-    if (r.error && /sponsored/.test(r.error.message)) {
-      cols = "id,title,author_name,category,published_at,cover_url,fee_cents,fee_paid,fee_method";
-      r = await sb.from("stories")
-        .select(cols)
-        .eq("status", "published")
-        .order("published_at", { ascending: false });
-    }
-    if (r.error && /fee_/.test(r.error.message)) {
-      cols = "id,title,author_name,category,published_at,cover_url,sponsored,sponsor_name";
-      r = await sb.from("stories")
-        .select(cols)
-        .eq("status", "published")
-        .order("published_at", { ascending: false });
-      if (r.error && /sponsored/.test(r.error.message)) {
-        r = await sb.from("stories")
-          .select("id,title,author_name,category,published_at,cover_url")
-          .eq("status", "published")
-          .order("published_at", { ascending: false });
-      }
-    }
+    var r = await sb.rpc("get_editorial_published_stories");
     if (r.error) { publishedEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>"; return; }
-    if (!r.data.length) { publishedEl.innerHTML = '<p class="muted">No published stories yet.</p>'; return; }
+    if (!r.data || !r.data.length) { publishedEl.innerHTML = '<p class="muted">No published stories yet.</p>'; return; }
     var byStory = {};
     var notesMissing = false;
     var ur = await sb.from("story_updates")
@@ -334,10 +296,8 @@
         (byStory[u.story_id] = byStory[u.story_id] || []).push(u);
       });
     }
-    var feesMissing = r.data.length && r.data[0].fee_paid === undefined;
     publishedEl.innerHTML =
       (notesMissing ? '<p class="note">Correction notes need supabase/migration-8-corrections.sql. Run it once in the SQL Editor.</p>' : "") +
-      (feesMissing ? '<p class="note">Publishing fees need supabase/migration-9-publishing-fees.sql. Run it once in the SQL Editor.</p>' : "") +
       r.data.map(function (x) {
       var pageUrl = location.href.replace(/board\.html.*$/, "") + "story.html?id=" + x.id;
       var shareText = encodeURIComponent(x.title + " — IronTeal");
@@ -346,13 +306,11 @@
       var latest = notes[0];
       var feeChip = "";
       var feeAction = "";
-      if (x.fee_paid !== undefined) {
-        if (x.fee_paid) {
-          feeChip = ' <span class="badge">Fee paid' + (x.fee_method && x.fee_method !== "Legacy" ? " · " + esc(x.fee_method) : "") + "</span>";
-        } else if ((x.fee_cents || 0) > 0) {
-          feeChip = ' <span class="fee-due">Fee ' + usdCents(x.fee_cents) + " outstanding</span>";
-          feeAction = '<button class="btn" data-record-fee="' + x.id + '">Record fee received</button> ';
-        }
+      if (x.fee_paid) {
+        feeChip = ' <span class="badge">Fee paid' + (x.fee_method && x.fee_method !== "Legacy" ? " · " + esc(x.fee_method) : "") + "</span>";
+      } else if ((x.fee_cents || 0) > 0) {
+        feeChip = ' <span class="fee-due">Fee ' + usdCents(x.fee_cents) + " outstanding</span>";
+        feeAction = '<button class="btn" data-record-fee="' + x.id + '">Record fee received</button> ';
       }
       return '<div class="storycard">' + badge("published") +
         (x.sponsored ? ' <span class="sponsor-label">Sponsored' + (x.sponsor_name ? " · " + esc(x.sponsor_name) : "") + "</span>" : "") +
@@ -376,15 +334,10 @@
     feesSummaryEl.textContent = "Loading the fee ledger…";
     feesEl.innerHTML = "";
     receiptsEl.innerHTML = "";
-    var st = await sb.from("stories")
-      .select("id,title,author_id,author_name,status,fee_cents,fee_paid,fee_paid_at,fee_method")
-      .in("status", ["approved", "published"])
-      .order("updated_at", { ascending: false });
+    var st = await sb.rpc("get_editorial_fee_ledger");
     if (st.error) {
       feesSummaryEl.textContent = "";
-      feesEl.innerHTML = '<p class="muted">' + (/fee_paid|fee_method|fee_paid_at/i.test(st.error.message)
-        ? "Publishing fees need supabase/migration-9-publishing-fees.sql. Run it once in the SQL Editor."
-        : "Could not load the ledger: " + esc(st.error.message)) + "</p>";
+      feesEl.innerHTML = '<p class="muted">Could not load the ledger: ' + esc(st.error.message) + "</p>";
       return;
     }
     var recent = await sb.from("fee_payments")
