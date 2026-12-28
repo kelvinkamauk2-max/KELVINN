@@ -1,5 +1,5 @@
--- Migration 47 access-control regression checks.
--- Run after migrations 45 and 47 on the disposable preview database.
+-- Migration 48 access-control regression checks.
+-- Run after migrations 45, 47 and 48 on the disposable local Supabase database.
 begin;
 
 do $$
