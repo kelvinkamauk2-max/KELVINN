@@ -72,6 +72,17 @@
       var response=await fetch(api+"/v1/me",{headers:authHeaders()});
       if(!response.ok){status(response.status===403?"The research API denied your editor permissions.":"The research API is not ready; no query was sent.");return;}
       var identity=await response.json();
+      var capabilityResponse=await fetch(api+"/v1/capabilities");
+      if(!capabilityResponse.ok){status("Your editor access is confirmed, but the research service status could not be checked.");return;}
+      var capabilityPayload=await capabilityResponse.json();
+      if(!capabilityPayload.service_enabled){
+        status("Your editor access is confirmed. The isolated Research API is currently disabled; no research request can be sent.");
+        return;
+      }
+      if(!capabilityPayload.capabilities||capabilityPayload.capabilities.source_discovery.status!=="available"){
+        status("Your editor access is confirmed, but source discovery is not enabled on this service.");
+        return;
+      }
       status("Signed in as "+identity.role+". Source discovery is ready; AI synthesis remains disabled pending provider evaluation.");
       discoverButton.disabled=false;
     }catch(error){status("Could not confirm editorial access. Please sign in again.");}
