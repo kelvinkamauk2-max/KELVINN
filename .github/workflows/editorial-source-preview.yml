@@ -1,0 +1,45 @@
+name: Editorial source privacy Cloudflare preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "editorial-sources.html"
+      - "editorial-sources.css"
+      - "editorial-sources.js"
+      - "board.html"
+      - "story.html"
+      - "scripts/smoke-test-site.mjs"
+      - "scripts/test-editorial-source-direct-api.mjs"
+      - ".github/workflows/editorial-source-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editorial-source-cloudflare-preview
+  cancel-in-progress: false
+
+jobs:
+  preview-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify branch preview newsroom workflows
+        env:
+          SITE_URL: https://security-editorial-source-pr.ironteal.pages.dev
+        run: node scripts/smoke-test-site.mjs
+      - name: Verify direct anonymous Supabase access from the preview configuration
+        env:
+          SITE_URL: https://security-editorial-source-pr.ironteal.pages.dev
+        run: node scripts/test-editorial-source-direct-api.mjs
