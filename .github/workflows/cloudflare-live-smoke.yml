@@ -3,6 +3,11 @@ name: Cloudflare live browser smoke test
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/smoke-test-site.mjs"
+      - ".github/workflows/cloudflare-live-smoke.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
