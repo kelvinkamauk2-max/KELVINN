@@ -678,3 +678,19 @@ class ExistingLiveCoverTests(unittest.TestCase):
         self.assertTrue(covers.existing_cover_is_available(
             "story-existing", manifest, patch_only=True
         ))
+
+
+class StoryPressTokenRegressionTests(unittest.TestCase):
+    def test_pressure_is_not_misclassified_as_press_conference(self):
+        central_bank = covers.story_query(
+            "Global Central Banks Maintain Monetary Tightening Cycle Amid Persistent Inflation and Energy Market Pressures",
+            "Business",
+        )
+        global_trade = covers.story_query(
+            "Global Trade and Supply Chains Face Mounting Pressure From Shifting Tariffs and Geopolitical Disruptions",
+            "Business",
+        )
+        self.assertNotIn("press conference journalists", central_bank)
+        self.assertNotIn("press conference journalists", global_trade)
+        self.assertIn("central bank building", central_bank)
+        self.assertIn("container port", global_trade)
