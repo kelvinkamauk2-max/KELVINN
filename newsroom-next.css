@@ -110,3 +110,13 @@ html[data-theme="dark"] .skeleton{background:linear-gradient(90deg,#0A3833 20%,#
 html[data-theme="dark"] .empty-state{color:#A6C1B8}
 html[data-theme="dark"] .brand-theme{background:rgba(4,28,26,.45)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Discovery controls: compact, keyboard-friendly and responsive. */
+.discovery-tools{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.85rem 0 0;color:var(--muted);font-size:.78rem}
+.discovery-tools select,.discovery-tools button{min-height:40px;border:1px solid var(--line);border-radius:999px;padding:.5rem .9rem;background:var(--white);color:var(--ink);font:inherit}
+.discovery-tools button{cursor:pointer;color:var(--teal);font-weight:700}
+.discovery-tools button:hover,.discovery-tools select:focus-visible{border-color:var(--bird-bright)}
+#discovery-count{margin-left:auto;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .discovery-tools select,html[data-theme="dark"] .discovery-tools button{background:#0A3833;border-color:#1C5148;color:#D9FFF8}
+@media(max-width:560px){.discovery-tools{gap:.45rem}.discovery-tools label{width:100%}#discovery-count{margin-left:0}}
