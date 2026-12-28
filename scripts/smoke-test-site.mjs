@@ -66,7 +66,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html"];
+    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       check.on("pageerror", (error) => errors.push(route + ": " + error.message));
@@ -79,6 +79,35 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
+      }
+
+      if (route === "/advertise.html") {
+        const advertisingText = await check.locator("main").innerText();
+        const description = await check.locator('meta[name="description"]').getAttribute("content") || "";
+        const canonical = await check.locator('link[rel="canonical"]').getAttribute("href");
+        if (!advertisingText.includes("Audience figures and campaign outcomes are shared only when supported by verified data.")) {
+          throw new Error("Advertise page is missing the verified-audience transparency statement.");
+        }
+        if (/global newsroom read by journalists, professionals|Reach the IronTeal readership/i.test(advertisingText + " " + description)) {
+          throw new Error("Advertise page contains unsupported readership claims.");
+        }
+        if (canonical !== "https://ironteal.pages.dev/advertise") {
+          throw new Error("Advertise page canonical URL is inconsistent: " + canonical);
+        }
+        if (await check.locator("#ad-form").count() !== 1 ||
+            await check.locator("#payment-submit-form").count() !== 1) {
+          throw new Error("Advertise booking or payment-reference form is missing.");
+        }
+      }
+
+      if (route === "/media-kit.html") {
+        const mediaKitText = await check.locator("main").innerText();
+        if (!mediaKitText.includes("We do not claim a large readership, audited reach, or guaranteed impressions.")) {
+          throw new Error("Media kit is missing its audience-transparency statement.");
+        }
+        if (!mediaKitText.includes("These are proposed founding-partner categories, not existing customer relationships.")) {
+          throw new Error("Media kit does not distinguish proposed partner categories from existing customers.");
+        }
       }
 
       if (route === "/work.html") {
