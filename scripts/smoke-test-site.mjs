@@ -284,10 +284,10 @@ async function main() {
     if (/endpoint is unavailable/i.test(safeStatus)) {
       throw new Error("Reviewed-only story RPC failed: " + safeStatus);
     }
-    if (/has not completed its human source-privacy review/i.test(safeStatus) && safeBodyCount !== 0) {
+    if (/(?:has not completed|is awaiting) its human source-privacy review/i.test(safeStatus) && safeBodyCount !== 0) {
       throw new Error("Unreviewed story exposed a working-copy body in reviewed-only reader mode.");
     }
-    if (!/has not completed its human source-privacy review/i.test(safeStatus) && safeBodyCount === 0) {
+    if (!/(?:has not completed|is awaiting) its human source-privacy review/i.test(safeStatus) && safeBodyCount === 0) {
       throw new Error("Reviewed-only reader rendered neither an approved body nor a safe pending-review message (status: " + safeStatus + ").");
     }
     await safeReader.close();
