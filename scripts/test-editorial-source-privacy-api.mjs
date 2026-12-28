@@ -72,6 +72,13 @@ async function expectPrivateSourceHidden(role) {
   const result = await response.json();
   report(role + " cannot read private source URL", result.length === 0, result.length + " row(s)");
 }
+async function expectPrivateSourceVisible(role) {
+  const response = await request("story_editorial_sources?select=id,source_url&id=eq." + sourceId, role);
+  const result = response.ok ? await response.json() : null;
+  report(role + " can read private source URL", response.ok && Array.isArray(result) &&
+    result.length === 1 && result[0].source_url === sourceUrl,
+    response.ok ? (result?.length || 0) + " row(s)" : "HTTP " + response.status);
+}
 try {
   // Admin creates a disposable submitted story fixture owned by the admin test user.
   const created = await request("stories?select=id", "admin", {
@@ -129,7 +136,7 @@ try {
     report(role + " can retrieve working copy through protected RPC",
       working.ok && Array.isArray(data) && data.length === 1 && String(data[0].body).includes(marker),
       working.ok ? (data?.length || 0) + " row(s)" : "HTTP " + working.status);
-    await expectPrivateSourceHidden(role).catch((e) => report(role + " private source hidden check", false, e.message));
+    await expectPrivateSourceVisible(role);
   }
   await expectPrivateSourceHidden("anon");
   await expectPrivateSourceHidden("reader");
