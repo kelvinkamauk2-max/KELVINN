@@ -40,6 +40,7 @@ class DailyBlogsTests(unittest.TestCase):
     def test_topic_deadline_raises_and_restores_alarm_handler(self):
         import time
         original = daily_blogs.signal.getsignal(daily_blogs.signal.SIGALRM)
+        self.assertFalse(issubclass(daily_blogs.TopicDeadlineExceeded, Exception))
         with self.assertRaises(daily_blogs.TopicDeadlineExceeded):
             with daily_blogs.topic_deadline(1):
                 time.sleep(1.2)
