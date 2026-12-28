@@ -38,7 +38,17 @@ async function request(resource, jwt, options = {}) {
       ...(options.headers || {})
     }
   });
-  return response;
+  // Consume the response exactly once; retain parsed data and raw text.
+  const responseText = await response.text();
+  let data = null;
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = null;
+    }
+  }
+  return { ok: response.ok, status: response.status, text: responseText, data };
 }
 
 function runExporter() {
@@ -70,8 +80,8 @@ try {
       status: "submitted"
     })
   });
-  if (!created.ok) throw new Error("Admin could not create the disposable story: " + await created.text());
-  storyId = (await created.json())?.[0]?.id;
+  if (!created.ok) throw new Error("Admin could not create the disposable story: " + created.text);
+  storyId = (created.data)?.[0]?.id;
   assert.ok(storyId, "Story insert returned no ID.");
 
   const publish = await request("stories?id=eq." + storyId, adminJwt, {
@@ -79,7 +89,7 @@ try {
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify({ status: "published", published_at: new Date().toISOString() })
   });
-  if (!publish.ok) throw new Error("Admin could not publish the disposable test story: " + await publish.text());
+  if (!publish.ok) throw new Error("Admin could not publish the disposable test story: " + publish.text);
 
   const source = await request("story_editorial_sources?select=id", editorJwt, {
     method: "POST",
@@ -91,8 +101,8 @@ try {
       verification_note: "Disposable local export test."
     })
   });
-  if (!source.ok) throw new Error("Editor could not create the private source: " + await source.text());
-  sourceIds.push(...(await source.json()).map((row) => row.id));
+  if (!source.ok) throw new Error("Editor could not create the private source: " + source.text);
+  sourceIds.push(...(source.data).map((row) => row.id));
 
   const image = await request("story_editorial_sources?select=id", editorJwt, {
     method: "POST",
@@ -106,8 +116,8 @@ try {
       credit_is_public: true
     })
   });
-  if (!image.ok) throw new Error("Editor could not create the image-credit source: " + await image.text());
-  sourceIds.push(...(await image.json()).map((row) => row.id));
+  if (!image.ok) throw new Error("Editor could not create the image-credit source: " + image.text);
+  sourceIds.push(...(image.data).map((row) => row.id));
 
   // An unreviewed published story must export as a safe holding page.
   runExporter();
@@ -128,7 +138,7 @@ try {
       source_privacy_reviewed_by: adminId
     })
   });
-  if (!reviewed.ok) throw new Error("Could not mark the disposable story reviewed: " + await reviewed.text());
+  if (!reviewed.ok) throw new Error("Could not mark the disposable story reviewed: " + reviewed.text);
 
   runExporter();
   page = fs.readFileSync(pagePath, "utf8");
