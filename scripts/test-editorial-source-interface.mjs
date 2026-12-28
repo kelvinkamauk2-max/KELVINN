@@ -8,7 +8,7 @@ const checks = [
   ["board links to the source register", /editorial-sources\.html/i.test(await readFile(new URL("../board.html", import.meta.url), "utf8"))],
   ["private source fields are managed separately", /story_editorial_sources/.test(app) && /source_url/.test(app) && /verification_note/.test(app)],
   ["all five source classifications are available", ["internal_reporting","background_research","public_citation","image_credit","legal_reference"].every((type) => app.includes(type))],
-  ["unmatched working-copy URLs require manual classification", /URLs found in the working copy/.test(page) && /Classify every source manually/.test(page) && /Review this URL/.test(page)],
+  ["unmatched working-copy URLs require manual classification", /URLs found in the working copy/.test(page) && /Classify every source manually/.test(page) && /Review this URL/.test(app)],
   ["reader-safe body requires explicit human confirmation", /review-confirm/.test(page) && /have reviewed every URL/.test(page)],
   ["review completion checks every URL is registered", /found\.filter\(function \(url\) \{ return !isRecorded\(url\); \}\)/.test(app)],
   ["private source URLs are blocked from reader-safe body", /publicBodyLeaks/.test(app) && /source_type === "public_citation"/.test(app)],
