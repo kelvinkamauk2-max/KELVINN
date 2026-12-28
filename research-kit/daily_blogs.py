@@ -332,6 +332,8 @@ def run(args):
                         if path:
                             break
                         print("No readable sources for %s (attempt %d)." % (topic, attempt))
+                    except TopicDeadlineExceeded:
+                        raise
                     except Exception as exc:
                         print("GENERATION RETRY: %s (attempt %d) — %s" % (topic, attempt, exc))
                 if not path:
@@ -357,6 +359,8 @@ def run(args):
                         if existing and str(existing.get("status") or "").lower() == "submitted":
                             path = preserve_existing_title(path, existing.get("title") or "")
                         result = gate.evaluate(path)
+                except TopicDeadlineExceeded:
+                    raise
                 except Exception as exc:
                     print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
                     failed += 1
@@ -379,6 +383,8 @@ def run(args):
                         url, key, author_id, path, category_for_topic(topic),
                         publish=publish_now, editor_note=note
                     )
+                except TopicDeadlineExceeded:
+                    raise
                 except Exception as exc:
                     print("SUBMISSION ERROR — continuing to next topic: %s — %s" % (topic, exc))
                     failed += 1
