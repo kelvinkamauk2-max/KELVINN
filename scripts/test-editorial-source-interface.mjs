@@ -24,6 +24,8 @@ const checks = [
   ["static export always uses the public anon key", /return \{ url, key: anon \}/.test(exporter) && !/const service =/.test(exporter)],
   ["static export refuses source URLs in approved public content", /sourceUrls\(publicText\)/.test(exporter) && /Source URLs must remain private/.test(exporter)],
   ["unreviewed static stories receive a safe holding page", /awaiting its human source-privacy review/.test(exporter) && !/full text will be archived here shortly/.test(exporter)],
+  ["static export uses only approved public image-credit text", /get_public_story_image_credits/.test(exporter) && /publicImageCredits/.test(exporter)],
+  ["dynamic reader shows approved image credits outside preview mode", /privacyCredits\.length/.test(reader) && !/privacyPreview\s*&&\s*privacyCredits\.length/.test(reader)],
   ["preview mode blocks all writes against production Supabase", /state\.readOnly = isPreviewHost\(\)/.test(app) && /All writes are blocked/.test(app)],
   ["source manager does not invoke publishing or newsletter actions", !/from\(["']newsletter_subscribers|from\(["']social_posts|rpc\(["']publish/i.test(app)],
   ["all dynamic story reads use the reviewed public RPC", /get_public_story_content/.test(reader) && !/from\(["']stories["']\)\.select\(["']\*["']\)/.test(reader)],
