@@ -8,6 +8,13 @@ on:
       - "scripts/test-editorial-source-privacy.mjs"
       - "scripts/test-editorial-source-privacy-api.mjs"
       - "docs/EDITORIAL-SOURCE-PRIVACY.md"
+      - "editorial-sources.html"
+      - "editorial-sources.css"
+      - "editorial-sources.js"
+      - "board.html"
+      - "story.html"
+      - "scripts/test-editorial-source-interface.mjs"
+      - "scripts/test-editorial-source-direct-api.mjs"
       - ".github/workflows/editorial-source-privacy-tests.yml"
   workflow_dispatch:
 
@@ -24,6 +31,10 @@ jobs:
           node-version: "22"
       - name: Check migration and access-control contract
         run: node scripts/test-editorial-source-privacy.mjs
+      - name: Check editorial source interface and fail-closed reader preview
+        run: node scripts/test-editorial-source-interface.mjs
+      - name: Check direct anonymous Supabase access (read-only; blocks legacy body exposure)
+        run: node scripts/test-editorial-source-direct-api.mjs
       - name: Run preview JWT role-matrix API test when preview credentials are configured
         env:
           SUPABASE_PREVIEW_URL: ${{ secrets.SUPABASE_PREVIEW_URL }}
