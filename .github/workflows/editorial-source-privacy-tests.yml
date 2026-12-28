@@ -3,13 +3,10 @@ name: Editorial source privacy tests
 on:
   pull_request:
     paths:
-      - "supabase/migration-45-editorial-source-privacy.sql"
-      - "supabase/migration-47-protect-story-working-copy.sql"
-      - "supabase/tests/story-working-copy-access.sql"
-      - "supabase/tests/editorial-source-privacy.sql"
-      - "scripts/test-editorial-source-privacy.mjs"
-      - "scripts/test-editorial-source-privacy-api.mjs"
-      - "supabase/tests/story-working-copy-access.sql"
+      - "supabase/**"
+      - "scripts/test-editorial-source-privacy*.mjs"
+      - "scripts/setup-local-privacy-test-users.mjs"
+      - "scripts/test-editorial-source-interface.mjs"
       - "docs/EDITORIAL-SOURCE-PRIVACY.md"
       - "editorial-sources.html"
       - "editorial-sources.css"
@@ -17,8 +14,6 @@ on:
       - "board.html"
       - "desk.html"
       - "story.html"
-      - "scripts/test-editorial-source-interface.mjs"
-      - "scripts/test-editorial-source-direct-api.mjs"
       - ".github/workflows/editorial-source-privacy-tests.yml"
   workflow_dispatch:
 
@@ -37,53 +32,54 @@ jobs:
         run: node scripts/test-editorial-source-privacy.mjs
       - name: Check editorial source interface and fail-closed reader preview
         run: node scripts/test-editorial-source-interface.mjs
-      - name: Check editorial source JavaScript syntax
+      - name: Check JavaScript syntax
         run: |
           node --check editorial-sources.js
           node --check scripts/test-editorial-source-interface.mjs
           node --check scripts/test-editorial-source-direct-api.mjs
-      - name: Check preview API test JavaScript syntax
-        run: node --check scripts/test-editorial-source-privacy-api.mjs
-  preview-access-control:
+          node --check scripts/test-editorial-source-privacy-api.mjs
+          node --check scripts/setup-local-privacy-test-users.mjs
+
+  disposable-supabase-access-control:
+    needs: static-privacy-regression
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Require isolated preview credentials
-        env:
-          SUPABASE_PREVIEW_URL: ${{ secrets.SUPABASE_PREVIEW_URL }}
-          SUPABASE_PREVIEW_ANON_KEY: ${{ secrets.SUPABASE_PREVIEW_ANON_KEY }}
-          PREVIEW_EDITOR_JWT: ${{ secrets.PREVIEW_EDITOR_JWT }}
-          PREVIEW_READER_JWT: ${{ secrets.PREVIEW_READER_JWT }}
-          PREVIEW_ADMIN_JWT: ${{ secrets.PREVIEW_ADMIN_JWT }}
-          PREVIEW_DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
-          CONFIRM_PREVIEW_ONLY: ${{ secrets.CONFIRM_PREVIEW_ONLY }}
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated local Supabase stack
         run: |
-          test -n "$SUPABASE_PREVIEW_URL" || (echo "Missing SUPABASE_PREVIEW_URL" && exit 1)
-          test -n "$SUPABASE_PREVIEW_ANON_KEY" || (echo "Missing SUPABASE_PREVIEW_ANON_KEY" && exit 1)
-          test -n "$PREVIEW_EDITOR_JWT" || (echo "Missing PREVIEW_EDITOR_JWT" && exit 1)
-          test -n "$PREVIEW_READER_JWT" || (echo "Missing PREVIEW_READER_JWT" && exit 1)
-          test -n "$PREVIEW_ADMIN_JWT" || (echo "Missing PREVIEW_ADMIN_JWT" && exit 1)
-          test -n "$PREVIEW_DATABASE_URL" || (echo "Missing PREVIEW_DATABASE_URL" && exit 1)
-          test "$CONFIRM_PREVIEW_ONLY" = "YES" || (echo "CONFIRM_PREVIEW_ONLY must equal YES" && exit 1)
-          case "$SUPABASE_PREVIEW_URL" in *cdfxfyfaienxromeokxw*) echo "Production URL is forbidden"; exit 1;; esac
+          supabase start
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a
+          source "$RUNNER_TEMP/supabase.env"
+          set +a
+          echo "API_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
+      - name: Build complete synthetic schema from repository SQL history
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
+          while IFS= read -r migration; do
+            echo "Applying isolated test migration: $migration"
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done < <(find supabase -maxdepth 1 -type f -name 'migration-*.sql' -print0 | sort -zV | xargs -0 -n1 printf '%s\n')
+      - name: Create disposable local admin, editor and reader identities
+        run: node scripts/setup-local-privacy-test-users.mjs
       - name: Run SQL privilege and RPC contract checks
-        env:
-          PREVIEW_DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
-          psql "$PREVIEW_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/editorial-source-privacy.sql
-          psql "$PREVIEW_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/story-working-copy-access.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/editorial-source-privacy.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/story-working-copy-access.sql
       - name: Run direct REST and JWT role matrix
-        env:
-          SUPABASE_PREVIEW_URL: ${{ secrets.SUPABASE_PREVIEW_URL }}
-          SUPABASE_PREVIEW_ANON_KEY: ${{ secrets.SUPABASE_PREVIEW_ANON_KEY }}
-          PREVIEW_EDITOR_JWT: ${{ secrets.PREVIEW_EDITOR_JWT }}
-          PREVIEW_READER_JWT: ${{ secrets.PREVIEW_READER_JWT }}
-          PREVIEW_ADMIN_JWT: ${{ secrets.PREVIEW_ADMIN_JWT }}
-          CONFIRM_PREVIEW_ONLY: ${{ secrets.CONFIRM_PREVIEW_ONLY }}
         run: node scripts/test-editorial-source-privacy-api.mjs
+      - name: Stop and remove the disposable Supabase stack
+        if: always()
+        run: supabase stop --no-backup
