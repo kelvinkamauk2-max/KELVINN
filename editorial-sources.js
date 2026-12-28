@@ -223,9 +223,9 @@
     resetSourceForm();
     renderStoryList();
     try {
-      var bodyResult = await sb.from("stories").select("body").eq("id", story.id).maybeSingle();
+      var bodyResult = await sb.rpc("get_author_story_working_copy", { p_story_id: story.id });
       if (bodyResult.error) throw bodyResult.error;
-      story.body = (bodyResult.data && bodyResult.data.body) || "";
+      story.body = (bodyResult.data && bodyResult.data[0] && bodyResult.data[0].body) || "";
       el("working-copy").textContent = story.body || "No working-copy body is available.";
       await loadSources();
     } catch (error) {
@@ -236,10 +236,7 @@
     setWriteState();
   }
   async function loadStories() {
-    var result = await sb.from("stories")
-      .select("id,title,status,author_name,updated_at,public_body,source_privacy_reviewed_at,source_privacy_reviewed_by")
-      .in("status", ["submitted", "approved", "published", "returned"])
-      .order("updated_at", { ascending: false }).limit(500);
+    var result = await sb.rpc("get_editorial_source_story_list");
     if (result.error) throw result.error;
     state.stories = result.data || [];
     var countsResult = await sb.from("story_editorial_sources").select("story_id");
@@ -338,12 +335,14 @@
       public_body: body,
       source_privacy_reviewed_at: now,
       source_privacy_reviewed_by: state.user.id
-    }).eq("id", state.selected.id).select("id,public_body,source_privacy_reviewed_at,source_privacy_reviewed_by").single();
+    }).eq("id", state.selected.id).select("id").single();
     if (result.error) {
       reviewStatus("Could not save the reviewed reader copy: " + result.error.message, true);
       return;
     }
-    Object.assign(state.selected, result.data);
+    state.selected.public_body = body;
+    state.selected.source_privacy_reviewed_at = now;
+    state.selected.source_privacy_reviewed_by = state.user.id;
     el("selected-state").textContent = "Human-reviewed";
     el("selected-state").className = "source-state is-reviewed";
     renderStoryList();
