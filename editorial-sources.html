@@ -95,7 +95,7 @@
               <div><p class="kicker">03 · PRIVATE RECORDS</p><h3 id="source-records-heading">Sources and verification</h3></div>
               <span id="source-record-count" class="source-count">0 records</span>
             </div>
-            <p class="muted">Classify every source manually. URLs and verification notes remain private; only explicitly approved citation text or image-credit wording can be exposed publicly.</p>
+            <p class="muted">Classify every source manually. URLs and verification notes remain private; only approved citation wording without links or image-credit wording can be exposed publicly. Source URLs remain private for every classification.</p>
             <div id="unmatched-urls" class="source-unmatched" hidden>
               <h4>URLs found in the working copy</h4>
               <p class="muted">These links are not yet in the private register. Review each one and assign its correct classification; nothing is imported automatically.</p>
@@ -115,7 +115,7 @@
                 <option value="" disabled selected>Choose a classification</option>
                 <option value="internal_reporting">Internal reporting / tip / contact</option>
                 <option value="background_research">Background research</option>
-                <option value="public_citation">Public citation (editor-approved)</option>
+                <option value="public_citation">Public citation wording (URL remains private)</option>
                 <option value="image_credit">Image licence / credit record</option>
                 <option value="legal_reference">Legal reference</option>
               </select>
@@ -134,10 +134,10 @@
 
           <section class="source-section" aria-labelledby="public-body-heading">
             <div><p class="kicker">04 · READER-SAFE COPY</p><h3 id="public-body-heading">Public article body</h3></div>
-            <p class="muted">Prepare the exact text readers may see. Preserve the article's reporting and approved citations. Do not include private reporting URLs, verification notes or image-source URLs.</p>
+            <p class="muted">Prepare the exact text readers may see. Preserve the article's reporting and approved citation wording without links. Do not include any source URLs, verification notes or image-source URLs.</p>
             <label for="public-body" class="source-search-label">Reader-safe article text</label>
             <textarea id="public-body" class="source-public-body" rows="14" placeholder="Paste or prepare the complete reader-safe article text after reviewing every source."></textarea>
-            <label class="source-confirm"><input id="review-confirm" type="checkbox"> I have reviewed every URL in the working copy, classified each source, preserved approved public citations and checked required image-credit wording.</label>
+            <label class="source-confirm"><input id="review-confirm" type="checkbox"> I have reviewed every URL in the working copy, classified each source, kept all source URLs private, preserved approved citation wording without links and checked required image-credit wording.</label>
             <div class="source-actions">
               <button class="btn" id="complete-review" type="button">Save and mark reviewed</button>
             </div>
