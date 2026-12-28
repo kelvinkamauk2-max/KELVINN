@@ -49,8 +49,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install Supabase CLI
-        uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v1
         with:
           version: latest
       - name: Start isolated local Supabase stack
@@ -64,13 +63,20 @@ jobs:
           echo "ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
           echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
           echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
-      - name: Build complete synthetic schema from repository SQL history
+      - name: Build synthetic schema from repository SQL history
+        shell: bash
         run: |
           set -euo pipefail
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
           while IFS= read -r migration; do
             echo "Applying isolated test migration: $migration"
-            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
+            if [[ "$migration" == "supabase/migration-20-scheduled-trigger.sql" ]]; then
+              # Preserve the local cron/function schema but never dispatch a real GitHub workflow.
+              sed "/^select public\.dispatch_github_workflow('retry-daily.yml');/d" "$migration" > "$RUNNER_TEMP/migration-20-local.sql"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration-20-local.sql"
+            else
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
+            fi
           done < <(find supabase -maxdepth 1 -type f -name 'migration-*.sql' -print0 | sort -zV | xargs -0 -n1 printf '%s\n')
       - name: Create disposable local admin, editor and reader identities
         run: node scripts/setup-local-privacy-test-users.mjs
