@@ -10,7 +10,7 @@ const apiTest = await readFile(new URL("./test-editorial-source-review-api.mjs",
 const checks = [
   ["review migration creates editor/admin source list RPC", /create or replace function public\.get_editorial_source_story_list/.test(migration) && /current_role\(\) in \('editor', 'admin'\)/.test(migration)],
   ["review migration creates author/staff working-copy RPC", /create or replace function public\.get_author_story_working_copy/.test(migration) && /author_id = auth\.uid\(\)[\s\S]*?current_role\(\) in \('editor', 'admin'\)/.test(migration)],
-  ["review migration grants execution only to authenticated", /revoke all on function public\.get_editorial_source_story_list\(\) from public, anon, authenticated/.test(migration) && /grant execute on function public\.get_editorial_source_story_list\(\) to authenticated/.test(migration)],
+  ["review migration grants execution only to authenticated", /revoke all on function public\.get_editorial_source_story_list\(\)\s+from public, anon, authenticated/.test(migration) && /grant execute on function public\.get_editorial_source_story_list\(\) to authenticated/.test(migration)],
   ["review migration does not change public stories table privileges", !/revoke all privileges on table public\.stories|revoke select on table public\.stories|grant select \(/i.test(migration)],
   ["review page is editor/admin gated and not indexed", /gate\.js[\"']\s+data-roles="editor,admin"/i.test(page) && /noindex,nofollow/.test(page)],
   ["board link is hidden until the staff role check succeeds", /id="source-register-link" hidden/.test(board) && /sourceRegisterLink\.hidden = false/.test(board)],
