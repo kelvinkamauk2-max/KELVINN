@@ -16,7 +16,7 @@ const checks = [
   ["board link is hidden until the staff role check succeeds", /id="source-register-link" hidden/.test(board) && /sourceRegisterLink\.hidden = false/.test(board)],
   ["source register records remain separate from public article body", /story_editorial_sources/.test(app) && /source_url/.test(app) && /public_body/.test(app)],
   ["all source URLs are blocked from reader-safe body", /publicBodyUrls\(body\)/.test(app) && /Remove every source link/.test(app)],
-  ["preview hostname blocks all writes to production Supabase", /state\.readOnly = isPreviewHost\(\)/.test(app) && /All writes are blocked/.test(app)],
+  ["preview hostname blocks all writes to production Supabase", /state\.readOnly = isPreviewHost\(\) &&/.test(app) && /All writes are blocked/.test(app)],
   ["review API test verifies public privileges are unchanged", /legacy body SELECT privilege remains unchanged/.test(apiTest) && /Public permissions remain unchanged/.test(apiTest)],
   ["review API test verifies private source and role-checked RPC access", /cannot read private source URL/.test(apiTest) && /can load source-review story queue/.test(apiTest)]
 ];
