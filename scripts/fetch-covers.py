@@ -405,7 +405,14 @@ def save_cover(candidate, key):
     try:
         from PIL import Image
         import io
-        img = Image.open(io.BytesIO(raw)).convert("RGB")
+        try:
+            img = Image.open(io.BytesIO(raw)).convert("RGB")
+        except (OSError, ValueError) as exc:
+            # Providers can return an HTML error page or truncated bytes with a
+            # successful HTTP response. Skip this candidate and keep searching;
+            # one bad payload must never abort the whole cover-repair batch.
+            print("    ! invalid image response; skipping candidate: %s" % exc)
+            return None
         w, h = img.size
         if w < 560:
             print("    ! too small (%dx%d)" % (w, h))
