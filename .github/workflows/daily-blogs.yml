@@ -72,10 +72,11 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
           AUTOBLOG_COVER_TARGETS_FILE: ${{ runner.temp }}/autoblog-cover-targets.txt
+          AUTOBLOG_PROGRESS_FILE: ${{ runner.temp }}/autoblog-progress.json
           IRONTEAL_PROVIDER_TELEMETRY_FILE: ${{ runner.temp }}/provider-telemetry.jsonl
         id: autoblog_publish
         continue-on-error: true
-        run: python research-kit/daily_blogs.py --auto-publish --max-articles 15 --retries 2 --quality-retries 1
+        run: python research-kit/daily_blogs.py --auto-publish --max-articles 15 --retries 2 --quality-retries 1 --topic-timeout 900 --progress-file "$AUTOBLOG_PROGRESS_FILE"
       - name: Assign licensed covers to this run's AutoBlog submissions
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'IronTeal AutoBlog publish run'))
         id: autoblog_covers
@@ -131,6 +132,21 @@ jobs:
               echo "::warning title=AutoBlog cover assignment incomplete::The publishing pipeline continued; inspect cover assignment logs."
             fi
           fi
+
+      - name: Preserve AutoBlog progress and partial drafts
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'IronTeal AutoBlog publish run'))
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironteal-autoblog-progress-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/autoblog-progress.json
+            ${{ runner.temp }}/autoblog-cover-targets.txt
+            research-kit/articles/*.md
+            research-kit/factcheck/*.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Report provider API health and observed quota headers
         if: always()
         run: |

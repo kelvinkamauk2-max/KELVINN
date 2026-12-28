@@ -1,12 +1,16 @@
 name: Refresh story covers (manual approval)
 
-# Manual-only production backfill. No schedule and no automatic writes.
-# The operator must explicitly enter ACTIVATE before any files or database rows change.
+# Production backfill with no schedule. Manual runs require ACTIVATE; the dated
+# push request is a one-time user-approved trigger for this specific recovery.
 concurrency:
   group: site-writes
   cancel-in-progress: false
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/cover-repair-request-2026-12-28.txt"
   workflow_dispatch:
     inputs:
       confirm_activation:
@@ -30,13 +34,19 @@ permissions:
 
 jobs:
   refresh:
-    if: ${{ inputs.confirm_activation == 'ACTIVATE' }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_activation == 'ACTIVATE') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
+      - name: Verify the one-time cover repair request
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          test "$(head -n 1 ops/cover-repair-request-2026-12-28.txt)" = "ACTIVATE"
+          grep -qx "scope=all-published-story-covers" ops/cover-repair-request-2026-12-28.txt
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -49,8 +59,8 @@ jobs:
         run: >
           python scripts/fetch-covers.py
           --site-dir "$GITHUB_WORKSPACE"
-          --max "${{ inputs.max_covers }}"
-          --budget 420
+          --max "${{ inputs.max_covers || '40' }}"
+          --budget 1200
           --repair-existing
           --defer-db-patch
       - name: Publish cover files and attribution manifest first
@@ -78,7 +88,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
   skipped:
-    if: ${{ inputs.confirm_activation != 'ACTIVATE' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_activation != 'ACTIVATE' }}
     runs-on: ubuntu-latest
     steps:
       - name: Keep production unchanged
