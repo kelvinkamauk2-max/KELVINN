@@ -25,6 +25,12 @@ class DiscoveryEvaluationTests(unittest.TestCase):
         self.assertEqual(score["precision"], 0.5)
         self.assertEqual(score["recall"], 1.0)
 
+    def test_non_latin_publisher_names_are_preserved(self):
+        score = score_discovery_case(["الجزيرة"], ["الجزيرة", "BBC"])
+        self.assertEqual(score["hit_count"], 1)
+        self.assertEqual(score["precision"], 0.5)
+        self.assertEqual(score["recall"], 1.0)
+
     def test_empty_results_are_scored_as_zero(self):
         score = score_discovery_case(["Reuters"], [])
         self.assertEqual(score["precision"], 0.0)
