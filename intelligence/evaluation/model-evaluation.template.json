@@ -1,0 +1,13 @@
+{
+  "benchmark_version": "replace-with-reviewed-version",
+  "cases": [
+    {
+      "id": "ke-en-001",
+      "language": "en",
+      "claim": "Replace with a newsroom-researched claim.",
+      "expected_assessment": "supported",
+      "required_source_ids": ["source-1"],
+      "allowed_source_ids": ["source-1", "source-2"]
+    }
+  ]
+}
