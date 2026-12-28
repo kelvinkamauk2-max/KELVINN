@@ -1,5 +1,5 @@
 -- Migration 47 review-only access contract.
--- Run after migrations 45 and 47 on the disposable local Supabase database.
+-- Run after the local Migration 45 schema fixture and Migration 47 on disposable Supabase.
 begin;
 
 do $$
