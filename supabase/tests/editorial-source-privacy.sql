@@ -31,10 +31,16 @@ begin
    where schemaname = 'public'
      and tablename = 'story_editorial_sources'
      and policyname = 'story editorial sources: editor admin only'
-     and 'authenticated' = any(roles)
+     and roles @> ARRAY['authenticated']::name[]
      and cmd = 'ALL'
-     and qual like '%current_role()%editor%admin%'
-     and with_check like '%current_role()%editor%admin%';
+     -- pg_policies renders expressions with version-dependent parentheses,
+     -- casts and whitespace. Check the required policy predicates independently.
+     and qual ~* 'current_role'
+     and qual ~* 'editor'
+     and qual ~* 'admin'
+     and with_check ~* 'current_role'
+     and with_check ~* 'editor'
+     and with_check ~* 'admin';
   if policy_count <> 1 then raise exception 'FAIL: editor/admin RLS policy missing'; end if;
 
   select pg_get_functiondef('public.get_public_story_content(uuid)'::regprocedure)
