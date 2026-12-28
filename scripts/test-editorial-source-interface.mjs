@@ -5,6 +5,7 @@ const app = await readFile(new URL("../editorial-sources.js", import.meta.url), 
 const reader = await readFile(new URL("../story.html", import.meta.url), "utf8");
 const board = await readFile(new URL("../board.html", import.meta.url), "utf8");
 const desk = await readFile(new URL("../desk.html", import.meta.url), "utf8");
+const exporter = await readFile(new URL("../scripts/export-stories.js", import.meta.url), "utf8");
 const checks = [
   ["source register is editor/admin gated", /gate\.js["']\s+data-roles="editor,admin"/i.test(page)],
   ["board links to the source register", /editorial-sources\.html/i.test(await readFile(new URL("../board.html", import.meta.url), "utf8"))],
@@ -17,8 +18,12 @@ const checks = [
   ["reader-safe body requires explicit human confirmation", /review-confirm/.test(page) && /have reviewed every URL/.test(page)],
   ["review completion checks every URL is registered", /found\.filter\(function \(url\) \{ return !isRecorded\(url\); \}\)/.test(app)],
   ["source changes invalidate previous reader approval", /invalidateReviewBeforeSourceChange/.test(app) && /source_privacy_reviewed_at: null/.test(app)],
-  ["private source URLs are blocked from reader-safe body", /publicBodyLeaks/.test(app) && /source_type === "public_citation"/.test(app)],
-  ["reader-visible URLs must be approved public citations", /unapprovedPublicUrls/.test(app) && /not explicitly approved public citations/.test(app)],
+  ["every source URL remains private regardless of classification", /publicBodyLeaks/.test(app) && !/source_type === "public_citation"\s*\) return false/.test(app)],
+  ["reader-safe body rejects every HTTP or HTTPS URL", /publicBodyUrls\(body\)/.test(app) && /Remove every source link/.test(app)],
+  ["static export reads reviewed public content only through the RPC", /get_public_story_content/.test(exporter) && !/stories\?select=id,title,dek,body/.test(exporter)],
+  ["static export always uses the public anon key", /return \{ url, key: anon \}/.test(exporter) && !/const service =/.test(exporter)],
+  ["static export refuses source URLs in approved public content", /sourceUrls\(publicText\)/.test(exporter) && /Source URLs must remain private/.test(exporter)],
+  ["unreviewed static stories receive a safe holding page", /awaiting its human source-privacy review/.test(exporter) && !/full text will be archived here shortly/.test(exporter)],
   ["preview mode blocks all writes against production Supabase", /state\.readOnly = isPreviewHost\(\)/.test(app) && /All writes are blocked/.test(app)],
   ["source manager does not invoke publishing or newsletter actions", !/from\(["']newsletter_subscribers|from\(["']social_posts|rpc\(["']publish/i.test(app)],
   ["all dynamic story reads use the reviewed public RPC", /get_public_story_content/.test(reader) && !/from\(["']stories["']\)\.select\(["']\*["']\)/.test(reader)],
