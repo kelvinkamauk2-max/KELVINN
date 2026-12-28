@@ -14,7 +14,7 @@ source register is currently empty and no `public_body` values have been
 populated. A separate preview Supabase project is still required for write and
 JWT role-matrix testing.
 
-Migration 47 (new, preview-only until separately approved) closes the direct REST exposure by revoking broad anonymous privileges and table-level SELECT from ordinary authenticated readers, then granting only public metadata columns. It adds editor/admin-only RPCs for the editorial queue, published desk, fee ledger and source manager, plus author-scoped RPCs for a writer's own desk and working copy. The board and writers' desk use those RPCs instead of selecting private columns directly. The public dynamic story page calls only the reviewed-body RPC; if a published story is not yet reviewed, it preserves access through its existing static published archive page while never requesting `stories.body` from the REST API.
+Migration 47 (new, preview-only until separately approved) closes the direct REST exposure by revoking broad anonymous privileges and table-level SELECT from ordinary authenticated readers, then granting only public metadata columns. It adds editor/admin-only RPCs for the editorial queue, published desk, fee ledger and source manager, plus author-scoped RPCs for a writer's own desk and working copy. The board and writers' desk use those RPCs instead of selecting private columns directly. The public dynamic story page calls only the reviewed-body RPC. Its static-archive fallback is temporary and is not privacy-safe until the static pages have been regenerated from approved public bodies. A sample existing `stories/<id>.html` page still contains a `Sources` section with external source URLs.
 
 Migration 45 adds:
 
@@ -28,14 +28,14 @@ Migration 45 adds:
 - `get_public_story_image_credits(uuid)`: returns approved attribution text,
   never the underlying image-source URL.
 
-The working-copy REST exposure is addressed in this branch's Migration 47 and coordinated reader/desk changes, but it is **not yet applied to any database**. Production retains its previous permissions until a separately approved production migration. Static published archive pages remain public as before; historical URL classification is still required to distinguish public citations from internal reporting references.
+The working-copy REST exposure is addressed in this branch's Migration 47 and coordinated reader/desk changes, but it is **not yet applied to production**. Production retains its previous permissions until a separately approved production migration. The static exporter now uses only public metadata and `get_public_story_content(uuid)`; it ignores the service key, rejects URLs in approved public text, and emits a safe holding page for unreviewed stories. Existing static pages must be regenerated after historical review and before the protection can be called live.
 
 ## Editorial interface in this branch
 
 - `editorial-sources.html` is linked from the editorial board and is gated to approved editors and admins.
 - `editorial-sources.js` manages private source records, manual classification of URLs found in working copy text, verification notes, approved public image-credit wording, and a separate reader-safe body.
-- Review completion requires every detected working-copy URL to have a source record, a manual confirmation, and a reader-safe body with no URL classified as private.
-- Any URL left in the reader-safe body must be explicitly classified as a public citation. Public image-credit text cannot contain a source URL. Changing a source record invalidates the previous review approval while retaining the public body as an unapproved draft.
+- Review completion requires every detected working-copy URL to have a source record, a manual confirmation, and a reader-safe body containing no HTTP or HTTPS source URLs at all.
+- Every source URL remains private regardless of classification. `public_citation` permits approved citation wording to remain as plain text, never as a public link. Public image-credit text cannot contain a source URL. Changing a source record invalidates the previous review approval while retaining the public body as an unapproved draft.
 - All dynamic `story.html?id=<uuid>` reads use the reviewed-only RPC. Unreviewed stories retain the existing static archive route; the dynamic page never queries `stories.body` directly.
 - The editorial board, writer desk and source manager use role-checked RPCs for private working-copy and fee fields.
 - Cloudflare Pages branch previews connected to the production Supabase project are read-only in the source manager. Save, delete and review-completion controls are disabled there.
@@ -46,14 +46,14 @@ Review each published story containing URLs. Classify every URL:
 
 - `internal_reporting`: private reporting leads, contacts, tips and internal links.
 - `background_research`: private research/reference links by default.
-- `public_citation`: preserve in reader-safe text only when editorially approved.
+- `public_citation`: preserve approved citation wording as plain text only; its URL always remains private.
 - `image_credit`: keep the URL private; expose legally required attribution text
   only after checking the applicable licence/credit terms.
-- `legal_reference`: private unless explicitly approved for public citation.
+- `legal_reference`: keep the URL private; any approved legal citation is text only.
 
-Do not blanket-strip URLs or rewrite article copy. Preserve public citations,
-article wording and required image credits. Stories with unresolved URLs remain
-unreviewed and cannot be moved to the new public reader.
+Do not blindly rewrite article copy. Preserve reporting and approved citation
+wording while removing source links from the reader-safe copy. Stories with
+unresolved URLs remain unreviewed and cannot be moved to the new public reader.
 
 ## Gates before production
 
@@ -69,8 +69,9 @@ unreviewed and cannot be moved to the new public reader.
    and approved image-credit text.
 7. Complete and independently review the historical URL inventory and reader-safe
    body for every affected article.
-8. Complete the full preview browser regression for archive, canonical links, social previews, comments, related stories, corrections, saved stories, writer desk, editorial board and mobile reading.
-9. Obtain explicit approval before any production migration, merge or deployment.
+8. Verify the static exporter using the reviewed public RPC, regenerate every static story page in a disposable preview, and scan generated HTML/RSS/sitemap output for source URLs.
+9. Complete the full preview browser regression for archive, canonical links, social previews, comments, related stories, corrections, saved stories, writer desk, editorial board and mobile reading.
+10. Obtain explicit approval before any production migration, merge or deployment.
 
 ## Explicit non-goals
 
