@@ -36,6 +36,31 @@ class DailyBlogsTests(unittest.TestCase):
         self.assertIn("Never output the literal word 'Headline' or 'Title'", prompt)
         self.assertIn("specific, factual headline", prompt)
 
+    def test_topic_deadline_raises_and_restores_alarm_handler(self):
+        import time
+        original = daily_blogs.signal.getsignal(daily_blogs.signal.SIGALRM)
+        with self.assertRaises(daily_blogs.TopicDeadlineExceeded):
+            with daily_blogs.topic_deadline(1):
+                time.sleep(1.2)
+        self.assertEqual(daily_blogs.signal.getsignal(daily_blogs.signal.SIGALRM), original)
+
+    def test_progress_checkpoint_is_atomic_and_json_readable(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            target = Path(temp_dir) / "state" / "progress.json"
+            daily_blogs.save_progress(str(target), {"topic": "AI", "status": "running"})
+            self.assertEqual(
+                __import__("json").loads(target.read_text(encoding="utf-8")),
+                {"topic": "AI", "status": "running"},
+            )
+            self.assertFalse(target.with_name(target.name + ".tmp").exists())
+
+    def test_autoblog_workflow_has_topic_deadline_and_progress_artifact(self):
+        workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
+        self.assertIn("--topic-timeout 900", workflow)
+        self.assertIn("AUTOBLOG_PROGRESS_FILE", workflow)
+        self.assertIn("Preserve AutoBlog progress and partial drafts", workflow)
+        self.assertIn("if: always()", workflow)
+
     def test_default_daily_full_article_target_is_fifteen(self):
         self.assertEqual(daily_blogs.DEFAULT_MAX_ARTICLES, 15)
 
