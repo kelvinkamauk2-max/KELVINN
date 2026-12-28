@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 const page = await readFile(new URL("../editorial-sources.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../editorial-sources.js", import.meta.url), "utf8");
 const reader = await readFile(new URL("../story.html", import.meta.url), "utf8");
+const board = await readFile(new URL("../board.html", import.meta.url), "utf8");
+const desk = await readFile(new URL("../desk.html", import.meta.url), "utf8");
 const checks = [
   ["source register is editor/admin gated", /gate\.js["']\s+data-roles="editor,admin"/i.test(page)],
   ["board links to the source register", /editorial-sources\.html/i.test(await readFile(new URL("../board.html", import.meta.url), "utf8"))],
@@ -19,8 +21,12 @@ const checks = [
   ["reader-visible URLs must be approved public citations", /unapprovedPublicUrls/.test(app) && /not explicitly approved public citations/.test(app)],
   ["preview mode blocks all writes against production Supabase", /state\.readOnly = isPreviewHost\(\)/.test(app) && /All writes are blocked/.test(app)],
   ["source manager does not invoke publishing or newsletter actions", !/from\(["']newsletter_subscribers|from\(["']social_posts|rpc\(["']publish/i.test(app)],
-  ["story privacy preview calls reviewed RPC", /get_public_story_content/.test(reader)],
-  ["story privacy preview never falls back to stories.body", /Explicit preview mode is fail-closed/.test(reader) && /if \(privacyPreview\)[\s\S]*?get_public_story_content[\s\S]*?else \{[\s\S]*?from\("stories"\)\.select\("\*"\)/.test(reader)]
+  ["all dynamic story reads use the reviewed public RPC", /get_public_story_content/.test(reader) && !/from\(["']stories["']\)\.select\(["']\*["']\)/.test(reader)],
+  ["unreviewed dynamic stories preserve the existing static archive route", /archivePath = "\/stories\/"\.*/.test(reader) && /location\.replace\(archivePath\)/.test(reader)],
+  ["editorial board reads working copy only through protected RPC", /get_editorial_queue/.test(board) && !/from\(["']stories["']\)[\s\S]{0,120}select\([^)]*body/.test(board)],
+  ["editorial published and fee views use protected RPCs", /get_editorial_published_stories/.test(board) && /get_editorial_fee_ledger/.test(board)],
+  ["writers desk uses protected list and working-copy RPCs", /get_author_desk_stories/.test(desk) && /get_author_story_working_copy/.test(desk) && !/from\(["']stories["']\)\.select\([^)]*body/.test(desk)],
+  ["source manager reads protected story list and body RPCs", /get_editorial_source_story_list/.test(app) && /get_author_story_working_copy/.test(app) && !/from\(["']stories["']\)\.select\(["']body["']\)/.test(app)]
 ];
 let failed = 0;
 for (const [name, pass] of checks) {
