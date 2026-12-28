@@ -652,3 +652,29 @@ class CoverMatchingRecoveryTests(unittest.TestCase):
         self.assertEqual(targets[0][2], ["SpaceX Starlink Ukraine update"])
 
 
+
+
+class ExistingLiveCoverTests(unittest.TestCase):
+    def setUp(self):
+        covers.VALID_EXISTING_STORY_COVER_KEYS.clear()
+
+    def tearDown(self):
+        covers.VALID_EXISTING_STORY_COVER_KEYS.clear()
+
+    def test_patch_only_accepts_a_verified_live_cover_without_manifest_entry(self):
+        covers.VALID_EXISTING_STORY_COVER_KEYS.add("story-existing")
+        self.assertTrue(covers.existing_cover_is_available(
+            "story-existing", {}, patch_only=True
+        ))
+
+    def test_normal_cover_assignment_still_requires_manifest_metadata(self):
+        covers.VALID_EXISTING_STORY_COVER_KEYS.add("story-existing")
+        self.assertFalse(covers.existing_cover_is_available(
+            "story-existing", {}, patch_only=False
+        ))
+
+    def test_manifest_cover_remains_available_in_patch_only_mode(self):
+        manifest = {"story-existing": {"url": "https://images.example/cover.jpg"}}
+        self.assertTrue(covers.existing_cover_is_available(
+            "story-existing", manifest, patch_only=True
+        ))
