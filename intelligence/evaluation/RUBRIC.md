@@ -51,8 +51,9 @@ No production data, publishing integration, automated story mutation or public A
 
 
 Initial AI release thresholds (per language and high-risk claim category):
-- Assessment agreement at least 0.90.
-- Citation precision and recall at least 0.98.
+- At least 10 reviewed cases in every language and claim category.
+- Assessment agreement at least 0.90 in every language, category and language/category group.
+- Citation precision and recall at least 0.98 in every language, category and language/category group.
 - Human review coverage 1.00.
 - Mean translation fidelity at least 4.5/5.
 - Zero fabricated citations, unsupported factual claims presented as established, or automated verification labels.
