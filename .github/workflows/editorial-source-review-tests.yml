@@ -1,0 +1,83 @@
+name: Editorial source review phase 1 tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migration-47-editorial-review-access.sql"
+      - "supabase/tests/editorial-source-review-access.sql"
+      - "scripts/test-editorial-source-review*.mjs"
+      - "scripts/setup-local-privacy-test-users.mjs"
+      - "editorial-sources.html"
+      - "editorial-sources.css"
+      - "editorial-sources.js"
+      - "board.html"
+      - ".github/workflows/editorial-source-review-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-review-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check review-only interface and migration contract
+        run: node scripts/test-editorial-source-review.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check editorial-sources.js
+          node --check scripts/test-editorial-source-review.mjs
+          node --check scripts/test-editorial-source-review-api.mjs
+          node --check scripts/setup-local-privacy-test-users.mjs
+
+  disposable-local-supabase-review-tests:
+    needs: static-review-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated local Supabase stack
+        run: |
+          supabase start
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a
+          source "$RUNNER_TEMP/supabase.env"
+          set +a
+          echo "API_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
+      - name: Build synthetic schema from repository SQL history
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
+          while IFS= read -r migration; do
+            echo "Applying isolated test migration: $migration"
+            if [[ "$migration" == "supabase/migration-20-scheduled-trigger.sql" ]]; then
+              # Preserve the local cron/function schema but never dispatch a real GitHub workflow.
+              sed "/^select public\.dispatch_github_workflow('retry-daily.yml');/d" "$migration" > "$RUNNER_TEMP/migration-20-local.sql"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration-20-local.sql"
+            else
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
+            fi
+          done < <(find supabase -maxdepth 1 -type f -name 'migration-*.sql' -print0 | sort -zV | xargs -0 -n1 printf '%s\n')
+      - name: Create disposable local admin, editor and reader identities
+        run: node scripts/setup-local-privacy-test-users.mjs
+      - name: Run review-only SQL permission checks
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/editorial-source-review-access.sql
+      - name: Run direct REST and JWT review role matrix
+        run: node scripts/test-editorial-source-review-api.mjs
+      - name: Stop and remove the disposable Supabase stack
+        if: always()
+        run: supabase stop --no-backup
