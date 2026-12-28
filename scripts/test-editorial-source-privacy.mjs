@@ -20,7 +20,7 @@ const checks = [
   ["no historical body rewrite", !/update\s+public\.stories\s+set\s+body\s*=/i.test(migration)],
   ["no publication status rewrite", !/update\s+public\.stories\s+set\s+status\s*=/i.test(migration)],
   ["migration 47 adds review RPCs without changing public story permissions", /get_editorial_source_story_list/.test(review) && /get_author_story_working_copy/.test(review) && !/revoke all privileges on table public\.stories/i.test(review)],
-  ["migration 47 limits review RPC execution to authenticated users", /revoke all on function public\.get_editorial_source_story_list\(\) from public, anon, authenticated/i.test(review) && /grant execute on function public\.get_editorial_source_story_list\(\) to authenticated/i.test(review)],
+  ["migration 47 limits review RPC execution to authenticated users", /revoke all on function public\.get_editorial_source_story_list\(\)\s+from public, anon, authenticated/i.test(review) && /grant execute on function public\.get_editorial_source_story_list\(\) to authenticated/i.test(review)],
   ["migration 47 source list RPC is editor/admin checked", /get_editorial_source_story_list[\s\S]*?current_role\(\) in \('editor', 'admin'\)/i.test(review)],
   ["migration 47 working-copy RPC checks ownership or staff role", /get_author_story_working_copy[\s\S]*?author_id = auth\.uid\(\)[\s\S]*?current_role\(\) in \('editor', 'admin'\)/i.test(review)],
   ["migration 48 revokes broad anonymous story privileges", /revoke all privileges on table public\.stories from anon/i.test(protection)],
