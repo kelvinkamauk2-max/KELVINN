@@ -7,7 +7,9 @@ from collections.abc import Iterable
 
 def _normalise_publisher(value: str) -> str:
     value = value.casefold().strip()
-    value = re.sub(r"[^a-z0-9]+", " ", value)
+    # Keep Unicode letters and digits so Arabic, Chinese, Kiswahili and other
+    # non-Latin publisher names remain comparable in multilingual benchmarks.
+    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 
