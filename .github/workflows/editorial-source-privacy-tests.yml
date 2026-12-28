@@ -1,0 +1,25 @@
+name: Editorial source privacy tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migration-45-editorial-source-privacy.sql"
+      - "supabase/tests/editorial-source-privacy.sql"
+      - "scripts/test-editorial-source-privacy.mjs"
+      - "docs/EDITORIAL-SOURCE-PRIVACY.md"
+      - ".github/workflows/editorial-source-privacy-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-privacy-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check migration and access-control contract
+        run: node scripts/test-editorial-source-privacy.mjs
