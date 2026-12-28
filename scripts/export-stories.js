@@ -438,7 +438,7 @@ async function main() {
     }
 
     const creditHtml = s.publicImageCredits && s.publicImageCredits.length
-      ? '<p class="credit">' + s.publicImageCredits.map(esc).join(" · ") + "</p>\\n"
+      ? '<p class="credit">' + s.publicImageCredits.map(esc).join(" · ") + "</p>\n"
       : coverCredit(s.cover_url, covers);
 
     let authorCardHtml = "";
