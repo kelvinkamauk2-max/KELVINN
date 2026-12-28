@@ -339,6 +339,7 @@ def run(args):
                 if not path:
                     print("GENERATION FAILED after retries: " + topic)
                     failed += 1
+                    progress["topic_states"][topic] = {"status": "failed", "stage": "generation"}
                     continue
 
                 generated += 1
@@ -364,11 +365,13 @@ def run(args):
                 except Exception as exc:
                     print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
                     failed += 1
+                    progress["topic_states"][topic] = {"status": "failed", "stage": "quality_gate", "detail": str(exc)[:300]}
                     continue
                 if args.dry_run:
                     print("PREVIEW: %s | quality gate %s | %s" % (
                         Path(path).name, "PASS" if result["passed"] else "HOLD",
                         "; ".join(result["reasons"]) or "all checks passed"))
+                    progress["topic_states"][topic] = {"status": "previewed", "draft_key": Path(path).stem}
                     continue
 
                 publish_now = bool(args.auto_publish and result["passed"])
@@ -388,16 +391,20 @@ def run(args):
                 except Exception as exc:
                     print("SUBMISSION ERROR — continuing to next topic: %s — %s" % (topic, exc))
                     failed += 1
+                    progress["topic_states"][topic] = {"status": "failed", "stage": "submission", "detail": str(exc)[:300]}
                     continue
                 print(message)
                 if ok:
                     cover_targets.add(Path(path).stem)
                     if publish_now:
                         published += 1
+                        progress["topic_states"][topic] = {"status": "published", "story_draft_key": draft_key}
                     else:
                         held += 1
+                        progress["topic_states"][topic] = {"status": "held", "story_draft_key": draft_key}
                 else:
                     failed += 1
+                    progress["topic_states"][topic] = {"status": "failed", "stage": "submission_result", "detail": str(message)[:300]}
 
         except TopicDeadlineExceeded as exc:
             print("TOPIC TIMEOUT: %s — %s; continuing with the next topic." % (topic, exc), flush=True)
