@@ -30,3 +30,83 @@
 .brand-theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.brand-theme .ico-moon{display:none}.brand-theme.is-dark .ico-sun{display:none}.brand-theme.is-dark .ico-moon{display:inline}
 
 .breaking-bar{align-items:center;min-height:42px}.breaking-bar #ticker-track{display:flex;width:max-content;gap:0;overflow:visible;animation:ticker 70s linear infinite}.breaking-bar:hover #ticker-track{animation-play-state:paused}.ticker-group{display:flex;align-items:center;gap:2.4rem;padding:.35rem 2.4rem .35rem 0}.ticker-link{font-size:.8rem;color:#c9d1db;white-space:nowrap;text-decoration:none}.ticker-link:hover{color:#fff;text-decoration:underline;text-underline-offset:.16em}@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.breaking-bar #ticker-track{animation:none}}
+
+
+/* IronTeal bird-logo palette: exact brand colours sampled from logo.svg */
+:root{
+ --ink:#041C1A;--muted:#54716B;--paper:#F4F9F6;--white:#FFFFFF;
+ --line:#CFE3DC;--teal:#0D9488;--mint:#D9FFF8;--night:#041C1A;
+ --bird-deep:#0A3833;--bird-mid:#11544C;--bird-teal:#0D9488;
+ --bird-bright:#2DD4BF;--bird-light:#D9FFF8;
+ color-scheme:light;
+}
+html{scrollbar-color:#0D9488 #E5F2EC}
+body{background:var(--paper);color:var(--ink)}
+:focus-visible{outline-color:#2DD4BF}
+.preview-ribbon{display:none}
+.brand-masthead{background:radial-gradient(70rem 34rem at 88% -12%,rgba(45,212,191,.23),transparent 62%),radial-gradient(52rem 30rem at -12% 112%,rgba(13,148,136,.24),transparent 62%),linear-gradient(165deg,#11544C 0%,#0A3833 42%,#041C1A 100%)}
+.brand-globe circle,.brand-globe ellipse,.brand-globe line{stroke:rgba(45,212,191,.17)}
+.brand-globe circle:first-child{stroke:rgba(45,212,191,.28)}
+.brand-role,.brand-word-teal{color:#2DD4BF}
+.brand-word-teal{background-image:linear-gradient(100deg,#D9FFF8 0%,#2DD4BF 48%,#0D9488 100%)}
+.brand-tagline{color:#D9FFF8}
+.brand-theme{border-color:rgba(45,212,191,.68);color:#D9FFF8}
+.brand-btn{background:#2DD4BF;border-color:#2DD4BF;color:#041C1A}
+.brand-btn.alt{border-color:#D9FFF8;color:#D9FFF8}
+.brand-facts{color:#A8D7CB}
+.primary-nav a:hover,.primary-nav a.active{border-bottom-color:#2DD4BF}
+.breaking-bar{background:#0A3833}
+.breaking-label{color:#2DD4BF}
+.intro h1 em,.future-layout h2 em{color:#0D9488}
+.eyebrow,.story-kicker,.story-open,.rail-link,.aside-card a,.beat-card i{color:#0D9488}
+.discover form button{background:#041C1A}
+.topic:hover,.topic.active{background:#0A3833;border-color:#0A3833}
+.briefing-rail{background:#E6F3ED;border-top-color:#0D9488}
+.latest-section{background:#EAF4EF;border-color:#D5E9DF}
+.dark-card,.future-section{background:#041C1A}
+.future-cards article{background:#0A3833;border-color:#1D5B51}
+.future-status{color:#2DD4BF}
+.newsletter-strip a{background:#0D9488;color:#fff}
+.beat-card:hover{border-color:#0D9488}
+.brand-mark:before{background:radial-gradient(closest-side,rgba(45,212,191,.54),rgba(13,148,136,.18) 55%,transparent 75%)}
+.brand-mark:after{border-color:rgba(45,212,191,.5)}
+.brand-logo{filter:drop-shadow(0 12px 34px rgba(45,212,191,.42))}
+.brand-btn:hover{filter:brightness(1.06)}
+@media(hover:hover){.brand-btn:hover,.newsletter-strip a:hover{box-shadow:0 8px 26px rgba(13,148,136,.24)}}
+
+/* The theme toggle uses the shared site theme.js and persists the visitor's choice. */
+html[data-theme="dark"]{color-scheme:dark;--ink:#E6F5EF;--muted:#A6C1B8;--paper:#041C1A;--white:#0A3833;--line:#1C5148;--teal:#2DD4BF;--mint:#0A3833;--night:#041C1A}
+html[data-theme="dark"] body{background:#041C1A;color:#E6F5EF}
+html[data-theme="dark"] .intro-copy,
+html[data-theme="dark"] .intro-side p,
+html[data-theme="dark"] .story-summary,
+html[data-theme="dark"] .story-meta,
+html[data-theme="dark"] .section-desc,
+html[data-theme="dark"] .aside-card p:not(.eyebrow),
+html[data-theme="dark"] .newsletter-strip p:not(.eyebrow){color:#A6C1B8}
+html[data-theme="dark"] .intro-side{border-left-color:#1C5148}
+html[data-theme="dark"] .discover form,
+html[data-theme="dark"] .aside-card,
+html[data-theme="dark"] .beat-card{background:#0A3833;border-color:#1C5148;color:#E6F5EF}
+html[data-theme="dark"] .discover input{color:#E6F5EF}
+html[data-theme="dark"] .discover input::placeholder{color:#8EADA3}
+html[data-theme="dark"] .discover form button{background:#2DD4BF;color:#041C1A}
+html[data-theme="dark"] .topic{border-color:#1C5148;color:#C7E3DA}
+html[data-theme="dark"] .topic:hover,
+html[data-theme="dark"] .topic.active{background:#2DD4BF;border-color:#2DD4BF;color:#041C1A}
+html[data-theme="dark"] .lead-secondary{border-top-color:#1C5148}
+html[data-theme="dark"] .briefing-rail{background:#0A3833;border-top-color:#2DD4BF}
+html[data-theme="dark"] .principle{border-top-color:#1C5148}
+html[data-theme="dark"] .principle small{color:#A6C1B8}
+html[data-theme="dark"] .latest-section{background:#062722;border-color:#1C5148}
+html[data-theme="dark"] .news-card{border-top-color:#1C5148}
+html[data-theme="dark"] .beat-card>span,
+html[data-theme="dark"] .section-index{color:#8EADA3}
+html[data-theme="dark"] .future-section,
+html[data-theme="dark"] .dark-card{background:#020F0D}
+html[data-theme="dark"] .future-cards article{background:#0A3833;border-color:#1C5148}
+html[data-theme="dark"] .newsletter-strip{color:#E6F5EF}
+html[data-theme="dark"] .skeleton{background:linear-gradient(90deg,#0A3833 20%,#11544C 38%,#0A3833 60%);background-size:300% 100%}
+html[data-theme="dark"] .empty-state{color:#A6C1B8}
+html[data-theme="dark"] .brand-theme{background:rgba(4,28,26,.45)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
