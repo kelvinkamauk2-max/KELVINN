@@ -13,9 +13,11 @@ const MONTHS = ["January", "February", "March", "April", "May", "June",
 
 function readConfig() {
   const txt = fs.readFileSync(path.join(ROOT, "supabase-config.js"), "utf8");
-  const url = (txt.match(/SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1];
-  const anon = (txt.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]+)"/) || [])[1];
-  if (!url || !anon) throw new Error("supabase-config.js is missing the project URL or anon key");
+  const configuredUrl = (txt.match(/SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1];
+  const configuredAnon = (txt.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]+)"/) || [])[1];
+  const url = process.env.SUPABASE_EXPORT_URL || configuredUrl;
+  const anon = process.env.SUPABASE_EXPORT_ANON_KEY || configuredAnon;
+  if (!url || !anon) throw new Error("supabase-config.js or export environment is missing the project URL or anon key");
   if (process.env.SUPABASE_SERVICE_KEY) {
     console.warn("Ignoring SUPABASE_SERVICE_KEY: public exports use only the anon key and reviewed public-story RPC.");
   }
