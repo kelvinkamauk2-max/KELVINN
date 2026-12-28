@@ -58,4 +58,4 @@ This is a strong structural signal that the exposed URLs are appended research/s
 - It does not human-review the static page copies or prove that every static page has the same source-section structure.
 - It does not change production article bodies or hide the current public source sections.
 
-**Decision gate:** do not populate stories.public_body, switch the public reader, revoke direct story-body access, apply the migration to production, or deploy a production cutover until an editor has reviewed the historical source lists and approved the reader-safe treatment.
+**Decision gate:** do not populate reviewed public bodies, switch the public reader, revoke direct story-body access, run the static exporter in safe mode, or deploy the final cutover until an editor has reviewed the historical source lists and approved the reader-safe treatment. A separate editor/admin-only review-RPC migration may be prepared to make that human review possible, but it must not revoke public permissions or alter public article delivery and requires explicit approval before production use.
