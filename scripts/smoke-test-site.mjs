@@ -68,7 +68,7 @@ async function main() {
 
     // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
     // routes. Authentication remains enforced by each page's Supabase role gate.
-    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html"];
+    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html", "/editorial-sources.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
       const check = await browser.newPage();
@@ -246,6 +246,33 @@ async function main() {
     if (storyBody.length < 200 || /full text will be archived here shortly/i.test(storyBody)) {
       throw new Error("Published story page is missing its full article text: " + storyUrl);
     }
+
+    // Exercise the new reviewed-only reader mode without changing the normal
+    // story route. Unreviewed stories must show a safe holding message and no
+    // working-copy article body; reviewed stories may render the approved body.
+    const safeReader = await browser.newPage();
+    captureHttpFailures(safeReader, "reviewed-only story preview", httpFailures);
+    const safeUrl = storyUrl + (storyUrl.includes("?") ? "&" : "?") + "sourcePrivacyPreview=1";
+    const safeResponse = await safeReader.goto(safeUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+    if (!safeResponse?.ok()) {
+      throw new Error("Reviewed-only story preview did not open (HTTP " + (safeResponse?.status() || "no response") + ").");
+    }
+    await safeReader.waitForFunction(() => {
+      const status = document.querySelector("#story-status");
+      return status && (status.hidden || status.textContent.trim().length > 0);
+    }, null, { timeout: 30000 });
+    const safeStatus = (await safeReader.locator("#story-status").textContent().catch(() => "") || "").trim();
+    const safeBodyCount = await safeReader.locator(".storybody").count();
+    if (/endpoint is unavailable/i.test(safeStatus)) {
+      throw new Error("Reviewed-only story RPC failed: " + safeStatus);
+    }
+    if (/has not completed its human source-privacy review/i.test(safeStatus) && safeBodyCount !== 0) {
+      throw new Error("Unreviewed story exposed a working-copy body in reviewed-only reader mode.");
+    }
+    if (!/has not completed its human source-privacy review/i.test(safeStatus) && safeBodyCount === 0) {
+      throw new Error("Reviewed-only reader rendered neither an approved body nor a safe pending-review message.");
+    }
+    await safeReader.close();
     await storyPage.close();
 
     // Verify the specifically repaired health-story cover in a real browser.
