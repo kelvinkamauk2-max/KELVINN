@@ -50,7 +50,7 @@ class DailyBlogsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             target = Path(temp_dir) / "state" / "cover-targets.txt"
             daily_blogs.save_cover_targets(str(target), {"story-b", "story-a"})
-            self.assertEqual(target.read_text(encoding="utf-8"), "story-a\\nstory-b\\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), "story-a\nstory-b\n")
             self.assertFalse(target.with_name(target.name + ".tmp").exists())
 
     def test_progress_checkpoint_is_atomic_and_json_readable(self):
