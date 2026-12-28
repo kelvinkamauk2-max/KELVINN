@@ -44,6 +44,14 @@
       return source.source_url && text.indexOf(source.source_url) !== -1;
     });
   }
+  function unapprovedPublicUrls(publicBody, sources) {
+    return urlsIn(publicBody).filter(function (url) {
+      return !sources.some(function (source) {
+        return source.source_type === "public_citation" &&
+          String(source.source_url || "").replace(/[.,;:!?]+$/, "") === url;
+      });
+    });
+  }
   function isRecorded(url) {
     return state.sources.some(function (source) {
       return String(source.source_url || "").replace(/[.,;:!?]+$/, "") === url;
@@ -307,6 +315,11 @@
     var leaks = publicBodyLeaks(body, state.sources);
     if (leaks.length) {
       reviewStatus("Reader-safe copy still contains " + leaks.length + " URL(s) classified as private. Remove those URLs or reclassify them only if they are approved public citations.", true);
+      return;
+    }
+    var unapproved = unapprovedPublicUrls(body, state.sources);
+    if (unapproved.length) {
+      reviewStatus("Reader-safe copy contains " + unapproved.length + " URL(s) that are not explicitly approved public citations.", true);
       return;
     }
     var now = new Date().toISOString();
