@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const base = (process.env.SITE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const routes = [
-  "/", "/newsroom.html", "/published.html", "/story.html", "/search.html",
+  "/", "/newsroom.html", "/newsroom-next.html", "/published.html", "/story.html", "/search.html",
   "/login.html", "/members.html", "/members-admin.html", "/account.html",
   "/profile.html", "/profile-view.html", "/community.html", "/following.html",
   "/messages.html", "/notifications.html", "/saved.html", "/mind-games.html",
@@ -14,7 +14,7 @@ const routes = [
 ];
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
 const keyboardRoutes = new Set([
-  "/", "/admin.html", "/dashboard.html", "/newsroom.html", "/published.html",
+  "/", "/admin.html", "/dashboard.html", "/newsroom.html", "/newsroom-next.html", "/published.html",
   "/story.html", "/login.html", "/board.html", "/growth.html",
   "/search.html", "/members.html", "/members-admin.html", "/account.html", "/profile.html", "/profile-view.html",
   "/community.html", "/following.html", "/messages.html", "/notifications.html", "/saved.html", "/revenue.html", "/newsletter-campaigns.html", "/mind-games.html", "/join.html",
