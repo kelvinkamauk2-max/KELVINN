@@ -58,6 +58,7 @@ python -m compileall -q intelligence
 The API now includes:
 - Supabase Auth session validation via `/auth/v1/user`.
 - Server-side authorization against the caller's own RLS-protected profile. Only approved `editor` and `admin` roles are accepted.
+- Server-side MFA enforcement for editors who have a verified factor, matching the existing newsroom page gate.
 - Multilingual source discovery through fixed Google News RSS search endpoints in English, Kiswahili, French, Arabic, Spanish, Portuguese, German, Chinese and Hindi.
 - Transparent textual overlap comparison across two or more submitted evidence records. It does not infer truth or declare contradictions.
 - Browser workspace at `/research-copilot.html`, protected by the existing `gate.js` role gate and a second server-side authorization check.
