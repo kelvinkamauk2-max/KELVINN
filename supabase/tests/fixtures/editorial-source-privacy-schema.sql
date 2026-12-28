@@ -1,8 +1,7 @@
 -- TEST FIXTURE ONLY: mirrors the already-applied IronTeal Migration 45 schema.
 -- Never apply this fixture to production; it exists only for disposable local CI.
--- Migration 45: editorial source privacy (additive preparation).
--- Apply ONLY to a dedicated preview database after the historical URL review.
--- Do not apply to production as part of this PR.
+-- This is a test-only mirror of the already-applied production schema patch.
+-- The repository's numbered Migration 45 belongs to advertiser acquisition.
 --
 -- This migration deliberately does not rewrite stories.body, alter publication
 -- status, or change the existing public reader. public_body is populated only
