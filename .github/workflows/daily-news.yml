@@ -135,6 +135,8 @@ jobs:
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
         run: node scripts/export-stories.js
+      - name: Audit public static stories for source URL leaks
+        run: node scripts/audit-static-story-source-urls.mjs
       - name: Build the daily newsletter
         continue-on-error: ${{ github.event_name == 'push' }}
         timeout-minutes: 6
