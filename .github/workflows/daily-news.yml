@@ -34,7 +34,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/newsletter-state"
           touch "$RUNNER_TEMP/newsletter-state/last-send.json"
           echo "date=$(TZ=Africa/Nairobi date +%F)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/newsletter-state/last-send.json
           key: ironteal-newsletter-${{ steps.newsletter_date.outputs.date }}-${{ github.run_id }}
