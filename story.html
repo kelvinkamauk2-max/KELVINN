@@ -307,7 +307,7 @@
 
   (async function () {
     // All dynamic reader requests use the reviewed-only RPC. Never query stories.body.
-    var privacyPreview = true;
+    var privacyPreview = new URLSearchParams(location.search).get("sourcePrivacyPreview") === "1";
     var s = null;
     var briefOnly = false;
     var privacyCredits = [];
@@ -319,16 +319,19 @@
     }
     s = Array.isArray(safeResult.data) ? safeResult.data[0] : safeResult.data;
     if (!s) {
-      // Keep previously published static story pages readable during the
-      // human-review transition without exposing the working-copy REST column.
-      var archivePath = "/stories/" + encodeURIComponent(id);
-      try {
-        var archiveCheck = await fetch(archivePath, { method: "HEAD", cache: "no-store" });
-        if (archiveCheck.ok) {
-          location.replace(archivePath);
-          return;
-        }
-      } catch (e) {}
+      // The explicit privacy preview must fail closed. The normal reader may
+      // continue to use the existing static archive during the human-review
+      // transition, but preview mode must never redirect to an unreviewed copy.
+      if (!privacyPreview) {
+        var archivePath = "/stories/" + encodeURIComponent(id);
+        try {
+          var archiveCheck = await fetch(archivePath, { method: "HEAD", cache: "no-store" });
+          if (archiveCheck.ok) {
+            location.replace(archivePath);
+            return;
+          }
+        } catch (e) {}
+      }
       statusEl.textContent = "This story is awaiting its human source-privacy review. Browse the published archive for other reporting.";
       statusEl.className = "status source-review-pending";
       return;
