@@ -17,7 +17,21 @@
   function empty(target,message){var p=document.createElement("p");p.className="rc-empty";p.textContent=message;target.replaceChildren(p);}
   function make(tag,className,text){var el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
   function authHeaders(){return {"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json"};}
-  function selectedLanguages(){return Array.from(form.querySelectorAll('input[name="language"]:checked')).map(function(x){return x.value;});}
+  var languageInputs=Array.from(form.querySelectorAll('input[name="language"]'));
+  function selectedLanguages(){return languageInputs.filter(function(x){return x.checked;}).map(function(x){return x.value;});}
+  function updateLanguageLimit(){
+    var selected=selectedLanguages();
+    languageInputs.forEach(function(input){input.disabled=!input.checked&&selected.length>=5;});
+    var note=document.getElementById("language-limit-note");
+    if(note)note.textContent=selected.length>=5?"Five-language limit reached. Uncheck a language to choose another.":"Select up to five languages per search.";
+  }
+  function updateCompareLimit(){
+    var boxes=Array.from(resultsEl.querySelectorAll(".rc-select-source"));
+    var selected=boxes.filter(function(x){return x.checked;}).length;
+    boxes.forEach(function(input){input.disabled=!input.checked&&selected>=12;});
+    compareButton.disabled=selected<2;
+    if(selected>=12)compareStatus.textContent="Comparison is limited to 12 sources at a time.";
+  }
 
   function renderSources(sources){
     found=sources||[];
@@ -35,8 +49,11 @@
       body.append(title,meta,snippet);article.append(check,body);resultsEl.appendChild(article);
     });
     compareButton.disabled=true;
+    compareStatus.textContent="";
     resultsEl.querySelectorAll(".rc-select-source").forEach(function(check){check.addEventListener("change",function(){
-      compareButton.disabled=resultsEl.querySelectorAll(".rc-select-source:checked").length<2;
+      var selected=resultsEl.querySelectorAll(".rc-select-source:checked").length;
+      if(selected>12){check.checked=false;compareStatus.textContent="Select no more than 12 sources for one comparison.";}
+      updateCompareLimit();
     });});
   }
 
@@ -97,9 +114,11 @@
       });
       compareStatus.textContent=payload.notice||"Comparison ready. Editorial review required.";
     }catch(error){compareStatus.textContent=error.message||"Comparison failed.";}
-    finally{compareButton.disabled=false;}
+    finally{updateCompareLimit();}
   });
 
+  languageInputs.forEach(function(input){input.addEventListener("change",updateLanguageLimit);});
+  updateLanguageLimit();
   discoverButton.disabled=true;
   boot();
 })();
