@@ -242,9 +242,18 @@ async function main() {
     }
     const storyTitle = (await storyPage.locator("article h1").first().textContent() || "").trim();
     const storyBody = (await storyPage.locator(".storybody").innerText().catch(() => "")).trim();
-    if (!storyTitle) throw new Error("Published story page has no article headline: " + storyUrl);
-    if (storyBody.length < 200 || /full text will be archived here shortly/i.test(storyBody)) {
-      throw new Error("Published story page is missing its full article text: " + storyUrl);
+    const storyStatus = (await storyPage.locator("#story-status").innerText().catch(() => "")).trim();
+    if (!storyTitle && !/awaiting its human source-privacy review/i.test(storyStatus)) {
+      throw new Error("Published story route rendered neither a headline nor the safe review-pending message: " + storyUrl);
+    }
+    if (storyBody.length > 0 && storyBody.length < 200) {
+      throw new Error("Published story route rendered an unexpectedly truncated approved article body: " + storyUrl);
+    }
+    if (storyBody.length === 0 && !/awaiting its human source-privacy review/i.test(storyStatus)) {
+      throw new Error("Unreviewed published story did not show the safe review-pending message: " + storyUrl);
+    }
+    if (/full text will be archived here shortly/i.test(storyBody)) {
+      throw new Error("Published story route rendered a placeholder instead of approved article content: " + storyUrl);
     }
 
     // Exercise the new reviewed-only reader mode without changing the normal
