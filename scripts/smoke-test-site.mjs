@@ -259,7 +259,8 @@ async function main() {
     }
     await safeReader.waitForFunction(() => {
       const status = document.querySelector("#story-status");
-      return status && (status.hidden || status.textContent.trim().length > 0);
+      return status && (status.hidden ||
+        (status.textContent.trim().length > 0 && !/^Loading the story/i.test(status.textContent.trim())));
     }, null, { timeout: 30000 });
     const safeStatus = (await safeReader.locator("#story-status").textContent().catch(() => "") || "").trim();
     const safeBodyCount = await safeReader.locator(".storybody").count();
@@ -270,7 +271,7 @@ async function main() {
       throw new Error("Unreviewed story exposed a working-copy body in reviewed-only reader mode.");
     }
     if (!/has not completed its human source-privacy review/i.test(safeStatus) && safeBodyCount === 0) {
-      throw new Error("Reviewed-only reader rendered neither an approved body nor a safe pending-review message.");
+      throw new Error("Reviewed-only reader rendered neither an approved body nor a safe pending-review message (status: " + safeStatus + ").");
     }
     await safeReader.close();
     await storyPage.close();
