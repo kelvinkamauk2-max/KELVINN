@@ -40,6 +40,8 @@ jobs:
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
         run: node scripts/export-stories.js
+      - name: Audit public static stories for source URL leaks
+        run: node scripts/audit-static-story-source-urls.mjs
       - name: Commit when something changed
         run: |
           git add stories contributors sitemap.xml feed.xml
