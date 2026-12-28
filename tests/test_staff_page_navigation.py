@@ -25,6 +25,7 @@ PAGES_WITH_SKIP_LINKS = (
     "join.html",
     "desk.html",
     "news-bots.html",
+    "research-copilot.html",
     "write.html",
     "advertise.html",
     "help.html",
