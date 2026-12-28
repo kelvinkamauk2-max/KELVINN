@@ -49,6 +49,8 @@ jobs:
           version: latest
       - name: Start isolated local Supabase stack
         run: |
+          # Discover and verify the CLI flag before using it.
+          supabase start --help | grep -q -- '--exclude'
           # Use a private port range so parallel GitHub test jobs cannot collide.
           sed -i 's/5432/5442/g' supabase/config.toml
           supabase start --exclude studio,analytics,storage,realtime,functions,pooler,mail
