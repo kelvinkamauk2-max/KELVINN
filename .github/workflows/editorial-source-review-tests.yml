@@ -50,12 +50,12 @@ jobs:
       - name: Start isolated local Supabase stack
         run: |
           # Use the documented experimental stack mode so parallel jobs get isolated ports.
-          export SUPABASE_EXPERIMENTAL_STACK=1
-          echo "SUPABASE_EXPERIMENTAL_STACK=1" >> "$GITHUB_ENV"
+          export SUPABASE_EXPERIMENTAL_STACK_ENABLED=1
+          echo "SUPABASE_EXPERIMENTAL_STACK_ENABLED=1" >> "$GITHUB_ENV"
           # The stack allocator assigns unique ports when fixed port keys are absent.
           sed -i -E '/^[[:space:]]*(port|shadow_port|inspector_port|smtp_port|pop3_port|vector_port)[[:space:]]*=/d' supabase/config.toml
           supabase start --help | grep -q -- '--exclude'
-          supabase start --exclude studio,analytics,storage,realtime,functions,pooler,mail
+          supabase start --exclude studio,analytics,realtime,functions,pooler,mail
           supabase status --env --output-format text > "$RUNNER_TEMP/supabase.env"
           set -a
           source "$RUNNER_TEMP/supabase.env"
