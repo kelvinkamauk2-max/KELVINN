@@ -4,11 +4,49 @@ const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/$
 const expectedMarker = "og/newsroom-card.png";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function safeDiagnosticUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    for (const key of url.searchParams.keys()) {
+      if (/(token|secret|password|signature|authorization|api[_-]?key|session|credential|code)/i.test(key)) {
+        url.searchParams.set(key, "[REDACTED]");
+      }
+    }
+    return url.toString();
+  } catch {
+    return String(rawUrl).slice(0, 2000);
+  }
+}
+
+function captureHttpFailures(page, pageLabel, httpFailures) {
+  page.on("response", (response) => {
+    if (response.status() < 400) return;
+    const request = response.request();
+    let frameUrl = "";
+    try {
+      frameUrl = request.frame()?.url() || "";
+    } catch {
+      // Worker and detached-frame requests may not expose a live frame.
+    }
+    httpFailures.push({
+      status: response.status(),
+      statusText: response.statusText(),
+      url: safeDiagnosticUrl(response.url()),
+      method: request.method(),
+      resourceType: request.resourceType(),
+      page: pageLabel,
+      frameUrl: frameUrl ? safeDiagnosticUrl(frameUrl) : null
+    });
+  });
+}
+
 async function main() {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   const consoleErrors = [];
+  const httpFailures = [];
+  captureHttpFailures(page, "homepage", httpFailures);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text().slice(0, 500));
@@ -34,6 +72,7 @@ async function main() {
     const routeChecks = [];
     for (const route of protectedRoutes) {
       const check = await browser.newPage();
+      captureHttpFailures(check, route, httpFailures);
       const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
         waitUntil: "domcontentloaded", timeout: 45000
       });
@@ -69,6 +108,7 @@ async function main() {
     const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
+      captureHttpFailures(check, route, httpFailures);
       check.on("pageerror", (error) => errors.push(route + ": " + error.message));
       const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
         waitUntil: "domcontentloaded", timeout: 45000
@@ -180,6 +220,7 @@ async function main() {
     if (globalOutletCount < 1) throw new Error("Global headlines have no source attribution.");
 
     const archive = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    captureHttpFailures(archive, "/published.html", httpFailures);
     await archive.goto(base + "/published.html?smoke=" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
     await archive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='story.html?id=']").length > 0, null, { timeout: 45000 });
     const archiveLinks = archive.locator(".storycard h3 a[href*='story.html?id=']");
@@ -193,6 +234,7 @@ async function main() {
     // A visible href is not enough: open the first published story in the live
     // reader and verify that the actual article body renders from the published record.
     const storyPage = await browser.newPage();
+    captureHttpFailures(storyPage, "published story reader", httpFailures);
     const storyUrl = new URL(href, archive.url()).toString();
     const storyResponse = await storyPage.goto(storyUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
     if (!storyResponse?.ok()) {
@@ -210,6 +252,7 @@ async function main() {
     // The database field and HTML src are not enough: require decoded image pixels.
     const healthStoryId = "653a235d-0006-4dea-970b-ffd5d0828251";
     const healthPage = await browser.newPage();
+    captureHttpFailures(healthPage, "repaired health story", httpFailures);
     const healthResponse = await healthPage.goto(
       base + "/stories/" + healthStoryId + "?smoke=" + Date.now(),
       { waitUntil: "domcontentloaded", timeout: 45000 }
@@ -248,6 +291,7 @@ async function main() {
     if (imageCount > 0 && loadedImages === 0) throw new Error("No tested archive card image loaded, including its fallback.");
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    captureHttpFailures(mobile, "mobile homepage", httpFailures);
     mobile.on("pageerror", (error) => errors.push(error.message));
     await mobile.goto(base + "/?smoke=mobile-" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
     await mobile.waitForFunction(() => document.querySelectorAll("#lead-story h3 a").length > 0, null, { timeout: 45000 });
@@ -265,6 +309,7 @@ async function main() {
     }
 
     const mobileArchive = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    captureHttpFailures(mobileArchive, "mobile published archive", httpFailures);
     mobileArchive.on("pageerror", (error) => errors.push(error.message));
     await mobileArchive.goto(base + "/published.html?smoke=mobile-" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
     await mobileArchive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='story.html?id=']").length > 0, null, { timeout: 45000 });
@@ -309,7 +354,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
   } finally {
     await browser.close();
   }
