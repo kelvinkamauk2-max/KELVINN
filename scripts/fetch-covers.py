@@ -43,6 +43,7 @@ COVERS_DIR = os.path.join(SITE_DIR, "covers")
 MANIFEST = os.path.join(SITE_DIR, "covers.json")
 DEFAULT_SITE = "https://ironteal.pages.dev"
 BROKEN_STORY_COVER_KEYS = set()
+VALID_EXISTING_STORY_COVER_KEYS = set()
 
 UA = "IronTealBot/1.0 (+%s; cover photos)" % DEFAULT_SITE
 TIMEOUT = 25
@@ -841,14 +842,16 @@ def story_targets(url, anon):
         key, current_url = item
         try:
             verify_public_cover(current_url, timeout=6)
-            return ""
+            return key, True
         except Exception:
-            return key
+            return key, False
 
     with ThreadPoolExecutor(max_workers=12) as pool:
-        for broken_key in pool.map(check_cover, cover_checks):
-            if broken_key:
-                BROKEN_STORY_COVER_KEYS.add(broken_key)
+        for checked_key, is_valid in pool.map(check_cover, cover_checks):
+            if is_valid:
+                VALID_EXISTING_STORY_COVER_KEYS.add(checked_key)
+            else:
+                BROKEN_STORY_COVER_KEYS.add(checked_key)
     for row in rows:
         if not isinstance(row, dict) or row.get("id") is None:
             continue
@@ -908,6 +911,18 @@ def duplicate_story_cover_keys(manifest):
         else:
             owners[identity] = key
     return duplicates
+
+
+def existing_cover_is_available(key, manifest, patch_only=False):
+    """A verified live cover remains available even if it predates covers.json.
+
+    In patch-only mode the script must not demand a new manifest entry for a
+    story whose current database cover URL has already passed live image checks.
+    """
+    entry = manifest.get(key) or {}
+    return bool(entry.get("url")) or (
+        patch_only and key in VALID_EXISTING_STORY_COVER_KEYS
+    )
 
 
 def external_cover_url(entry):
@@ -1009,6 +1024,7 @@ def main():
         os.makedirs(COVERS_DIR, exist_ok=True)
 
     BROKEN_STORY_COVER_KEYS.clear()
+    VALID_EXISTING_STORY_COVER_KEYS.clear()
     manifest = load_manifest()
     site_url = os.environ.get("SITE_BASE_URL", DEFAULT_SITE).rstrip("/")
     db_url, anon = read_project_config()
@@ -1228,8 +1244,8 @@ def main():
              else "No suitable licence-attributed cover was found or assigned."
          )}
         for key, title, _query in story_targets_list
-        if not (manifest.get(key) or {}).get("url") or key in remaining_duplicates
-        or key in BROKEN_STORY_COVER_KEYS
+        if not existing_cover_is_available(key, manifest, patch_only=args.patch_only)
+        or key in remaining_duplicates or key in BROKEN_STORY_COVER_KEYS
     ]
     report = {
         "generated": date.today().isoformat(),
