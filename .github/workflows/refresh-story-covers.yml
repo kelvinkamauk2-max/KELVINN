@@ -1,7 +1,7 @@
 name: Refresh story covers (manual approval)
 
-# Manual-only production backfill. No schedule and no automatic writes.
-# The operator must explicitly enter ACTIVATE before any files or database rows change.
+# Production backfill with no schedule. Manual runs require ACTIVATE; the dated
+# push request is a one-time user-approved trigger for this specific recovery.
 concurrency:
   group: site-writes
   cancel-in-progress: false
