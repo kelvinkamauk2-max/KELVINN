@@ -33,6 +33,11 @@ jobs:
         run: node scripts/test-editorial-source-privacy.mjs
       - name: Check editorial source interface and fail-closed reader preview
         run: node scripts/test-editorial-source-interface.mjs
+      - name: Check editorial source JavaScript syntax
+        run: |
+          node --check editorial-sources.js
+          node --check scripts/test-editorial-source-interface.mjs
+          node --check scripts/test-editorial-source-direct-api.mjs
       - name: Check direct anonymous Supabase access (read-only; blocks legacy body exposure)
         env:
           SITE_URL: https://security-editorial-source-pr.ironteal.pages.dev
