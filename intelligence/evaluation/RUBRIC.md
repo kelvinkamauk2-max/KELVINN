@@ -48,3 +48,12 @@ A model must meet the agreed newsroom threshold in every language and claim cate
 Evaluation reports must include the benchmark version, reviewer identities, date, model version (if applicable), per-language results, failure examples and remediation notes. Editors approve the evaluation report; passing software tests alone is not editorial approval.
 
 No production data, publishing integration, automated story mutation or public AI feature is enabled by this evaluation harness.
+
+
+Initial AI release thresholds (per language and high-risk claim category):
+- At least 10 reviewed cases in every language and claim category.
+- Assessment agreement at least 0.90 in every language, category and language/category group.
+- Citation precision and recall at least 0.98 in every language, category and language/category group.
+- Human review coverage 1.00.
+- Mean translation fidelity at least 4.5/5.
+- Zero fabricated citations, unsupported factual claims presented as established, or automated verification labels.

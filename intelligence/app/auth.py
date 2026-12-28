@@ -1,8 +1,12 @@
 """Fail-closed Supabase session validation and editor/admin authorization."""
 from __future__ import annotations
 
+import base64
+import json
 import os
+from collections import deque
 from dataclasses import dataclass
+from time import monotonic
 
 import httpx
 from fastapi import Header, HTTPException
@@ -21,6 +25,41 @@ def _settings() -> tuple[str, str]:
     if not url or not anon:
         raise HTTPException(status_code=503, detail="Staff authentication is not configured.")
     return url, anon
+
+
+def _validated_token_claims(token: str, expected_user_id: str) -> dict[str, object]:
+    """Decode claims only after Supabase Auth has accepted the bearer token."""
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            raise ValueError("not a JWT")
+        payload = parts[1] + "=" * (-len(parts[1]) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")))
+    except (ValueError, TypeError, json.JSONDecodeError, UnicodeError):
+        raise HTTPException(status_code=401, detail="The newsroom session claims are invalid.")
+    if not isinstance(claims, dict) or claims.get("sub") != expected_user_id:
+        raise HTTPException(status_code=401, detail="The newsroom session identity does not match.")
+    return claims
+
+
+def enforce_editor_mfa_if_enrolled(
+    role: str,
+    factors: object,
+    token: str,
+    user_id: str,
+) -> None:
+    """Mirror the existing page gate: editors with verified factors need AAL2."""
+    if role != "editor" or not isinstance(factors, list):
+        return
+    verified = [factor for factor in factors if isinstance(factor, dict) and factor.get("status") == "verified"]
+    if not verified:
+        return
+    claims = _validated_token_claims(token, user_id)
+    if claims.get("aal") != "aal2":
+        raise HTTPException(
+            status_code=403,
+            detail="Complete multi-factor authentication before using Research Copilot.",
+        )
 
 
 async def require_editor(authorization: str | None = Header(default=None)) -> StaffPrincipal:
@@ -68,4 +107,44 @@ async def require_editor(authorization: str | None = Header(default=None)) -> St
     if profile.get("account_status") != "approved":
         raise HTTPException(status_code=403, detail="Your newsroom account is not approved.")
 
+    enforce_editor_mfa_if_enrolled(profile["role"], user.get("factors"), token, user_id)
     return StaffPrincipal(user_id=user_id, email=user.get("email"), role=profile["role"])
+
+
+_RATE_WINDOW_SECONDS = 60.0
+_RATE_MAX_REQUESTS = 30
+_RATE_BUCKETS: dict[str, deque[float]] = {}
+
+
+def check_research_rate_limit(staff: StaffPrincipal, now: float | None = None) -> None:
+    """Apply a bounded per-editor sliding-window limit to research operations."""
+    current = monotonic() if now is None else now
+    bucket = _RATE_BUCKETS.setdefault(staff.user_id, deque())
+    while bucket and current - bucket[0] >= _RATE_WINDOW_SECONDS:
+        bucket.popleft()
+    if len(bucket) >= _RATE_MAX_REQUESTS:
+        retry_after = max(1, int(_RATE_WINDOW_SECONDS - (current - bucket[0])) + 1)
+        raise HTTPException(
+            status_code=429,
+            detail="Research request limit reached. Please wait before searching again.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    bucket.append(current)
+
+    # Bound memory if staff accounts are added or removed over time.
+    if len(_RATE_BUCKETS) > 500:
+        stale = [
+            user_id for user_id, requests in _RATE_BUCKETS.items()
+            if not requests or current - requests[-1] >= _RATE_WINDOW_SECONDS
+        ]
+        for user_id in stale:
+            _RATE_BUCKETS.pop(user_id, None)
+
+
+async def require_research_access(
+    authorization: str | None = Header(default=None),
+) -> StaffPrincipal:
+    """Authenticate staff and apply the per-user research rate limit."""
+    staff = await require_editor(authorization)
+    check_research_rate_limit(staff)
+    return staff
