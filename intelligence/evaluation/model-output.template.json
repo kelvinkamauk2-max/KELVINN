@@ -2,17 +2,5 @@
   "provider": "not-configured",
   "model": "not-configured",
   "prompt_version": "not-configured",
-  "outputs": [
-    {
-      "id": "ke-en-001",
-      "assessment": "supported",
-      "citation_source_ids": ["source-1"],
-      "human_review": {
-        "unsupported_claim_count": 0,
-        "fabricated_citation_count": 0,
-        "uncertainty_calibrated": true,
-        "translation_fidelity_score": 5
-      }
-    }
-  ]
+  "outputs": []
 }
