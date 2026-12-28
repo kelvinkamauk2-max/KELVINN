@@ -30,8 +30,11 @@ class ModelEvaluationTests(unittest.TestCase):
         }]
 
     def test_reviewed_supported_output_passes_gate(self):
-        report = evaluate(self.gold, self.output)
+        gold = [dict(self.gold[0], id=f"case-{index}") for index in range(100)]
+        outputs = [dict(self.output[0], id=f"case-{index}") for index in range(100)]
+        report = evaluate(gold, outputs)
         self.assertTrue(report["release_gate_passed"])
+        self.assertEqual(report["summary"]["case_count"], 100)
         self.assertEqual(report["summary"]["assessment_accuracy"], 1.0)
         self.assertEqual(report["summary"]["citation_precision"], 1.0)
         self.assertEqual(report["summary"]["citation_recall"], 1.0)
