@@ -67,13 +67,19 @@ try {
       dek: "A disposable story used to verify safe static export.",
       body: "The working copy contains reporting.\n\n## Sources\n1. Private research record " + sourceUrl,
       category: "World",
-      status: "published",
-      published_at: new Date().toISOString()
+      status: "submitted"
     })
   });
-  assert.equal(created.ok, true, "Admin could not create the disposable published story: " + await created.text());
+  assert.equal(created.ok, true, "Admin could not create the disposable story: " + await created.text());
   storyId = (await created.json())?.[0]?.id;
   assert.ok(storyId, "Story insert returned no ID.");
+
+  const publish = await request("stories?id=eq." + storyId, adminJwt, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ status: "published", published_at: new Date().toISOString() })
+  });
+  assert.equal(publish.ok, true, "Admin could not publish the disposable test story: " + await publish.text());
 
   const source = await request("story_editorial_sources?select=id", editorJwt, {
     method: "POST",
