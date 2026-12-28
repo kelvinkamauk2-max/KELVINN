@@ -251,17 +251,34 @@ async function main() {
     // story route. Unreviewed stories must show a safe holding message and no
     // working-copy article body; reviewed stories may render the approved body.
     const safeReader = await browser.newPage();
+    const safeReaderErrors = [];
+    const safeReaderConsoleErrors = [];
     captureHttpFailures(safeReader, "reviewed-only story preview", httpFailures);
+    safeReader.on("pageerror", (error) => safeReaderErrors.push(error.message));
+    safeReader.on("console", (message) => {
+      if (message.type() === "error") safeReaderConsoleErrors.push(message.text().slice(0, 500));
+    });
     const safeUrl = storyUrl + (storyUrl.includes("?") ? "&" : "?") + "sourcePrivacyPreview=1";
     const safeResponse = await safeReader.goto(safeUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
     if (!safeResponse?.ok()) {
       throw new Error("Reviewed-only story preview did not open (HTTP " + (safeResponse?.status() || "no response") + ").");
     }
-    await safeReader.waitForFunction(() => {
-      const status = document.querySelector("#story-status");
-      return status && (status.hidden ||
-        (status.textContent.trim().length > 0 && !/^Loading the story/i.test(status.textContent.trim())));
-    }, null, { timeout: 30000 });
+    try {
+      await safeReader.waitForFunction(() => {
+        const status = document.querySelector("#story-status");
+        return status && (status.hidden ||
+          (status.textContent.trim().length > 0 && !/^Loading the story/i.test(status.textContent.trim())));
+      }, null, { timeout: 30000 });
+    } catch (error) {
+      const pendingStatus = (await safeReader.locator("#story-status").textContent().catch(() => "" ) || "").trim();
+      throw new Error(
+        "Reviewed-only story preview did not finish loading; status=" + JSON.stringify(pendingStatus) +
+        "; pageErrors=" + JSON.stringify(safeReaderErrors) +
+        "; consoleErrors=" + JSON.stringify(safeReaderConsoleErrors) +
+        "; httpFailures=" + JSON.stringify(httpFailures.filter((item) => item.page === "reviewed-only story preview")) +
+        "; cause=" + error.message
+      );
+    }
     const safeStatus = (await safeReader.locator("#story-status").textContent().catch(() => "") || "").trim();
     const safeBodyCount = await safeReader.locator(".storybody").count();
     if (/endpoint is unavailable/i.test(safeStatus)) {
