@@ -9,6 +9,9 @@ begin;
 revoke all privileges on table public.stories from anon;
 -- Ordinary authenticated members must not inherit working-copy or editorial columns.
 revoke select on table public.stories from authenticated;
+-- Authenticated newsroom users need normal row-scoped DML, not table-wide
+-- maintenance privileges that bypass RLS.
+revoke truncate, references, trigger on table public.stories from authenticated;
 
 -- Remove any older column-level grants for sensitive fields as well.
 revoke select (body, editor_note, fee_cents, fee_paid, fee_paid_at, fee_method,
