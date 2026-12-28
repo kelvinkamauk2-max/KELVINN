@@ -178,6 +178,26 @@
     state.selected._sourceCount = state.sources.length;
     renderSources();
   }
+  async function invalidateReviewBeforeSourceChange() {
+    if (!state.selected || !state.selected.source_privacy_reviewed_at) return true;
+    // A changed source register invalidates the previous human approval.
+    // Keep public_body as a draft, but make the reviewed-only RPC return no row.
+    var result = await sb.from("stories").update({
+      source_privacy_reviewed_at: null,
+      source_privacy_reviewed_by: null
+    }).eq("id", state.selected.id);
+    if (result.error) {
+      status("Could not invalidate the previous review before changing sources: " + result.error.message, true);
+      return false;
+    }
+    state.selected.source_privacy_reviewed_at = null;
+    state.selected.source_privacy_reviewed_by = null;
+    el("selected-state").textContent = "Awaiting review";
+    el("selected-state").className = "source-state";
+    renderStoryList();
+    renderMetrics();
+    return true;
+  }
   async function selectStory(id) {
     var story = state.stories.find(function (item) { return item.id === id; });
     if (!story) return;
@@ -241,6 +261,10 @@
       credit_is_public: el("credit-public").checked,
       updated_at: new Date().toISOString()
     };
+    if (!await invalidateReviewBeforeSourceChange()) {
+      formStatus("Source change was not saved because the previous review could not be safely invalidated.", true);
+      return;
+    }
     var sourceId = el("source-id").value;
     var result;
     if (sourceId) {
@@ -257,6 +281,7 @@
   async function deleteSource(source) {
     if (!source || state.readOnly) return;
     if (!window.confirm("Delete this private source record? This does not change the story text.")) return;
+    if (!await invalidateReviewBeforeSourceChange()) return;
     var result = await sb.from("story_editorial_sources").delete().eq("id", source.id);
     if (result.error) { status("Could not delete source record: " + result.error.message, true); return; }
     await loadSources();
