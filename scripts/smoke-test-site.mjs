@@ -240,7 +240,12 @@ async function main() {
     if (!storyResponse?.ok()) {
       throw new Error("Published story link did not open (HTTP " + (storyResponse?.status() || "no response") + "): " + storyUrl);
     }
-    const storyTitle = (await storyPage.locator("article h1").first().textContent() || "").trim();
+    await storyPage.waitForFunction(() => {
+      const headline = document.querySelector("article h1")?.textContent?.trim() || "";
+      const status = document.querySelector("#story-status")?.textContent?.trim() || "";
+      return headline.length > 0 || /awaiting its human source-privacy review/i.test(status);
+    }, null, { timeout: 30000 });
+    const storyTitle = (await storyPage.locator("article h1").first().textContent().catch(() => "") || "").trim();
     const storyBody = (await storyPage.locator(".storybody").innerText().catch(() => "")).trim();
     const storyStatus = (await storyPage.locator("#story-status").innerText().catch(() => "")).trim();
     if (!storyTitle && !/awaiting its human source-privacy review/i.test(storyStatus)) {
