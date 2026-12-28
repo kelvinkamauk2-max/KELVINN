@@ -694,3 +694,37 @@ class StoryPressTokenRegressionTests(unittest.TestCase):
         self.assertNotIn("press conference journalists", global_trade)
         self.assertIn("central bank building", central_bank)
         self.assertIn("container port", global_trade)
+
+    def test_all_25_unresolved_published_titles_have_subject_specific_queries(self):
+        cases = {
+            "Big Tech Infrastructure Spending Surges as Industry Weighs Returns on Artificial Intelligence Investments": "AI data center servers",
+            "African Nations Drive Regulatory Reforms and Manufacturing Investments to Overcome Medicine Import Reliance": "medicine manufacturing",
+            "Strained Economics and Falling Referrals Define Publishing in the Age of Artificial Intelligence": "newsroom journalists",
+            "Global Central Banks Maintain Monetary Tightening Cycle Amid Persistent Inflation and Energy Market Pressures": "central bank building",
+            "Tech Giants Ramp Up Capital Spending on AI Infrastructure Amid Surging Earnings and Growing Funding Gaps": "AI data center servers",
+            "U.S. and Global Energy Costs Rise Sharply in 2026 Amid Geopolitical Shocks and Supply Disruptions": "oil refinery",
+            "Global Trade and Supply Chains Face Mounting Pressure From Shifting Tariffs and Geopolitical Disruptions": "container port",
+            "Software Giants and Enterprises Accelerate Transition Toward Autonomous Workflow Automation": "business workflow automation",
+            "Enterprise AI Adoption and ROI Face Growing Pains as Visibility Lags": "business data analytics",
+            "Infrastructure Gaps and Regulatory Hurdles Continue to Constrain Cross-Border Trade Across Africa": "African freight train",
+            "University of Hawaiʻi at Mānoa Leads $4.7 Million Federal Project to Advance AI Disaster Response": "University Hawaii Manoa campus",
+            "Literary Experts Recommend Top Non-Fiction and Biography Works for Readers in 2026": "nonfiction books bookshelf",
+            "Haiti’s Electoral Council Bars Two Former Presidents and Slain Leader’s Widow From 2027 Election": "Haiti election",
+            "Analyzing the Tricky Word Associations and Solutions for NYT Connections Puzzle Number 1296": "word puzzle tiles",
+            "BBC Podcasts Reflect on Tales of Triumph and Joy Featuring Surprise Sisters and Epic Adventures": "podcast recording studio",
+            "Understanding the Common Sound System Setup Mistakes That Hurt Your Audio Quality": "home stereo speakers",
+            "Uncovering the Purpose of the Four Colored Dots Button on Your Samsung Remote": "Samsung TV remote",
+            "Minnesota Golden Gophers Eye Louisiana Tech Quarterback Blake Baker in Transfer Portal": "college football quarterback",
+            "Trump Labels Federal Reserve America's Most Dangerous Enemy in Fresh Call for Lower Interest Rates": "Federal Reserve building",
+            "Food Industry Fueling Global Obesity Crisis, Warns UK Pediatric Expert": "ultra processed food",
+            "New Basquiat Exhibition in Miami Illuminates Hidden Imagery in His Paintings": "Jean Michel Basquiat exhibition",
+            "Wordle #2018 Unveils Winter Weather Solution With Sneaky Double Letter Challenge": "word puzzle tiles",
+            "Singapore Charges Former Nvidia Customer Megaspeed Over $162 Million in Alleged Criminal Proceeds": "Nvidia AI chips",
+            "Mumbai-Based Saraswat Bank Suspends Digital Services Following Recent Cybersecurity Incident": "Saraswat Bank India",
+            "South African Spinners Aim to Take Controlled Chaos Motorsport to New Heights": "South African spinning motorsport",
+        }
+        for title, expected in cases.items():
+            with self.subTest(title=title):
+                queries = covers.story_query(title, "News")
+                self.assertTrue(queries)
+                self.assertEqual(queries[0], expected)
