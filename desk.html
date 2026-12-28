@@ -197,17 +197,11 @@
   });
 
   async function loadFees() {
-    var r = await sb.from("stories")
-      .select("status,fee_cents,fee_paid")
-      .eq("author_id", userId)
-      .in("status", ["approved", "published"]);
-    if (r.error) {
-      r = await sb.from("stories")
-        .select("status,fee_cents")
-        .eq("author_id", userId)
-        .in("status", ["approved", "published"]);
-      if (r.error) return;
-    }
+    var r = await sb.rpc("get_author_desk_stories");
+    if (r.error) return;
+    r.data = (r.data || []).filter(function (story) {
+      return story.status === "approved" || story.status === "published";
+    });
     var published = 0, due = 0, paid = 0;
     (r.data || []).forEach(function (x) {
       var fee = x.fee_cents || 0;
@@ -222,21 +216,7 @@
   }
 
   async function loadStories() {
-    var base = "id,title,dek,category,status,editor_note,updated_at,published_at,cover_url";
-    var attempts = [
-      base + ",fee_cents,fee_paid,scheduled_at",
-      base + ",fee_cents,fee_paid",
-      base + ",scheduled_at",
-      base
-    ];
-    var r;
-    for (var ai = 0; ai < attempts.length; ai++) {
-      r = await sb.from("stories")
-        .select(attempts[ai])
-        .eq("author_id", userId)
-        .order("updated_at", { ascending: false });
-      if (!r.error) break;
-    }
+    var r = await sb.rpc("get_author_desk_stories");
     if (r.error) { listEl.innerHTML = '<p class="muted">Could not load stories: ' + esc(r.error.message) + "</p>"; return; }
     if (!r.data.length) { listEl.innerHTML = '<p class="muted">Nothing yet. Your drafts and submissions appear here.</p>'; return; }
     listEl.innerHTML = r.data.map(function (x) {
@@ -310,14 +290,15 @@
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
     if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,category,body,cover_url").eq("id", editId).single();
-      if (r.error) { statusEl.textContent = r.error.message; return; }
-      field("id").value = r.data.id;
-      field("title").value = r.data.title || "";
-      field("dek").value = r.data.dek || "";
-      field("category").value = r.data.category || "World";
-      field("body").value = r.data.body || "";
-      showCover(r.data.cover_url || "");
+      var r = await sb.rpc("get_author_story_working_copy", { p_story_id: editId });
+      if (r.error || !r.data || !r.data.length) { statusEl.textContent = r.error ? r.error.message : "This working copy is not available to your account."; return; }
+      var working = r.data[0];
+      field("id").value = working.id;
+      field("title").value = working.title || "";
+      field("dek").value = working.dek || "";
+      field("category").value = working.category || "World";
+      field("body").value = working.body || "";
+      showCover(working.cover_url || "");
       heading.textContent = "Editing story";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
