@@ -18,7 +18,17 @@ def evaluate(gold_path: Path, results_path: Path) -> dict[str, object]:
         publishers = [source.get("publisher", "") for source in result.get("sources", [])]
         score = score_discovery_case(case.get("expected_publishers", []), publishers)
         per_case.append({"id": case["id"], "language": case["language"], **score})
-    return {"summary": aggregate_discovery_scores(per_case), "cases": per_case}
+    by_language: dict[str, list[dict[str, float | int]]] = {}
+    for case in per_case:
+        by_language.setdefault(str(case["language"]), []).append(case)
+    return {
+        "summary": aggregate_discovery_scores(per_case),
+        "by_language": {
+            language: aggregate_discovery_scores(scores)
+            for language, scores in sorted(by_language.items())
+        },
+        "cases": per_case,
+    }
 
 
 def main() -> None:
