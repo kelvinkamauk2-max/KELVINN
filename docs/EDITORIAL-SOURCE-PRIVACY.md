@@ -35,6 +35,7 @@ branch does not claim to close that legacy exposure until the separate cutover.
 - `editorial-sources.html` is linked from the editorial board and is gated to approved editors and admins.
 - `editorial-sources.js` manages private source records, manual classification of URLs found in working copy text, verification notes, approved public image-credit wording, and a separate reader-safe body.
 - Review completion requires every detected working-copy URL to have a source record, a manual confirmation, and a reader-safe body with no URL classified as private.
+- Any URL left in the reader-safe body must be explicitly classified as a public citation. Public image-credit text cannot contain a source URL. Changing a source record invalidates the previous review approval while retaining the public body as an unapproved draft.
 - `story.html?id=<uuid>&sourcePrivacyPreview=1` exercises the reviewed-only RPC path. It fails closed for unreviewed stories and never falls back to the working editorial body. The ordinary story route remains unchanged until the separate public-reader cutover is approved.
 - Cloudflare Pages branch previews connected to the production Supabase project are read-only in the source manager. Save, delete and review-completion controls are disabled there.
 
