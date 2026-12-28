@@ -61,7 +61,9 @@ jobs:
           version: latest
       - name: Start isolated local Supabase stack
         run: |
-          supabase start
+          # Use a private port range so parallel GitHub test jobs cannot collide.
+          sed -i 's/5432/5452/g' supabase/config.toml
+          supabase start -x studio,analytics,edge-runtime,storage-api,imgproxy,inbucket,realtime,vector
           supabase status -o env > "$RUNNER_TEMP/supabase.env"
           set -a
           source "$RUNNER_TEMP/supabase.env"
