@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+from collections import deque
 from dataclasses import dataclass
+from time import monotonic
 
 import httpx
 from fastapi import Header, HTTPException
@@ -69,3 +71,42 @@ async def require_editor(authorization: str | None = Header(default=None)) -> St
         raise HTTPException(status_code=403, detail="Your newsroom account is not approved.")
 
     return StaffPrincipal(user_id=user_id, email=user.get("email"), role=profile["role"])
+
+
+_RATE_WINDOW_SECONDS = 60.0
+_RATE_MAX_REQUESTS = 30
+_RATE_BUCKETS: dict[str, deque[float]] = {}
+
+
+def check_research_rate_limit(staff: StaffPrincipal, now: float | None = None) -> None:
+    """Apply a bounded per-editor sliding-window limit to research operations."""
+    current = monotonic() if now is None else now
+    bucket = _RATE_BUCKETS.setdefault(staff.user_id, deque())
+    while bucket and current - bucket[0] >= _RATE_WINDOW_SECONDS:
+        bucket.popleft()
+    if len(bucket) >= _RATE_MAX_REQUESTS:
+        retry_after = max(1, int(_RATE_WINDOW_SECONDS - (current - bucket[0])) + 1)
+        raise HTTPException(
+            status_code=429,
+            detail="Research request limit reached. Please wait before searching again.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    bucket.append(current)
+
+    # Bound memory if staff accounts are added or removed over time.
+    if len(_RATE_BUCKETS) > 500:
+        stale = [
+            user_id for user_id, requests in _RATE_BUCKETS.items()
+            if not requests or current - requests[-1] >= _RATE_WINDOW_SECONDS
+        ]
+        for user_id in stale:
+            _RATE_BUCKETS.pop(user_id, None)
+
+
+async def require_research_access(
+    authorization: str | None = Header(default=None),
+) -> StaffPrincipal:
+    """Authenticate staff and apply the per-user research rate limit."""
+    staff = await require_editor(authorization)
+    check_research_rate_limit(staff)
+    return staff
