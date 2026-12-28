@@ -23,6 +23,7 @@ const checks = [
   ["source manager does not invoke publishing or newsletter actions", !/from\(["']newsletter_subscribers|from\(["']social_posts|rpc\(["']publish/i.test(app)],
   ["all dynamic story reads use the reviewed public RPC", /get_public_story_content/.test(reader) && !/from\(["']stories["']\)\.select\(["']\*["']\)/.test(reader)],
   ["unreviewed dynamic stories preserve the existing static archive route", /archivePath = "\/stories\/"\.*/.test(reader) && /location\.replace\(archivePath\)/.test(reader)],
+  ["privacy preview is opt-in and never redirects unreviewed stories to the static archive", /var privacyPreview = new URLSearchParams\(location\.search\)\.get\("sourcePrivacyPreview"\) === "1"/.test(reader) && /if \(!privacyPreview\) \{[\s\S]*?location\.replace\(archivePath\)/.test(reader)],
   ["editorial board reads working copy only through protected RPC", /get_editorial_queue/.test(board) && !/from\(["']stories["']\)[\s\S]{0,120}select\([^)]*body/.test(board)],
   ["editorial published and fee views use protected RPCs", /get_editorial_published_stories/.test(board) && /get_editorial_fee_ledger/.test(board)],
   ["writers desk uses protected list and working-copy RPCs", /get_author_desk_stories/.test(desk) && /get_author_story_working_copy/.test(desk) && !/from\(["']stories["']\)\.select\([^)]*body/.test(desk)],
