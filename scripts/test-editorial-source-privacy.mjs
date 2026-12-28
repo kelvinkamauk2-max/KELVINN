@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const migration = await readFile(new URL("../supabase/migration-45-editorial-source-privacy.sql", import.meta.url), "utf8");
@@ -18,7 +17,7 @@ const checks = [
   ["no historical body rewrite", !/update\s+public\.stories\s+set\s+body\s*=/i.test(migration)],
   ["no publication status rewrite", !/update\s+public\.stories\s+set\s+status\s*=/i.test(migration)],
   ["SQL runtime test checks anon privilege", /has_table_privilege\('anon', 'public\.story_editorial_sources', 'SELECT'\)/i.test(sqlTest)],
-  ["SQL runtime test inspects RLS policy", /pg_policies/i.test(sqlTest)),
+  ["SQL runtime test inspects RLS policy", /pg_policies/i.test(sqlTest)],
   ["SQL runtime test rolls back", /begin;[\s\S]*rollback;/i.test(sqlTest)],
 ];
 
