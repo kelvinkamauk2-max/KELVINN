@@ -66,7 +66,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html"];
+    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       check.on("pageerror", (error) => errors.push(route + ": " + error.message));
@@ -79,6 +79,19 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
+      }
+
+      if (route === "/newsroom-next.html") {
+        const roadmapText = await check.locator(".future-section").innerText();
+        if (!roadmapText.includes("PLANNED CAPABILITY") || (await check.locator(".future-status").count()) !== 3) {
+          throw new Error("Next newsroom roadmap must clearly label all three unavailable tools as planned capabilities.");
+        }
+        if (roadmapText.includes("NOT CONNECTED") || !roadmapText.includes("not tools currently available")) {
+          throw new Error("Next newsroom roadmap contains stale or misleading availability wording.");
+        }
+        if (await check.locator(".future-cards article").count() !== 4) {
+          throw new Error("Next newsroom roadmap must retain all four editorial capability and safeguard cards.");
+        }
       }
 
       if (route === "/advertise.html") {
