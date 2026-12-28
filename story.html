@@ -337,33 +337,6 @@
     if (!creditResult.error && Array.isArray(creditResult.data)) {
       privacyCredits = creditResult.data.map(function (item) { return item.credit_text; }).filter(Boolean);
     }
-    if (!s) {
-        statusEl.textContent = "This story has not completed its human source-privacy review. No working-copy text is shown in this reader preview.";
-        statusEl.className = "status source-review-pending";
-        return;
-      }
-      var creditResult = await sb.rpc("get_public_story_image_credits", { p_story_id: id });
-      if (!creditResult.error && Array.isArray(creditResult.data)) {
-        privacyCredits = creditResult.data.map(function (item) { return item.credit_text; }).filter(Boolean);
-      }
-    } else {
-      var r = await sb.from("stories").select("*").eq("id", id).maybeSingle();
-      s = (!r.error && r.data && r.data.status === "published") ? r.data : null;
-      if (!s) {
-        var rb = await sb.from("published_briefs")
-          .select("id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name")
-          .eq("id", id).maybeSingle();
-        if (!rb.error && rb.data) {
-          s = rb.data;
-          s.body = "";
-          briefOnly = true;
-        }
-      }
-    }
-    if (!s) {
-      statusEl.textContent = "This story is not published, or it no longer exists.";
-      return;
-    }
     document.title = s.title + " | IronTeal";
     var updates = [];
     var u = await sb.from("story_updates").select("kind,note,created_at").eq("story_id", id).order("created_at", { ascending: true });
