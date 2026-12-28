@@ -34,6 +34,8 @@ jobs:
       - name: Check editorial source interface and fail-closed reader preview
         run: node scripts/test-editorial-source-interface.mjs
       - name: Check direct anonymous Supabase access (read-only; blocks legacy body exposure)
+        env:
+          SITE_URL: https://security-editorial-source-pr.ironteal.pages.dev
         run: node scripts/test-editorial-source-direct-api.mjs
       - name: Run preview JWT role-matrix API test when preview credentials are configured
         env:
