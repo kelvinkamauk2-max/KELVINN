@@ -719,7 +719,7 @@ def story_query(title, category):
             return list(queries)
     if "tourism" in low or "safari" in low:
         return ["Kenya safari"]
-    if "press" in low or "communications" in low or " pr " in " " + low + " ":
+    if re.search(r"\\bpress\\b", low) or "communications" in low or " pr " in " " + low + " ":
         return ["press conference journalists"]
     primary = keywords(title)
     if primary and primary.strip():
