@@ -308,90 +308,90 @@ def run(args):
         print("PROGRESS: topic %d/%d started — %s" % (len(progress["topic_states"]), len(selected), topic), flush=True)
         try:
             with topic_deadline(args.topic_timeout):
-            existing = existing_by_topic.get(topic)
-            if topic in locked_topics:
-                print("SKIP locked topic already processed today: " + topic)
-                skipped += 1
-                continue
+                existing = existing_by_topic.get(topic)
+                if topic in locked_topics:
+                    print("SKIP locked topic already processed today: " + topic)
+                    skipped += 1
+                    continue
 
-            opts = argparse.Namespace(
-                topic=topic,
-                angle=None,
-                out=out_dir,
-                queries=args.queries,
-                results=args.results,
-                pages=args.pages,
-                delay=args.delay,
-                timeout=args.timeout,
-            )
-            print("\nAutoBlog topic: " + topic)
-            path = None
-            for attempt in range(1, args.retries + 2):
-                try:
-                    path = auto_writer.produce_one(opts, cfg, author)
-                    if path:
-                        break
-                    print("No readable sources for %s (attempt %d)." % (topic, attempt))
-                except Exception as exc:
-                    print("GENERATION RETRY: %s (attempt %d) — %s" % (topic, attempt, exc))
-            if not path:
-                print("GENERATION FAILED after retries: " + topic)
-                failed += 1
-                continue
-
-            generated += 1
-            if existing and str(existing.get("status") or "").lower() == "submitted":
-                path = preserve_existing_title(path, existing.get("title") or "")
-            try:
-                result = gate.evaluate(path)
-                for quality_attempt in range(args.quality_retries):
-                    if result["passed"]:
-                        break
-                    print("QUALITY REWORK: %s failed the gate; generating a fresh sourced draft (attempt %d of %d)." %
-                          (topic, quality_attempt + 1, args.quality_retries))
-                    retry_path = auto_writer.produce_one(opts, cfg, author)
-                    if not retry_path:
-                        print("QUALITY REWORK: no replacement draft was produced for " + topic)
-                        break
-                    path = retry_path
-                    if existing and str(existing.get("status") or "").lower() == "submitted":
-                        path = preserve_existing_title(path, existing.get("title") or "")
-                    result = gate.evaluate(path)
-            except Exception as exc:
-                print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
-                failed += 1
-                continue
-            if args.dry_run:
-                print("PREVIEW: %s | quality gate %s | %s" % (
-                    Path(path).name, "PASS" if result["passed"] else "HOLD",
-                    "; ".join(result["reasons"]) or "all checks passed"))
-                continue
-
-            publish_now = bool(args.auto_publish and result["passed"])
-            if not result["passed"]:
-                print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
-            # Persist the exact source draft identity with the story. Cover assignment
-            # uses this stable key instead of relying on mutable editorial headlines.
-            draft_key = Path(path).stem
-            note = marker_note(day, topic, result) + " | draft_key=" + draft_key
-            try:
-                ok, message = ss.submit_file(
-                    url, key, author_id, path, category_for_topic(topic),
-                    publish=publish_now, editor_note=note
+                opts = argparse.Namespace(
+                    topic=topic,
+                    angle=None,
+                    out=out_dir,
+                    queries=args.queries,
+                    results=args.results,
+                    pages=args.pages,
+                    delay=args.delay,
+                    timeout=args.timeout,
                 )
-            except Exception as exc:
-                print("SUBMISSION ERROR — continuing to next topic: %s — %s" % (topic, exc))
-                failed += 1
-                continue
-            print(message)
-            if ok:
-                cover_targets.add(Path(path).stem)
-                if publish_now:
-                    published += 1
+                print("\nAutoBlog topic: " + topic)
+                path = None
+                for attempt in range(1, args.retries + 2):
+                    try:
+                        path = auto_writer.produce_one(opts, cfg, author)
+                        if path:
+                            break
+                        print("No readable sources for %s (attempt %d)." % (topic, attempt))
+                    except Exception as exc:
+                        print("GENERATION RETRY: %s (attempt %d) — %s" % (topic, attempt, exc))
+                if not path:
+                    print("GENERATION FAILED after retries: " + topic)
+                    failed += 1
+                    continue
+
+                generated += 1
+                if existing and str(existing.get("status") or "").lower() == "submitted":
+                    path = preserve_existing_title(path, existing.get("title") or "")
+                try:
+                    result = gate.evaluate(path)
+                    for quality_attempt in range(args.quality_retries):
+                        if result["passed"]:
+                            break
+                        print("QUALITY REWORK: %s failed the gate; generating a fresh sourced draft (attempt %d of %d)." %
+                              (topic, quality_attempt + 1, args.quality_retries))
+                        retry_path = auto_writer.produce_one(opts, cfg, author)
+                        if not retry_path:
+                            print("QUALITY REWORK: no replacement draft was produced for " + topic)
+                            break
+                        path = retry_path
+                        if existing and str(existing.get("status") or "").lower() == "submitted":
+                            path = preserve_existing_title(path, existing.get("title") or "")
+                        result = gate.evaluate(path)
+                except Exception as exc:
+                    print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
+                    failed += 1
+                    continue
+                if args.dry_run:
+                    print("PREVIEW: %s | quality gate %s | %s" % (
+                        Path(path).name, "PASS" if result["passed"] else "HOLD",
+                        "; ".join(result["reasons"]) or "all checks passed"))
+                    continue
+
+                publish_now = bool(args.auto_publish and result["passed"])
+                if not result["passed"]:
+                    print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
+                # Persist the exact source draft identity with the story. Cover assignment
+                # uses this stable key instead of relying on mutable editorial headlines.
+                draft_key = Path(path).stem
+                note = marker_note(day, topic, result) + " | draft_key=" + draft_key
+                try:
+                    ok, message = ss.submit_file(
+                        url, key, author_id, path, category_for_topic(topic),
+                        publish=publish_now, editor_note=note
+                    )
+                except Exception as exc:
+                    print("SUBMISSION ERROR — continuing to next topic: %s — %s" % (topic, exc))
+                    failed += 1
+                    continue
+                print(message)
+                if ok:
+                    cover_targets.add(Path(path).stem)
+                    if publish_now:
+                        published += 1
+                    else:
+                        held += 1
                 else:
-                    held += 1
-            else:
-                failed += 1
+                    failed += 1
 
         except TopicDeadlineExceeded as exc:
             print("TOPIC TIMEOUT: %s — %s; continuing with the next topic." % (topic, exc), flush=True)
