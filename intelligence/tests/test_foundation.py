@@ -69,8 +69,8 @@ class IntelligenceFoundationTests(unittest.TestCase):
             payload = capabilities()
         self.assertFalse(payload["production_data_access"])
         self.assertFalse(payload["publishing_access"])
-        self.assertEqual(payload["capabilities"]["claim_source_comparison"]["status"], "planned")
-        self.assertEqual(payload["capabilities"]["multilingual_discovery"]["status"], "planned")
+        self.assertEqual(payload["capabilities"]["claim_source_comparison"]["status"], "available")
+        self.assertEqual(payload["capabilities"]["multilingual_discovery"]["status"], "available")
         self.assertEqual(payload["capabilities"]["human_editorial_signoff"]["status"], "required")
 
 

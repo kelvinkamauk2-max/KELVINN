@@ -51,3 +51,24 @@ python -m compileall -q intelligence
 3. Persist source records only after an approved data model, RLS policies and migration plan.
 4. Add claim comparison and multilingual discovery as independent modules.
 5. Add editorial evaluation sets, adversarial tests and a human approval queue.
+
+
+## Editor-only Research Copilot (0.2)
+
+The API now includes:
+- Supabase Auth session validation via `/auth/v1/user`.
+- Server-side authorization against the caller's own RLS-protected profile. Only approved `editor` and `admin` roles are accepted.
+- Multilingual source discovery through fixed Google News RSS search endpoints in English, Kiswahili, French, Arabic, Spanish, Portuguese, German, Chinese and Hindi.
+- Transparent textual overlap comparison across two or more submitted evidence records. It does not infer truth or declare contradictions.
+- Browser workspace at `/research-copilot.html`, protected by the existing `gate.js` role gate and a second server-side authorization check.
+
+### Service environment
+
+Set `IRONTEAL_INTELLIGENCE_ENABLED=true`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and a strict `INTELLIGENCE_ALLOWED_ORIGINS` list on the private Python service host only. Set the API origin in `intelligence-config.js` only after the backend has been deployed and its HTTPS endpoint verified. Do not place service secrets in browser files.
+
+### Current limits
+
+- The source discovery service is functional when the isolated backend is running. Results are leads and require source review.
+- Evidence comparison currently exposes text overlap and distinctive terms only. It is not semantic fact-checking.
+- No LLM provider is configured. AI synthesis remains explicitly disabled until provider credentials are supplied, cost/retention controls are approved and an evaluation suite passes.
+- No research is persisted; no story, subscriber or publishing data is read or written.

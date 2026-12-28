@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#041c1a">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Research Copilot | IronTeal</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="research-copilot.css">
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to research workspace</a>
+<header class="rc-top">
+  <a class="rc-brand" href="board.html"><img src="logo.svg" alt=""> IronTeal <span>Research Copilot</span></a>
+  <nav aria-label="Research workspace"><a href="board.html">Editorial board</a><a href="news-bots.html">News automation</a><a href="index.html">Public newsroom</a></nav>
+</header>
+<main id="main-content" class="rc-shell">
+  <section class="rc-intro">
+    <p class="rc-kicker">PRIVATE EDITORIAL WORKSPACE · EDITORS AND ADMINS</p>
+    <h1>Research with <em>evidence.</em></h1>
+    <p>Discover reporting across languages, inspect original sources and compare submitted evidence. This workspace supports editorial judgement; it does not verify claims or publish stories.</p>
+    <div class="rc-principles"><span>Source attribution</span><span>Original-language context</span><span>Human review required</span></div>
+  </section>
+
+  <section class="rc-panel" aria-labelledby="search-heading">
+    <div class="rc-panel-head"><div><p class="rc-kicker">01 · DISCOVERY</p><h2 id="search-heading">Find reporting and source leads</h2></div><span class="rc-chip">Editor-only</span></div>
+    <form id="research-form">
+      <label for="research-query">Research question or search terms</label>
+      <textarea id="research-query" name="query" rows="3" minlength="3" maxlength="240" required placeholder="e.g. Kenya county health funding audit 2026"></textarea>
+      <fieldset class="rc-languages">
+        <legend>Search languages</legend>
+        <label><input type="checkbox" name="language" value="en" checked> English</label>
+        <label><input type="checkbox" name="language" value="sw" checked> Kiswahili</label>
+        <label><input type="checkbox" name="language" value="fr"> French</label>
+        <label><input type="checkbox" name="language" value="ar"> Arabic</label>
+        <label><input type="checkbox" name="language" value="es"> Spanish</label>
+        <label><input type="checkbox" name="language" value="pt"> Portuguese</label>
+        <label><input type="checkbox" name="language" value="de"> German</label>
+        <label><input type="checkbox" name="language" value="zh"> Chinese</label>
+        <label><input type="checkbox" name="language" value="hi"> Hindi</label>
+      </fieldset>
+      <p id="language-limit-note" class="rc-note" aria-live="polite">Select up to five languages per search.</p>
+      <div class="rc-actions"><button class="rc-primary" id="discover-button" type="submit">Discover sources</button><span id="research-status" role="status" aria-live="polite">Checking your newsroom access…</span></div>
+    </form>
+  </section>
+
+  <section class="rc-panel" aria-labelledby="results-heading">
+    <div class="rc-panel-head"><div><p class="rc-kicker">02 · SOURCE DESK</p><h2 id="results-heading">Discovered sources</h2></div><span id="source-count" class="rc-count">0 sources</span></div>
+    <p class="rc-note">Search results are leads, not verified facts. Open the original publisher's page and assess its evidence, independence, date and limitations.</p>
+    <div id="source-results" class="rc-results"><p class="rc-empty">Run a search to collect source leads here.</p></div>
+    <div class="rc-actions rc-compare-actions"><button id="compare-button" type="button" disabled>Compare selected evidence</button><span id="compare-status" role="status" aria-live="polite"></span></div>
+  </section>
+
+  <section class="rc-panel" aria-labelledby="comparison-heading">
+    <div class="rc-panel-head"><div><p class="rc-kicker">03 · EVIDENCE REVIEW</p><h2 id="comparison-heading">Compare the evidence</h2></div><span class="rc-chip">No automated verdicts</span></div>
+    <div id="comparison-results" class="rc-comparisons"><p class="rc-empty">Select at least two sources to compare their wording and shared or distinct terms.</p></div>
+  </section>
+
+  <section class="rc-panel rc-boundary">
+    <p class="rc-kicker">EDITORIAL FIREWALL</p>
+    <h2>What this version does — and does not do</h2>
+    <ul>
+      <li>Uses the existing approved Supabase editor/admin identity; readers and journalists cannot access the API.</li>
+      <li>Discovers source leads in nine supported languages through Google News RSS; this is not a dedicated primary-source registry.</li>
+      <li>Compares text overlap and differences without claiming that wording proves truth or contradiction.</li>
+      <li>Does not store submitted research, access subscriber data, alter stories or connect to publishing.</li>
+      <li>AI synthesis is not enabled until a provider is configured and independently evaluated.</li>
+    </ul>
+  </section>
+</main>
+<footer class="rc-footer">IronTeal · Evidence-first research · Human editorial judgement remains final</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-roles="editor,admin"></script>
+<script src="rms.js"></script>
+<script src="intelligence-config.js"></script>
+<script src="research-copilot.js"></script>
+</body>
+</html>

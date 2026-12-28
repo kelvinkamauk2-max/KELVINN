@@ -1,19 +1,39 @@
-"""Private, opt-in API foundation for IronTeal's future editorial intelligence."""
+"""Editor-only, evidence-first research API. No publishing or production-data access."""
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
+import asyncio
+import os
 
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from .auth import StaffPrincipal, require_editor
+from .comparison import compare_evidence
 from .config import intelligence_enabled, research_provider_name
+from .discovery import discover_sources
 from .models import EvidenceRecord, EvidenceValidationResponse
 from .providers.base import get_research_provider
+from .schemas import ComparisonRequest, DiscoveryRequest
 
 app = FastAPI(
     title="IronTeal Intelligence",
-    version="0.1.0",
-    description="Evidence-first editorial assistance. Not connected to production publishing.",
+    version="0.2.0",
+    description="Editor-only evidence-first research assistance. Never connected to publishing.",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
+)
+
+_origins = [x.strip() for x in os.getenv(
+    "INTELLIGENCE_ALLOWED_ORIGINS",
+    "https://ironteal.pages.dev,http://localhost:5500,http://127.0.0.1:5500",
+).split(",") if x.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -25,14 +45,15 @@ def health() -> dict[str, str]:
 @app.get("/v1/capabilities")
 def capabilities() -> dict[str, object]:
     enabled = intelligence_enabled()
-    provider_ready = get_research_provider() is not None
     return {
         "service_enabled": enabled,
-        "provider": research_provider_name() if provider_ready else "none",
+        "provider": research_provider_name() if get_research_provider() is not None else "none",
         "capabilities": {
-            "research_copilot": {"status": "disabled" if not enabled or not provider_ready else "provider_ready"},
-            "claim_source_comparison": {"status": "planned"},
-            "multilingual_discovery": {"status": "planned"},
+            "research_copilot": {"status": "editor_only" if enabled else "disabled"},
+            "source_discovery": {"status": "available" if enabled else "disabled"},
+            "claim_source_comparison": {"status": "available" if enabled else "disabled"},
+            "multilingual_discovery": {"status": "available" if enabled else "disabled"},
+            "ai_synthesis": {"status": "provider_not_configured"},
             "human_editorial_signoff": {"status": "required"},
         },
         "publishing_access": False,
@@ -40,9 +61,60 @@ def capabilities() -> dict[str, object]:
     }
 
 
-@app.post("/v1/evidence/validate", response_model=EvidenceValidationResponse)
-def validate_evidence(record: EvidenceRecord) -> EvidenceValidationResponse:
+@app.get("/v1/me")
+async def who_am_i(staff: StaffPrincipal = Depends(require_editor)) -> dict[str, str]:
+    return {"user_id": staff.user_id, "email": staff.email or "", "role": staff.role}
+
+
+@app.post("/v1/research/discover")
+async def research_discover(
+    request: DiscoveryRequest,
+    staff: StaffPrincipal = Depends(require_editor),
+) -> dict[str, object]:
     if not intelligence_enabled():
         raise HTTPException(status_code=503, detail="IronTeal Intelligence is disabled.")
-    # This endpoint validates structure only. It neither persists evidence nor verifies claims.
+    tasks = [discover_sources(request.query, language, request.limit_per_language) for language in request.languages]
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    sources = []
+    errors = []
+    seen = set()
+    for language, result in zip(request.languages, results):
+        if isinstance(result, Exception):
+            errors.append({"language": language, "message": "Source discovery failed for this language."})
+            continue
+        for source in result:
+            if source.url in seen:
+                continue
+            seen.add(source.url)
+            sources.append(source.__dict__)
+    return {
+        "query": request.query,
+        "requested_by": staff.user_id,
+        "sources": sources,
+        "errors": errors,
+        "notice": "Discovery results are leads, not verified facts. Open original sources and review evidence before use.",
+    }
+
+
+@app.post("/v1/evidence/compare")
+async def evidence_compare(
+    request: ComparisonRequest,
+    staff: StaffPrincipal = Depends(require_editor),
+) -> dict[str, object]:
+    if not intelligence_enabled():
+        raise HTTPException(status_code=503, detail="IronTeal Intelligence is disabled.")
+    return {
+        "requested_by": staff.user_id,
+        "comparisons": [pair.__dict__ for pair in compare_evidence(request.evidence)],
+        "notice": "Textual overlap and differences are navigation aids, not proof of agreement, contradiction or truth. Human editorial review is required.",
+    }
+
+
+@app.post("/v1/evidence/validate", response_model=EvidenceValidationResponse)
+async def validate_evidence(
+    record: EvidenceRecord,
+    staff: StaffPrincipal = Depends(require_editor),
+) -> EvidenceValidationResponse:
+    if not intelligence_enabled():
+        raise HTTPException(status_code=503, detail="IronTeal Intelligence is disabled.")
     return EvidenceValidationResponse()
