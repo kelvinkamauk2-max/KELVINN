@@ -24,7 +24,7 @@
   </section>
 
   <section class="rc-panel" aria-labelledby="search-heading">
-    <div class="rc-panel-head"><div><p class="rc-kicker">01 · DISCOVERY</p><h2 id="search-heading">Find reporting and primary sources</h2></div><span class="rc-chip">Editor-only</span></div>
+    <div class="rc-panel-head"><div><p class="rc-kicker">01 · DISCOVERY</p><h2 id="search-heading">Find reporting and source leads</h2></div><span class="rc-chip">Editor-only</span></div>
     <form id="research-form">
       <label for="research-query">Research question or search terms</label>
       <textarea id="research-query" name="query" rows="3" minlength="3" maxlength="240" required placeholder="e.g. Kenya county health funding audit 2026"></textarea>
@@ -40,6 +40,7 @@
         <label><input type="checkbox" name="language" value="zh"> Chinese</label>
         <label><input type="checkbox" name="language" value="hi"> Hindi</label>
       </fieldset>
+      <p id="language-limit-note" class="rc-note" aria-live="polite">Select up to five languages per search.</p>
       <div class="rc-actions"><button class="rc-primary" id="discover-button" type="submit">Discover sources</button><span id="research-status" role="status" aria-live="polite">Checking your newsroom access…</span></div>
     </form>
   </section>
@@ -61,7 +62,7 @@
     <h2>What this version does — and does not do</h2>
     <ul>
       <li>Uses the existing approved Supabase editor/admin identity; readers and journalists cannot access the API.</li>
-      <li>Discovers source leads in nine supported languages through Google News RSS.</li>
+      <li>Discovers source leads in nine supported languages through Google News RSS; this is not a dedicated primary-source registry.</li>
       <li>Compares text overlap and differences without claiming that wording proves truth or contradiction.</li>
       <li>Does not store submitted research, access subscriber data, alter stories or connect to publishing.</li>
       <li>AI synthesis is not enabled until a provider is configured and independently evaluated.</li>
