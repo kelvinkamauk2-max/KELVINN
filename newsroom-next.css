@@ -28,3 +28,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .brand-theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.brand-theme .ico-moon{display:none}.brand-theme.is-dark .ico-sun{display:none}.brand-theme.is-dark .ico-moon{display:inline}
+
+.breaking-bar{align-items:center;min-height:42px}.breaking-bar #ticker-track{display:flex;width:max-content;gap:0;overflow:visible;animation:ticker 70s linear infinite}.breaking-bar:hover #ticker-track{animation-play-state:paused}.ticker-group{display:flex;align-items:center;gap:2.4rem;padding:.35rem 2.4rem .35rem 0}.ticker-link{font-size:.8rem;color:#c9d1db;white-space:nowrap;text-decoration:none}.ticker-link:hover{color:#fff;text-decoration:underline;text-underline-offset:.16em}@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.breaking-bar #ticker-track{animation:none}}
