@@ -1,6 +1,8 @@
 """Fail-closed Supabase session validation and editor/admin authorization."""
 from __future__ import annotations
 
+import base64
+import json
 import os
 from collections import deque
 from dataclasses import dataclass
@@ -23,6 +25,41 @@ def _settings() -> tuple[str, str]:
     if not url or not anon:
         raise HTTPException(status_code=503, detail="Staff authentication is not configured.")
     return url, anon
+
+
+def _validated_token_claims(token: str, expected_user_id: str) -> dict[str, object]:
+    """Decode claims only after Supabase Auth has accepted the bearer token."""
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            raise ValueError("not a JWT")
+        payload = parts[1] + "=" * (-len(parts[1]) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")))
+    except (ValueError, TypeError, json.JSONDecodeError, UnicodeError):
+        raise HTTPException(status_code=401, detail="The newsroom session claims are invalid.")
+    if not isinstance(claims, dict) or claims.get("sub") != expected_user_id:
+        raise HTTPException(status_code=401, detail="The newsroom session identity does not match.")
+    return claims
+
+
+def enforce_editor_mfa_if_enrolled(
+    role: str,
+    factors: object,
+    token: str,
+    user_id: str,
+) -> None:
+    """Mirror the existing page gate: editors with verified factors need AAL2."""
+    if role != "editor" or not isinstance(factors, list):
+        return
+    verified = [factor for factor in factors if isinstance(factor, dict) and factor.get("status") == "verified"]
+    if not verified:
+        return
+    claims = _validated_token_claims(token, user_id)
+    if claims.get("aal") != "aal2":
+        raise HTTPException(
+            status_code=403,
+            detail="Complete multi-factor authentication before using Research Copilot.",
+        )
 
 
 async def require_editor(authorization: str | None = Header(default=None)) -> StaffPrincipal:
@@ -70,6 +107,7 @@ async def require_editor(authorization: str | None = Header(default=None)) -> St
     if profile.get("account_status") != "approved":
         raise HTTPException(status_code=403, detail="Your newsroom account is not approved.")
 
+    enforce_editor_mfa_if_enrolled(profile["role"], user.get("factors"), token, user_id)
     return StaffPrincipal(user_id=user_id, email=user.get("email"), role=profile["role"])
 
 
