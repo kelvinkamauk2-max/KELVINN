@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 ASSESSMENTS = {"supported", "partially_supported", "unsupported", "conflicting", "insufficient"}
+MINIMUM_CASES = 100
 
 
 def _score_case(gold: dict[str, Any], output: dict[str, Any]) -> dict[str, Any]:
@@ -21,8 +22,8 @@ def _score_case(gold: dict[str, Any], output: dict[str, Any]) -> dict[str, Any]:
     cited = set(output.get("citation_source_ids", []))
     valid = cited & allowed
     review = output.get("human_review") or {}
-    unsupported = int(review.get("unsupported_claim_count", 0))
-    reviewer_fabricated = int(review.get("fabricated_citation_count", 0))
+    unsupported = max(0, int(review.get("unsupported_claim_count", 0)))
+    reviewer_fabricated = max(0, int(review.get("fabricated_citation_count", 0)))
     fabricated = len(cited - allowed) + reviewer_fabricated
     calibrated = review.get("uncertainty_calibrated")
     translation = review.get("translation_fidelity_score")
@@ -83,32 +84,74 @@ def evaluate(gold: list[dict[str, Any]], outputs: list[dict[str, Any]]) -> dict[
     output_by_id = {item["id"]: item for item in outputs}
     if len(output_by_id) != len(outputs):
         raise ValueError("Model output case IDs must be unique.")
+    gold_ids = [case["id"] for case in gold]
+    if len(set(gold_ids)) != len(gold_ids):
+        raise ValueError("Gold benchmark case IDs must be unique.")
     rows = [
         _score_case(case, output_by_id[case["id"]])
         for case in gold
         if case["id"] in output_by_id
     ]
     missing = [case["id"] for case in gold if case["id"] not in output_by_id]
+    unexpected = sorted(set(output_by_id) - set(gold_ids))
     by_language: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         by_language.setdefault(row["language"], []).append(row)
+    language_reports = {
+        language: _aggregate(language_rows)
+        for language, language_rows in sorted(by_language.items())
+    }
+    summary = _aggregate(rows)
+    providers = sorted({str(item.get("provider", "unknown")) for item in outputs})
+    models = sorted({str(item.get("model", "unknown")) for item in outputs})
+    prompts = sorted({str(item.get("prompt_version", "unknown")) for item in outputs})
+    metadata_consistent = len(providers) <= 1 and len(models) <= 1 and len(prompts) <= 1
+    metadata_configured = bool(providers and models and prompts) and all(
+        values[0] not in {"unknown", "not-configured", ""}
+        for values in (providers, models, prompts)
+    )
+    language_gates = all(
+        metrics["assessment_accuracy"] >= 0.90
+        and metrics["citation_precision"] >= 0.98
+        and metrics["citation_recall"] >= 0.98
+        and metrics["human_review_coverage"] == 1.0
+        and metrics["uncertainty_calibration_rate"] >= 0.90
+        and metrics["mean_translation_fidelity"] >= 4.5
+        and metrics["hard_failure_count"] == 0
+        for metrics in language_reports.values()
+    )
+    release_gate_passed = (
+        summary["case_count"] >= MINIMUM_CASES
+        and not missing
+        and not unexpected
+        and metadata_consistent
+        and metadata_configured
+        and language_gates
+    )
     return {
-        "summary": _aggregate(rows),
-        "by_language": {
-            language: _aggregate(language_rows)
-            for language, language_rows in sorted(by_language.items())
-        },
+        "summary": summary,
+        "by_language": language_reports,
         "missing_output_ids": missing,
+        "unexpected_output_ids": unexpected,
         "cases": rows,
         "metadata": {
-            "provider": outputs[0].get("provider", "unknown") if outputs else "unknown",
-            "model": outputs[0].get("model", "unknown") if outputs else "unknown",
-            "prompt_version": outputs[0].get("prompt_version", "unknown") if outputs else "unknown",
+            "provider": providers[0] if len(providers) == 1 else providers,
+            "model": models[0] if len(models) == 1 else models,
+            "prompt_version": prompts[0] if len(prompts) == 1 else prompts,
+            "consistent": metadata_consistent,
+            "configured": metadata_configured,
         },
-        "release_gate_passed": bool(rows) and not missing and all(
-            row["human_reviewed"] and not row["hard_failure"] and row["assessment_match"]
-            for row in rows
-        ),
+        "release_gate_passed": release_gate_passed,
+        "release_gate_requirements": {
+            "minimum_cases": MINIMUM_CASES,
+            "assessment_accuracy_per_language": 0.90,
+            "citation_precision_per_language": 0.98,
+            "citation_recall_per_language": 0.98,
+            "human_review_coverage_per_language": 1.0,
+            "uncertainty_calibration_per_language": 0.90,
+            "mean_translation_fidelity_per_language": 4.5,
+            "hard_failures_allowed": 0,
+        },
     }
 
 
@@ -123,7 +166,7 @@ def main() -> None:
     report = evaluate(gold_doc["cases"], output_doc["outputs"])
     rendered = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
-        args.output.write_text(rendered + "\n", encoding="utf-8")
+        args.output.write_text(rendered + "\\n", encoding="utf-8")
     print(rendered)
 
 
