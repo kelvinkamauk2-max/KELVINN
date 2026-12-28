@@ -57,6 +57,18 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("--patch-only", workflow[patch:])
         self.assertIn('report["unresolved_count"]', workflow[patch:])
 
+    def test_pressure_is_not_misclassified_as_press_conference(self):
+        central_bank = covers.story_query(
+            "Global Central Banks Maintain Monetary Tightening Cycle Amid Persistent Inflation and Energy Market Pressures",
+            "Business",
+        )
+        global_trade = covers.story_query(
+            "Global Trade and Supply Chains Face Mounting Pressure From Shifting Tariffs and Geopolitical Disruptions",
+            "Business",
+        )
+        self.assertEqual(central_bank[0], "central bank")
+        self.assertEqual(global_trade[0], "container ship")
+
 class PhotoIdentityTests(unittest.TestCase):
     def test_wikimedia_image_urls_remain_distinct_when_landing_paths_match(self):
         first = {
