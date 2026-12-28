@@ -8,7 +8,12 @@ from unittest.mock import patch
 import httpx
 from fastapi import HTTPException
 
-from intelligence.app.auth import require_editor
+from intelligence.app.auth import (
+    StaffPrincipal,
+    _RATE_BUCKETS,
+    check_research_rate_limit,
+    require_editor,
+)
 
 
 class FakeAsyncClient:
@@ -37,6 +42,7 @@ class FakeAsyncClient:
 
 class EditorAuthorizationTests(unittest.TestCase):
     def setUp(self):
+        _RATE_BUCKETS.clear()
         FakeAsyncClient.profile = {"id": "editor-1", "role": "editor", "account_status": "approved"}
         FakeAsyncClient.auth_status = 200
         self.env = patch.dict(os.environ, {
@@ -83,6 +89,21 @@ class EditorAuthorizationTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as caught:
             asyncio.run(require_editor(None))
         self.assertEqual(caught.exception.status_code, 401)
+
+    def test_research_rate_limit_allows_30_requests_per_minute(self):
+        principal = StaffPrincipal("editor-1", "editor@example.org", "editor")
+        for index in range(30):
+            check_research_rate_limit(principal, now=100.0 + index / 100)
+        with self.assertRaises(HTTPException) as caught:
+            check_research_rate_limit(principal, now=101.0)
+        self.assertEqual(caught.exception.status_code, 429)
+        self.assertIn("Retry-After", caught.exception.headers)
+
+    def test_research_rate_limit_resets_after_window(self):
+        principal = StaffPrincipal("editor-1", "editor@example.org", "editor")
+        for index in range(30):
+            check_research_rate_limit(principal, now=100.0)
+        check_research_rate_limit(principal, now=160.1)
 
     def test_missing_supabase_configuration_fails_closed(self):
         with patch.dict(os.environ, {}, clear=True):
