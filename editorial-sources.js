@@ -216,28 +216,39 @@
     el("selected-meta").textContent = [story.status || "unknown status", story.author_name || "Unknown author", "Updated " + dateLabel(story.updated_at)].join(" · ");
     el("selected-state").textContent = story.source_privacy_reviewed_at ? "Human-reviewed" : "Awaiting review";
     el("selected-state").className = "source-state" + (story.source_privacy_reviewed_at ? " is-reviewed" : "");
-    el("working-copy").textContent = story.body || "No working-copy body is available.";
+    el("working-copy").textContent = "Loading private working copy…";
     el("public-body").value = story.public_body || "";
     el("review-confirm").checked = false;
     reviewStatus("");
     resetSourceForm();
     renderStoryList();
     try {
+      var bodyResult = await sb.from("stories").select("body").eq("id", story.id).maybeSingle();
+      if (bodyResult.error) throw bodyResult.error;
+      story.body = (bodyResult.data && bodyResult.data.body) || "";
+      el("working-copy").textContent = story.body || "No working-copy body is available.";
       await loadSources();
     } catch (error) {
       state.sources = [];
       renderSources();
-      status("Could not load the private source register: " + (error.message || error), true);
+      status("Could not load the private story or source records: " + (error.message || error), true);
     }
     setWriteState();
   }
   async function loadStories() {
     var result = await sb.from("stories")
-      .select("id,title,status,author_name,updated_at,body,public_body,source_privacy_reviewed_at,source_privacy_reviewed_by")
+      .select("id,title,status,author_name,updated_at,public_body,source_privacy_reviewed_at,source_privacy_reviewed_by")
       .in("status", ["submitted", "approved", "published", "returned"])
       .order("updated_at", { ascending: false }).limit(500);
     if (result.error) throw result.error;
     state.stories = result.data || [];
+    var countsResult = await sb.from("story_editorial_sources").select("story_id");
+    if (countsResult.error) throw countsResult.error;
+    var sourceCounts = {};
+    (countsResult.data || []).forEach(function (row) {
+      sourceCounts[row.story_id] = (sourceCounts[row.story_id] || 0) + 1;
+    });
+    state.stories.forEach(function (story) { story._sourceCount = sourceCounts[story.id] || 0; });
     renderMetrics();
     renderStoryList();
     if (state.stories.length) await selectStory(state.stories[0].id);
