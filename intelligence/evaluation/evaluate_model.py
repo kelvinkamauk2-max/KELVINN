@@ -166,7 +166,7 @@ def main() -> None:
     report = evaluate(gold_doc["cases"], output_doc["outputs"])
     rendered = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
-        args.output.write_text(rendered + "\\n", encoding="utf-8")
+        args.output.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
 
 
