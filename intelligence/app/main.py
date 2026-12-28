@@ -120,7 +120,7 @@ async def research_discover(
 @app.post("/v1/evidence/compare")
 async def evidence_compare(
     request: ComparisonRequest,
-    staff: StaffPrincipal = Depends(require_editor),
+    staff: StaffPrincipal = Depends(require_research_access),
 ) -> dict[str, object]:
     if not intelligence_enabled():
         raise HTTPException(status_code=503, detail="IronTeal Intelligence is disabled.")
