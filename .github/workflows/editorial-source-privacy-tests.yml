@@ -6,6 +6,7 @@ on:
       - "supabase/migration-45-editorial-source-privacy.sql"
       - "supabase/tests/editorial-source-privacy.sql"
       - "scripts/test-editorial-source-privacy.mjs"
+      - "scripts/test-editorial-source-privacy-api.mjs"
       - "docs/EDITORIAL-SOURCE-PRIVACY.md"
       - ".github/workflows/editorial-source-privacy-tests.yml"
   workflow_dispatch:
