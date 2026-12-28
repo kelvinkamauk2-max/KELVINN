@@ -148,7 +148,7 @@
     el("source-id").value = "";
     el("source-url").value = "";
     el("source-title").value = "";
-    el("source-type").value = "internal_reporting";
+    el("source-type").value = "";
     el("source-note").value = "";
     el("source-credit").value = "";
     el("credit-public").checked = false;
@@ -247,6 +247,8 @@
     var type = el("source-type").value;
     var credit = el("source-credit").value.trim();
     if (!/^https?:\/\/\S+$/i.test(url)) { formStatus("Enter a valid HTTP or HTTPS source URL.", true); return; }
+    if (!SOURCE_TYPES[type]) { formStatus("Choose the correct source classification before saving.", true); return; }
+    if (urlsIn(credit).length) { formStatus("Public attribution text must not contain a source URL. Enter the approved credit wording only.", true); return; }
     if (el("credit-public").checked && (type !== "image_credit" || !credit)) {
       formStatus("Public attribution is available only for image-credit records and requires exact credit wording.", true);
       return;
