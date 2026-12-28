@@ -16,6 +16,7 @@ const checks = [
   ["review completion checks every URL is registered", /found\.filter\(function \(url\) \{ return !isRecorded\(url\); \}\)/.test(app)],
   ["source changes invalidate previous reader approval", /invalidateReviewBeforeSourceChange/.test(app) && /source_privacy_reviewed_at: null/.test(app)],
   ["private source URLs are blocked from reader-safe body", /publicBodyLeaks/.test(app) && /source_type === "public_citation"/.test(app)],
+  ["reader-visible URLs must be approved public citations", /unapprovedPublicUrls/.test(app) && /not explicitly approved public citations/.test(app)],
   ["preview mode blocks all writes against production Supabase", /state\.readOnly = isPreviewHost\(\)/.test(app) && /All writes are blocked/.test(app)],
   ["source manager does not invoke publishing or newsletter actions", !/from\(["']newsletter_subscribers|from\(["']social_posts|rpc\(["']publish/i.test(app)],
   ["story privacy preview calls reviewed RPC", /get_public_story_content/.test(reader)],
