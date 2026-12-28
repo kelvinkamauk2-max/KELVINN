@@ -67,6 +67,7 @@ Do not configure a model provider or enable AI synthesis in this hosting step. F
 - Curate and freeze at least 50 source-discovery queries per language with two independent newsroom reviewers.
 - Run the source-discovery evaluation and meet every per-language threshold in `evaluation/RUBRIC.md`.
 - For any later model, use at least 100 human-labelled claim/evidence cases and record provider, model, prompt version, evidence set, latency and cost.
+- Use `evaluation/evaluate_model.py` to score agreement, citation precision/recall, human review coverage and hard failures by language.
 - Block release on fabricated citations, unsupported claims presented as facts, model-generated verification labels, or any automated publication.
 - Require editor sign-off on the evaluation report.
 
