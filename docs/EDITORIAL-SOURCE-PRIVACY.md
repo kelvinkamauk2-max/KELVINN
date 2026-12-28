@@ -14,6 +14,8 @@ source register is currently empty and no `public_body` values have been
 populated. A separate preview Supabase project is still required for write and
 JWT role-matrix testing.
 
+Migration 47 (new, preview-only until separately approved) closes the direct REST exposure by revoking broad anonymous privileges and table-level SELECT from ordinary authenticated readers, then granting only public metadata columns. It adds editor/admin-only RPCs for the editorial queue, published desk, fee ledger and source manager, plus author-scoped RPCs for a writer's own desk and working copy. The board and writers' desk use those RPCs instead of selecting private columns directly. The public dynamic story page calls only the reviewed-body RPC; if a published story is not yet reviewed, it preserves access through its existing static published archive page while never requesting `stories.body` from the REST API.
+
 Migration 45 adds:
 
 - `story_editorial_sources`: private source URLs and verification notes,
@@ -26,9 +28,7 @@ Migration 45 adds:
 - `get_public_story_image_credits(uuid)`: returns approved attribution text,
   never the underlying image-source URL.
 
-The existing public reader is intentionally unchanged in this preparation
-phase. Published story bodies may still contain historical source URLs. This
-branch does not claim to close that legacy exposure until the separate cutover.
+The working-copy REST exposure is addressed in this branch's Migration 47 and coordinated reader/desk changes, but it is **not yet applied to any database**. Production retains its previous permissions until a separately approved production migration. Static published archive pages remain public as before; historical URL classification is still required to distinguish public citations from internal reporting references.
 
 ## Editorial interface in this branch
 
@@ -36,7 +36,8 @@ branch does not claim to close that legacy exposure until the separate cutover.
 - `editorial-sources.js` manages private source records, manual classification of URLs found in working copy text, verification notes, approved public image-credit wording, and a separate reader-safe body.
 - Review completion requires every detected working-copy URL to have a source record, a manual confirmation, and a reader-safe body with no URL classified as private.
 - Any URL left in the reader-safe body must be explicitly classified as a public citation. Public image-credit text cannot contain a source URL. Changing a source record invalidates the previous review approval while retaining the public body as an unapproved draft.
-- `story.html?id=<uuid>&sourcePrivacyPreview=1` exercises the reviewed-only RPC path. It fails closed for unreviewed stories and never falls back to the working editorial body. The ordinary story route remains unchanged until the separate public-reader cutover is approved.
+- All dynamic `story.html?id=<uuid>` reads use the reviewed-only RPC. Unreviewed stories retain the existing static archive route; the dynamic page never queries `stories.body` directly.
+- The editorial board, writer desk and source manager use role-checked RPCs for private working-copy and fee fields.
 - Cloudflare Pages branch previews connected to the production Supabase project are read-only in the source manager. Save, delete and review-completion controls are disabled there.
 
 ## Historical review
@@ -56,24 +57,19 @@ unreviewed and cannot be moved to the new public reader.
 
 ## Gates before production
 
-1. Use a dedicated Supabase preview project; never test this migration in production.
-2. Apply migration 45 to preview only.
+1. Create a dedicated Supabase preview branch/database under the IronTeal organization; never test these migrations in production.
+2. Apply Migration 45 only if the preview database does not already contain its schema, then apply Migration 47 to preview only.
 3. Run `node scripts/test-editorial-source-privacy.mjs`.
-4. Run `psql "$PREVIEW_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/editorial-source-privacy.sql`.
-5. Configure the six `SUPABASE_PREVIEW_*` / `PREVIEW_*` CI secrets plus
-   `CONFIRM_PREVIEW_ONLY=YES`, then run `node scripts/test-editorial-source-privacy-api.mjs`.
-   It creates and removes a temporary fixture in preview only. The script refuses
-   the known production project URL.
+4. Run both SQL regression files: `editorial-source-privacy.sql` and `story-working-copy-access.sql`.
+5. Configure GitHub Actions secrets `SUPABASE_PREVIEW_URL`, `SUPABASE_PREVIEW_ANON_KEY`, `PREVIEW_DATABASE_URL`, `PREVIEW_EDITOR_JWT`, `PREVIEW_READER_JWT`, `PREVIEW_ADMIN_JWT`, and `CONFIRM_PREVIEW_ONLY=YES`.
+6. Run `node scripts/test-editorial-source-privacy-api.mjs`. It creates and removes a disposable submitted story and private source record, tests anonymous/reader/editor/admin access, and refuses the known production URL.
 6. Exercise anonymous, ordinary-reader, editor and administrator access with real
    preview JWTs. Anonymous/readers must not read source URLs; editor/admin must
    be able to read/manage them. Public RPCs must return only reviewed body text
    and approved image-credit text.
 7. Complete and independently review the historical URL inventory and reader-safe
    body for every affected article.
-8. Prepare a separate cutover PR to switch the public story page to the safe RPC
-   and revoke direct anonymous access to the working editorial body. Regression
-   test archive, canonical links, social previews, comments, related stories,
-   corrections, saved stories and mobile reading.
+8. Complete the full preview browser regression for archive, canonical links, social previews, comments, related stories, corrections, saved stories, writer desk, editorial board and mobile reading.
 9. Obtain explicit approval before any production migration, merge or deployment.
 
 ## Explicit non-goals
