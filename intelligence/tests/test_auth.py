@@ -37,6 +37,8 @@ class FakeAsyncClient:
 
 class EditorAuthorizationTests(unittest.TestCase):
     def setUp(self):
+        FakeAsyncClient.profile = {"id": "editor-1", "role": "editor", "account_status": "approved"}
+        FakeAsyncClient.auth_status = 200
         self.env = patch.dict(os.environ, {
             "SUPABASE_URL": "https://project.example",
             "SUPABASE_ANON_KEY": "public-test-key",
