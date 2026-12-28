@@ -7,6 +7,7 @@ import importlib.util
 import os
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from contextlib import ExitStack
@@ -206,6 +207,25 @@ class CoverRetryTests(unittest.TestCase):
         response.read.return_value = b"<"
         with self.assertRaises(RuntimeError):
             covers.verify_public_cover("https://ironteal.pages.dev/covers/story-1.jpg")
+
+    def test_save_cover_skips_non_image_provider_payload_without_aborting(self):
+        fake_image = types.ModuleType("PIL")
+        fake_image.Image = types.SimpleNamespace(
+            open=lambda _stream: (_ for _ in ()).throw(OSError("not an image"))
+        )
+        candidate = {
+            "url": "https://images.example/provider-response",
+            "width": 1600,
+            "height": 900,
+            "alt": "AI data centre servers",
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch.object(covers, "COVERS_DIR", temp_dir), \
+                 patch.object(covers, "fetch_image", return_value=b"<html>rate limited</html>"), \
+                 patch.dict(sys.modules, {"PIL": fake_image}):
+                result = covers.save_cover(candidate, "story-invalid-image")
+            self.assertIsNone(result)
+            self.assertFalse((Path(temp_dir) / "story-invalid-image.jpg").exists())
 
     def test_manifest_entry_without_url_is_retried(self):
         self.assertTrue(covers.cover_needs_refresh(
