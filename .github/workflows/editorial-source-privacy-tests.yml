@@ -61,11 +61,11 @@ jobs:
           version: latest
       - name: Start isolated local Supabase stack
         run: |
-          # Discover and verify the CLI flag before using it.
-          supabase start --help | grep -q -- '--exclude'
+          # Confirm the installed CLI command before starting the disposable stack.
+          supabase start --help >/dev/null
           # Use a private port range so parallel GitHub test jobs cannot collide.
           sed -i 's/5432/5452/g' supabase/config.toml
-          supabase start --exclude studio,analytics,storage,realtime,functions,pooler,mail
+          supabase start
           supabase status -o env > "$RUNNER_TEMP/supabase.env"
           set -a
           source "$RUNNER_TEMP/supabase.env"
