@@ -12,6 +12,8 @@
   @media (prefers-color-scheme:dark){:root{--ink:#f1f1f1;--muted:#a8a8a8;--bg:#0e1211;--rule:#23312e;--accent:#14B8A6;--accent-text:#5EEAD4;--panel:#131a18}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.55}
+  .skip{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+  .skip:focus{position:fixed;left:1rem;top:1rem;width:auto;height:auto;overflow:visible;z-index:1000;padding:.7rem 1rem;background:var(--bg);color:var(--ink);border:2px solid var(--accent);border-radius:.35rem}
   .mast{max-width:44rem;margin:0 auto;padding:2.2rem 1.5rem 1.2rem;border-bottom:3px solid var(--ink)}
   .brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink);font-family:Georgia,"Source Serif 4",serif;font-weight:700;font-size:1.9rem;letter-spacing:-.01em}
   .brand img{width:2.2rem;height:2.2rem;border-radius:50%}
@@ -45,11 +47,12 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main-content">Skip to main content</a>
 <header class="mast">
   <a class="brand" href="../index.html"><img src="../logo.svg" alt="">IronTeal<em>Daily</em></a>
   <p class="date">{{ edition_date }} · World edition</p>
 </header>
-<main>
+<main id="main-content">
   <p class="brief">{{ intro }}</p>
 
   {% if sponsor %}
