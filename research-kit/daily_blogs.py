@@ -185,7 +185,7 @@ def marker_note(day, topic, gate_result):
 
 
 
-class TopicDeadlineExceeded(TimeoutError):
+class TopicDeadlineExceeded(BaseException):
     """Raised when one AutoBlog topic exceeds its bounded execution window."""
 
 
