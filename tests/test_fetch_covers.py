@@ -66,8 +66,8 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
             "Global Trade and Supply Chains Face Mounting Pressure From Shifting Tariffs and Geopolitical Disruptions",
             "Business",
         )
-        self.assertEqual(central_bank[0], "central bank")
-        self.assertEqual(global_trade[0], "container ship")
+        self.assertEqual(central_bank[0], "central bank building")
+        self.assertEqual(global_trade[0], "container port")
 
 class PhotoIdentityTests(unittest.TestCase):
     def test_wikimedia_image_urls_remain_distinct_when_landing_paths_match(self):
