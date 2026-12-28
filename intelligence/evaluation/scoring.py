@@ -9,7 +9,7 @@ def _normalise_publisher(value: str) -> str:
     value = value.casefold().strip()
     # Keep Unicode letters and digits so Arabic, Chinese, Kiswahili and other
     # non-Latin publisher names remain comparable in multilingual benchmarks.
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 
