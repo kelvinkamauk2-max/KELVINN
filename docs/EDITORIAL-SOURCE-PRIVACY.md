@@ -6,12 +6,14 @@ This is an isolated, additive preparation. It does **not** deploy, edit
 articles, change publication status, send newsletters, or modify the daily
 publishing schedule.
 
-**Production migration status (2026-12-28):** the user reported running
-Migration 45, and a read-only check confirmed that its source-register table,
-story review columns, RLS policy and public RPCs are present in the connected
-production Supabase project. Do not run Migration 45 again in production. The
-source register is currently empty and no `public_body` values have been
-populated. Automated write and JWT role-matrix tests now use a GitHub-hosted
+**Production schema status (2026-12-28):** the user reported running
+the editorial source-privacy SQL as Migration 45, and a read-only check
+confirmed that its source-register table, story review columns, RLS policy and
+public RPCs are present in production. Do not rerun that SQL. The repository's
+numbered Migration 45 is already used by advertiser acquisition, so the
+already-applied source-privacy SQL is kept under `supabase/patches/` and is
+applied only to disposable local CI databases. The source register is currently
+empty and no `public_body` values have been populated. Automated write and JWT role-matrix tests now use a GitHub-hosted
 disposable local Supabase stack with synthetic admin, editor and reader
 identities; no paid Supabase branch is required. The Cloudflare branch preview
 remains read-only against production Supabase.
