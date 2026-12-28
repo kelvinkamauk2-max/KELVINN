@@ -294,7 +294,12 @@ async function fetchStories(url, key) {
 
   const safeRows = [];
   for (const metadata of rows) {
-    const publicRows = await rpc(url, key, "get_public_story_content", { p_story_id: metadata.id });
+    const results = await Promise.all([
+      rpc(url, key, "get_public_story_content", { p_story_id: metadata.id }),
+      rpc(url, key, "get_public_story_image_credits", { p_story_id: metadata.id })
+    ]);
+    const publicRows = results[0];
+    const creditRows = results[1];
     const approved = Array.isArray(publicRows) && publicRows.length ? publicRows[0] : null;
     const body = approved && typeof approved.body === "string" ? approved.body : "";
     const publicText = [approved && approved.title || metadata.title,
@@ -304,8 +309,12 @@ async function fetchStories(url, key) {
       throw new Error("Refusing to export story " + metadata.id +
         ": reviewed public content still contains " + leakedUrls.length + " URL(s). Source URLs must remain private.");
     }
+    const publicImageCredits = Array.isArray(creditRows)
+      ? creditRows.map(function (row) { return String(row.credit_text || "").trim(); }).filter(Boolean)
+      : [];
     safeRows.push(Object.assign({}, metadata, approved || {}, {
       body: body,
+      publicImageCredits: publicImageCredits,
       sourcePrivacyReviewed: !!approved
     }));
   }
@@ -428,7 +437,9 @@ async function main() {
       heroHtml = '<img class="hero" src="' + esc(heroSrc) + '" alt="' + esc(coverAlt(s.cover_url, covers, s.title)) + '"' + onerr + ">\n";
     }
 
-    const creditHtml = coverCredit(s.cover_url, covers);
+    const creditHtml = s.publicImageCredits && s.publicImageCredits.length
+      ? '<p class="credit">' + s.publicImageCredits.map(esc).join(" · ") + "</p>\\n"
+      : coverCredit(s.cover_url, covers);
 
     let authorCardHtml = "";
     if (person || s.author_name) {
