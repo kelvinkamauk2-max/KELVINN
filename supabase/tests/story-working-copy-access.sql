@@ -27,6 +27,11 @@ begin
     or has_table_privilege('anon', 'public.stories', 'DELETE') then
     raise exception 'anon retains a write privilege on stories';
   end if;
+  if has_table_privilege('authenticated', 'public.stories', 'TRUNCATE')
+    or has_table_privilege('authenticated', 'public.stories', 'TRIGGER')
+    or has_table_privilege('authenticated', 'public.stories', 'REFERENCES') then
+    raise exception 'authenticated role retains unnecessary table-wide maintenance privileges';
+  end if;
   if has_function_privilege('anon', 'public.get_editorial_queue()', 'EXECUTE') then
     raise exception 'anon can execute editorial queue RPC';
   end if;
