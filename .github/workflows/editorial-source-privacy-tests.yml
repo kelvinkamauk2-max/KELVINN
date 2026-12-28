@@ -61,12 +61,14 @@ jobs:
           version: latest
       - name: Start isolated local Supabase stack
         run: |
-          # Confirm the installed CLI command before starting the disposable stack.
-          supabase start --help >/dev/null
-          # Use a private port range so parallel GitHub test jobs cannot collide.
-          sed -i 's/5432/5452/g' supabase/config.toml
-          supabase start
-          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          # Use the documented experimental stack mode so parallel jobs get isolated ports.
+          export SUPABASE_EXPERIMENTAL_STACK=1
+          echo "SUPABASE_EXPERIMENTAL_STACK=1" >> "$GITHUB_ENV"
+          # The stack allocator assigns unique ports when fixed port keys are absent.
+          sed -i -E '/^[[:space:]]*(port|shadow_port|inspector_port|smtp_port|pop3_port|vector_port)[[:space:]]*=/d' supabase/config.toml
+          supabase start --help | grep -q -- '--exclude'
+          supabase start --exclude studio,analytics,storage,realtime,functions,pooler,mail
+          supabase status --env --output-format text > "$RUNNER_TEMP/supabase.env"
           set -a
           source "$RUNNER_TEMP/supabase.env"
           set +a
@@ -105,4 +107,4 @@ jobs:
         run: node scripts/test-reviewed-static-export.mjs
       - name: Stop and remove the disposable Supabase stack
         if: always()
-        run: supabase stop --no-backup
+        run: supabase stop
