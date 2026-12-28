@@ -16,7 +16,7 @@ disposable local Supabase stack with synthetic admin, editor and reader
 identities; no paid Supabase branch is required. The Cloudflare branch preview
 remains read-only against production Supabase.
 
-Migration 47 (new, preview-only until separately approved) closes the direct REST exposure by revoking broad anonymous privileges and table-level SELECT from ordinary authenticated readers, then granting only public metadata columns. It adds editor/admin-only RPCs for the editorial queue, published desk, fee ledger and source manager, plus author-scoped RPCs for a writer's own desk and working copy. The board and writers' desk use those RPCs instead of selecting private columns directly. The public dynamic story page calls only the reviewed-body RPC. Its static-archive fallback is temporary and is not privacy-safe until the static pages have been regenerated from approved public bodies. A sample existing `stories/<id>.html` page still contains a `Sources` section with external source URLs.
+Migration 47 is now a review-only preparation: it adds the editor/admin-only RPCs required by the historical source-review workspace without revoking public table privileges or changing public article delivery. Migration 48 is the separate final permission cutover; it revokes broad anonymous privileges and table-level SELECT from ordinary authenticated readers, then grants only public metadata columns. Migration 48 also adds the remaining role-checked editorial board, published desk and fee-ledger RPCs. The public dynamic story page calls only the reviewed-body RPC. Its static-archive fallback is temporary and is not privacy-safe until the static pages have been regenerated from approved public bodies. A sample existing `stories/<id>.html` page still contains a `Sources` section with external source URLs.
 
 Migration 45 adds:
 
@@ -30,7 +30,7 @@ Migration 45 adds:
 - `get_public_story_image_credits(uuid)`: returns approved attribution text,
   never the underlying image-source URL.
 
-The working-copy REST exposure is addressed in this branch's Migration 47 and coordinated reader/desk changes, but it is **not yet applied to production**. Production retains its previous permissions until a separately approved production migration. The static exporter now uses only public metadata and `get_public_story_content(uuid)`; it ignores the service key, rejects URLs in approved public text, and emits a safe holding page for unreviewed stories. Existing static pages must be regenerated after historical review and before the protection can be called live.
+The working-copy REST exposure is addressed by Migration 48 and coordinated reader/desk changes, but Migration 48 is **not yet applied to production**. Production retains its previous permissions until a separately approved production migration. The static exporter now uses only public metadata and `get_public_story_content(uuid)`; it ignores the service key, rejects URLs in approved public text, and emits a safe holding page for unreviewed stories. Existing static pages must be regenerated after historical review and before the protection can be called live.
 
 ## Editorial interface in this branch
 
@@ -64,19 +64,16 @@ unresolved URLs remain unreviewed and cannot be moved to the new public reader.
    local database and identities; do not purchase a Supabase branch for this.
 2. Keep the Cloudflare branch preview read-only because it is connected to
    production Supabase.
-3. Split the editor/admin review RPCs into a review-only migration that does
-   not revoke public permissions. They currently live in Migration 47 alongside
-   the cutover, which means production editors cannot use the review interface
-   to process the 183 historical stories before that cutover. This sequencing
-   issue must be corrected before production rollout.
-4. Deploy the review-only interface and migration only after explicit
+3. Migration 47 is the review-only migration. It adds the editor/admin
+   source-review RPCs without changing public table privileges or article
+   delivery. Migration 48 is the separate permission cutover.
+4. Deploy the review-only interface and apply Migration 47 only after explicit
    authorization. It must not alter public reader routes, article content,
    publication state, subscribers, integrations or the 6:30 AM schedule.
 5. Complete and independently review all 183 published stories, their source
    URLs, reader-safe bodies and required image-credit wording. Keep every source
    URL private, including URLs classified as `public_citation`.
-6. Apply the separate permission-cutover migration only after the historical
-   review is complete and approved.
+6. Apply Migration 48 only after the historical review is complete and approved.
 7. Verify the static exporter using the reviewed public RPC, regenerate every
    static story page, and run `node scripts/audit-static-story-source-urls.mjs`
    against the generated HTML and RSS output.
