@@ -23,3 +23,13 @@ jobs:
           node-version: "22"
       - name: Check migration and access-control contract
         run: node scripts/test-editorial-source-privacy.mjs
+      - name: Run preview JWT role-matrix API test when preview credentials are configured
+        env:
+          SUPABASE_PREVIEW_URL: ${{ secrets.SUPABASE_PREVIEW_URL }}
+          SUPABASE_PREVIEW_ANON_KEY: ${{ secrets.SUPABASE_PREVIEW_ANON_KEY }}
+          PREVIEW_TEST_STORY_ID: ${{ secrets.PREVIEW_TEST_STORY_ID }}
+          PREVIEW_EDITOR_JWT: ${{ secrets.PREVIEW_EDITOR_JWT }}
+          PREVIEW_READER_JWT: ${{ secrets.PREVIEW_READER_JWT }}
+          PREVIEW_ADMIN_JWT: ${{ secrets.PREVIEW_ADMIN_JWT }}
+          CONFIRM_PREVIEW_ONLY: ${{ secrets.CONFIRM_PREVIEW_ONLY }}
+        run: node scripts/test-editorial-source-privacy-api.mjs
