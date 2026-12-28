@@ -37,6 +37,7 @@ def _score_case(gold: dict[str, Any], output: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": gold["id"],
         "language": gold["language"],
+        "claim_category": gold.get("claim_category", "unspecified"),
         "assessment_match": actual == expected,
         "assessment_valid": actual in ASSESSMENTS,
         "citation_precision": round(len(valid) / len(cited), 4) if cited else 0.0,
@@ -97,9 +98,24 @@ def evaluate(gold: list[dict[str, Any]], outputs: list[dict[str, Any]]) -> dict[
     by_language: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         by_language.setdefault(row["language"], []).append(row)
+    by_category: dict[str, list[dict[str, Any]]] = {}
+    by_language_category: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        category = str(row["claim_category"])
+        by_category.setdefault(category, []).append(row)
+        key = f"{row['language']}:{category}"
+        by_language_category.setdefault(key, []).append(row)
     language_reports = {
         language: _aggregate(language_rows)
         for language, language_rows in sorted(by_language.items())
+    }
+    category_reports = {
+        category: _aggregate(category_rows)
+        for category, category_rows in sorted(by_category.items())
+    }
+    language_category_reports = {
+        key: _aggregate(group_rows)
+        for key, group_rows in sorted(by_language_category.items())
     }
     summary = _aggregate(rows)
     providers = sorted({str(item.get("provider", "unknown")) for item in outputs})
@@ -110,15 +126,22 @@ def evaluate(gold: list[dict[str, Any]], outputs: list[dict[str, Any]]) -> dict[
         values[0] not in {"unknown", "not-configured", ""}
         for values in (providers, models, prompts)
     )
-    language_gates = all(
-        metrics["assessment_accuracy"] >= 0.90
-        and metrics["citation_precision"] >= 0.98
-        and metrics["citation_recall"] >= 0.98
-        and metrics["human_review_coverage"] == 1.0
-        and metrics["uncertainty_calibration_rate"] >= 0.90
-        and metrics["mean_translation_fidelity"] >= 4.5
-        and metrics["hard_failure_count"] == 0
-        for metrics in language_reports.values()
+    def passes_thresholds(metrics: dict[str, Any]) -> bool:
+        return (
+            metrics["case_count"] >= 10
+            and metrics["assessment_accuracy"] >= 0.90
+            and metrics["citation_precision"] >= 0.98
+            and metrics["citation_recall"] >= 0.98
+            and metrics["human_review_coverage"] == 1.0
+            and metrics["uncertainty_calibration_rate"] >= 0.90
+            and metrics["mean_translation_fidelity"] >= 4.5
+            and metrics["hard_failure_count"] == 0
+        )
+
+    group_gates = (
+        all(passes_thresholds(metrics) for metrics in language_reports.values())
+        and all(passes_thresholds(metrics) for metrics in category_reports.values())
+        and all(passes_thresholds(metrics) for metrics in language_category_reports.values())
     )
     release_gate_passed = (
         summary["case_count"] >= MINIMUM_CASES
@@ -126,11 +149,13 @@ def evaluate(gold: list[dict[str, Any]], outputs: list[dict[str, Any]]) -> dict[
         and not unexpected
         and metadata_consistent
         and metadata_configured
-        and language_gates
+        and group_gates
     )
     return {
         "summary": summary,
         "by_language": language_reports,
+        "by_category": category_reports,
+        "by_language_and_category": language_category_reports,
         "missing_output_ids": missing,
         "unexpected_output_ids": unexpected,
         "cases": rows,
@@ -150,6 +175,7 @@ def evaluate(gold: list[dict[str, Any]], outputs: list[dict[str, Any]]) -> dict[
             "human_review_coverage_per_language": 1.0,
             "uncertainty_calibration_per_language": 0.90,
             "mean_translation_fidelity_per_language": 4.5,
+            "minimum_cases_per_language_and_category": 10,
             "hard_failures_allowed": 0,
         },
     }
