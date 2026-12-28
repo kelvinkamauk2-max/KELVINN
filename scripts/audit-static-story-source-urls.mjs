@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Release gate: public static article bodies and RSS descriptions must not
 // contain external source URLs. Run after scripts/export-stories.js.
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const storiesDir = path.join(root, "stories");
 const urlPattern = /https?:\/\/[^\s<>"')\]]+/gi;
 
