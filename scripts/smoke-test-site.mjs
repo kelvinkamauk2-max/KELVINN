@@ -289,8 +289,9 @@ async function main() {
       throw new Error("Repaired health story did not open (HTTP " + (healthResponse?.status() || "no response") + ").");
     }
     const healthCanonical = await healthPage.locator('link[rel="canonical"]').getAttribute("href");
-    if (healthCanonical !== base + "/stories/" + healthStoryId) {
-      throw new Error("Repaired health story has an inconsistent canonical URL: " + healthCanonical);
+    // Preview pages must retain the production canonical origin for SEO.
+    if (healthCanonical !== "https://ironteal.pages.dev/stories/" + healthStoryId) {
+      throw new Error("Repaired health story has an inconsistent production canonical URL: " + healthCanonical);
     }
     const healthHero = healthPage.locator("article img.hero");
     if (await healthHero.count() !== 1) throw new Error("Repaired health story is missing its hero cover.");
