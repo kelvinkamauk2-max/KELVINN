@@ -25,7 +25,7 @@ No metric from an empty or unreviewed template is a valid accuracy result. Model
 ## Later model-output evaluation
 
 When a provider is separately approved, copy the templates and create a frozen, reviewer-agreed benchmark. Each gold case should include:
-- `id`, `language`, and the claim under review;
+- `id`, `language`, `claim_category` (for example, legal, public-health, financial figures or other high-risk categories), and the claim under review;
 - `expected_assessment`: supported, partially supported, unsupported, conflicting or insufficient;
 - `required_source_ids` and `allowed_source_ids`.
 
@@ -40,4 +40,4 @@ Run:
 python -m intelligence.evaluation.evaluate_model --gold path\\to\\gold.json --outputs path\\to\\outputs.json --output path\\to\\model-report.json
 ```
 
-The report measures agreement with human labels, citation-source coverage, reviewer findings and results by language. Any unsupported claim or fabricated citation is a hard failure. Empty templates intentionally produce no passing evaluation.
+The report measures agreement with human labels, citation-source coverage, reviewer findings and results by language, claim category and language/category combination. Each group must contain at least 10 reviewed cases to pass. Any unsupported claim or fabricated citation is a hard failure. Empty templates intentionally produce no passing evaluation.
