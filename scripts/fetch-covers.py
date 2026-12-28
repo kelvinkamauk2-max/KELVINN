@@ -547,6 +547,82 @@ CATEGORY_QUERIES = {
 # Precise, editorially safe queries for stories that previously had no match.
 # Use two subject-specific fallbacks, not generic category imagery.
 STORY_QUERY_HINTS = (
+    ("big tech infrastructure spending surges", [
+        "AI data center servers", "GPU server racks", "hyperscale data center",
+    ]),
+    ("african nations drive regulatory reforms", [
+        "medicine manufacturing", "pharmaceutical factory", "African healthcare pharmacy",
+    ]),
+    ("strained economics and falling referrals", [
+        "newsroom journalists", "digital publishing newsroom", "newspaper printing press",
+    ]),
+    ("global central banks maintain monetary tightening", [
+        "central bank building", "Federal Reserve building", "central bank interest rates",
+    ]),
+    ("tech giants ramp up capital spending", [
+        "AI data center servers", "GPU computing hardware", "computer server racks",
+    ]),
+    ("u.s. and global energy costs rise sharply", [
+        "oil refinery", "oil tanker ship", "fuel pump gas station",
+    ]),
+    ("global trade and supply chains face mounting pressure", [
+        "container port", "cargo container ship", "freight shipping logistics",
+    ]),
+    ("software giants and enterprises accelerate transition", [
+        "business workflow automation", "office automation computers", "industrial robot automation",
+    ]),
+    ("enterprise ai adoption and roi face growing pains", [
+        "business data analytics", "AI office work", "enterprise computer technology",
+    ]),
+    ("infrastructure gaps and regulatory hurdles continue", [
+        "African freight train", "African container port", "East Africa cargo logistics",
+    ]),
+    ("university of hawaiʻi at mānoa leads", [
+        "University Hawaii Manoa campus", "disaster response emergency team", "storm disaster response",
+    ]),
+    ("literary experts recommend top non-fiction", [
+        "nonfiction books bookshelf", "library books reading", "bookstore shelves",
+    ]),
+    ("haiti’s electoral council bars two former presidents", [
+        "Haiti election", "Haiti parliament building", "Haiti national flag government",
+    ]),
+    ("analyzing the tricky word associations", [
+        "word puzzle tiles", "letter association puzzle", "word game puzzle grid",
+    ]),
+    ("bbc podcasts reflect on tales of triumph", [
+        "podcast recording studio", "podcast microphone headphones", "radio podcast studio",
+    ]),
+    ("understanding the common sound system setup", [
+        "home stereo speakers", "audio speaker setup", "sound system speakers",
+    ]),
+    ("uncovering the purpose of the four colored dots", [
+        "Samsung TV remote", "television remote control", "remote control colored buttons",
+    ]),
+    ("minnesota golden gophers eye louisiana tech", [
+        "college football quarterback", "Minnesota Golden Gophers football", "American football stadium",
+    ]),
+    ("trump labels federal reserve america", [
+        "Federal Reserve building", "United States central bank", "Federal Reserve headquarters",
+    ]),
+    ("food industry fueling global obesity crisis", [
+        "ultra processed food", "packaged food supermarket", "processed food packaging",
+    ]),
+    ("new basquiat exhibition in miami", [
+        "Jean Michel Basquiat exhibition", "Basquiat paintings art gallery", "contemporary art museum exhibition",
+    ]),
+    ("wordle #2018 unveils winter weather", [
+        "word puzzle tiles", "five letter word game", "letter guessing puzzle grid",
+    ]),
+    ("singapore charges former nvidia customer megaspeed", [
+        "Nvidia AI chips", "GPU server racks", "Singapore court building",
+    ]),
+    ("mumbai-based saraswat bank suspends digital services", [
+        "Saraswat Bank India", "Mumbai bank building", "bank cybersecurity computer",
+    ]),
+    ("south african spinners aim to take controlled chaos", [
+        "South African spinning motorsport", "car spinning competition", "motorsport drifting cars",
+    ]),
+
     ("massive investments transform global power systems", [
         "wind turbines",
         "solar farm",
