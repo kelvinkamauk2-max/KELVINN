@@ -83,8 +83,10 @@ async function main() {
 
       if (route === "/newsroom-next.html") {
         const roadmapText = await check.locator(".future-section").innerText();
-        if (!roadmapText.includes("PLANNED CAPABILITY") || (await check.locator(".future-status").count()) !== 3) {
-          throw new Error("Next newsroom roadmap must clearly label all three unavailable tools as planned capabilities.");
+        const plannedCount = await check.locator(".future-status").filter({ hasText: "PLANNED CAPABILITY" }).count();
+        const safeguardCount = await check.locator(".future-status").filter({ hasText: "ALWAYS REQUIRED" }).count();
+        if (plannedCount !== 3 || safeguardCount !== 1 || (await check.locator(".future-status").count()) !== 4) {
+          throw new Error("Next newsroom roadmap must show three planned capabilities and one mandatory human editorial safeguard.");
         }
         if (roadmapText.includes("NOT CONNECTED") || !roadmapText.includes("not tools currently available")) {
           throw new Error("Next newsroom roadmap contains stale or misleading availability wording.");
