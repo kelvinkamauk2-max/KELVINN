@@ -36,6 +36,7 @@ class DailyBlogsTests(unittest.TestCase):
         self.assertIn("Never output the literal word 'Headline' or 'Title'", prompt)
         self.assertIn("specific, factual headline", prompt)
 
+    @unittest.skipUnless(hasattr(daily_blogs.signal, "setitimer"), "requires POSIX interval timers")
     def test_topic_deadline_raises_and_restores_alarm_handler(self):
         import time
         original = daily_blogs.signal.getsignal(daily_blogs.signal.SIGALRM)
