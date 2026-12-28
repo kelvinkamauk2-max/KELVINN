@@ -7,6 +7,7 @@ const board = await readFile(new URL("../board.html", import.meta.url), "utf8");
 const desk = await readFile(new URL("../desk.html", import.meta.url), "utf8");
 const exporter = await readFile(new URL("../scripts/export-stories.js", import.meta.url), "utf8");
 const staticAudit = await readFile(new URL("../scripts/audit-static-story-source-urls.mjs", import.meta.url), "utf8");
+const exportTest = await readFile(new URL("../scripts/test-reviewed-static-export.mjs", import.meta.url), "utf8");
 const checks = [
   ["source register is editor/admin gated", /gate\.js["']\s+data-roles="editor,admin"/i.test(page)],
   ["board links to the source register", /editorial-sources\.html/i.test(await readFile(new URL("../board.html", import.meta.url), "utf8"))],
@@ -28,6 +29,7 @@ const checks = [
   ["static export uses only approved public image-credit text", /get_public_story_image_credits/.test(exporter) && /publicImageCredits/.test(exporter)],
   ["dynamic reader shows approved image credits outside preview mode", /privacyCredits\.length/.test(reader) && !/privacyPreview\s*&&\s*privacyCredits\.length/.test(reader)],
   ["release audit scans static story bodies and RSS descriptions", /storybody/.test(staticAudit) && /feed\.xml/.test(staticAudit) && /process\.exitCode = 1/.test(staticAudit)],
+  ["local exporter integration test covers pending and reviewed stories", /awaiting its human source-privacy review/.test(exportTest) && /Approved reader-safe story text/.test(exportTest) && /private source URL/i.test(exportTest)],
   ["preview mode blocks all writes against production Supabase", /state\.readOnly = isPreviewHost\(\)/.test(app) && /All writes are blocked/.test(app)],
   ["source manager does not invoke publishing or newsletter actions", !/from\(["']newsletter_subscribers|from\(["']social_posts|rpc\(["']publish/i.test(app)],
   ["all dynamic story reads use the reviewed public RPC", /get_public_story_content/.test(reader) && !/from\(["']stories["']\)\.select\(["']\*["']\)/.test(reader)],
