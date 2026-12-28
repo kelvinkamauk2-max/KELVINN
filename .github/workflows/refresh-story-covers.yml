@@ -36,7 +36,7 @@ jobs:
   refresh:
     if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_activation == 'ACTIVATE') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,7 +60,7 @@ jobs:
           python scripts/fetch-covers.py
           --site-dir "$GITHUB_WORKSPACE"
           --max "${{ inputs.max_covers || '40' }}"
-          --budget 420
+          --budget 1200
           --repair-existing
           --defer-db-patch
       - name: Publish cover files and attribution manifest first
