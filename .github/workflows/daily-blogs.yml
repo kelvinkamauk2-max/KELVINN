@@ -101,7 +101,7 @@ jobs:
           python -m pip install --quiet pillow
           python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --only "$targets" --max 20 --budget 240 --defer-db-patch --report "$RUNNER_TEMP/autoblog-cover-report.json"
       - name: Summarize AutoBlog cover assignment
-        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || github.event_name == 'push'))
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || github.event_name == 'push')
         env:
           COVER_OUTCOME: ${{ steps.autoblog_covers.outcome }}
         run: |
@@ -134,7 +134,7 @@ jobs:
           fi
 
       - name: Preserve AutoBlog progress and partial drafts
-        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push')
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push'))
         continue-on-error: true
         timeout-minutes: 2
         uses: actions/upload-artifact@v4
