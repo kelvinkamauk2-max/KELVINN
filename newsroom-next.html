@@ -47,6 +47,12 @@
       <button class="topic" type="button" data-topic="Music" aria-pressed="false">Music</button>
       <button class="topic" type="button" data-topic="Arts" aria-pressed="false">Arts</button>
     </div>
+    <div class="discovery-tools" aria-label="Story display options">
+      <label for="story-sort">Sort stories</label>
+      <select id="story-sort"><option value="latest">Latest first</option><option value="relevance">Most relevant</option></select>
+      <button id="clear-discovery" type="button">Clear filters</button>
+      <span id="discovery-count" aria-live="polite"></span>
+    </div>
   </section>
   <section class="lead-layout wrap" id="top">
     <div class="lead-column">
