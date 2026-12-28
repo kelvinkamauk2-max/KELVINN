@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 // Rebuild stories/*.html, contributors/*.html, sitemap.xml and feed.xml from
-// the published stories in Supabase. Runs in the daily GitHub Action (and by
-// hand: `node scripts/export-stories.js`). Uses the public anon key, or the
-// service key when SUPABASE_SERVICE_KEY is set so full article bodies export
-// even before the public-read policy migration is applied.
+// public metadata and the reviewed public-story RPC. Never read stories.body,
+// use the service key, or export an unreviewed working copy.
 
 const fs = require("fs");
 const path = require("path");
@@ -18,8 +16,10 @@ function readConfig() {
   const url = (txt.match(/SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1];
   const anon = (txt.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]+)"/) || [])[1];
   if (!url || !anon) throw new Error("supabase-config.js is missing the project URL or anon key");
-  const service = (process.env.SUPABASE_SERVICE_KEY || "").trim();
-  return { url, key: service || anon };
+  if (process.env.SUPABASE_SERVICE_KEY) {
+    console.warn("Ignoring SUPABASE_SERVICE_KEY: public exports use only the anon key and reviewed public-story RPC.");
+  }
+  return { url, key: anon };
 }
 
 function esc(s) {
@@ -258,28 +258,61 @@ async function api(base, key, pathAndQuery, transform) {
   return r.json();
 }
 
+async function rpc(url, key, functionName, args) {
+  const headers = { apikey: key, "Content-Type": "application/json" };
+  if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
+  const response = await fetch(url + "/rest/v1/rpc/" + functionName, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(args)
+  });
+  if (!response.ok) {
+    throw new Error("Supabase " + response.status + " for reviewed RPC " + functionName + ": " +
+      (await response.text()).slice(0, 300));
+  }
+  return response.json();
+}
+
+function sourceUrls(text) {
+  return Array.from(new Set(
+    String(text || "").match(/https?:\/\/[^\s<>"')\]]+/gi) || []
+  ));
+}
+
 async function fetchStories(url, key) {
   const briefCols = "id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name";
+  let rows;
   try {
-    const rows = await api(url, key,
-      "stories?select=id,title,dek,body,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
-      "&status=eq.published&order=published_at.desc");
-    if (rows.length) {
-      console.log("Source: stories (with full text)");
-      return rows;
-    }
-  } catch (err) {}
-  try {
-    const rows = await api(url, key,
+    rows = await api(url, key,
       "published_briefs?select=" + briefCols + "&order=published_at.desc",
       function (q) { return q.replace(",sponsored,sponsor_name", ""); });
-    console.log("Source: published_briefs (no full text until migration 18 runs)");
-    return rows;
-  } catch (err) {}
-  return api(url, key,
-    "stories?select=id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name" +
-    "&status=eq.published&order=published_at.desc",
-    function (q) { return q.replace(",sponsored,sponsor_name", ""); });
+  } catch (viewError) {
+    rows = await api(url, key,
+      "stories?select=" + briefCols + "&status=eq.published&order=published_at.desc",
+      function (q) { return q.replace(",sponsored,sponsor_name", ""); });
+  }
+
+  const safeRows = [];
+  for (const metadata of rows) {
+    const publicRows = await rpc(url, key, "get_public_story_content", { p_story_id: metadata.id });
+    const approved = Array.isArray(publicRows) && publicRows.length ? publicRows[0] : null;
+    const body = approved && typeof approved.body === "string" ? approved.body : "";
+    const publicText = [approved && approved.title || metadata.title,
+      approved && approved.dek || metadata.dek, body].filter(Boolean).join("\n");
+    const leakedUrls = sourceUrls(publicText);
+    if (leakedUrls.length) {
+      throw new Error("Refusing to export story " + metadata.id +
+        ": reviewed public content still contains " + leakedUrls.length + " URL(s). Source URLs must remain private.");
+    }
+    safeRows.push(Object.assign({}, metadata, approved || {}, {
+      body: body,
+      sourcePrivacyReviewed: !!approved
+    }));
+  }
+  console.log("Loaded " + safeRows.length + " published stories; " +
+    safeRows.filter(function (story) { return story.sourcePrivacyReviewed; }).length +
+    " have approved reader-safe bodies. Unreviewed stories will receive a safe holding page.");
+  return safeRows;
 }
 
 async function main() {
@@ -418,9 +451,8 @@ async function main() {
 
     const bodyBlock = fullHtml
       ? '<div class="storybody">\n' + fullHtml + "\n</div>\n"
-      : '<div class="storybody"><p class="muted">This story is available on its ' +
-        '<a href="../story.html?id=' + encodeURIComponent(s.id) + '">live page</a>. ' +
-        'The full text will be archived here shortly.</p></div>\n';
+      : '<div class="storybody"><p class="muted">This story is awaiting its human source-privacy review. ' +
+        'Browse the published archive for other reporting.</p></div>\n';
 
     const page =
       head({
