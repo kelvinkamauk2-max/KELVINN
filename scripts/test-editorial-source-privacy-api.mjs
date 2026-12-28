@@ -2,16 +2,15 @@
 // Preview-only API authorization test. Requires a disposable preview project,
 // a test story UUID, and short-lived JWTs for reader/editor/admin test accounts.
 // Never point this script at production.
-const required = ["SUPABASE_PREVIEW_URL", "SUPABASE_PREVIEW_ANON_KEY", "PREVIEW_TEST_STORY_ID", "PREVIEW_EDITOR_JWT", "PREVIEW_READER_JWT", "PREVIEW_ADMIN_JWT"];
+const required = ["SUPABASE_PREVIEW_URL", "SUPABASE_PREVIEW_ANON_KEY", "PREVIEW_TEST_STORY_ID", "PREVIEW_EDITOR_JWT", "PREVIEW_READER_JWT", "PREVIEW_ADMIN_JWT", "CONFIRM_PREVIEW_ONLY"];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
   console.log("SKIP preview API authorization test; missing: " + missing.join(", "));
   process.exit(0);
 }
 const base = process.env.SUPABASE_PREVIEW_URL.replace(/\\/$/, "");
-if (!/preview|staging|localhost|127\\.0\\.0\\.1/i.test(new URL(base).hostname)) {
-  throw new Error("Refusing API authorization test: URL does not look like a preview/staging/local host.");
-}
+if (process.env.CONFIRM_PREVIEW_ONLY !== "YES") throw new Error("Set CONFIRM_PREVIEW_ONLY=YES only after verifying this is a disposable preview project.");
+if (base === "https://cdfxfyfaienxromeokxw.supabase.co") throw new Error("Refusing to run preview tests against IronTeal production.");
 const anonKey = process.env.SUPABASE_PREVIEW_ANON_KEY;
 const storyId = process.env.PREVIEW_TEST_STORY_ID;
 const marker = "privacy-test-" + crypto.randomUUID();
