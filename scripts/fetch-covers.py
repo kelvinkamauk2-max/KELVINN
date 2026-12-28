@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Source real cover photos for stories, store them in covers/ and cover_url.
 
-Providers, tried in order (each needs a free API key unless noted):
-  1. Pexels        PEXELS_API_KEY            commercial-use, attribution welcome
-  2. Unsplash      UNSPLASH_ACCESS_KEY       free commercial license, attribution required
+Providers, tried in order:
+  1. Unsplash      UNSPLASH_ACCESS_KEY       free commercial license, attribution required
+  2. Wikimedia     none                      Commons photos, public-domain/CC licensing
   3. Openverse     none (anonymous)          CC0 / public domain / CC BY / CC BY-SA
-  4. Wikimedia     none                      Commons photos, last resort
+  4. Pexels        PEXELS_API_KEY            commercial-use, attribution welcome
 
 Writes:
   covers/<key>.jpg    local-provider photos only; Unsplash photos stay hotlinked
@@ -797,7 +797,7 @@ def story_query(title, category):
             return list(queries)
     if "tourism" in low or "safari" in low:
         return ["Kenya safari"]
-    if "press" in low or "communications" in low or " pr " in " " + low + " ":
+    if re.search(r"\bpress\b", low) or "communications" in low or " pr " in " " + low + " ":
         return ["press conference journalists"]
     primary = keywords(title)
     if primary and primary.strip():
