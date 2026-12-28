@@ -10,6 +10,7 @@ on:
       - "scripts/export-stories.js"
       - "scripts/audit-static-story-source-urls.mjs"
       - "scripts/test-reviewed-static-export.mjs"
+      - "supabase/patches/editorial-source-privacy-already-applied.sql"
       - "docs/EDITORIAL-SOURCE-PRIVACY.md"
       - "editorial-sources.html"
       - "editorial-sources.css"
@@ -75,6 +76,10 @@ jobs:
           set -euo pipefail
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
           while IFS= read -r migration; do
+            if [[ "$migration" == "supabase/migration-47-editorial-review-access.sql" ]]; then
+              echo "Applying the already-applied production source-privacy patch to the disposable local database"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/patches/editorial-source-privacy-already-applied.sql
+            fi
             echo "Applying isolated test migration: $migration"
             if [[ "$migration" == "supabase/migration-20-scheduled-trigger.sql" ]]; then
               # Preserve the local cron/function schema but never dispatch a real GitHub workflow.
