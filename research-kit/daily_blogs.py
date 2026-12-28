@@ -12,7 +12,11 @@ The daily-news workflow remains independent and unchanged.
 import argparse
 import os
 import re
+import signal
 import sys
+import json
+import time
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -180,6 +184,47 @@ def marker_note(day, topic, gate_result):
     )
 
 
+
+class TopicDeadlineExceeded(TimeoutError):
+    """Raised when one AutoBlog topic exceeds its bounded execution window."""
+
+
+@contextmanager
+def topic_deadline(seconds):
+    """Bound one topic on the Ubuntu Actions runner; preserve any prior alarm."""
+    if seconds <= 0 or not hasattr(signal, "setitimer") or not hasattr(signal, "ITIMER_REAL"):
+        yield
+        return
+    previous_handler = signal.getsignal(signal.SIGALRM)
+
+    def expired(_signum, _frame):
+        raise TopicDeadlineExceeded("topic exceeded %d-second deadline" % seconds)
+
+    previous_timer = signal.getitimer(signal.ITIMER_REAL)
+    signal.signal(signal.SIGALRM, expired)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    started = time.monotonic()
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous_handler)
+        if previous_timer[0] > 0:
+            remaining = max(0.001, previous_timer[0] - (time.monotonic() - started))
+            signal.setitimer(signal.ITIMER_REAL, remaining, previous_timer[1])
+
+
+def save_progress(path, payload):
+    """Atomically persist a runner-local checkpoint; never write progress to Supabase."""
+    if not path:
+        return
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(target.name + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(str(temporary), str(target))
+
+
 def run(args):
     ra.configure_stdio()
     ra.load_env()
@@ -239,96 +284,126 @@ def run(args):
     print("IronTeal AutoBlog · %s · %s" % (day, author))
     print("Selected %d distinct topic(s): %s" % (len(selected), " | ".join(selected) or "none"))
     print("Configured topic count: %d | per-run cap: %s" % (len(set(topics)), args.max_articles or "all"))
+    print("Per-topic deadline: %d seconds" % args.topic_timeout, flush=True)
+    progress_path = args.progress_file or os.environ.get("AUTOBLOG_PROGRESS_FILE", "").strip()
+    progress = {
+        "date": day,
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "selected_topics": selected,
+        "topic_states": {},
+        "published": 0,
+        "held": 0,
+        "skipped": 0,
+        "failed": 0,
+    }
+    save_progress(progress_path, progress)
     if args.dry_run:
         print("DRY RUN: drafts will be generated locally; no Supabase records will be changed.")
 
     generated = published = held = skipped = failed = 0
     cover_targets = set()
     for topic in selected:
-        existing = existing_by_topic.get(topic)
-        if topic in locked_topics:
-            print("SKIP locked topic already processed today: " + topic)
-            skipped += 1
-            continue
-
-        opts = argparse.Namespace(
-            topic=topic,
-            angle=None,
-            out=out_dir,
-            queries=args.queries,
-            results=args.results,
-            pages=args.pages,
-            delay=args.delay,
-            timeout=args.timeout,
-        )
-        print("\nAutoBlog topic: " + topic)
-        path = None
-        for attempt in range(1, args.retries + 2):
-            try:
-                path = auto_writer.produce_one(opts, cfg, author)
-                if path:
-                    break
-                print("No readable sources for %s (attempt %d)." % (topic, attempt))
-            except Exception as exc:
-                print("GENERATION RETRY: %s (attempt %d) — %s" % (topic, attempt, exc))
-        if not path:
-            print("GENERATION FAILED after retries: " + topic)
-            failed += 1
-            continue
-
-        generated += 1
-        if existing and str(existing.get("status") or "").lower() == "submitted":
-            path = preserve_existing_title(path, existing.get("title") or "")
+        progress["topic_states"][topic] = {"status": "running", "started_at": datetime.now(timezone.utc).isoformat()}
+        save_progress(progress_path, progress)
+        print("PROGRESS: topic %d/%d started — %s" % (len(progress["topic_states"]), len(selected), topic), flush=True)
         try:
-            result = gate.evaluate(path)
-            for quality_attempt in range(args.quality_retries):
-                if result["passed"]:
-                    break
-                print("QUALITY REWORK: %s failed the gate; generating a fresh sourced draft (attempt %d of %d)." %
-                      (topic, quality_attempt + 1, args.quality_retries))
-                retry_path = auto_writer.produce_one(opts, cfg, author)
-                if not retry_path:
-                    print("QUALITY REWORK: no replacement draft was produced for " + topic)
-                    break
-                path = retry_path
-                if existing and str(existing.get("status") or "").lower() == "submitted":
-                    path = preserve_existing_title(path, existing.get("title") or "")
-                result = gate.evaluate(path)
-        except Exception as exc:
-            print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
-            failed += 1
-            continue
-        if args.dry_run:
-            print("PREVIEW: %s | quality gate %s | %s" % (
-                Path(path).name, "PASS" if result["passed"] else "HOLD",
-                "; ".join(result["reasons"]) or "all checks passed"))
-            continue
+            with topic_deadline(args.topic_timeout):
+            existing = existing_by_topic.get(topic)
+            if topic in locked_topics:
+                print("SKIP locked topic already processed today: " + topic)
+                skipped += 1
+                continue
 
-        publish_now = bool(args.auto_publish and result["passed"])
-        if not result["passed"]:
-            print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
-        # Persist the exact source draft identity with the story. Cover assignment
-        # uses this stable key instead of relying on mutable editorial headlines.
-        draft_key = Path(path).stem
-        note = marker_note(day, topic, result) + " | draft_key=" + draft_key
-        try:
-            ok, message = ss.submit_file(
-                url, key, author_id, path, category_for_topic(topic),
-                publish=publish_now, editor_note=note
+            opts = argparse.Namespace(
+                topic=topic,
+                angle=None,
+                out=out_dir,
+                queries=args.queries,
+                results=args.results,
+                pages=args.pages,
+                delay=args.delay,
+                timeout=args.timeout,
             )
-        except Exception as exc:
-            print("SUBMISSION ERROR — continuing to next topic: %s — %s" % (topic, exc))
-            failed += 1
-            continue
-        print(message)
-        if ok:
-            cover_targets.add(Path(path).stem)
-            if publish_now:
-                published += 1
+            print("\nAutoBlog topic: " + topic)
+            path = None
+            for attempt in range(1, args.retries + 2):
+                try:
+                    path = auto_writer.produce_one(opts, cfg, author)
+                    if path:
+                        break
+                    print("No readable sources for %s (attempt %d)." % (topic, attempt))
+                except Exception as exc:
+                    print("GENERATION RETRY: %s (attempt %d) — %s" % (topic, attempt, exc))
+            if not path:
+                print("GENERATION FAILED after retries: " + topic)
+                failed += 1
+                continue
+
+            generated += 1
+            if existing and str(existing.get("status") or "").lower() == "submitted":
+                path = preserve_existing_title(path, existing.get("title") or "")
+            try:
+                result = gate.evaluate(path)
+                for quality_attempt in range(args.quality_retries):
+                    if result["passed"]:
+                        break
+                    print("QUALITY REWORK: %s failed the gate; generating a fresh sourced draft (attempt %d of %d)." %
+                          (topic, quality_attempt + 1, args.quality_retries))
+                    retry_path = auto_writer.produce_one(opts, cfg, author)
+                    if not retry_path:
+                        print("QUALITY REWORK: no replacement draft was produced for " + topic)
+                        break
+                    path = retry_path
+                    if existing and str(existing.get("status") or "").lower() == "submitted":
+                        path = preserve_existing_title(path, existing.get("title") or "")
+                    result = gate.evaluate(path)
+            except Exception as exc:
+                print("QUALITY GATE ERROR — held from publication: %s — %s" % (topic, exc))
+                failed += 1
+                continue
+            if args.dry_run:
+                print("PREVIEW: %s | quality gate %s | %s" % (
+                    Path(path).name, "PASS" if result["passed"] else "HOLD",
+                    "; ".join(result["reasons"]) or "all checks passed"))
+                continue
+
+            publish_now = bool(args.auto_publish and result["passed"])
+            if not result["passed"]:
+                print("QUALITY GATE HOLD — editorial review required: " + "; ".join(result["reasons"]))
+            # Persist the exact source draft identity with the story. Cover assignment
+            # uses this stable key instead of relying on mutable editorial headlines.
+            draft_key = Path(path).stem
+            note = marker_note(day, topic, result) + " | draft_key=" + draft_key
+            try:
+                ok, message = ss.submit_file(
+                    url, key, author_id, path, category_for_topic(topic),
+                    publish=publish_now, editor_note=note
+                )
+            except Exception as exc:
+                print("SUBMISSION ERROR — continuing to next topic: %s — %s" % (topic, exc))
+                failed += 1
+                continue
+            print(message)
+            if ok:
+                cover_targets.add(Path(path).stem)
+                if publish_now:
+                    published += 1
+                else:
+                    held += 1
             else:
-                held += 1
-        else:
+                failed += 1
+
+        except TopicDeadlineExceeded as exc:
+            print("TOPIC TIMEOUT: %s — %s; continuing with the next topic." % (topic, exc), flush=True)
             failed += 1
+            progress["topic_states"][topic] = {"status": "timed_out", "detail": str(exc)}
+        finally:
+            if progress["topic_states"].get(topic, {}).get("status") == "running":
+                progress["topic_states"][topic] = {"status": "processed"}
+            progress.update({"published": published, "held": held, "skipped": skipped, "failed": failed})
+            progress["updated_at"] = datetime.now(timezone.utc).isoformat()
+            save_progress(progress_path, progress)
+            print("PROGRESS: checkpoint saved after topic — %s" % topic, flush=True)
 
     target_file = os.environ.get("AUTOBLOG_COVER_TARGETS_FILE", "").strip()
     if target_file:
@@ -337,6 +412,10 @@ def run(args):
             f.write("\n".join(sorted(cover_targets)) + ("\n" if cover_targets else ""))
         print("Cover target list saved: %d successfully submitted AutoBlog article(s)." % len(cover_targets))
 
+    progress["finished_at"] = datetime.now(timezone.utc).isoformat()
+    progress["final_status"] = "completed_with_failures" if failed else "completed"
+    progress.update({"published": published, "held": held, "skipped": skipped, "failed": failed})
+    save_progress(progress_path, progress)
     print("\nAutoBlog summary: %d generated; %d published; %d held/queued; %d already processed; %d failed." % (
         generated, published, held, skipped, failed))
     if args.auto_publish and not args.dry_run and published < len(selected):
@@ -356,6 +435,10 @@ def main():
                         help="additional generation attempts per topic (default 2)")
     parser.add_argument("--quality-retries", type=int, default=1,
                         help="fresh generation attempts for drafts that fail the unchanged quality gate (default 1)")
+    parser.add_argument("--topic-timeout", type=int, default=900,
+                        help="hard per-topic deadline in seconds on POSIX runners (default 900)")
+    parser.add_argument("--progress-file", default=os.environ.get("AUTOBLOG_PROGRESS_FILE", ""),
+                        help="runner-local JSON checkpoint path; no database writes")
     parser.add_argument("--queries", type=int, default=4)
     parser.add_argument("--results", type=int, default=5)
     parser.add_argument("--pages", type=int, default=8)
@@ -364,6 +447,8 @@ def main():
     args = parser.parse_args()
     if args.max_articles < 0 or args.retries < 0 or args.quality_retries < 0:
         parser.error("--max-articles, --retries and --quality-retries must be zero or greater")
+    if args.topic_timeout < 1:
+        parser.error("--topic-timeout must be at least one second")
     if not args.dry_run and not args.auto_publish:
         parser.error("choose --dry-run or --auto-publish")
     return run(args)
