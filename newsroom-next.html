@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a18">
+<meta name="description" content="A next-generation global newsroom from IronTeal: independent reporting, live headlines and context across the stories shaping our world.">
+<meta name="robots" content="noindex, nofollow">
+<title>Newsroom Preview | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="newsroom-next.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to stories</a>
+<div class="preview-ribbon"><span>DESIGN PREVIEW</span><span>Separate from the live newsroom · Not published to production</span><a href="newsroom.html">Return to current newsroom ↗</a></div>
+<header class="site-head">
+  <div class="head-top">
+    <a class="brand" href="newsroom-next.html" aria-label="IronTeal newsroom home"><img src="logo.svg" alt="" width="42" height="42"><span>IRON<span>TEAL</span><small>INDEPENDENT NEWSROOM</small></span></a>
+    <div class="edition-meta"><span id="edition-date">Global edition</span><span class="live-dot">Live desk</span></div>
+    <div class="head-actions"><a href="login.html">Sign in</a><a class="join-link" href="join.html">Join the newsroom</a></div>
+  </div>
+  <nav class="primary-nav" aria-label="Primary navigation">
+    <a class="active" href="#top">Top stories</a><a href="#latest">Latest</a><a href="#world">World</a><a href="#business">Business</a><a href="#technology">Technology</a><a href="#sport">Sport</a><a href="#culture">Culture</a><a href="published.html">Our reporting</a>
+    <a class="nav-search" href="#discover">Search <span>⌕</span></a>
+  </nav>
+</header>
+<div class="breaking-bar" id="breaking-bar" hidden><span class="breaking-label">NEWSWIRE</span><div id="ticker-track" aria-label="Latest headlines"></div></div>
+<main id="main">
+  <section class="intro wrap">
+    <div><p class="eyebrow">Independent journalism · Global perspective</p><h1>Clarity in a<br><em>noisy world.</em></h1><p class="intro-copy">The stories moving the world, reported with context, curiosity and care.</p></div>
+    <div class="intro-side"><span class="edition-mark">IT / 01</span><p>News without noise.<br>Context beyond the headline.</p><a href="#latest">Explore today's coverage <span>↓</span></a></div>
+  </section>
+  <section class="discover wrap" id="discover" aria-label="Search and explore">
+    <form id="search-form" role="search"><label class="sr-only" for="search-input">Search stories and headlines</label><span class="search-icon">⌕</span><input id="search-input" type="search" placeholder="Search stories, topics, people or places…" autocomplete="off"><button type="submit">Search</button></form>
+    <div class="topic-row" id="topic-row" aria-label="Filter by topic">
+      <button class="topic active" type="button" data-topic="All" aria-pressed="true">For you</button>
+      <button class="topic" type="button" data-topic="World" aria-pressed="false">World</button>
+      <button class="topic" type="button" data-topic="Business" aria-pressed="false">Business</button>
+      <button class="topic" type="button" data-topic="Technology" aria-pressed="false">Technology</button>
+      <button class="topic" type="button" data-topic="Football" aria-pressed="false">Sport</button>
+      <button class="topic" type="button" data-topic="Health" aria-pressed="false">Health</button>
+      <button class="topic" type="button" data-topic="Music" aria-pressed="false">Music</button>
+      <button class="topic" type="button" data-topic="Arts" aria-pressed="false">Arts</button>
+    </div>
+  </section>
+  <section class="lead-layout wrap" id="top">
+    <div class="lead-column">
+      <div class="section-head"><div><p class="eyebrow">The big picture</p><h2>Today's lead</h2></div><span class="section-index">01 — LEAD</span></div>
+      <div id="lead-story" class="lead-slot"><div class="skeleton lead-skeleton"></div></div>
+      <div class="lead-secondary" id="lead-secondary"></div>
+    </div>
+    <aside class="briefing-rail">
+      <div class="rail-head"><span class="eyebrow">The editor's lens</span><span class="rail-icon">✳</span></div>
+      <h2>More than<br>a headline.</h2>
+      <p class="rail-copy">Follow the original reporting. Compare perspectives. Separate confirmed facts from claims.</p>
+      <div class="principle"><span>01</span><div><b>Source first</b><small>Every external headline leads to its originating outlet.</small></div></div>
+      <div class="principle"><span>02</span><div><b>Context matters</b><small>Our original reporting is clearly distinguished from newswire links.</small></div></div>
+      <div class="principle"><span>03</span><div><b>Human accountability</b><small>Editorial decisions stay with people, not automated scores.</small></div></div>
+      <a class="rail-link" href="policies.html">Our editorial standards ↗</a>
+    </aside>
+  </section>
+  <section class="latest-section" id="latest">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Across the world</p><h2>Latest coverage</h2><p class="section-desc" id="feed-updated">Loading the latest verified feed…</p></div><span class="section-index">02 — NOW</span></div>
+      <div class="latest-layout"><div id="latest-grid" class="latest-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div><aside class="latest-aside">
+        <div class="aside-card"><p class="eyebrow">Explore the newsroom</p><h3>Every beat.<br>One clear view.</h3><p>Browse coverage by topic, then follow the source for the full report.</p><a href="#discover">Choose a topic ↗</a></div>
+        <div class="aside-card dark-card"><p class="eyebrow">Original journalism</p><h3>Stories with<br>our name on them.</h3><p>Independent reporting published by the IronTeal editorial team.</p><a href="published.html">Read our reporting ↗</a></div>
+      </aside></div>
+      <p class="empty-state" id="no-results" hidden>No stories match that search. Try a different topic or phrase.</p>
+    </div>
+  </section>
+  <section class="beat-section wrap">
+    <div class="section-head"><div><p class="eyebrow">Go deeper</p><h2>Explore by beat</h2></div><span class="section-index">03 — FOCUS</span></div>
+    <div class="beat-grid">
+      <a class="beat-card" id="world" href="#discover" data-beat="World"><span>01 / WORLD</span><b>World<br>affairs</b><i>↗</i></a>
+      <a class="beat-card" id="business" href="#discover" data-beat="Business"><span>02 / BUSINESS</span><b>Markets &<br>business</b><i>↗</i></a>
+      <a class="beat-card" id="technology" href="#discover" data-beat="Technology"><span>03 / TECHNOLOGY</span><b>Technology<br>& science</b><i>↗</i></a>
+      <a class="beat-card" id="sport" href="#discover" data-beat="Football"><span>04 / SPORT</span><b>Sport &<br>football</b><i>↗</i></a>
+      <a class="beat-card" id="culture" href="#discover" data-beat="Arts"><span>05 / CULTURE</span><b>Culture &<br>ideas</b><i>↗</i></a>
+    </div>
+  </section>
+  <section class="future-section">
+    <div class="wrap future-layout">
+      <div><p class="eyebrow">The newsroom, evolving</p><h2>Technology in service<br>of <em>better journalism.</em></h2><p class="future-copy">A responsible path toward research copilots, source comparison and multilingual discovery—built to support journalists, never replace editorial judgement.</p></div>
+      <div class="future-cards">
+        <article><span class="future-status">ROADMAP · NOT CONNECTED</span><b>Research copilot</b><p>Assist reporters with source discovery and evidence trails.</p></article>
+        <article><span class="future-status">ROADMAP · NOT CONNECTED</span><b>Claim & source comparison</b><p>Compare primary sources and surface conflicts for human review.</p></article>
+        <article><span class="future-status">ROADMAP · NOT CONNECTED</span><b>Multilingual discovery</b><p>Make important reporting easier to find across languages.</p></article>
+        <article><span class="future-status">ALWAYS REQUIRED</span><b>Human editorial sign-off</b><p>No automated system publishes, alters or labels a story as verified without an accountable editor.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="newsletter-strip wrap"><div><p class="eyebrow">A considered start to your day</p><h2>Get the IronTeal briefing.</h2><p>A concise daily selection of the stories that matter.</p></div><a href="newsletter.html">Explore the newsletter <span>↗</span></a></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-grid"><a class="brand footer-brand" href="newsroom-next.html"><img src="logo.svg" alt="" width="36" height="36"><span>IRON<span>TEAL</span><small>INDEPENDENT NEWSROOM</small></span></a><p>Independent journalism, worldwide.<br><small>© 2026 IronTeal · Design preview</small></p><div><a href="masthead.html">Masthead</a><a href="policies.html">Editorial standards</a><a href="advertise.html">Advertise</a><a href="newsroom.html">Current newsroom</a></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="newsroom-next.js" defer></script>
+</body>
+</html>
