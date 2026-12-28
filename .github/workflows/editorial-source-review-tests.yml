@@ -5,6 +5,7 @@ on:
     paths:
       - "supabase/migration-47-editorial-review-access.sql"
       - "supabase/tests/editorial-source-review-access.sql"
+      - "supabase/tests/fixtures/editorial-source-privacy-schema.sql"
       - "scripts/test-editorial-source-review*.mjs"
       - "scripts/setup-local-privacy-test-users.mjs"
       - "editorial-sources.html"
@@ -63,6 +64,10 @@ jobs:
           set -euo pipefail
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
           while IFS= read -r migration; do
+            if [[ "$migration" == "supabase/migration-47-editorial-review-access.sql" ]]; then
+              echo "Applying local-only fixture for the already-applied production Migration 45"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/editorial-source-privacy-schema.sql
+            fi
             echo "Applying isolated test migration: $migration"
             if [[ "$migration" == "supabase/migration-20-scheduled-trigger.sql" ]]; then
               # Preserve the local cron/function schema but never dispatch a real GitHub workflow.
