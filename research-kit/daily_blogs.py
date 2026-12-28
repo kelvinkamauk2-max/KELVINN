@@ -225,6 +225,17 @@ def save_progress(path, payload):
     os.replace(str(temporary), str(target))
 
 
+def save_cover_targets(path, targets):
+    """Atomically checkpoint successfully submitted story keys for cover recovery."""
+    if not path:
+        return
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(target.name + ".tmp")
+    temporary.write_text("\n".join(sorted(set(targets))) + ("\n" if targets else ""), encoding="utf-8")
+    os.replace(str(temporary), str(target))
+
+
 def run(args):
     ra.configure_stdio()
     ra.load_env()
@@ -302,6 +313,11 @@ def run(args):
 
     generated = published = held = skipped = failed = 0
     cover_targets = set()
+    target_file = os.environ.get("AUTOBLOG_COVER_TARGETS_FILE", "").strip()
+    # Create an empty checkpoint up front, then update it after each successful
+    # submission so a later timeout still leaves every completed story eligible
+    # for the cover-assignment stage.
+    save_cover_targets(target_file, cover_targets)
     for topic in selected:
         progress["topic_states"][topic] = {"status": "running", "started_at": datetime.now(timezone.utc).isoformat()}
         save_progress(progress_path, progress)
@@ -396,6 +412,7 @@ def run(args):
                 print(message)
                 if ok:
                     cover_targets.add(Path(path).stem)
+                    save_cover_targets(target_file, cover_targets)
                     if publish_now:
                         published += 1
                         progress["topic_states"][topic] = {"status": "published", "story_draft_key": draft_key}
@@ -418,12 +435,8 @@ def run(args):
             save_progress(progress_path, progress)
             print("PROGRESS: checkpoint saved after topic — %s" % topic, flush=True)
 
-    target_file = os.environ.get("AUTOBLOG_COVER_TARGETS_FILE", "").strip()
-    if target_file:
-        os.makedirs(os.path.dirname(os.path.abspath(target_file)), exist_ok=True)
-        with open(target_file, "w", encoding="utf-8") as f:
-            f.write("\n".join(sorted(cover_targets)) + ("\n" if cover_targets else ""))
-        print("Cover target list saved: %d successfully submitted AutoBlog article(s)." % len(cover_targets))
+    save_cover_targets(target_file, cover_targets)
+    print("Cover target list saved: %d successfully submitted AutoBlog article(s)." % len(cover_targets))
 
     progress["finished_at"] = datetime.now(timezone.utc).isoformat()
     progress["final_status"] = "completed_with_failures" if failed else "completed"
