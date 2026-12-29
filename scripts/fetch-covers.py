@@ -450,7 +450,8 @@ def research_targets():
             continue
         key = name[:-3]
         try:
-            text = open(os.path.join(ARTICLES, name), encoding="utf-8").read()
+            with open(os.path.join(ARTICLES, name), encoding="utf-8") as source:
+                text = source.read()
         except OSError:
             continue
         m = re.search(r"^#\s+(.+)$", text, re.M)
@@ -1021,7 +1022,11 @@ def story_targets(url, anon, only_keys=None, verify_existing=True):
         ("story-" + str(row.get("id")), str(row.get("cover_url") or "").strip())
         for row in rows if verify_existing
         and isinstance(row, dict) and row.get("id") is not None
-        and (not selected or "story-" + str(row.get("id")) in selected)
+        and (
+            not selected
+            or "story-" + str(row.get("id")) in selected
+            or draft_key_from_note(row.get("editor_note")) in selected
+        )
         and str(row.get("cover_url") or "").strip().startswith(("https://", "http://"))
     ]
 

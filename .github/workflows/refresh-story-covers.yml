@@ -13,6 +13,10 @@ on:
       - "ops/cover-repair-request-2026-12-28.txt"
   workflow_dispatch:
     inputs:
+      confirm_activation:
+        description: Type ACTIVATE to approve this production cover repair.
+        required: true
+        type: string
       max_covers:
         description: Maximum number of new cover images to source in this run.
         required: true
@@ -29,13 +33,16 @@ permissions:
 
 jobs:
   refresh:
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_activation == 'ACTIVATE') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
+      - name: Verify manual cover repair confirmation
+        if: github.event_name == 'workflow_dispatch'
+        run: test "${{ inputs.confirm_activation }}" = "ACTIVATE"
       - name: Verify the one-time cover repair request
         if: github.event_name == 'push'
         run: |

@@ -131,6 +131,16 @@ def pick_angle(state):
 
 
 def build_queries(topic, cfg, n):
+    if str(topic or "").lower().startswith("explore kenya:"):
+        destination = str(topic).split(":", 1)[1].strip()
+        official = [
+            f"site:kws.go.ke {destination} visitor information Kenya",
+            f"site:tourkenya.go.ke {destination} tourism attractions",
+            f"site:visitkenya.com {destination} travel guide",
+            f"site:whc.unesco.org {destination} Kenya heritage",
+            f"{destination} official access transport conservation visitor guidance Kenya",
+        ]
+        return official[:max(1, n)]
     if cfg:
         qs = ra.generate_queries(f"{topic} 2026", n, cfg)
         if qs:
@@ -207,8 +217,15 @@ def load_template(name, default):
     return default
 
 
+TRAVEL_WRITER_PROMPT = "You are IronTeal's Kenya travel and nature editor.\n\nTopic: <<TOPIC>>\nAngle: <<ANGLE>>\nAuthor byline: <<AUTHOR>>\n\nUsing ONLY the numbered sources below, write a useful, original Kenya destination guide in English, 800-1,000 words. The article body must be at least 750 words; if the sources cannot support that length, stop rather than pad or invent.\n\nRequirements:\n- Write for Kenyan residents, regional visitors and international travellers planning a responsible trip.\n- Create a specific, engaging headline that accurately names the destination and the experience. Do not use generic clickbait.\n- Every factual sentence must end with an [n] citation to a source that directly supports it.\n- Prioritize official visitor information from Kenya Wildlife Service, the National Tourism Service Portal, UNESCO, county authorities, museums, conservancies and credible local tourism organisations.\n- Explain what makes the destination distinctive, how to reach it, what visitors can do, how to plan a short visit, and how to travel responsibly.\n- Include practical advice only when the sources support it. Do not invent entry fees, opening hours, road conditions, safety guarantees, transport fares, accommodation availability or seasonal wildlife sightings.\n- Clearly distinguish official rules from general advice. Advise readers to confirm current fees, access, weather and park notices with the relevant authority before travelling.\n- Respect local communities, cultural protocols, wildlife distance rules and conservation requirements. Do not portray communities as attractions or promise wildlife encounters.\n- Never recommend approaching, feeding, touching or disturbing wildlife.\n- No fabricated quotes, operators, hotels, guides, personal experiences or endorsements.\n- Structure: '# <specific headline>', a '**Dek:**' line, then useful '## ' subheads. Use readable paragraphs and a concise practical closing section.\n- No bullet lists, tables or invented itinerary prices.\n- Do not include a sources list at the end; it is appended automatically.\n- At the end, add this exact clearly separated reader and business callout:\n  '### Support Kenyan travel reporting\n  Readers can support independent reporting at https://ironteal.pages.dev/#support. Kenyan tour operators, accommodation providers, guides, restaurants and transport businesses can enquire about clearly labelled sponsored features at https://ironteal.pages.dev/advertise. Paid placements do not influence editorial coverage.'\n- Keep all editorial claims neutral, accurate and source-grounded.\n\nSources:\n\n<<SOURCES>>"
+
+
 def compose_article(cfg, author, topic, angle, sources):
-    template = load_template("writer.txt", WRITER_PROMPT)
+    is_travel = str(topic or "").lower().startswith("explore kenya:")
+    template = load_template(
+        "travel-writer.txt" if is_travel else "writer.txt",
+        TRAVEL_WRITER_PROMPT if is_travel else WRITER_PROMPT,
+    )
     prompt = (
         template.replace("<<TOPIC>>", topic)
         .replace("<<ANGLE>>", angle)

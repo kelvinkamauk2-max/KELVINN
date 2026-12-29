@@ -756,6 +756,25 @@ class CoverMatchingRecoveryTests(unittest.TestCase):
                 temp_dir
             ))
 
+    @patch.dict(os.environ, {"SUPABASE_SERVICE_KEY": "service-test"}, clear=True)
+    @patch.object(covers, "get_json")
+    def test_story_targets_select_autoblog_rows_by_stable_draft_key(self, mock_json):
+        mock_json.side_effect = [
+            [{"id": "story-42", "title": "Diani Beach Weekend Guide",
+              "category": "Travel", "cover_url": ""}],
+            [{"id": "story-42", "title": "Diani Beach Weekend Guide",
+              "category": "Travel", "cover_url": "",
+              "editor_note": "IRONTEAL_AUTOBLOG_V1 | date=2026-12-29 | topic=Explore Kenya: Diani Beach | held | draft_key=2026-12-29-diani"}],
+            [],
+        ]
+        targets = covers.story_targets(
+            "https://example.supabase.co", "anon-key",
+            only_keys={"2026-12-29-diani"}, verify_existing=False,
+        )
+        self.assertEqual(len(targets), 1)
+        self.assertEqual(targets[0][0], "story-story-42")
+        self.assertEqual(targets[0][3], "2026-12-29-diani")
+
     @patch.dict(os.environ, {}, clear=True)
     @patch.object(covers, "get_json")
     def test_story_targets_use_rendered_h1_when_database_title_is_placeholder(self, mock_json):

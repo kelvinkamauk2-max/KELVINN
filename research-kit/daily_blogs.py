@@ -34,6 +34,10 @@ import submit_story as ss  # noqa: E402
 DEFAULT_MAX_ARTICLES = 15  # fixed daily full-article target; quality gates may reduce the published count
 MARKER = "IRONTEAL_AUTOBLOG_V1"
 CATEGORIES = {
+    "travel": "Travel",
+    "tourism": "Travel",
+    "destination": "Travel",
+    "safari": "Travel",
     "health": "Health",
     "medicine": "Health",
     "renewable energy": "Business",
@@ -68,13 +72,20 @@ def category_for_topic(topic):
 
 
 def select_topics(topics, state, count=0):
-    """Choose distinct topics with the oldest last-run timestamps first."""
+    """Rotate topics by age while reserving one daily slot for Kenya travel."""
     unique = list(dict.fromkeys(
         " ".join(str(topic).split()) for topic in topics if str(topic).strip()
     ))
     last = state.get("last") or {}
     ordered = sorted(unique, key=lambda topic: (str(last.get(topic) or ""), topic))
-    return ordered if not count or count < 1 else ordered[:count]
+    if not count or count < 1:
+        return ordered
+    travel = [topic for topic in ordered if topic.lower().startswith("explore kenya:")]
+    if not travel:
+        return ordered[:count]
+    daily_destination = travel[0]
+    remaining = [topic for topic in ordered if topic != daily_destination]
+    return [daily_destination] + remaining[:max(0, count - 1)]
 
 
 def nairobi_window():
