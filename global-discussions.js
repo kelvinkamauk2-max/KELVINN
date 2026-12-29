@@ -145,7 +145,7 @@ async function init(){
   document.getElementById("gd-account-link").href="account.html";document.getElementById("gd-account-link").textContent="My account";document.getElementById("gd-profile-link").hidden=false;
   var profile=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();isAdmin=!!(profile.data&&profile.data.role==="admin");
   var access=await db.rpc("has_reading_access");canPost=!access.error&&!!access.data;
-  if(canPost)composeWrap.hidden=false;
+  if(canPost)composeWrap.hidden=false;else status("Your account can read the public discussion, but posting is limited to approved IronTeal member accounts.");
   var blocks=await db.from("global_discussion_blocks").select("blocked_id");if(!blocks.error)(blocks.data||[]).forEach(function(x){blockedIds[x.blocked_id]=true;});
   if(isAdmin){moderation.hidden=false;await loadReports();}
   setConnection("Connected","Signed in as an IronTeal member");
