@@ -9,7 +9,7 @@ const routes = [
   "/join.html", "/desk.html", "/dashboard.html", "/board.html", "/growth.html",
   "/admin.html", "/revenue.html", "/news-bots.html", "/newsletter-campaigns.html",
   "/write.html", "/advertise.html", "/help.html", "/policies.html", "/work.html",
-  "/contributor.html", "/newsletter.html", "/reader.html", "/security.html", "/pending.html",
+  "/contributor.html", "/newsletter.html", "/reader.html", "/security.html", "/pending.html", "/global-discussions.html", "/global-discussions.html",
   "/portfolio.html", "/masthead.html", "/newsletter/"
 ];
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
