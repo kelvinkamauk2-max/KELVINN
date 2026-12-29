@@ -35,7 +35,7 @@ assert.match(migration, /global_discussion_is_blocked/);
 assert.doesNotMatch(migration, /grant update \(moderation_status\)/i);
 assert.doesNotMatch(migration, /grant update \(status, reviewed_by, reviewed_at\)/i);
 assert.match(migration, /Public discussion identity is deliberately limited to the account username/);
-assert.match(migration, /new\\.author_avatar_url :=/);
+assert.match(migration, /new\.author_avatar_url := ''/);
 assert.doesNotMatch(migration, /member_profile\\.full_name|member_profile\\.avatar_url/);
 assert.match(migration, /moderate_global_discussion_message/);
 assert.match(migration, /review_global_discussion_report/);
