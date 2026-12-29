@@ -664,3 +664,76 @@ img[src$="logo.svg"], .logo, .logo-sm {
     will-change: auto;
   }
 }
+
+
+/* ---------- Homepage refinement: responsive navigation and hero ---------- */
+.masthead .lead {
+  max-width: 46rem;
+  line-height: 1.7;
+}
+.masthead .btn {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+}
+.masthead .btn:focus-visible,
+nav.mainnav a:focus-visible {
+  outline: 3px solid #D9FFF8;
+  outline-offset: 4px;
+}
+@media (max-width: 40rem) {
+  .masthead .globe {
+    top: -7rem;
+    right: -9rem;
+    width: min(118vw, 34rem);
+    opacity: .28;
+  }
+  .masthead .brand {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  .masthead .wordmark {
+    gap: .9rem;
+  }
+  .masthead .mark-badge {
+    width: clamp(3.8rem, 17vw, 5rem);
+  }
+  .masthead .word {
+    font-size: clamp(3rem, 13vw, 4.8rem);
+  }
+  .masthead .lead {
+    font-size: 1rem;
+  }
+  .masthead .hero-facts {
+    gap: .7rem;
+    font-size: .62rem;
+    letter-spacing: .08em;
+  }
+  .masthead .hero-facts li {
+    padding: 0 .75rem 0 0;
+    border-right: 0;
+  }
+  .masthead .btns {
+    gap: .6rem;
+  }
+  .masthead .btn {
+    flex: 1 1 calc(50% - .6rem);
+    min-height: 2.9rem;
+    padding: .7rem .8rem;
+    text-align: center;
+  }
+  nav.mainnav .wrap {
+    gap: 0 .9rem;
+    padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav.mainnav a {
+    display: inline-flex;
+    min-height: 2.9rem;
+    align-items: center;
+    padding: .65rem 0;
+    scroll-snap-align: start;
+  }
+}
