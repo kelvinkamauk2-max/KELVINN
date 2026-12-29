@@ -156,7 +156,7 @@ create policy "living globe discussions: public visible feed"
 drop policy if exists "living globe discussions: moderator inspection" on public.living_globe_discussions;
 create policy "living globe discussions: moderator inspection"
   on public.living_globe_discussions for select to authenticated
-  using (public.current_role() in ('editor','admin'));
+  using ((select public.current_role()) in ('editor','admin'));
 
 drop policy if exists "living globe discussions: eligible members post" on public.living_globe_discussions;
 create policy "living globe discussions: eligible members post"
@@ -221,8 +221,8 @@ create policy "living globe reports: reporter or moderator read"
 drop policy if exists "living globe reports: moderators review" on public.living_globe_discussion_reports;
 create policy "living globe reports: moderators review"
   on public.living_globe_discussion_reports for update to authenticated
-  using (public.current_role() in ('editor','admin'))
-  with check (public.current_role() in ('editor','admin'));
+  using ((select public.current_role()) in ('editor','admin'))
+  with check ((select public.current_role()) in ('editor','admin'));
 
 revoke all on public.living_globe_discussions from anon,authenticated;
 revoke all on public.living_globe_discussion_reactions from anon,authenticated;
