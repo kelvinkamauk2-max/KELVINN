@@ -97,7 +97,7 @@ jobs:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
-        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --budget 300 --defer-db-patch --report "$RUNNER_TEMP/cover-assignment-report.json"
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --budget 300 --skip-existing-cover-verification --defer-db-patch --report "$RUNNER_TEMP/cover-assignment-report.json"
       - name: Publish cover assignment report
         if: always()
         env:
@@ -179,7 +179,7 @@ jobs:
           SITE_BASE_URL: https://ironteal.pages.dev
         run: |
           set -euo pipefail
-          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --report "$RUNNER_TEMP/cover-database-patch-report.json"
+          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --skip-existing-cover-verification --report "$RUNNER_TEMP/cover-database-patch-report.json"
           python - "$RUNNER_TEMP/cover-database-patch-report.json" <<'PY'
           import json, sys
           report = json.load(open(sys.argv[1], encoding="utf-8"))

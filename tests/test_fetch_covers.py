@@ -59,6 +59,23 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("--patch-only", workflow[patch:])
         self.assertIn('report["unresolved_count"]', workflow[patch:])
 
+class SkipExistingCoverVerificationTests(unittest.TestCase):
+    def test_skip_flag_avoids_network_probes_for_existing_archive_images(self):
+        rows = [
+            {"id": "one", "title": "One", "category": "News", "cover_url": "https://cdn.test/one.jpg"},
+            {"id": "two", "title": "Two", "category": "News", "cover_url": "https://cdn.test/two.jpg"},
+        ]
+        with patch.dict(os.environ, {}, clear=True), patch.object(covers, "get_json", return_value=rows), patch.object(
+            covers, "verify_public_cover"
+        ) as verify:
+            result = covers.story_targets(
+                "https://example.supabase.co", "anon-key",
+                verify_existing=False,
+            )
+        self.assertEqual(len(result), 2)
+        verify.assert_not_called()
+
+
 class SelectedCoverVerificationTests(unittest.TestCase):
     def test_selected_cover_pass_does_not_probe_unrelated_archive_images(self):
         rows = [

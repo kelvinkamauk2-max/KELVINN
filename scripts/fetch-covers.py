@@ -914,7 +914,7 @@ def story_query(title, category):
     return [fallback] if fallback else []
 
 
-def story_targets(url, anon, only_keys=None):
+def story_targets(url, anon, only_keys=None, verify_existing=True):
     if not (url and anon):
         return []
     rows = []
@@ -1019,7 +1019,8 @@ def story_targets(url, anon, only_keys=None):
     selected = set(only_keys or [])
     cover_checks = [
         ("story-" + str(row.get("id")), str(row.get("cover_url") or "").strip())
-        for row in rows if isinstance(row, dict) and row.get("id") is not None
+        for row in rows if verify_existing
+        and isinstance(row, dict) and row.get("id") is not None
         and (not selected or "story-" + str(row.get("id")) in selected)
         and str(row.get("cover_url") or "").strip().startswith(("https://", "http://"))
     ]
@@ -1190,6 +1191,8 @@ def main():
     ap.add_argument("--force", action="store_true", help="refetch existing covers")
     ap.add_argument("--repair-existing", action="store_true",
                     help="replace only duplicate or broken existing story cover URLs")
+    ap.add_argument("--skip-existing-cover-verification", action="store_true",
+                    help="do not re-probe every already assigned image; the live browser audit checks the archive separately")
     ap.add_argument("--only", default="", help="comma-separated keys to refresh (with --force)")
     ap.add_argument("--patch-only", action="store_true",
                     help="set missing cover_url values from covers.json without downloading new covers")
@@ -1225,7 +1228,10 @@ def main():
     # Published stories come first so the per-run --max quota always covers
     # live articles before research drafts.
     only = {k.strip() for k in args.only.split(",") if k.strip()}
-    targets = story_targets(db_url, anon, only_keys=only or None) + research_targets()
+    targets = story_targets(
+        db_url, anon, only_keys=only or None,
+        verify_existing=not args.skip_existing_cover_verification,
+    ) + research_targets()
     if not args.dry_run:
         reuse_research_covers(targets, manifest, only_keys=only or None)
     else:
