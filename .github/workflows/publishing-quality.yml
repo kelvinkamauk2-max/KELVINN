@@ -38,6 +38,8 @@ jobs:
         run: node tests/messaging-enhancements.cjs
       - name: Test Mind Games interactions
         run: node tests/mind-games-interactions.cjs
+      - name: Test IronTeal teal-bird brand motion
+        run: node tests/brand-motion.cjs
       - name: Validate committed publishing bundle
         run: python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
       - name: Validate local links and assets
