@@ -127,8 +127,17 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
                        'letter-spacing:.12em;text-transform:uppercase">Sponsored'
                        + (" · " + esc(s["sponsor_name"]) if s.get("sponsor_name") else "")
                        + "</span></p>")
+            cover_html = ""
+            if str(s.get("cover_url") or "").startswith(("https://", "http://")):
+                cover_html = (
+                    '<p style="margin:0 0 10px">'
+                    '<a href="' + esc(s["url"]) + '"><img src="' + esc(s["cover_url"]) + '" '
+                    'alt="' + esc(s.get("cover_alt") or s.get("title")) + '" width="552" '
+                    'style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:8px"></a>'
+                    '</p>'
+                )
             rows.append(
-                tag +
+                tag + cover_html +
                 '<p style="margin:0 0 4px"><a href="' + esc(s["url"]) + '" '
                 'style="color:#111;font-family:Georgia,serif;font-size:17px;text-decoration:none">'
                 + esc(s["title"]) + "</a></p>"
@@ -313,14 +322,20 @@ def main():
             news = []
     picked = nl.pick_headlines(news.get("items", [])) if isinstance(news, dict) else []
     raw_stories = nl.fetch_published(url, anon)
-    stories = [{
-        "url": f"{BASE_URL}/stories/{s['id']}.html",
-        "title": s.get("title"),
-        "author_name": s.get("author_name"),
-        "category": s.get("category"),
-        "sponsored": bool(s.get("sponsored")),
-        "sponsor_name": s.get("sponsor_name") or "",
-    } for s in raw_stories]
+    cover_manifest = nl.load_cover_manifest(site)
+    stories = []
+    for s in raw_stories:
+        cover_url, cover_alt = nl.story_cover(site, s, cover_manifest)
+        stories.append({
+            "url": f"{BASE_URL}/stories/{s['id']}.html",
+            "title": s.get("title"),
+            "author_name": s.get("author_name"),
+            "category": s.get("category"),
+            "sponsored": bool(s.get("sponsored")),
+            "sponsor_name": s.get("sponsor_name") or "",
+            "cover_url": cover_url,
+            "cover_alt": cover_alt,
+        })
     intro = nl.fallback_intro(picked, stories)
     sponsor = nl.fetch_sponsor(url, anon)
     beats_map = fetch_interests(url, service_key)

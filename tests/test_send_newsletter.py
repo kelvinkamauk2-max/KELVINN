@@ -85,5 +85,20 @@ class NewsletterIdempotencyTests(unittest.TestCase):
         )
 
 
+    def test_digest_html_includes_the_storys_matching_cover(self):
+        body = send_newsletter.digest_html(
+            "29 December 2026", "Today's edition", [],
+            [{
+                "url": "https://ironteal.pages.dev/stories/story-1.html",
+                "title": "A verified story", "author_name": "IronTeal", "category": "World",
+                "cover_url": "https://ironteal.pages.dev/covers/story-story-1.jpg",
+                "cover_alt": "A matching story photograph",
+            }],
+            "https://ironteal.pages.dev/unsubscribe.html",
+        )
+        self.assertIn('src="https://ironteal.pages.dev/covers/story-story-1.jpg"', body)
+        self.assertIn('alt="A matching story photograph"', body)
+
+
 if __name__ == "__main__":
     unittest.main()

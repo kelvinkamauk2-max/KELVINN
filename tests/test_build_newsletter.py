@@ -72,5 +72,33 @@ class NewsletterBriefTimeoutTests(unittest.TestCase):
         self.assertTrue(fallback.startswith("Today's edition:"))
 
 
+class NewsletterCoverTests(unittest.TestCase):
+    def test_local_manifest_cover_is_preferred_to_external_database_url(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "covers").mkdir()
+            (site / "covers" / "story-test.jpg").write_bytes(b"image")
+            manifest = {"story-test": {"file": "covers/story-test.jpg", "alt": "A matching editorial photograph"}}
+            (site / "covers.json").write_text(json.dumps(manifest), encoding="utf-8")
+            url, alt = build_newsletter.story_cover(
+                site,
+                {"id": "test", "title": "A story", "cover_url": "https://remote.invalid/old.jpg"},
+                manifest,
+            )
+            self.assertEqual(url, build_newsletter.BASE_URL + "/covers/story-test.jpg")
+            self.assertEqual(alt, "A matching editorial photograph")
+
+    def test_story_without_a_verified_cover_does_not_get_an_unrelated_image(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            url, alt = build_newsletter.story_cover(Path(tmp), {"id": "missing", "title": "A story"}, {})
+            self.assertEqual(url, "")
+            self.assertEqual(alt, "A story")
+
+
 if __name__ == "__main__":
     unittest.main()

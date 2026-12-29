@@ -57,6 +57,7 @@ URL_OVERRIDES = {
     "story-05cb3909-07df-4697-be21-26b2c3ca96f8": "https://upload.wikimedia.org/wikipedia/commons/4/48/Eko_O_Ni_Baje_bus.jpg",
     "story-972563ee-5465-45cc-b3ce-9e1f63f67f45": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Evening_in_Havana1.jpg",
     "story-c962a78f-2597-49ae-91cd-9812f19a0ec0": "https://upload.wikimedia.org/wikipedia/commons/0/0a/43461-African_Union_37th_Summit.jpg",
+    "story-bddb8220-96db-469b-b83f-49d7c654fa19": commons_file_url("Barič explosion from 30km away.jpg", 1280),
 }
 
 ENTRY_OVERRIDES = {
@@ -110,6 +111,20 @@ ENTRY_OVERRIDES = {
         "query": "Heads of state and government at the African Union Assembly",
         "width": 1520,
         "height": 811,
+        "fetched": "2026-12-29",
+    },
+    "story-bddb8220-96db-469b-b83f-49d7c654fa19": {
+        "title": "Holiday Ceasefires, Mass Protests and a Deadly Factory Blast Shake the Weekend",
+        "creator": "u/Much-Effective2911",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Barič_explosion_from_30km_away.jpg",
+        "source": "https://www.reddit.com/r/interestingasfuck/s/x29PSAyRiU",
+        "provider": "Wikimedia Commons",
+        "alt": "Distant view of the Barič explosives-factory explosion plume in Serbia, photographed from about 30 kilometres away; a file photograph for the factory-blast report.",
+        "query": "Distant view of the Barič explosion plume from 30 kilometres away",
+        "width": 3024,
+        "height": 4032,
         "fetched": "2026-12-29",
     },
 }

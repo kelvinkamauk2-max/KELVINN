@@ -35,7 +35,8 @@ def read_supabase_config(site):
     cfg = path.read_text(encoding="utf-8")
     url = re.search(r'var SUPABASE_URL\s*=\s*"([^"]+)"', cfg)
     key = re.search(r'var SUPABASE_ANON_KEY\s*=\s*"([^"]+)"', cfg)
-    return (url.group(1), key.group(1)) if url and key else (None, None)
+    service = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+    return (url.group(1), service or key.group(1)) if url and key else (None, None)
 
 
 def fetch_published(url, key):
@@ -48,7 +49,7 @@ def fetch_published(url, key):
             (
                 "published_briefs",
                 {
-                    "select": "id,title,dek,author_name,category,published_at,sponsored,sponsor_name",
+                    "select": "id,title,dek,author_name,category,published_at,cover_url,sponsored,sponsor_name",
                     "order": "published_at.desc",
                     "limit": str(MAX_STORIES),
                 },
@@ -56,7 +57,7 @@ def fetch_published(url, key):
             (
                 "published_briefs",
                 {
-                    "select": "id,title,dek,author_name,category,published_at",
+                    "select": "id,title,dek,author_name,category,published_at,cover_url",
                     "order": "published_at.desc",
                     "limit": str(MAX_STORIES),
                 },
@@ -84,6 +85,37 @@ def fetch_published(url, key):
     except Exception as exc:  # network, auth, parsing
         print("published stories unavailable:", exc)
         return []
+
+
+def load_cover_manifest(site):
+    path = Path(site) / "covers.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def story_cover(site, story, manifest=None):
+    """Resolve a story's own verified local cover before any remote URL."""
+    manifest = manifest if manifest is not None else load_cover_manifest(site)
+    title = str(story.get("title") or "Story cover")
+    entry = manifest.get("story-" + str(story.get("id") or ""), {})
+    if not isinstance(entry, dict):
+        entry = {}
+    alt = str(entry.get("alt") or title)
+    file_name = str(entry.get("file") or "").strip()
+    if file_name:
+        relative = Path(file_name)
+        if not relative.is_absolute() and ".." not in relative.parts and relative.parts[:1] == ("covers",):
+            if (Path(site) / relative).is_file():
+                return BASE_URL + "/" + relative.as_posix(), alt
+    cover_url = str(story.get("cover_url") or "").strip()
+    if cover_url.startswith(("https://", "http://")):
+        return cover_url, alt
+    if cover_url and ".." not in Path(cover_url).parts:
+        return BASE_URL + "/" + cover_url.lstrip("/"), alt
+    return "", alt
 
 
 def fetch_sponsor(url, key):
@@ -244,18 +276,21 @@ def main():
     url, key = read_supabase_config(site)
     published = fetch_published(url, key)
     sponsor = fetch_sponsor(url, key)
-    stories = [
-        {
+    manifest = load_cover_manifest(site)
+    stories = []
+    for s in published:
+        cover_url, cover_alt = story_cover(site, s, manifest)
+        stories.append({
             "title": s.get("title") or "Untitled",
             "dek": s.get("dek") or "",
             "author_name": s.get("author_name") or "IronTeal",
             "category": s.get("category") or "News",
             "sponsored": bool(s.get("sponsored")),
             "sponsor_name": (s.get("sponsor_name") or "").strip(),
+            "cover_url": cover_url,
+            "cover_alt": cover_alt,
             "url": f"{BASE_URL}/stories/{s.get('id')}.html",
-        }
-        for s in published
-    ]
+        })
 
     intro = openai_intro(picked, stories)
     used_ai = bool(intro)

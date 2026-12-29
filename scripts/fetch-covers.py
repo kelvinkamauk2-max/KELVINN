@@ -250,8 +250,9 @@ def track_unsplash_download(candidate):
         print("    ! Unsplash download tracking failed: %s" % exc)
 
 
-PROVIDERS = [("Unsplash", unsplash), ("Wikimedia", wikimedia),
-             ("Openverse", openverse), ("Pexels", pexels)]
+# Prefer downloadable local assets; Unsplash remains a hotlinked final fallback.
+PROVIDERS = [("Wikimedia", wikimedia), ("Openverse", openverse),
+             ("Pexels", pexels), ("Unsplash", unsplash)]
 # Pexels and Unsplash rank results by relevance themselves; the keyword score
 # is only needed to filter loose matches from Openverse and Wikimedia.
 RANKED_PROVIDERS = {"Pexels", "Unsplash"}
