@@ -4,6 +4,13 @@ on:
   pull_request:
     paths:
       - "supabase/migration-47-editorial-review-access.sql"
+      - "supabase/migration-48-living-globe-discussions.sql"
+      - "supabase/tests/living-globe-moderation.sql"
+      - "scripts/test-living-globe-moderation-api.mjs"
+      - "tests/living-globe-moderation.cjs"
+      - "living-globe-moderation.html"
+      - "living-globe-moderation.css"
+      - "living-globe-moderation.js"
       - "supabase/tests/editorial-source-review-access.sql"
       - "supabase/tests/fixtures/editorial-source-privacy-schema.sql"
       - "scripts/test-editorial-source-review*.mjs"
@@ -87,8 +94,12 @@ jobs:
         run: node scripts/setup-local-privacy-test-users.mjs
       - name: Run review-only SQL permission checks
         run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/editorial-source-review-access.sql
+      - name: Run Living Globe moderation SQL checks
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/living-globe-moderation.sql
       - name: Run direct REST and JWT review role matrix
         run: node scripts/test-editorial-source-review-api.mjs
+      - name: Run Living Globe discussion and moderation role matrix
+        run: node scripts/test-living-globe-moderation-api.mjs
       - name: Stop and remove the disposable Supabase stack
         if: always()
         run: supabase stop
