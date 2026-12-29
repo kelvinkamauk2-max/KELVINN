@@ -40,7 +40,7 @@
 <text x="350" y="432" text-anchor="middle" fill="#effffb" font-family="Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="7" class="globe-title">IRONTEAL</text>
 <text x="350" y="453" text-anchor="middle" fill="#8ff8e9" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="4" class="globe-tagline">THE WORLD, IN FOCUS</text>
 <style>
- .orbit-ring{transform-origin:350px 218px;animation:orbit-turn 34s linear infinite}
+ .orbit-ring{transform-origin:350px 218px;animation:orbit-turn 34s linear infinite}\n .particles{transform-origin:350px 218px;animation:particle-orbit 26s linear infinite}
  .globe-dots{transform-origin:350px 218px;animation:globe-spin 90s linear infinite}
  .city-light{opacity:0;animation:city-appear 1.2s ease-out forwards;transform-box:fill-box;transform-origin:center}
  .city-light:nth-child(2n){animation-delay:1.2s}.city-light:nth-child(3n){animation-delay:2s}
@@ -48,12 +48,12 @@
  .globe-tagline{animation-delay:2.6s}
  .particle{fill:#9affef;filter:url(#glow);animation:particle-pulse 2.6s ease-in-out var(--delay) infinite alternate}
  .p1,.p3{fill:#21d9c8}.p2{fill:#ffad5c}
- @keyframes orbit-turn{to{transform:rotate(360deg)}}
+ @keyframes orbit-turn{to{transform:rotate(360deg)}}\n @keyframes particle-orbit{to{transform:rotate(-360deg)}}
  @keyframes globe-spin{to{transform:rotate(360deg)}}
  @keyframes city-appear{to{opacity:1}}
  @keyframes title-in{to{opacity:1}}
  @keyframes particle-pulse{from{opacity:.25;transform:scale(.65)}to{opacity:1;transform:scale(1.35)}}
- @media(prefers-reduced-motion:reduce){.orbit-ring,.globe-dots,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
+ @media(prefers-reduced-motion:reduce){.orbit-ring,.particles,.globe-dots,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
 </style>
 <path d="M 162 205 C 180 72 300 38 415 67 C 553 102 580 266 490 342 C 397 420 230 373 162 258 C 145 230 148 214 162 205" fill="none" stroke="none" id="motion-path"/>
 
