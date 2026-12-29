@@ -1,0 +1,87 @@
+name: Global conversations and moderation tests
+
+on:
+  pull_request:
+    paths:
+      - "living-globe.html"
+      - "living-globe.js"
+      - "global-conversations.*"
+      - "global-moderation.*"
+      - "supabase/migration-49-global-conversations.sql"
+      - "supabase/tests/global-conversations.sql"
+      - "tests/global-conversations-regression.cjs"
+      - "scripts/*global-conversation*"
+      - ".github/workflows/global-conversations-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify global conversation and moderation contracts
+        run: node tests/global-conversations-regression.cjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check living-globe.js
+          node --check global-conversations.js
+          node --check global-moderation.js
+          node --check scripts/setup-local-global-conversation-users.mjs
+          node --check scripts/test-global-conversations-api.mjs
+
+  disposable-local-supabase:
+    needs: static-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Start isolated local Supabase stack
+        run: |
+          export SUPABASE_EXPERIMENTAL_STACK_ENABLED=1
+          echo "SUPABASE_EXPERIMENTAL_STACK_ENABLED=1" >> "$GITHUB_ENV"
+          sed -i -E '/^[[:space:]]*(port|shadow_port|inspector_port|smtp_port|pop3_port|vector_port)[[:space:]]*=/d' supabase/config.toml
+          supabase start --help | grep -q -- '--exclude'
+          supabase start --exclude studio,analytics,realtime,functions,pooler,mail
+          supabase status --env --output-format text > "$RUNNER_TEMP/supabase.env"
+          set -a
+          source "$RUNNER_TEMP/supabase.env"
+          set +a
+          echo "API_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
+      - name: Build isolated schema and apply repository migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
+          while IFS= read -r migration; do
+            echo "Applying local-only migration: $migration"
+            if [[ "$migration" == "supabase/migration-20-scheduled-trigger.sql" ]]; then
+              sed "/^select public\.dispatch_github_workflow('retry-daily.yml');/d" "$migration" > "$RUNNER_TEMP/migration-20-local.sql"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration-20-local.sql"
+            else
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
+            fi
+          done < <(find supabase -maxdepth 1 -type f -name 'migration-*.sql' -print0 | sort -zV | xargs -0 -n1 printf '%s\n')
+      - name: Run RLS, privilege, no-demo-data and Realtime SQL checks
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/global-conversations.sql
+      - name: Create disposable local account identities
+        run: node scripts/setup-local-global-conversation-users.mjs
+      - name: Test authenticated posting, access control, reports, blocks and moderation
+        run: node scripts/test-global-conversations-api.mjs
+      - name: Stop and remove disposable Supabase stack
+        if: always()
+        run: supabase stop
