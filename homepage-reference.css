@@ -184,3 +184,8 @@
 @media(prefers-reduced-motion:reduce){
   .home-page .home-kingfisher-globe{animation:none!important}
 }
+
+
+/* The headline ticker is intentionally static: no auto-scrolling or duplicate copies. */
+.home-page .it-ticker .tick-window{-webkit-mask-image:none;mask-image:none}
+.home-page .it-ticker .tick-track{width:100%;animation:none!important;transform:none!important}
