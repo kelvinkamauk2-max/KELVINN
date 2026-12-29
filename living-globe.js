@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var FEED_URL="news.json",REFRESH_MS=300000,MAX_ITEMS=240;
-var stories=[],selectedId=null,activeCategory="All",searchTerm="",globe=null,rotationPaused=false,locationGroups=[];
+var stories=[],selectedId=null,activeCategory="All",searchTerm="",globe=null,rotationPaused=false,locationGroups=[],tickerIndex=0;
 var list=document.getElementById("story-list"),detail=document.getElementById("story-detail"),search=document.getElementById("story-search");
 var locations=[
 {key:"gaza",label:"Gaza City, Palestine",precision:"City-level",lat:31.5017,lng:34.4668,aliases:["Gaza City","Gaza"]},
@@ -150,6 +150,17 @@ function groupLocations(items){
 var map={};items.forEach(function(s){if(!s.location)return;var key=s.location.key;if(!map[key])map[key]={key:key,label:s.location.label,precision:s.location.precision,lat:s.location.lat,lng:s.location.lng,items:[]};map[key].items.push(s);});
 return Object.keys(map).map(function(k){return map[k];});
 }
+function syncMarkerSelection(){
+var selected=stories.find(function(s){return s.id===selectedId;}),activeKey=selected&&selected.location?selected.location.key:"";
+document.querySelectorAll(".marker-button").forEach(function(marker){var active=marker.getAttribute("data-location-key")===activeKey;marker.classList.toggle("is-active",active);marker.setAttribute("aria-pressed",String(active));});
+}
+function activateLocation(group){if(!group||!group.items||!group.items.length)return;selectStory(group.items[0].id,true);}
+function updateTicker(){
+var button=$("ticker-story");if(!button||!stories.length)return;
+var story=stories[tickerIndex%stories.length];button.textContent=story.headline;button.setAttribute("aria-label","Open latest report: "+story.headline);button.onclick=function(){selectStory(story.id,true);};
+var meta=$("ticker-meta");if(meta)meta.textContent=[story.outlet,ago(story.time)].filter(Boolean).join(" · ");
+tickerIndex=(tickerIndex+1)%stories.length;
+}
 function renderCategories(){
 var box=$("category-filters");box.replaceChildren();var cats=["All"].concat(Array.from(new Set(stories.map(function(s){return s.category;}))).sort());
 cats.forEach(function(cat){var b=document.createElement("button");b.type="button";b.textContent=cat;b.setAttribute("aria-pressed",String(activeCategory===cat));b.addEventListener("click",function(){activeCategory=cat;renderCategories();renderList();});box.append(b);});
@@ -162,7 +173,7 @@ items.forEach(function(s){var b=document.createElement("button");b.type="button"
 function showEmpty(message){detail.replaceChildren();var wrap=document.createElement("div");wrap.className="empty-detail";var icon=document.createElement("span");icon.textContent="◎";var h=document.createElement("h2");h.textContent="Follow a story";var p=document.createElement("p");p.textContent=message||"Select a marker on the globe or a headline to explore its reporting and open the original source.";wrap.append(icon,h,p);detail.append(wrap);}
 function focusLocation(loc){if(!globe||!loc)return;globe.pointOfView({lat:loc.lat,lng:loc.lng,altitude:1.65},900);}
 function selectStory(id,moveMap){
-var s=stories.find(function(x){return x.id===id;});if(!s)return;selectedId=id;renderList();detail.replaceChildren();
+var s=stories.find(function(x){return x.id===id;});if(!s)return;selectedId=id;renderList();syncMarkerSelection();detail.replaceChildren();
 var kicker=document.createElement("div");kicker.className="detail-kicker";kicker.textContent=s.category.toUpperCase()+" / ORIGINAL REPORTING";
 var h=document.createElement("h2");h.textContent=s.headline;
 var meta=document.createElement("div");meta.className="detail-meta";meta.textContent=[s.outlet,formatTime(s.time)||s.date].filter(Boolean).join(" · ");
@@ -180,6 +191,7 @@ $("mapped-total").textContent=locationGroups.length;
 if(!globe)return;
 globe.pointsData(locationGroups).ringsData(locationGroups);
 globe.htmlElementsData(locationGroups);
+syncMarkerSelection();
 $("map-caption").textContent=locationGroups.length+" APPROXIMATE LOCATIONS";
 }
 function updateStats(){
@@ -192,7 +204,7 @@ var status=$("feed-status"),updated=$("feed-updated");
 if(initial)status.textContent="Connecting to the newsroom…";
 fetch(FEED_URL+"?refresh="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("Feed returned "+r.status);return r.json();}).then(function(payload){
 var next=normalizeFeed(payload);if(!next.length)throw new Error("The newsroom feed has no readable headlines");
-var previous=selectedId;stories=next;buildMarkers();renderCategories();renderList();updateStats();
+var previous=selectedId;stories=next;tickerIndex=0;buildMarkers();renderCategories();renderList();updateStats();updateTicker();
 var stamp=payload.updated?formatTime(payload.updated):"Timestamp unavailable";updated.textContent="Feed updated "+stamp+" · checking every 5 minutes";
 status.textContent="Newsroom connected";
 if(previous&&stories.some(function(s){return s.id===previous;}))selectStory(previous,false);else if(!selectedId)showEmpty();
@@ -207,21 +219,22 @@ globe=Globe()(el)
 .backgroundColor("rgba(0,0,0,0)")
 .showAtmosphere(true).atmosphereColor("#21bba8").atmosphereAltitude(.17)
 .pointsMerge(false).pointLat("lat").pointLng("lng").pointColor(function(){return "#72f4df";}).pointAltitude(.075).pointRadius(.48).pointResolution(16).pointLabel(function(d){return d.label+" · "+d.items.length+" reports";})
-.onPointClick(function(d){if(d&&d.items&&d.items.length)selectStory(d.items[0].id,false);})
+.onPointClick(function(d){activateLocation(d);})
 .ringsData([]).ringLat("lat").ringLng("lng").ringColor(function(){return function(t){return "rgba(32,198,177,"+(1-t)+")";};}).ringMaxRadius(2.1).ringPropagationSpeed(1.4).ringRepeatPeriod(1900)
 .htmlLat("lat").htmlLng("lng").htmlAltitude(.08).htmlElement(function(d){
-var b=document.createElement("button");b.type="button";b.className="marker-button";b.setAttribute("aria-label","Open "+d.items.length+" reports from "+d.label);b.title=d.label+" · "+d.items.length+" reports";b.textContent="•";
+var b=document.createElement("button");b.type="button";b.className="marker-button";b.dataset.locationKey=d.key;b.setAttribute("aria-label","Open "+d.items.length+" reports from "+d.label);b.setAttribute("aria-controls","story-detail");b.setAttribute("aria-pressed","false");b.title=d.label+" · "+d.items.length+" reports";b.textContent="•";
 if(d.items.length>1){var n=document.createElement("span");n.className="marker-count";n.textContent=d.items.length;b.append(n);}
-b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();selectStory(d.items[0].id,false);});
 return b;
 }).htmlElementVisibilityModifier(function(elem,isVisible){elem.style.opacity=isVisible?"1":"0";elem.style.pointerEvents=isVisible?"auto":"none";})
 .width(el.clientWidth).height(el.clientHeight);
+el.addEventListener("pointerdown",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(marker)e.stopPropagation();},true);
+el.addEventListener("click",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(!marker)return;e.preventDefault();e.stopPropagation();var group=locationGroups.find(function(g){return g.key===marker.dataset.locationKey;});activateLocation(group);},true);
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=.28;globe.controls().enableDamping=true;globe.controls().dampingFactor=.075;
 globe.pointOfView({lat:12,lng:18,altitude:2.15},0);
 window.addEventListener("resize",function(){globe.width(el.clientWidth).height(el.clientHeight);});
 }
 $("spin-toggle").addEventListener("click",function(){rotationPaused=!rotationPaused;globe.controls().autoRotate=!rotationPaused;this.textContent=rotationPaused?"Resume rotation":"Pause rotation";this.setAttribute("aria-pressed",String(rotationPaused));});
 search.addEventListener("input",function(){searchTerm=this.value.trim().toLowerCase();renderList();});
-initGlobe();loadFeed(true);window.setInterval(function(){if(!document.hidden)loadFeed(false);},REFRESH_MS);
+initGlobe();loadFeed(true);window.setInterval(function(){if(!document.hidden)loadFeed(false);},REFRESH_MS);window.setInterval(function(){if(!document.hidden)updateTicker();},8000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)loadFeed(false);});
 })();

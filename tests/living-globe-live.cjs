@@ -10,8 +10,12 @@ assert(js.includes('FEED_URL="news.json"'), "The globe must use the existing new
 assert(js.includes('.pointsMerge(false)'), "Globe point objects must remain individually clickable");
 assert(js.includes('.onPointClick(function(d)'), "3D point clicks must select a story");
 assert(js.includes('.htmlElementsData(locationGroups)'), "Accessible DOM marker controls must be rendered");
-assert(js.includes('b.addEventListener("click"'), "DOM marker controls must have a direct click handler");
-assert(js.includes('selectStory(d.items[0].id,false)'), "Selecting a map marker must open its story");
+assert(js.includes('el.addEventListener("click"'), "Globe marker clicks must be captured reliably at the globe container");
+assert(js.includes('marker.dataset.locationKey'), "Globe marker clicks must resolve the selected location group");
+assert(js.includes("activateLocation(group)"), "Selecting a map marker must open its story and focus its location");
+assert(js.includes("aria-pressed"), "The selected globe marker must expose its active state");
+assert(js.includes('id="ticker-story"') || html.includes('id="ticker-story"'), "The live newsroom headline ticker must exist");
+assert(js.includes("updateTicker()") && js.includes("8000"), "The ticker must rotate through real feed headlines");
 assert(js.includes('safeUrl(x.link)'), "Only valid original source URLs may be rendered");
 assert(js.includes("id:link,headline:headline,link:link"), "Story selection IDs must remain stable when the feed refreshes");
 assert(js.includes('textContent=s.headline'), "Headline content must be inserted as text, not HTML");
