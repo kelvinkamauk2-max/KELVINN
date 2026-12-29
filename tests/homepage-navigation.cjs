@@ -2,7 +2,9 @@ const fs = require("fs");
 const assert = require("assert");
 const css = fs.readFileSync("homepage-reference.css", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
-const nav = html.match(/<nav class="mainnav it-mainnav"[\\s\\S]*?<\\/nav>/)?.[0] || "";
+const navStart = html.indexOf('<nav class="mainnav it-mainnav"');
+const navEnd = html.indexOf("</nav>", navStart);
+const nav = navStart >= 0 && navEnd >= 0 ? html.slice(navStart, navEnd + 6) : "";
 assert(nav, "Main navigation must exist");
 for (const label of ["Home", "News", "Business", "Technology", "World", "Kenya", "Lifestyle", "Tourism", "Community", "Following", "Mind Games"]) {
   assert(nav.includes(label), "Navigation destination missing: " + label);
