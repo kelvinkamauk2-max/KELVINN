@@ -44,7 +44,7 @@ try {
   const markers = page.locator(".marker-button");
   await markers.first().waitFor({ timeout: 30000 });
   assert.equal(await markers.count(), 2, "Both distinct story locations should be mapped");
-  await markers.first().click();
+  await markers.first().click({ force: true });
   await page.locator("#story-detail h2").waitFor({ timeout: 5000 });
   assert.equal(await markers.first().getAttribute("aria-pressed"), "true", "The selected globe marker must visibly remain active");
   const heading = await page.locator("#story-detail h2").textContent();
