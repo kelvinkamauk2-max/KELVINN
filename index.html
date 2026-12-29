@@ -324,9 +324,14 @@
       '<p class="kicker">' + esc(s.category || "News") + "</p>";
   }
   function image(s, cls, priority) {
-    var src = s.cover_url || ("covers/story-" + s.id + ".jpg");
+    var hasCover = !!s.cover_url;
+    var src = hasCover ? s.cover_url : "og/newsroom-card.png";
+    var fallback = "thumbs/" + s.id + ".png";
     var loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-    return '<img class="' + cls + '" ' + loading + ' decoding="async" src="' + esc(src) + '" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'thumbs/' + esc(s.id) + '.png\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}">';
+    var onerror = hasCover
+      ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fallback) + '\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}"'
+      : ' onerror="this.onerror=null;this.src=\'og/newsroom-card.png\'"';
+    return '<img class="' + cls + '" ' + loading + ' decoding="async" src="' + esc(src) + '" alt=""' + onerror + '>';
   }
   function byline(s) {
     return '<p class="muted">By ' + esc(s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at) + "</p>";
@@ -412,7 +417,7 @@
           category: (item.querySelector("category") || {}).textContent || "News",
           author_name: "IronTeal",
           published_at: date ? new Date(date.textContent).toISOString() : "",
-          cover_url: "covers/story-" + id + ".jpg"
+          cover_url: (coverCredits["story-" + id] && (coverCredits["story-" + id].file || coverCredits["story-" + id].url)) || ""
         };
       }).filter(Boolean).slice(0, 12);
       if (!rows.length) throw new Error("No published stories in the feed");

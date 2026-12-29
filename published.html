@@ -214,10 +214,14 @@
   }
 
   function cardHtml(s) {
-    var img = s.cover_url || ("covers/story-" + s.id + ".jpg");
+    var hasCover = !!s.cover_url;
+    var img = hasCover ? s.cover_url : "og/newsroom-card.png";
     var fb = "thumbs/" + s.id + ".png";
+    var onerror = hasCover
+      ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fb) + '\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}"'
+      : ' onerror="this.onerror=null;this.src=\'og/newsroom-card.png\'"';
     return '<article class="storycard">' +
-      '<img class="thumb" loading="lazy" src="' + esc(img) + '" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fb) + '\'}else{this.onerror=null;this.src=\'og/newsroom-card.png\'}">' +
+      '<img class="thumb" loading="lazy" src="' + esc(img) + '" alt=""' + onerror + '>' +
       sponsoredLabel(s) +
       '<p class="kicker">' + esc(s.category) + "</p>" +
       '<h3><a href="story.html?id=' + encodeURIComponent(s.id) + '">' + esc(s.title) + "</a></h3>" +
@@ -354,7 +358,7 @@
         author_name: "IronTeal",
         author_id: "",
         published_at: date ? new Date(date.textContent).toISOString() : "",
-        cover_url: "covers/story-" + id + ".jpg",
+        cover_url: (coverCredits["story-" + id] && (coverCredits["story-" + id].file || coverCredits["story-" + id].url)) || "",
         sponsored: false
       };
     }).filter(Boolean);
