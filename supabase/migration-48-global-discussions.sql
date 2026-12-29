@@ -219,14 +219,12 @@ begin
     raise exception 'Please wait a moment before posting again.';
   end if;
 
-  new.author_display_name := coalesce(nullif(btrim(member_profile.full_name), ''),
-                                      nullif(btrim(member_profile.username), ''),
+  -- Public discussion identity is deliberately limited to the account username.
+  -- Full names, email addresses, locations, bios and profile photos stay private.
+  new.author_display_name := coalesce(nullif(btrim(member_profile.username), ''),
                                       'IronTeal member');
   new.author_username := coalesce(member_profile.username, '');
-  new.author_avatar_url := case
-    when member_profile.avatar_url ~ '^https://' then member_profile.avatar_url
-    else ''
-  end;
+  new.author_avatar_url := '';
   new.moderation_status := 'visible';
   new.deleted_at := null;
   return new;
