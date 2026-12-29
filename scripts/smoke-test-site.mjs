@@ -416,6 +416,10 @@ async function main() {
         return;
       }
       const manifestEntry = liveCoverManifest["story-" + card.id];
+      if (manifestEntry && manifestEntry.title !== card.title) {
+        allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Cover manifest title does not match the published story.", manifestTitle: manifestEntry.title });
+        return;
+      }
       const manifestMatches = !!(manifestEntry && manifestEntry.title === card.title && manifestEntry.url);
       const imageSrc = card.image.src || "";
       const brandedFallback = /newsroom-card\.png/i.test(imageSrc);
@@ -428,6 +432,17 @@ async function main() {
       if (manifestMatches && !hasCoverPhoto) {
         allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "A manifest-backed cover exists but the archive displays a fallback.", image: card.image });
         return;
+      }
+      if (hasCoverPhoto && !manifestMatches) {
+        allStoryAttributionWarnings.push({ id: card.id, title: card.title, warning: "Published cover has no exact matching entry in covers.json." });
+      }
+      if (manifestMatches && hasCoverPhoto) {
+        const expectedSources = [manifestEntry.url, manifestEntry.original_url,
+          manifestEntry.file ? new URL(manifestEntry.file, base).href : null].filter(Boolean);
+        if (!expectedSources.some((source) => sourceKey(source) === sourceKey(imageSrc))) {
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published cover URL does not match its attribution manifest entry.", image: imageSrc, expectedSources });
+          return;
+        }
       }
       if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || !manifestEntry.landing)) {
         allStoryAttributionWarnings.push({ id: card.id, title: card.title, creator: manifestEntry.creator || null, license: manifestEntry.license || null, landing: manifestEntry.landing || null });
