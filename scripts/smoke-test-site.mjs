@@ -99,6 +99,12 @@ async function main() {
           throw new Error("Reader registration form or its Cloudflare verification mount is missing.");
         }
       }
+      if (route === "/living-globe-moderation.html") {
+        if (await check.locator("#mod-queue").count() !== 1 ||
+            await check.locator("#mod-audit").count() !== 1) {
+          throw new Error("Protected Living Globe moderation workspace is missing its queue or audit region.");
+        }
+      }
       routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
       await check.close();
     }
@@ -128,13 +134,6 @@ async function main() {
           throw new Error("Living Globe must serve the interactive map and keep public discussions disabled until the controlled rollout.");
         }
       }
-      if (route === "/living-globe-moderation.html") {
-        if (await check.locator("#mod-queue").count() !== 1 ||
-            await check.locator("#mod-audit").count() !== 1) {
-          throw new Error("Protected Living Globe moderation workspace is missing its queue or audit region.");
-        }
-      }
-
       if (route === "/about.html") {
         if (await check.locator("#about-ironteal").count() !== 1 ||
             await check.locator("#contact").count() !== 1 ||
