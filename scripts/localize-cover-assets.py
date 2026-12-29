@@ -16,6 +16,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from urllib.error import HTTPError
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -26,7 +27,7 @@ COVERS_DIR = ROOT / "covers"
 MAX_BYTES = 25 * 1024 * 1024
 MAX_DIMENSIONS = (1600, 1200)
 TIMEOUT_SECONDS = 25
-MAX_DOWNLOADS = 100
+MAX_DOWNLOADS = 200
 USER_AGENT = "IronTealCoverLocalizer/1.0 (licensed editorial cover assets)"
 
 # These two earlier direct upload.wikimedia.org paths were malformed. Resolve
@@ -39,52 +40,96 @@ def commons_file_url(filename: str, width: int = 1280) -> str:
     )
 
 URL_OVERRIDES = {
-    "story-a32b251a-b123-4df9-99e3-ee5755e5823e": commons_file_url("PrepaymentMeter.jpg"),
+    "story-a32b251a-b123-4df9-99e3-ee5755e5823e": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/PrepaymentMeter.jpg/960px-PrepaymentMeter.jpg",
     "story-e4ee3297-3d97-43a1-9474-08b833240109": commons_file_url(
         "Google-Deep Mind headquarters in London, 6 Pancras Square.jpg"
     ),
+    "story-18fa5b29-95aa-4963-a9b0-7a06b246bd21": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Wooden_srcabble_tiles.jpg/1280px-Wooden_srcabble_tiles.jpg",
+    "story-3b553212-4e12-4438-a693-3d1a35b66171": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/AutomatedManufacturingResearchFacility_029.jpg/1280px-AutomatedManufacturingResearchFacility_029.jpg",
+    "story-9a95a9f8-24aa-4607-867c-56335fc04279": commons_file_url("Dcentre racks.jpg", 640),
+    "story-4869bbac-9c96-43db-a0c8-f9839791f951": commons_file_url(
+        "Out Reach To Africa clinic in Rwebisengo - Flickr - Dave Proffer (1).jpg", 1280
+    ),
+    "story-653a235d-0006-4dea-970b-ffd5d0828251": commons_file_url(
+        "Oklahoma City, OK- Field Hearing on medical debt (16055950036).jpg", 1280
+    ),
+}
+
+ENTRY_OVERRIDES = {
+    "story-9a95a9f8-24aa-4607-867c-56335fc04279": {
+        "title": "Big Tech Faces Mounting Pressure to Prove Returns on Record AI Capital Spending",
+        "creator": "Lgate74",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Dcentre_racks.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "Rows of server racks in a data centre",
+        "query": "Big Tech AI capital spending and data centre capacity",
+        "width": 644,
+        "height": 425,
+        "fetched": "2026-12-29",
+    }
 }
 
 
 def download_image(url: str) -> tuple[bytes, int, int]:
-    request = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-        },
-    )
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-        status = getattr(response, "status", 200)
-        if status != 200:
-            raise RuntimeError(f"HTTP {status}")
-        content_type = (response.headers.get("Content-Type") or "").lower()
-        if content_type and not content_type.startswith("image/"):
-            raise RuntimeError(f"non-image response: {content_type}")
-        data = response.read(MAX_BYTES + 1)
-    if not data:
-        raise RuntimeError("empty image response")
-    if len(data) > MAX_BYTES:
-        raise RuntimeError(f"image exceeds {MAX_BYTES} bytes")
-    try:
-        with Image.open(io.BytesIO(data)) as probe:
-            probe.verify()
-        with Image.open(io.BytesIO(data)) as source:
-            image = ImageOps.exif_transpose(source)
-            if getattr(image, "is_animated", False):
-                image.seek(0)
-            if image.width < 320 or image.height < 240:
-                raise RuntimeError(f"image too small: {image.width}x{image.height}")
-            original_width, original_height = image.size
-            image.thumbnail(MAX_DIMENSIONS, Image.Resampling.LANCZOS)
-            if image.mode != "RGB":
-                image = image.convert("RGB")
-            output = io.BytesIO()
-            image.save(output, format="JPEG", quality=88, optimize=True, progressive=True)
-            return output.getvalue(), original_width, original_height
-    except (UnidentifiedImageError, OSError) as exc:
-        raise RuntimeError(f"image decode failed: {exc}") from exc
-
+    delays = (8, 20, 40)
+    last_error = None
+    for attempt in range(len(delays) + 1):
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": USER_AGENT,
+                "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+                "Referer": "https://commons.wikimedia.org/",
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                status = getattr(response, "status", 200)
+                if status != 200:
+                    raise RuntimeError(f"HTTP {status}")
+                content_type = (response.headers.get("Content-Type") or "").lower()
+                if content_type and not content_type.startswith("image/"):
+                    raise RuntimeError(f"non-image response: {content_type}")
+                data = response.read(MAX_BYTES + 1)
+            if not data:
+                raise RuntimeError("empty image response")
+            if len(data) > MAX_BYTES:
+                raise RuntimeError(f"image exceeds {MAX_BYTES} bytes")
+            try:
+                with Image.open(io.BytesIO(data)) as probe:
+                    probe.verify()
+                with Image.open(io.BytesIO(data)) as source:
+                    image = ImageOps.exif_transpose(source)
+                    if getattr(image, "is_animated", False):
+                        image.seek(0)
+                    if image.width < 320 or image.height < 240:
+                        raise RuntimeError(f"image too small: {image.width}x{image.height}")
+                    original_width, original_height = image.size
+                    image.thumbnail(MAX_DIMENSIONS, Image.Resampling.LANCZOS)
+                    if image.mode != "RGB":
+                        image = image.convert("RGB")
+                    output = io.BytesIO()
+                    image.save(output, format="JPEG", quality=88, optimize=True, progressive=True)
+                    return output.getvalue(), original_width, original_height
+            except (UnidentifiedImageError, OSError) as exc:
+                raise RuntimeError(f"image decode failed: {exc}") from exc
+        except HTTPError as exc:
+            last_error = exc
+            if exc.code not in (429, 500, 502, 503, 504) or attempt >= len(delays):
+                raise
+            retry_after = (exc.headers.get("Retry-After") or "").strip()
+            try:
+                delay = min(60, max(5, int(retry_after)))
+            except ValueError:
+                delay = delays[attempt]
+            print(f"HTTP {exc.code} for image source; retrying in {delay}s (attempt {attempt + 2}).")
+            time.sleep(delay)
+        except Exception as exc:
+            last_error = exc
+            raise
+    raise RuntimeError(f"image download retries exhausted: {last_error}")
 
 def main() -> int:
     if not MANIFEST_PATH.exists():
@@ -116,6 +161,8 @@ def main() -> int:
     for key, entry in manifest.items():
         if not key.startswith("story-") or not isinstance(entry, dict):
             continue
+        if key in ENTRY_OVERRIDES:
+            entry.update(ENTRY_OVERRIDES[key])
         file_name = str(entry.get("file") or "").strip()
         if file_name and (ROOT / file_name).is_file():
             skipped.append({"key": key, "reason": "already local"})
@@ -164,6 +211,7 @@ def main() -> int:
                 "source": source_url,
             })
             print(f"LOCALIZED {key} -> {relative} ({len(image_bytes)} bytes)")
+            time.sleep(0.35)
         except Exception as exc:  # keep the rest of the repair pass moving
             failed.append({"key": key, "url": source_url, "reason": str(exc)})
             print(f"SKIPPED {key}: {exc}")
