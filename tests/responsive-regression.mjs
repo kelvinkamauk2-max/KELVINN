@@ -129,20 +129,29 @@ async function main() {
       }
 
       if (keyboardRoutes.has(route)) {
-        // The homepage interaction smoke test intentionally clicks controls first.
-        // Reload only that page so the skip-link test starts from a fresh document.
-        if (route === "/") await page.reload({ waitUntil: "domcontentloaded" });
-        const skip = page.locator("a.skip");
+        // Use a fresh tab on the homepage because its read-only interaction smoke
+        // checks intentionally click controls before the first-tab accessibility test.
+        let keyboardPage = page;
+        if (route === "/") {
+          keyboardPage = await context.newPage();
+          await keyboardPage.route("**/*", (request) => {
+            const target = new URL(request.request().url());
+            if (target.origin === new URL(base).origin) return request.continue();
+            return request.abort();
+          });
+          await keyboardPage.goto(base + route, { waitUntil: "domcontentloaded", timeout: 30000 });
+        }
+        const skip = keyboardPage.locator("a.skip");
         if (await skip.count() !== 1) {
           failures.push(route + ": expected exactly one skip link");
         } else {
           const href = await skip.getAttribute("href");
           const targetExists = href?.startsWith("#")
-            ? await page.locator(href).count() > 0
+            ? await keyboardPage.locator(href).count() > 0
             : false;
           if (!targetExists) failures.push(route + ": skip link target is missing (" + href + ")");
-          await page.keyboard.press("Tab");
-          const firstFocusIsSkip = await page.evaluate(() =>
+          await keyboardPage.keyboard.press("Tab");
+          const firstFocusIsSkip = await keyboardPage.evaluate(() =>
             document.activeElement?.matches("a.skip") === true
           );
           const visible = await skip.evaluate((element) => {
