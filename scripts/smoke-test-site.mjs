@@ -1,6 +1,10 @@
 import { chromium } from "playwright";
 
 const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/$/, "");
+// Preview deployments intentionally keep production canonical URLs.
+const canonicalBase = new URL(base).hostname === "ironteal.pages.dev"
+  ? base
+  : "https://ironteal.pages.dev";
 const expectedMarker = "og/newsroom-card.png";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -68,10 +72,14 @@ async function main() {
 
     // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
     // routes. Authentication remains enforced by each page's Supabase role gate.
-    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html"];
+    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html", "/living-globe-moderation.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
-      const check = await browser.newPage();
+      // Keep JavaScript disabled on the moderator shell check so its legitimate
+      // editor/admin redirect does not navigate away before the static HTML is inspected.
+      const check = route === "/living-globe-moderation.html"
+        ? await browser.newPage({ javaScriptEnabled: false })
+        : await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
       const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
         waitUntil: "domcontentloaded", timeout: 45000
@@ -99,13 +107,19 @@ async function main() {
           throw new Error("Reader registration form or its Cloudflare verification mount is missing.");
         }
       }
+      if (route === "/living-globe-moderation.html") {
+        if (await check.locator("#mod-queue").count() !== 1 ||
+            await check.locator("#mod-audit").count() !== 1) {
+          throw new Error("Protected Living Globe moderation workspace is missing its queue or audit region.");
+        }
+      }
       routeChecks.push({ route, status: routeResponse.status(), title: routeTitle });
       await check.close();
     }
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html"];
+    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
@@ -121,6 +135,13 @@ async function main() {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
       }
 
+      if (route === "/living-globe.html") {
+        if (await check.locator("#globe").count() !== 1 ||
+            await check.locator("#globe-discussions").count() !== 1 ||
+            !(await check.evaluate(() => window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED === false))) {
+          throw new Error("Living Globe must serve the interactive map and keep public discussions disabled until the controlled rollout.");
+        }
+      }
       if (route === "/about.html") {
         if (await check.locator("#about-ironteal").count() !== 1 ||
             await check.locator("#contact").count() !== 1 ||
@@ -272,7 +293,7 @@ async function main() {
       throw new Error("Repaired health story did not open (HTTP " + (healthResponse?.status() || "no response") + ").");
     }
     const healthCanonical = await healthPage.locator('link[rel="canonical"]').getAttribute("href");
-    if (healthCanonical !== base + "/stories/" + healthStoryId) {
+    if (healthCanonical !== canonicalBase + "/stories/" + healthStoryId) {
       throw new Error("Repaired health story has an inconsistent canonical URL: " + healthCanonical);
     }
     const healthHero = healthPage.locator("article img.hero");
@@ -405,7 +426,7 @@ async function main() {
         naturalHeight: img.naturalHeight
       }));
       const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
+        manifestEntry.file ? canonicalBase + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
         ...(target.sourceAliases || [])]
         .filter(Boolean).map(sourceKey);
       if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
@@ -473,7 +494,7 @@ async function main() {
       }
       if (manifestMatches && hasCoverPhoto) {
         const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-          manifestEntry.file ? new URL(manifestEntry.file, base).href : null].filter(Boolean);
+          manifestEntry.file ? new URL(manifestEntry.file, canonicalBase).href : null].filter(Boolean);
         if (!expectedSources.some((source) => sourceKey(source) === sourceKey(imageSrc))) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published cover URL does not match its attribution manifest entry.", image: imageSrc, expectedSources });
           return;

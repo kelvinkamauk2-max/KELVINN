@@ -9,11 +9,21 @@ on:
       - "covers.json"
       - "index.html"
       - "about.html"
+      - "living-globe.html"
+      - "living-globe.js"
+      - "living-globe.css"
+      - "living-globe-discussions.js"
+      - "living-globe-discussions.css"
+      - "living-globe-moderation.html"
+      - "living-globe-moderation.js"
+      - "living-globe-moderation.css"
       - "scripts/smoke-test-site.mjs"
   pull_request:
     branches: [main]
     paths:
       - "scripts/smoke-test-site.mjs"
+      - "living-globe.html"
+      - "living-globe-moderation.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
   workflow_dispatch:
   schedule:
@@ -40,7 +50,31 @@ jobs:
           npm init -y
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Select production or pull-request preview URL
+        id: target
+        shell: bash
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            echo "site_url=https://feature-living-globe-moderat.ironteal.pages.dev" >> "$GITHUB_OUTPUT"
+          else
+            echo "site_url=https://ironteal.pages.dev" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Wait for Cloudflare Pages deployment
+        env:
+          SITE_URL: ${{ steps.target.outputs.site_url }}
+        run: |
+          for attempt in {1..30}; do
+            code="$(curl -L -sS -o /dev/null -w '%{http_code}' "$SITE_URL/living-globe-moderation.html" || true)"
+            if [[ "$code" == "200" ]]; then
+              echo "Cloudflare Pages is serving the target build."
+              exit 0
+            fi
+            echo "Waiting for Cloudflare Pages preview (HTTP $code, attempt $attempt/30)…"
+            sleep 10
+          done
+          echo "Cloudflare Pages did not publish the target build in time."
+          exit 1
       - name: Verify live Cloudflare homepage, archive, story links and images
         env:
-          SITE_URL: https://ironteal.pages.dev
+          SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node scripts/smoke-test-site.mjs

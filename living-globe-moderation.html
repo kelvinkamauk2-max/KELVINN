@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071a18">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><title>Living Globe Moderation | IronTeal</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="living-globe-moderation.css"><script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to main content</a>
+<div class="wrap"><div class="bar"><span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> Living Globe moderation</span>
+<nav aria-label="Moderation"><a href="board.html">Editorial board</a><a href="admin.html">Admin Office</a><a href="living-globe.html">Public globe</a><a href="index.html">Home</a><a href="#" id="moderation-logout">Log out</a></nav></div>
+<h1 class="page-title">Community moderation</h1><p class="sub">A private review queue for reported Living Globe discussions. Editor/admin actions are restricted and recorded.</p></div>
+<main id="main-content" class="it-moderation"><section class="panel"><div class="wrap">
+<div class="it-mod-summary"><div><strong id="mod-open-count">—</strong><span>OPEN REPORTS</span></div><div><strong id="mod-review-count">—</strong><span>UNDER REVIEW</span></div><div><strong id="mod-resolved-count">—</strong><span>RESOLVED</span></div></div>
+<p id="mod-status" class="status" role="status" aria-live="polite">Checking moderator access…</p>
+<div class="it-mod-filters" role="group" aria-label="Filter moderation reports"><button type="button" class="btn" data-filter="open" aria-pressed="true">Open</button><button type="button" class="btn alt" data-filter="reviewing" aria-pressed="false">Reviewing</button><button type="button" class="btn alt" data-filter="resolved" aria-pressed="false">Resolved</button><button type="button" class="btn alt" data-filter="dismissed" aria-pressed="false">Dismissed</button><button type="button" class="btn alt" data-filter="all" aria-pressed="false">All reports</button><button type="button" class="btn alt" id="mod-refresh">Refresh queue</button></div>
+<div id="mod-queue" class="it-mod-queue" aria-live="polite"><p class="muted">Loading reports…</p></div>
+</div></section><section class="panel"><div class="wrap"><h2>Recent moderation activity</h2><p class="sub">Private audit history. Decisions record the moderator, action, timestamp and optional note.</p><div id="mod-audit" class="it-mod-audit"><p class="muted">Loading audit history…</p></div></div></section></main>
+<footer class="site-footer"><div class="wrap">IronTeal · Private moderator workspace · <a href="policies.html">Community policies</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="gate.js" data-roles="editor,admin"></script><script src="living-globe-moderation.js"></script>
+</body></html>

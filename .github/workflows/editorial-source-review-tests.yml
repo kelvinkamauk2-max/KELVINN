@@ -4,6 +4,13 @@ on:
   pull_request:
     paths:
       - "supabase/migration-47-editorial-review-access.sql"
+      - "supabase/migration-48-living-globe-discussions.sql"
+      - "supabase/tests/living-globe-moderation.sql"
+      - "scripts/test-living-globe-moderation-api.mjs"
+      - "tests/living-globe-moderation.cjs"
+      - "living-globe-moderation.html"
+      - "living-globe-moderation.css"
+      - "living-globe-moderation.js"
       - "supabase/tests/editorial-source-review-access.sql"
       - "supabase/tests/fixtures/editorial-source-privacy-schema.sql"
       - "scripts/test-editorial-source-review*.mjs"
@@ -77,8 +84,18 @@ jobs:
             echo "Applying isolated test migration: $migration"
             if [[ "$migration" == "supabase/migration-20-scheduled-trigger.sql" ]]; then
               # Preserve the local cron/function schema but never dispatch a real GitHub workflow.
-              sed "/^select public\.dispatch_github_workflow('retry-daily.yml');/d" "$migration" > "$RUNNER_TEMP/migration-20-local.sql"
+              sed "/^select public\\.dispatch_github_workflow('retry-daily.yml');/d" "$migration" > "$RUNNER_TEMP/migration-20-local.sql"
               psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration-20-local.sql"
+            elif [[ "$migration" == "supabase/migration-21-newsroom-orchestration.sql" ]]; then
+              # Omit only the historical malformed multiline schedule rows from this
+              # disposable local schema test; never change the production migration.
+              awk '
+                /^select cron/ && /ironteal-scheduled-publish-/ { skip=1; next }
+                skip && index($0, "$select public.dispatch_github_workflow") > 0 { skip=0; next }
+                skip { skip=0 }
+                { print }
+              ' "$migration" > "$RUNNER_TEMP/migration-21-local.sql"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration-21-local.sql"
             else
               psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
             fi
@@ -87,8 +104,12 @@ jobs:
         run: node scripts/setup-local-privacy-test-users.mjs
       - name: Run review-only SQL permission checks
         run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/editorial-source-review-access.sql
+      - name: Run Living Globe moderation SQL checks
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/living-globe-moderation.sql
       - name: Run direct REST and JWT review role matrix
         run: node scripts/test-editorial-source-review-api.mjs
+      - name: Run Living Globe discussion and moderation role matrix
+        run: node scripts/test-living-globe-moderation-api.mjs
       - name: Stop and remove the disposable Supabase stack
         if: always()
         run: supabase stop
