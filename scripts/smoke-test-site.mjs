@@ -254,7 +254,7 @@ async function main() {
     const healthPage = await browser.newPage();
     captureHttpFailures(healthPage, "repaired health story", httpFailures);
     const healthResponse = await healthPage.goto(
-      base + "/stories/" + healthStoryId + "?smoke=" + Date.now(),
+      base + "/stories/" + healthStoryId + ".html?smoke=" + Date.now(),
       { waitUntil: "domcontentloaded", timeout: 45000 }
     );
     if (!healthResponse?.ok()) {
@@ -282,59 +282,82 @@ async function main() {
     // Verify every cover added in the latest curated recovery pass on its own live story page.
     // The manifest mapping, headline, exact image source, and decoded pixels must all agree.
     const recentCoverTargets = [
-  {
-    "id": "0907631c-4b19-481b-b96a-7b2ea05b42c4",
-    "title": "African Customs Leaders and Trade Corridors Address Market and Financial Impacts of Regional Integration"
-  },
-  {
-    "id": "0a2da72e-1d9e-4505-bbd0-26b23813beb6",
-    "title": "Media and Publishing Economics Face Severe Headwinds Amid the Broader Artificial Intelligence Boom"
-  },
-  {
-    "id": "19d8e81a-1b46-4547-9cbb-a6a00736c501",
-    "title": "Enterprise AI Agents Face Severe Integration Hurdles and Growing Cybersecurity Risks"
-  },
-  {
-    "id": "39c732a9-cc6f-49b6-9489-3e30c7669efd",
-    "title": "Big Tech Faces Mounting Scrutiny and Cash Constraints Amid Unprecedented Artificial Intelligence Spending Surge"
-  },
-  {
-    "id": "502e2e65-86ff-43bc-a684-464c833dbc7a",
-    "title": "Enterprise AI Adoption Shifts Toward Production Scale and Measurable Financial Returns"
-  },
-  {
-    "id": "5b8dd578-4dc6-47ff-8e94-dda74a9bb5de",
-    "title": "Organized Prostate Cancer Testing Cuts Wait Times for MRI and Biopsy in Stockholm"
-  },
-  {
-    "id": "661284f2-ba7d-4994-93c5-36ae0b2151b1",
-    "title": "Renewable Energy Investment Surges as Grid Reliability Drives Advanced Storage Integration"
-  },
-  {
-    "id": "6f6b318a-76e8-4456-b00a-528ea81a52cd",
-    "title": "Trades Union Congress Warns Government Against Real-Terms Pay Cuts Amid Cost of Living Crisis"
-  },
-  {
-    "id": "87842388-b61e-4e04-8941-32d53a9da988",
-    "title": "Global Trade Tariffs and Supply Chains Face Renewed Turmoil Amid New U.S. Duties and Legal Shifts"
-  },
-  {
-    "id": "96894b5f-8a3d-4ca5-851d-5fdaf1d860be",
-    "title": "Nigerian Data Centres Form Coalition Ahead of Central Bank Payment Localisation Deadline"
-  },
-  {
-    "id": "d11b49be-5fd3-4dc9-81cf-58c8a4f6cc94",
-    "title": "Somalis Fear Impact of Trump's Threat to Block US Money Transfers to Somalia"
-  },
-  {
-    "id": "d5f7ee74-8356-4597-bf57-c679e07f86a4",
-    "title": "Global Central Banks Accelerate Rate Hikes Amid Energy Pressures and Persistent Inflation"
-  },
-  {
-    "id": "f5bcca0c-9fb9-467b-9034-b1172b784aa6",
-    "title": "Changing Weather and Intensifying Droughts Put Pressure on Kenya's Herders and Camels"
-  }
-];
+    {
+      "id": "0907631c-4b19-481b-b96a-7b2ea05b42c4",
+      "title": "African Customs Leaders and Trade Corridors Address Market and Financial Impacts of Regional Integration"
+    },
+    {
+      "id": "0a2da72e-1d9e-4505-bbd0-26b23813beb6",
+      "title": "Media and Publishing Economics Face Severe Headwinds Amid the Broader Artificial Intelligence Boom"
+    },
+    {
+      "id": "19d8e81a-1b46-4547-9cbb-a6a00736c501",
+      "title": "Enterprise AI Agents Face Severe Integration Hurdles and Growing Cybersecurity Risks"
+    },
+    {
+      "id": "39c732a9-cc6f-49b6-9489-3e30c7669efd",
+      "title": "Big Tech Faces Mounting Scrutiny and Cash Constraints Amid Unprecedented Artificial Intelligence Spending Surge"
+    },
+    {
+      "id": "502e2e65-86ff-43bc-a684-464c833dbc7a",
+      "title": "Enterprise AI Adoption Shifts Toward Production Scale and Measurable Financial Returns"
+    },
+    {
+      "id": "5b8dd578-4dc6-47ff-8e94-dda74a9bb5de",
+      "title": "Organized Prostate Cancer Testing Cuts Wait Times for MRI and Biopsy in Stockholm"
+    },
+    {
+      "id": "661284f2-ba7d-4994-93c5-36ae0b2151b1",
+      "title": "Renewable Energy Investment Surges as Grid Reliability Drives Advanced Storage Integration"
+    },
+    {
+      "id": "6f6b318a-76e8-4456-b00a-528ea81a52cd",
+      "title": "Trades Union Congress Warns Government Against Real-Terms Pay Cuts Amid Cost of Living Crisis"
+    },
+    {
+      "id": "87842388-b61e-4e04-8941-32d53a9da988",
+      "title": "Global Trade Tariffs and Supply Chains Face Renewed Turmoil Amid New U.S. Duties and Legal Shifts"
+    },
+    {
+      "id": "96894b5f-8a3d-4ca5-851d-5fdaf1d860be",
+      "title": "Nigerian Data Centres Form Coalition Ahead of Central Bank Payment Localisation Deadline"
+    },
+    {
+      "id": "d11b49be-5fd3-4dc9-81cf-58c8a4f6cc94",
+      "title": "Somalis Fear Impact of Trump's Threat to Block US Money Transfers to Somalia"
+    },
+    {
+      "id": "d5f7ee74-8356-4597-bf57-c679e07f86a4",
+      "title": "Global Central Banks Accelerate Rate Hikes Amid Energy Pressures and Persistent Inflation"
+    },
+    {
+      "id": "f5bcca0c-9fb9-467b-9034-b1172b784aa6",
+      "title": "Changing Weather and Intensifying Droughts Put Pressure on Kenya's Herders and Camels"
+    },
+    {
+      "id": "8b83b5e9-dd30-426b-bdc5-83dc5c9eceec",
+      "title": "Legendary French Automotive Designer Paul Bracq Dies at Age 92"
+    },
+    {
+      "id": "064dfbd9-3f8c-486a-aabe-ad61b0b9508d",
+      "title": "Global Risk Analytics Market Surges Toward USD 54.69 Billion Amid Escalating AI Cyber Threats",
+      "sourceAliases": [
+        "https://commons.wikimedia.org/wiki/Special:FilePath/SOC_Security_Monitors.jpg?width=1280"
+      ]
+    },
+    {
+      "id": "47f6ff31-48fb-416d-9703-cc79c6f9c20a",
+      "title": "Holiday Classics Dominate Billboard Hot 100 as Mariah Carey Continues Historic Chart Reign"
+    },
+    {
+      "id": "df7b0316-7235-4b85-b58c-eba229be15b0",
+      "title": "AI-Accelerated Cyberattacks and Regulatory Pressures Drive Surging Global Cybersecurity and Risk Analytics Markets in 2026"
+    },
+    {
+      "id": "c3f7d156-2ca4-4d40-b6d2-461dd3a3b61c",
+      "title": "Global Climate Disasters Drive Economic Losses, Infrastructure Strain, and New Artificial Intelligence Response Initiatives"
+    }
+  ];
     const manifestResponse = await page.request.get(base + "/covers.json?smoke=" + Date.now());
     if (!manifestResponse.ok()) throw new Error("Live cover manifest is unavailable (HTTP " + manifestResponse.status() + ").");
     const liveCoverManifest = await manifestResponse.json();
@@ -351,7 +374,7 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "curated cover " + target.id, httpFailures);
       const coverResponse = await coverPage.goto(
-        base + "/stories/" + target.id + "?smoke=cover-" + Date.now(),
+        base + "/stories/" + target.id + ".html?smoke=cover-" + Date.now(),
         { waitUntil: "domcontentloaded", timeout: 45000 }
       );
       if (!coverResponse?.ok()) {
@@ -371,7 +394,8 @@ async function main() {
         naturalHeight: img.naturalHeight
       }));
       const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null]
+        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
+        ...(target.sourceAliases || [])]
         .filter(Boolean).map(sourceKey);
       if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
           /newsroom-card\.png/i.test(imageState.src) || !expectedSources.includes(sourceKey(imageState.src))) {
