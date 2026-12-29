@@ -82,8 +82,15 @@ if(ids.length){var r=await sb.from("living_globe_discussion_reactions").select("
 render();say("Community discussion · "+posts.length+" posts");
 }
 function setSignedIn(){
-if(user){composer.hidden=false;login.hidden=true;}
-else{composer.hidden=true;login.hidden=false;}
+composer.hidden=!isMember();
+login.hidden=!!user;
+if(memberStatus)memberStatus.hidden=!user||canPost;
+}
+async function refreshAccess(){
+canPost=false;
+if(!user)return;
+var access=await sb.rpc("has_reading_access");
+canPost=!access.error&&access.data===true;
 }
 async function init(){
 if(window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED!==true){
@@ -102,20 +109,18 @@ async function connect(){
   return;
  }
  sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
- var s=await sb.auth.getSession();user=s.data&&s.data.session?s.data.session.user:null;setSignedIn();
+ var s=await sb.auth.getSession();user=s.data&&s.data.session?s.data.session.user:null;await refreshAccess();setSignedIn();
  await load();
- if(user){
-  channel=sb.channel("it-living-globe-discussions")
-   .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussions"},load)
-   .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussion_reactions"},load)
-   .subscribe();
- }
- sb.auth.onAuthStateChange(function(_event,session){user=session?session.user:null;setSignedIn();load();});
+ channel=sb.channel("it-living-globe-discussions")
+  .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussions"},load)
+  .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussion_reactions"},load)
+  .subscribe();
+ sb.auth.onAuthStateChange(async function(_event,session){user=session?session.user:null;await refreshAccess();setSignedIn();load();});
 }
 connect();
 }
 form.addEventListener("submit",async function(e){
- e.preventDefault();if(!user){say("Sign in to join the conversation.");return;}
+ e.preventDefault();if(!isMember()){say(user?"Your account does not have permission to post here.":"Sign in to join the conversation.");return;}
  var body=root.querySelector("#globe-discussion-body").value.trim();
  var region=root.querySelector("[name=region]").value;
  var topic=root.querySelector("[name=topic]").value;
