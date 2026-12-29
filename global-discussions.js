@@ -55,7 +55,7 @@ function renderMessage(message){
     var note=prompt("Optional moderation note (saved to the audit log):","")||"";
     mod.disabled=true;var r=await db.rpc("moderate_global_discussion_message",{target_message:message.id,next_status:next,moderation_note:note});
     if(r.error){status("Moderation action failed: "+r.error.message);mod.disabled=false;return;}
-    status("Moderation action recorded.");await loadFeed(true);await loadReports();await loadAuditLog();await loadAudit();
+    status("Moderation action recorded.");await loadFeed(true);await loadReports();await loadAudit();
    });actions.appendChild(mod);
   });
  }
@@ -99,21 +99,6 @@ async function loadAudit(){
  if(r.error){auditLog.appendChild(el("p","gd-muted","Audit history unavailable: "+r.error.message));return;}
  if(!r.data.length){auditLog.appendChild(el("p","gd-muted","No moderation actions have been recorded yet."));return;}
  r.data.forEach(function(item){var row=el("div","gd-audit-row");row.appendChild(el("strong","",item.action.toUpperCase()+" · "+dateLabel(item.created_at)));row.appendChild(el("small","","Message "+item.message_id+" · Moderator "+item.moderator_id));if(item.note)row.appendChild(el("p","",item.note));auditLog.appendChild(row);});
-}
-async function loadAuditLog(){
- if(!isAdmin)return;
- var target=document.getElementById("gd-audit-entries");
- var r=await db.from("global_discussion_moderation_actions").select("id,message_id,moderator_id,action,note,created_at").order("created_at",{ascending:false}).limit(50);
- if(r.error){target.replaceChildren(el("p","gd-muted","Audit log unavailable: "+r.error.message));return;}
- target.replaceChildren();
- if(!r.data.length){target.appendChild(el("p","gd-muted","No moderation actions have been recorded."));return;}
- r.data.forEach(function(item){
-  var row=el("article","gd-report-row");
-  row.appendChild(el("strong","",item.action.toUpperCase()+" · "+dateLabel(item.created_at)));
-  row.appendChild(el("p","gd-muted","Message "+item.message_id+" · Moderator "+item.moderator_id));
-  if(item.note)row.appendChild(el("p","",item.note));
-  target.appendChild(row);
- });
 }
 async function loadReports(){
  if(!isAdmin)return;
