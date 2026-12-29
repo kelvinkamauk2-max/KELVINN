@@ -55,6 +55,9 @@ try{
  const editorHidden=await rows("living_globe_discussions?select=id,status&id=eq."+discussionId,"editor");
  check("moderator can inspect hidden discussion",editorHidden.response.ok&&editorHidden.data.length===1&&editorHidden.data[0].status==="hidden","HTTP "+editorHidden.response.status);
 
+ const readerPatch=await request("living_globe_discussions?id=eq."+discussionId,"reader",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status:"visible"})});
+ check("ordinary reader cannot directly change discussion status",[401,403].includes(readerPatch.status)||readerPatch.ok&&((await readerPatch.json()).length===0),"HTTP "+readerPatch.status);
+
  const audit=await rows("living_globe_discussion_moderation_actions?select=id,action,moderator_id&discussion_id=eq."+discussionId,"editor");
  check("moderator audit trail records the hide action",audit.response.ok&&audit.data.some((x)=>x.action==="hide_post"&&x.moderator_id===editorId),"HTTP "+audit.response.status);
 
