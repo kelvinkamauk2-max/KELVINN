@@ -6,11 +6,12 @@ assert(!html.includes("\\n<link rel=\"stylesheet\""), "Stylesheet links must be 
 assert(/<aside class="home-community-card"[\s\S]*?<\/aside><\/div>\s*<\/section>/.test(html), "Latest layout must close the sidebar and wrapper exactly once");
 const required = [
   'id="today"', 'id="theme-toggle"', 'id="account-links"', 'id="hero-ticker"',
-  'id="tick-track"', 'class="it-category-strip"', 'id="lead-story"',
+  'id="tick-track"', 'id="lead-story"',
   'class="home-globe-stage"', 'id="top-side"', 'id="latest-list"',
   'class="home-community-card"', 'logo-bird.svg', 'href="mind-games.html#tab-sudoku"',
   'href="mind-games.html#tab-crossword"', 'href="mind-games.html#tab-wordsearch"',
-  'id="headlines-list"', 'data-subscribe', 'id="my-reporting"', '<h2>Latest News</h2>'
+  'id="headlines-list"', 'data-subscribe', 'id="my-reporting"', '<h2>Top story</h2>',
+  '<details class="it-menu">', '<a class="it-search-link"', 'src="kingfisher-globe.svg"'
 ];
 for (const fragment of required) assert(html.includes(fragment), "Missing homepage feature: " + fragment);
 assert(html.includes('src="supabase-config.js"'), "Existing Supabase client configuration must remain wired");
@@ -18,8 +19,13 @@ assert(html.includes('src="rms.js"'), "Existing RMS publishing/story loader must
 assert(html.includes('src="subscribe.js"'), "Existing newsletter subscription handler must remain wired");
 assert(/var src = hasCover \? s\.cover_url : fallback;/.test(html), "Homepage story cards must never substitute a generic unrelated cover");
 assert(html.includes("else{this.remove()}"), "A broken story-specific image must be removed rather than replaced with unrelated artwork");
-assert(html.includes("The_Blue_Marble_%28remastered%29.jpg") && html.includes("NASA Apollo 17 Blue Marble"), "Hero globe must use a real, attributed Earth photograph centred on Africa");
-assert(css.includes('.home-earth{') && css.includes('it-earth-turn 120s') && css.includes('rotateY(360deg)'), "Real globe must retain slow rotation");
+assert(!html.includes("The_Blue_Marble_%28remastered%29.jpg") && !html.includes("NASA Apollo 17 Blue Marble"), "Homepage globe must no longer use the NASA Blue Marble image");
+assert(html.indexOf("</header>") < html.indexOf('<section id="latest">'), "Lead story section must sit immediately below Breaking News");
+assert(!html.includes('class="it-category-strip"') && !html.includes('class="it-home-actions"'), "Duplicate category strip and oversized quick actions must be removed");
+assert(/function ticker\(items\)[\s\S]*?var headline = items\[0\]/.test(html), "Breaking News must show one readable, still headline");
+assert(css.includes(".home-kingfisher-globe") && css.includes("home-kingfisher-globe"), "Kingfisher Globe artwork must be styled");
+assert(css.includes(".it-menu-panel") && css.includes(".it-search-link"), "Compact menu and adjacent search control must be styled");
+assert(css.includes("flex-wrap:wrap") && css.includes("overflow-wrap:anywhere"), "Top bar must wrap instead of clipping");
 assert(css.includes('it-signature-turn 54s'), "IT signature rotation must be present");
 assert(css.includes('prefers-reduced-motion:reduce'), "Reduced-motion support must be present");
 assert(css.includes('.front[hidden]'), "Loading state must remain hidden until stories render");
