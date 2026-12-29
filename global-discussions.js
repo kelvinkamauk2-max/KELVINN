@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var db=window.RMS&&RMS.init(),user=null,isAdmin=false,canPost=false,rooms=[],activeRoom=null,channel=null,offset=0,pageSize=40,blockedIds={};
-var roomList=document.getElementById("gd-room-list"),feed=document.getElementById("gd-feed"),statusEl=document.getElementById("gd-status"),composeWrap=document.getElementById("gd-compose-wrap"),signinPrompt=document.getElementById("gd-signin-prompt"),form=document.getElementById("gd-compose"),messageInput=document.getElementById("gd-message"),sendButton=document.getElementById("gd-send"),loadMore=document.getElementById("gd-load-more"),moderation=document.getElementById("gd-moderation"),reportQueue=document.getElementById("gd-report-queue");
+var roomList=document.getElementById("gd-room-list"),feed=document.getElementById("gd-feed"),statusEl=document.getElementById("gd-status"),composeWrap=document.getElementById("gd-compose-wrap"),signinPrompt=document.getElementById("gd-signin-prompt"),form=document.getElementById("gd-compose"),messageInput=document.getElementById("gd-message"),sendButton=document.getElementById("gd-send"),loadMore=document.getElementById("gd-load-more"),moderation=document.getElementById("gd-moderation"),reportQueue=document.getElementById("gd-report-queue"),auditLog=document.getElementById("gd-audit-log");
 function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
 function status(message){statusEl.textContent=message||"";}
 function dateLabel(value){var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});}
@@ -55,7 +55,7 @@ function renderMessage(message){
     var note=prompt("Optional moderation note (saved to the audit log):","")||"";
     mod.disabled=true;var r=await db.rpc("moderate_global_discussion_message",{target_message:message.id,next_status:next,moderation_note:note});
     if(r.error){status("Moderation action failed: "+r.error.message);mod.disabled=false;return;}
-    status("Moderation action recorded.");await loadFeed(true);await loadReports();
+    status("Moderation action recorded.");await loadFeed(true);await loadReports();await loadAudit();
    });actions.appendChild(mod);
   });
  }
@@ -92,6 +92,14 @@ async function loadFeed(reset){
  loadMore.hidden=r.data.length<pageSize;
  document.getElementById("gd-message-count").textContent=offset+" loaded";
 }
+async function loadAudit(){
+ if(!isAdmin||!auditLog)return;
+ var r=await db.from("global_discussion_moderation_actions").select("id,message_id,moderator_id,action,note,created_at").order("created_at",{ascending:false}).limit(30);
+ auditLog.replaceChildren();
+ if(r.error){auditLog.appendChild(el("p","gd-muted","Audit history unavailable: "+r.error.message));return;}
+ if(!r.data.length){auditLog.appendChild(el("p","gd-muted","No moderation actions have been recorded yet."));return;}
+ r.data.forEach(function(item){var row=el("div","gd-audit-row");row.appendChild(el("strong","",item.action.toUpperCase()+" · "+dateLabel(item.created_at)));row.appendChild(el("small","","Message "+item.message_id+" · Moderator "+item.moderator_id));if(item.note)row.appendChild(el("p","",item.note));auditLog.appendChild(row);});
+}
 async function loadReports(){
  if(!isAdmin)return;
  var r=await db.from("global_discussion_reports").select("id,message_id,reporter_id,reason,details,status,created_at").in("status",["open","reviewing"]).order("created_at",{ascending:true}).limit(50);
@@ -109,7 +117,7 @@ async function loadReports(){
   var actions=el("div","gd-mod-actions");
   [["reviewing","Mark reviewing"],["resolved","Resolve"],["dismissed","Dismiss"]].forEach(function(choice){
    var b=el("button",choice[0]==="dismissed"?"secondary":"",choice[1]);b.type="button";
-   b.addEventListener("click",async function(){b.disabled=true;var result=await db.rpc("review_global_discussion_report",{target_report:report.id,next_status:choice[0]});if(result.error){status("Could not update report: "+result.error.message);b.disabled=false;return;}status("Report status updated.");await loadReports();});
+   b.addEventListener("click",async function(){b.disabled=true;var result=await db.rpc("review_global_discussion_report",{target_report:report.id,next_status:choice[0]});if(result.error){status("Could not update report: "+result.error.message);b.disabled=false;return;}status("Report status updated.");await loadReports();await loadAudit();});
    actions.appendChild(b);
   });
   if(m.id){
@@ -147,7 +155,7 @@ async function init(){
   var access=await db.rpc("has_reading_access");canPost=!access.error&&!!access.data;
   if(canPost)composeWrap.hidden=false;else status("Your account can read the public discussion, but posting is limited to approved IronTeal member accounts.");
   var blocks=await db.from("global_discussion_blocks").select("blocked_id");if(!blocks.error)(blocks.data||[]).forEach(function(x){blockedIds[x.blocked_id]=true;});
-  if(isAdmin){moderation.hidden=false;await loadReports();}
+  if(isAdmin){moderation.hidden=false;await loadReports();await loadAudit();}
   setConnection("Connected","Signed in as an IronTeal member");
  }else{
   signinPrompt.hidden=false;setConnection("Public feed","Sign in to publish and interact");
