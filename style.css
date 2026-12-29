@@ -641,3 +641,26 @@ ul.standards li{padding-left:1.1rem;border-left:4px solid var(--mark)}
 .reader-invite-dismiss{align-self:flex-start;flex:none;padding:.45rem .65rem;border:1px solid var(--rule);background:transparent;color:var(--muted);font:inherit;font-size:.78rem;cursor:pointer}
 .reader-invite-dismiss:hover{border-color:var(--accent);color:var(--accent-text)}
 @media(max-width:40rem){.reader-invite{align-items:stretch;flex-direction:column;gap:.8rem;margin:1.8rem 0 1rem}.reader-invite-dismiss{align-self:flex-start}.reader-invite-actions{align-items:flex-start;flex-direction:column}}
+
+
+/* ---------- IronTeal signature motion: additive brand layer ---------- */
+/* The SVG contains the original IT monogram and the teal bird in its
+   turquoise, deep-teal and mint palette. Keep the whole signature together. */
+img[src$="logo.svg"], .logo, .logo-sm {
+  transform-origin: 50% 50%;
+  animation: it-signature-spin 54s linear infinite;
+  will-change: transform;
+}
+.masthead .globe {
+  animation-duration: 90s;
+}
+@keyframes it-signature-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  img[src$="logo.svg"], .logo, .logo-sm, .masthead .globe {
+    animation: none !important;
+    will-change: auto;
+  }
+}
