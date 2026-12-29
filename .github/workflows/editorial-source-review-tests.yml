@@ -87,9 +87,8 @@ jobs:
               sed "/^select public\\.dispatch_github_workflow('retry-daily.yml');/d" "$migration" > "$RUNNER_TEMP/migration-20-local.sql"
               psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration-20-local.sql"
             elif [[ "$migration" == "supabase/migration-21-newsroom-orchestration.sql" ]]; then
-              # The historical production migration has malformed cron command
-              # strings for these three schedules. Omit only those local test
-              # schedule rows; leave the production migration untouched.
+              # Omit only the historical malformed multiline schedule rows from this
+              # disposable local schema test; never change the production migration.
               awk '
                 /^select cron\\.schedule.*ironteal-scheduled-publish-/ { skip=1; next }
                 skip && /^[[:space:]]*\\$select public\\.dispatch_github_workflow/ { skip=0; next }
@@ -99,7 +98,8 @@ jobs:
               psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration-21-local.sql"
             else
               psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
-            fi          done < <(find supabase -maxdepth 1 -type f -name 'migration-*.sql' -print0 | sort -zV | xargs -0 -n1 printf '%s\n')
+            fi
+          done < <(find supabase -maxdepth 1 -type f -name 'migration-*.sql' -print0 | sort -zV | xargs -0 -n1 printf '%s\n')
       - name: Create disposable local admin, editor and reader identities
         run: node scripts/setup-local-privacy-test-users.mjs
       - name: Run review-only SQL permission checks
