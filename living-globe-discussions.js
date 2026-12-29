@@ -91,17 +91,28 @@ if(window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED!==true){
  feed.replaceChildren(el("p","globe-discussion-empty","A separate, account-connected discussion space is in development. It will not use private messages or change newsroom publishing."));
  return;
 }
-if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||!window.supabase){say("Member discussion service is not configured.");return;}
-sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
-var s=await sb.auth.getSession();user=s.data&&s.data.session?s.data.session.user:null;setSignedIn();
-await load();
-if(user){
- channel=sb.channel("it-living-globe-discussions")
-  .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussions"},load)
-  .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussion_reactions"},load)
-  .subscribe();
+if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY){say("Member discussion service is not configured.");return;}
+async function connect(){
+ if(!window.supabase){
+  var script=document.createElement("script");
+  script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  script.onload=connect;
+  script.onerror=function(){say("Member discussion service could not load. The globe remains available.");};
+  document.head.append(script);
+  return;
+ }
+ sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+ var s=await sb.auth.getSession();user=s.data&&s.data.session?s.data.session.user:null;setSignedIn();
+ await load();
+ if(user){
+  channel=sb.channel("it-living-globe-discussions")
+   .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussions"},load)
+   .on("postgres_changes",{event:"*",schema:"public",table:"living_globe_discussion_reactions"},load)
+   .subscribe();
+ }
+ sb.auth.onAuthStateChange(function(_event,session){user=session?session.user:null;setSignedIn();load();});
 }
-sb.auth.onAuthStateChange(function(_event,session){user=session?session.user:null;setSignedIn();load();});
+connect();
 }
 form.addEventListener("submit",async function(e){
  e.preventDefault();if(!user){say("Sign in to join the conversation.");return;}
