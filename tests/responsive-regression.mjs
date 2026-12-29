@@ -1,4 +1,8 @@
 import { chromium } from "playwright";
+import { execFileSync } from "node:child_process";
+
+// Keep the Global Discussion schema/account-isolation checks in this test-only workflow.
+execFileSync(process.execPath, ["tests/global-discussions.cjs"], { stdio: "inherit" });
 
 const base = (process.env.SITE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const routes = [
