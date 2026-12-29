@@ -189,3 +189,16 @@
 /* The headline ticker is intentionally static: no auto-scrolling or duplicate copies. */
 .home-page .it-ticker .tick-window{-webkit-mask-image:none;mask-image:none}
 .home-page .it-ticker .tick-track{width:100%;animation:none!important;transform:none!important}
+
+
+/* Kingfisher Globe — editorial instrument-panel treatment. */
+.home-page .home-globe-stage{isolation:isolate;box-shadow:inset 0 0 5rem #001311aa,0 1rem 2.8rem #001b1833}
+.home-page .home-globe-stage:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.9%,#5eead41a 50%,transparent 50.1%),linear-gradient(0deg,transparent 49.9%,#5eead41a 50%,transparent 50.1%),radial-gradient(ellipse at 50% 50%,transparent 34%,#5eead408 68%,#00110f88 100%);opacity:.9}
+.home-page .home-globe-stage:after{content:"";position:absolute;inset:1rem;z-index:0;pointer-events:none;border:1px solid #5eead41c;border-radius:.55rem;clip-path:polygon(0 0,18% 0,18% 1px,82% 1px,82% 0,100% 0,100% 18%,calc(100% - 1px) 18%,calc(100% - 1px) 82%,100% 82%,100% 100%,82% 100%,82% calc(100% - 1px),18% calc(100% - 1px),18% 100%,0 100%,0 82%,1px 82%,1px 18%,0 18%)}
+.home-page .home-kingfisher-globe{position:relative;z-index:1;filter:drop-shadow(0 1rem 2rem #00100f88)}
+.home-page .globe-artifact-meta,.home-page .globe-artifact-footer{position:absolute;z-index:2;left:1.5rem;right:1.5rem;display:flex;justify-content:space-between;gap:.7rem;align-items:center;color:#a7f3e8;font:800 .62rem/1.2 "Public Sans",sans-serif;letter-spacing:.16em;text-shadow:0 1px 8px #00110f}
+.home-page .globe-artifact-meta{top:1.35rem}
+.home-page .globe-artifact-footer{bottom:1.35rem;color:#f6b66d;letter-spacing:.12em}
+.home-page .globe-artifact-meta span+span,.home-page .globe-artifact-footer span+span{text-align:right}
+@media(max-width:430px){.home-page .globe-artifact-meta,.home-page .globe-artifact-footer{left:1.1rem;right:1.1rem;font-size:.52rem;letter-spacing:.1em}}
+@media(prefers-reduced-motion:reduce){.home-page .home-globe-stage:before{opacity:.5}}
