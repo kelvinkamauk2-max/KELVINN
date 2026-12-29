@@ -395,7 +395,7 @@ async function main() {
         const url = new URL(link.href);
         return {
           id: url.searchParams.get("id"),
-          title: (link.textContent || "").replace(/\\s+/g, " ").trim(),
+          title: (link.textContent || "").replace(/\s+/g, " ").trim(),
           href: link.href,
           image: {
             src: img.currentSrc || img.src,
@@ -418,8 +418,8 @@ async function main() {
       const manifestEntry = liveCoverManifest["story-" + card.id];
       const manifestMatches = !!(manifestEntry && manifestEntry.title === card.title && manifestEntry.url);
       const imageSrc = card.image.src || "";
-      const brandedFallback = /newsroom-card\\.png/i.test(imageSrc);
-      const thumbnailFallback = /\\/thumbs\\//i.test(imageSrc);
+      const brandedFallback = /newsroom-card\.png/i.test(imageSrc);
+      const thumbnailFallback = /\/thumbs\//i.test(imageSrc);
       const hasCoverPhoto = !brandedFallback && !thumbnailFallback;
       if (!card.image.complete || card.image.naturalWidth < 1 || card.image.naturalHeight < 1) {
         allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Archive cover failed to decode.", image: card.image });
@@ -443,7 +443,7 @@ async function main() {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story page did not open.", status: response?.status() || null });
           return;
         }
-        const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\\s+/g, " ").trim();
+        const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
         if (renderedTitle !== card.title) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story title differs from archive title.", renderedTitle });
           return;
