@@ -63,11 +63,35 @@ class ScheduledPublisherTests(unittest.TestCase):
         self.assertEqual(mocked.call_count, 3)
 
     def test_no_due_stories_is_a_successful_noop(self):
-        result, mocked = self.run_with_calls([
-            (200, b"[]"),
-        ])
-        self.assertEqual(result, 0)
-        self.assertEqual(mocked.call_count, 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            target_file = Path(tmp) / "targets.txt"
+            with patch.dict(os.environ, {
+                "SUPABASE_SERVICE_KEY": "test-key",
+                "SCHEDULED_COVER_TARGETS_FILE": str(target_file),
+            }), patch.object(publish_scheduled, "read_project_url", return_value="https://example.supabase.co"), patch.object(
+                publish_scheduled, "call", return_value=(200, b"[]")
+            ) as mocked:
+                result = publish_scheduled.main()
+            self.assertEqual(result, 0)
+            self.assertEqual(mocked.call_count, 1)
+            self.assertEqual(target_file.read_text(encoding="utf-8"), "")
+
+    def test_confirmed_scheduled_publication_writes_cover_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target_file = Path(tmp) / "targets.txt"
+            with patch.dict(os.environ, {
+                "SUPABASE_SERVICE_KEY": "test-key",
+                "SCHEDULED_COVER_TARGETS_FILE": str(target_file),
+            }), patch.object(publish_scheduled, "read_project_url", return_value="https://example.supabase.co"), patch.object(
+                publish_scheduled, "call", side_effect=[
+                    (200, json.dumps(DUE_ROWS).encode("utf-8")),
+                    (204, b""),
+                    (200, json.dumps(PUBLISHED_ROWS).encode("utf-8")),
+                ]
+            ):
+                result = publish_scheduled.main()
+            self.assertEqual(result, 0)
+            self.assertEqual(target_file.read_text(encoding="utf-8"), f"story-{STORY_ID}\n")
 
     def test_missing_credentials_blocks_database_calls(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(

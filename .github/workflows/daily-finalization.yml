@@ -40,13 +40,13 @@ jobs:
       - name: Find matching covers for every published story and blog
         id: cover_sweep
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 7
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
-        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --max 30 --budget 600 --defer-db-patch --report "$RUNNER_TEMP/final-cover-report.json"
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --max 20 --budget 300 --defer-db-patch --report "$RUNNER_TEMP/final-cover-report.json"
       - name: Localize curated licensed covers to first-party assets
         continue-on-error: true
         timeout-minutes: 5

@@ -53,6 +53,12 @@ def main():
         print("::error title=Missing Supabase URL::SUPABASE_URL was not found in supabase-config.js.")
         return 1
 
+    targets_path = os.environ.get("SCHEDULED_COVER_TARGETS_FILE", "").strip()
+    if targets_path:
+        target_file = Path(targets_path)
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        target_file.write_text("", encoding="utf-8")
+
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     due_url = (
         f"{url}/rest/v1/stories?select=id,title&status=eq.approved"
@@ -118,6 +124,9 @@ def main():
             )
             if confirmed:
                 published += 1
+                if targets_path:
+                    with Path(targets_path).open("a", encoding="utf-8") as target_file:
+                        target_file.write(f"story-{story_id}\n")
                 print(f"publish-scheduled: confirmed published story {story_id}")
             else:
                 detail = (" Update response: " + update_error) if update_error else ""
