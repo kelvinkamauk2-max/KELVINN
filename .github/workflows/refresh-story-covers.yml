@@ -58,6 +58,8 @@ jobs:
           --budget 1200
           --repair-existing
           --defer-db-patch
+      - name: Localize licensed external covers for reliable article rendering
+        run: python scripts/localize-cover-assets.py
       - name: Publish cover files and attribution manifest first
         run: |
           git add -A -- covers covers.json
