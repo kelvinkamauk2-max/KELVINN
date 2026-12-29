@@ -11,6 +11,7 @@ for (const fragment of [
 ]) assert(html.includes(fragment), "Missing homepage enhancement: " + fragment);
 
 assert(html.includes('src="homepage-enhancements.js" defer'), "Enhancement script must load deferred");
+assert(html.indexOf('id="it-language"') < html.indexOf('id="theme-toggle"'), "Language selector must remain before the theme control in the action bar");
 assert(js.includes("api.open-meteo.com/v1/forecast"), "Nairobi weather must use the no-key weather endpoint");
 assert(js.includes('weather.textContent = "Nairobi · Weather unavailable"'), "Weather failure must degrade gracefully");
 assert(js.includes("translate.google.com/translate"), "Language choices must open a translated page");
