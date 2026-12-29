@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Rebuild stories/*.html, contributors/*.html, sitemap.xml and feed.xml from
-// the published stories in Supabase. Runs in the daily GitHub Action (and by
-// hand: `node scripts/export-stories.js`). Uses the public anon key, or the
+// the published stories in Supabase. Also rebuild after cover repairs so story
+// hero images and Open Graph metadata reflect the latest published_briefs URLs.
+// Runs in the daily GitHub Action (and by hand: `node scripts/export-stories.js`).
+// Uses the public anon key, or the
 // service key when SUPABASE_SERVICE_KEY is set so full article bodies export
 // even before the public-read policy migration is applied.
 
