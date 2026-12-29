@@ -1,19 +1,89 @@
 {
-  "updated": "2026-12-29T23:03:18.144Z",
+  "updated": "2026-12-29T23:29:53.710Z",
   "report": {
     "feeds_ok": 64,
     "feeds_failed": [
-      "Football / ESPN"
+      "World / Nation (Kenya)"
     ],
     "feed_errors": [
-      "Football / ESPN: HTTP 429 at news.google.com"
+      "World / Nation (Kenya): HTTP 404 at nation.africa"
     ],
     "feed_fallbacks": [
       "World / GDELT · Kenya -> Kenya Google News RSS"
     ],
-    "newsapi_added": 29
+    "newsapi_added": 27
   },
   "items": [
+    {
+      "headline": "Putin tells Finland’s president a malfunction sent missile into Finnish territory - The Washington Post",
+      "link": "https://www.washingtonpost.com/world/2026/12/28/putin-tells-finlands-president-malfunction-sent-missile-into-finnish-territory/",
+      "outlet": "The Washington Post",
+      "category": "World",
+      "date": "2026-12-29",
+      "summary": "Finnish President Alexander Stubb demanded an account of events that brought a Russian cruise missile over his territory, where his air force shot it down."
+    },
+    {
+      "headline": "Common evening habit could quietly worsen winter depression, wellness expert warns - Fox News",
+      "link": "https://www.foxnews.com/health/common-evening-habit-quietly-worsen-winter-depression-wellness-expert-warns",
+      "outlet": "Fox News",
+      "category": "Health",
+      "date": "2026-12-29",
+      "summary": "Biohacker Dave Asprey says darkness at night and bright light in the morning can reset your circadian rhythm and ease seasonal affective disorder symptoms."
+    },
+    {
+      "headline": "Trump’s strikes on Cuba put key energy shipping routes at risk",
+      "link": "https://www.theverge.com/news/1063453/cuba-us-strikes-energy-gas-shipping-costs",
+      "outlet": "The Verge",
+      "category": "Technology",
+      "date": "2026-12-29",
+      "time": "2026-12-29T23:24:45.000Z",
+      "summary": "The Trump administration's attacks on Cuban military facilities this week suddenly thrust the security of major oil and gas shipping lanes into question. The US is the world's biggest exporter of…"
+    },
+    {
+      "headline": "We dug, we pestered, we published: our favorite scoops of 2026",
+      "link": "https://techcrunch.com/2026/12/29/we-dug-we-pestered-we-published-our-favorite-scoops-of-2026/",
+      "outlet": "TechCrunch",
+      "category": "Technology",
+      "date": "2026-12-29",
+      "time": "2026-12-29T23:23:56.000Z",
+      "summary": "Below is a list of some of our favorites that covered cybersecurity and defense, AI, EVs and autonomous vehicles, venture capital, and climate tech."
+    },
+    {
+      "headline": "Spurs on the up but De Zerbi must fix obvious striker flaw",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm3vvw70lek6o",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-29",
+      "time": "2026-12-29T23:23:18.000Z",
+      "summary": "Tottenham Hotspur's clear improvement under Roberto de Zerbi risks stalling unless they sign a capable striker in January, says chief football writer Phil McNulty."
+    },
+    {
+      "headline": "Leeds in dreamland as Farke 'inspired' by 'massive club'",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cqrkkn8jzlgpo",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2026-12-29",
+      "time": "2026-12-29T23:12:26.000Z",
+      "summary": "Leeds United are up to fourth in the Premier League, their best position at this stage of a season since 2002."
+    },
+    {
+      "headline": "Palestinian-American father held in Israel’s Ofer prison without charge",
+      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/29/palestinian-american-father-held-in-israels-ofer-prison-without-charge?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2026-12-29",
+      "time": "2026-12-29T23:12:08.000Z",
+      "summary": "Israeli forces arrested Palestinian-American Hatem Mohtaseb after he visited family in Jerusalem."
+    },
+    {
+      "headline": "What Apple's iCloud link checks could mean for your security",
+      "link": "https://www.engadget.com/2352889/what-apple-icloud-link-checks-mean/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2026-12-29",
+      "time": "2026-12-29T23:00:00.000Z",
+      "summary": "Apple will scan public iCloud links for harmful content starting with iOS 27.3. Here's what gets checked, and what it means for your privacy."
+    },
     {
       "headline": "Everton left to rue missed chances in goalless draw against Man City",
       "link": "https://www.bbc.co.uk/sport/football/videos/cmx28rrryqqeo",
@@ -51,13 +121,13 @@
       "summary": "He also described the company's previous AI work as a \"s**t show.\""
     },
     {
-      "headline": "Premier League news: Pochettino ‘trying to avoid’ the table, Iraola wants better finishing",
+      "headline": "Premier League news: Arteta hints at playing Dowman more, Pochettino avoids the table",
       "link": "https://www.theguardian.com/football/2026/dec/29/premier-league-news-mauricio-pochettino-premier-league-table-anoni-iraola-liverpool-finishing",
       "outlet": "The Guardian",
       "category": "Football",
       "date": "2026-12-29",
       "time": "2026-12-29T22:44:54.000Z",
-      "summary": "Manchester United’s manager says there are ‘a lot of things to improve’, and his Liverpool counterpart is planning finishing lessons Continue reading..."
+      "summary": "Arsenal manager says teenager ‘needs to feel important’ as his Manchester United counterpart makes a stark admission Continue reading..."
     },
     {
       "headline": "Meta’s AI chief called humans ‘stupid’ and predicted a post-AI society where humans don’t work",
@@ -76,6 +146,15 @@
       "date": "2026-12-29",
       "time": "2026-12-29T22:41:45.000Z",
       "summary": "Painters, filmmakers, and cultural workers are sharing protest art and joining the call to end the US blockade, which has plunged the island into a humanitarian crisis."
+    },
+    {
+      "headline": "Brighton miss chance to establish place in Premier League title race with draw at Tottenham",
+      "link": "https://www.cbssports.com/soccer/news/brighton-miss-chance-premier-league-title-race-draw-at-tottenham/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-29",
+      "time": "2026-12-29T22:41:12.000Z",
+      "summary": "The Seagulls looked like title challengers for a half against Spurs and may regret not taking all three points"
     },
     {
       "headline": "New Details Reveal Deceptive Maneuvering Behind Trump’s Demolition of East Wing and D.C. Remake",
@@ -177,6 +256,15 @@
       "summary": "According to a new congressional report, an organ procurement organization in New Jersey and a hospital in New York have engaged in unethical actions."
     },
     {
+      "headline": "Leeds United climb into Premier League's top four but need Dominic Calvert-Lewin to maintain strong play",
+      "link": "https://www.cbssports.com/soccer/news/leeds-united-climb-into-premier-leagues-top-four-but-need-dominic-calvert-lewin-to-maintain-strong-play/",
+      "outlet": "CBS Sports",
+      "category": "Football",
+      "date": "2026-12-29",
+      "time": "2026-12-29T22:07:49.000Z",
+      "summary": "A 5-0 road drubbing of Hull City put Leeds into a Champions League spot"
+    },
+    {
       "headline": "Soucek fires West Ham to win at Southampton",
       "link": "https://www.skysports.com/football/southampton-vs-west-ham-united/report/560781",
       "outlet": "Sky Sports",
@@ -231,6 +319,15 @@
       "summary": "Highlights from the fourth round of the World Darts Championship match between Beau Greaves and Rob Cross at Alexandra Palace."
     },
     {
+      "headline": "Stoke rise to second after win at Bristol City",
+      "link": "https://www.skysports.com/football/bristol-city-vs-stoke-city/report/560775",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2026-12-29",
+      "time": "2026-12-29T21:45:00.000Z",
+      "summary": "Stoke strengthened their bid for automatic promotion from the Sky Bet Championship as second-half goals from Bae Jun-ho, Bosun Lawal and Justin Devenny earned a 3-0 victory over relegation candidates…"
+    },
+    {
       "headline": "Could Havana invoke Cuba’s ‘War of the Whole People’ doctrine?",
       "link": "https://www.aljazeera.com/news/2026/12/29/could-havana-invoke-cubas-war-of-the-whole-people-doctrine?traffic_source=rss",
       "outlet": "Al Jazeera",
@@ -282,7 +379,7 @@
       "category": "Football",
       "date": "2026-12-29",
       "time": "2026-12-29T21:37:02.000Z",
-      "summary": "Dominic Calvert-Lewin sprinted over to the away fans with the ball under his shirt and thumb in mouth to celebrate instigating Leeds’ march to fourth in what could turn out to be a memorable few…"
+      "summary": "Dominic Calvert-Lewin sprinted over to the away fans to celebrate instigating his side’s march to fourth in what could turn out to be a memorable few months for Leeds. It was all too easy against a…"
     },
     {
       "headline": "After Court Victories, K-Pop Star Ju Haknyeon Wants to Restore, Rebuild and ‘Return to the Stage’",
@@ -526,24 +623,6 @@
       "date": "2026-12-29",
       "time": "2026-12-29T20:41:40.000Z",
       "summary": "Reading people info on RFK Jr.'s statements makes an existing polarization worse."
-    },
-    {
-      "headline": "US defends attack on Cuba after fierce criticism from China and Russia at emergency UN meeting",
-      "link": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo",
-      "outlet": "BBC News",
-      "category": "World",
-      "date": "2026-12-29",
-      "time": "2026-12-29T20:40:58.000Z",
-      "summary": "UN Secretary General António Guterres accused the US of breaching international law with the strike."
-    },
-    {
-      "headline": "At least 8 buildings damaged after U.S. strikes at Havana Port, images show",
-      "link": "https://www.washingtonpost.com/investigations/2026/12/28/photos-videos-show-extent-damage-us-strikes-cuba/",
-      "outlet": "The Washington Post",
-      "category": "World",
-      "date": "2026-12-29",
-      "time": "2026-12-29T20:37:42.000Z",
-      "summary": "President Trump said the strikes destroyed Cuba’s offensive drone and missile program. What was inside the damaged buildings remains unclear."
     },
     {
       "headline": "Littler beats Dekker after Greaves, Van Gerwen knocked out LIVE!",
@@ -924,15 +1003,6 @@
       "summary": "Gemini models 4 Hydrogen and 4 Carbon suffered cyber-attack involving ‘employee credential’, Alphabet-owned company says Google has said hackers have obtained copies of code behind two of its Gemini…"
     },
     {
-      "headline": "Smokehouse continues dream season for Snowden and Sheehan",
-      "link": "https://www.skysports.com/racing/news/12040/13628375/newbury-smokehouse-continues-dream-season-for-jamie-snowden-and-gavin-sheehan",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-29",
-      "time": "2026-12-29T16:11:00.000Z",
-      "summary": "Jamie Snowden’s Smokehouse dug deep to cause a minor surprise in the Coral Challow Novices’ Hurdle at Newbury."
-    },
-    {
       "headline": "Google says a hacker stole code from two of its Gemini AI models",
       "link": "https://www.engadget.com/2358887/google-says-a-hacker-stole-code-from-two-of-its-gemini-ai-models/",
       "outlet": "Engadget",
@@ -1003,15 +1073,6 @@
       "date": "2026-12-29",
       "time": "2026-12-29T15:51:30.000Z",
       "summary": "The post The 200 Most Anticipated Albums Of 2027 appeared first on Stereogum ."
-    },
-    {
-      "headline": "'England batting weak and awful - but Fleming will have serious words'",
-      "link": "https://www.skysports.com/cricket/news/12040/13628361/nasser-hussain-says-england-batting-awful-in-second-test-defeat-to-south-africa-but-confident-stephen-fleming-will-have-serious-words",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2026-12-29",
-      "time": "2026-12-29T15:45:00.000Z",
-      "summary": "Sky Sports' Nasser Hussain branded England's batting \"awful\" and \"weak\" as they tumbled to a heavy, series-levelling loss to South Africa on the fourth day at Centurion."
     },
     {
       "headline": "AI will get cheaper to use, and pricier to build, in 2027",
@@ -1104,15 +1165,6 @@
       "summary": "If we want to understand the lives of people in the past, sometimes it helps to look at the ways they died. The Bills of Mortality were records of deaths in London produced from the early 16th…"
     },
     {
-      "headline": "The 31 top enterprise, human resources, and recruiting startups from Disrupt Startup Battlefield",
-      "link": "https://techcrunch.com/2026/12/29/the-31-top-enterprise-human-resources-and-recruiting-startups-from-disrupt-startup-battlefield/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2026-12-29",
-      "time": "2026-12-29T15:00:00.000Z",
-      "summary": "While only one startup is crowned the winner of TechCrunch's annual pitch contest, the rest of the Startup Battlefield 200 contenders are notable too. Here are the 31 top enterprise and HR selectees…"
-    },
-    {
       "headline": "Poundstretcher puts administrators on notice, with 3,000 jobs at risk",
       "link": "https://www.theguardian.com/business/2026/dec/29/poundstretcher-puts-administrators-on-notice-with-3000-jobs-at-risk",
       "outlet": "The Guardian",
@@ -1131,15 +1183,6 @@
       "summary": "Ineos, Dow and BASF accounted for over 80% of toxic chemical pollution from sector’s 10 biggest companies between 2019 and 2023, analysis finds Just three petrochemical companies are responsible for…"
     },
     {
-      "headline": "'Mistake to stay quiet' - Fofana apologises to Chelsea fans",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c90kkgz05eg3o",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-29",
-      "time": "2026-12-29T14:17:07.000Z",
-      "summary": "Chelsea defender Wesley Fofana apologises to fans, saying it was a \"mistake to stay quiet\" following a controversial interview with a YouTuber last month."
-    },
-    {
       "headline": "Corporate insiders used trusts to avoid gift tax and pass at least $178 billion to heirs, study finds",
       "link": "https://www.cnbc.com/2026/12/29/executives-passed-178-billion-to-heirs-tax-free-using-trusts-new-study.html",
       "outlet": "CNBC",
@@ -1147,15 +1190,6 @@
       "date": "2026-12-29",
       "time": "2026-12-29T14:12:06.000Z",
       "summary": "Grantor-retained annuity trusts let investors pass stock gains to heirs with little or no gift tax."
-    },
-    {
-      "headline": "Kanu, De Boer and Makaay to bring football royalty to Raila Odinga Stadium opening",
-      "link": "https://www.standardmedia.co.ke/sports/article/2001565069/kanu-de-boer-and-makaay-to-bring-football-royalty-to-raila-odinga-stadium-opening",
-      "outlet": "The Standard (Kenya)",
-      "category": "Football",
-      "date": "2026-12-29",
-      "time": "2026-12-29T14:09:41.000Z",
-      "summary": "Kanu, de Boer and Makaay will bring a touch of European football nostalgia to Nairobi when Bayern Munich and Ajax headline the inauguration of the Raila Odinga International Stadium."
     },
     {
       "headline": "Starbucks to test new food items in 2027 as turnaround gains steam",
@@ -1183,33 +1217,6 @@
       "date": "2026-12-29",
       "time": "2026-12-29T14:00:53.000Z",
       "summary": "Firms focus on most profitable locations amid uncertainty over government’s plans for EV sales targets Britain’s rollout of electric car chargers slowed for the second year in a row in 2026…"
-    },
-    {
-      "headline": "Balogun World Cup ban row backfired on USA - Pochettino",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c3dxx25428v0o",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2026-12-29",
-      "time": "2026-12-29T14:00:33.000Z",
-      "summary": "Former USA coach Mauricio Pochettino says the row that led to Folarin Balogun's World Cup ban being overturned had a major impact on his side's elimination from the competition"
-    },
-    {
-      "headline": "The Aeon Pro is an elite controller for the gamer who has everything else",
-      "link": "https://www.theverge.com/tech/1059344/steelseries-aeon-pro-xbox-pc-controller-review",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-12-29",
-      "time": "2026-12-29T14:00:00.000Z",
-      "summary": "SteelSeries has spent the last few years focused on high-end gaming audio, so the Aeon Pro came as a bit of a surprise when it was announced in September. The controller nails the fundamentals…"
-    },
-    {
-      "headline": "A new app tries to redefine your relationship with phone calls",
-      "link": "https://www.theverge.com/tech/1062735/catch-app-phone-calls-clicks",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2026-12-29",
-      "time": "2026-12-29T14:00:00.000Z",
-      "summary": "Every new app or startup says they'll improve your life in some way; Catch is the rare service that sounds like it actually might. It's a phone dialer app from one of the cofounders of Clicks, and…"
     },
     {
       "headline": "Ebola in DRC: How Kinshasa is striving to prevent the virus from spreading",
@@ -1513,14 +1520,6 @@
       "category": "Health",
       "date": "2026-12-28",
       "summary": "Dietitians share how to choose the best bread for managing blood sugar, including what to look for in fiber content, added sugar, and serving size."
-    },
-    {
-      "headline": "A guide to the (sometimes strange) health advice you may have seen in 2026 - AP News",
-      "link": "https://apnews.com/article/health-wellness-menopause-nutrition-mammograms-hormones-sunscreen-57adccf8499eed339f6ff96a7ee30321",
-      "outlet": "Associated Press",
-      "category": "Health",
-      "date": "2026-12-28",
-      "summary": "New health information comes flying at us every year. It can come from the government health agencies, doctors’ groups, slick advertisements or social media marketing campaigns. It can be based on…"
     }
   ]
 }
