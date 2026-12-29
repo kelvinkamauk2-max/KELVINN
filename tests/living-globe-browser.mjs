@@ -38,11 +38,15 @@ try {
   }));
   await page.goto(base + "/living-globe.html", { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.getByText("Newsroom connected", { exact: true }).waitFor({ timeout: 30000 });
+  const ticker = page.locator("#ticker-story");
+  await ticker.waitFor({ timeout: 5000 });
+  assert.match(await ticker.textContent() || "", /Nairobi|Gaza/, "The live ticker must use real feed headlines");
   const markers = page.locator(".marker-button");
   await markers.first().waitFor({ timeout: 30000 });
   assert.equal(await markers.count(), 2, "Both distinct story locations should be mapped");
   await markers.first().click();
   await page.locator("#story-detail h2").waitFor({ timeout: 5000 });
+  assert.equal(await markers.first().getAttribute("aria-pressed"), "true", "The selected globe marker must visibly remain active");
   const heading = await page.locator("#story-detail h2").textContent();
   assert.match(heading || "", /Nairobi|Gaza/, "Selecting a map marker must open its matching story");
   const source = page.locator("#story-detail a.source-link");
@@ -51,6 +55,9 @@ try {
   const headline = page.getByRole("button", { name: /Nairobi launches a new public transport corridor/ });
   await headline.click();
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi launches/);
+  await markers.last().focus();
+  await page.keyboard.press("Enter");
+  assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi|Gaza/, "Keyboard activation must open marker story details");
   await page.setViewportSize({ width: 390, height: 844 });
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
   assert.ok(widths.document <= widths.viewport + 1, "The globe must not cause horizontal overflow on mobile");
