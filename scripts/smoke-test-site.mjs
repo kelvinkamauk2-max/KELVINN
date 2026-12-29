@@ -426,7 +426,7 @@ async function main() {
         naturalHeight: img.naturalHeight
       }));
       const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
+        manifestEntry.file ? canonicalBase + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
         ...(target.sourceAliases || [])]
         .filter(Boolean).map(sourceKey);
       if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
