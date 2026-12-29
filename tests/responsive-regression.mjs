@@ -129,6 +129,9 @@ async function main() {
       }
 
       if (keyboardRoutes.has(route)) {
+        // The homepage interaction smoke test intentionally clicks controls first.
+        // Reload only that page so the skip-link test starts from a fresh document.
+        if (route === "/") await page.reload({ waitUntil: "domcontentloaded" });
         const skip = page.locator("a.skip");
         if (await skip.count() !== 1) {
           failures.push(route + ": expected exactly one skip link");
@@ -138,7 +141,6 @@ async function main() {
             ? await page.locator(href).count() > 0
             : false;
           if (!targetExists) failures.push(route + ": skip link target is missing (" + href + ")");
-          await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
           await page.keyboard.press("Tab");
           const firstFocusIsSkip = await page.evaluate(() =>
             document.activeElement?.matches("a.skip") === true
