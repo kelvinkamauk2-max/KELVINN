@@ -28,7 +28,7 @@ assert.match(sql,/public\.current_role\(\) in \('editor','admin'\)/);
 assert.match(sql,/author_id = auth\.uid\(\)/);
 assert.match(sql,/status = 'visible'/);
 assert.match(sql,/15 minutes/);
-assert.doesNotMatch(sql,/create\\s+table(?:\\s+if\\s+not\\s+exists)?\\s+public\\.(member_messages|member_conversations|story_comments)/i);
+assert.doesNotMatch(sql,/create\s+table(?:\s+if\s+not\s+exists)?\s+public\.(member_messages|member_conversations|story_comments)/i);
 assert.doesNotMatch(js,/member_messages|member_conversations|story_comments/);
 assert.match(css,/\.globe-discussions/);
 console.log("Living Globe discussion isolation, account gates, moderation and migration safeguards passed.");
