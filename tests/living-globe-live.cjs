@@ -13,6 +13,7 @@ assert(js.includes('.htmlElementsData(locationGroups)'), "Accessible DOM marker 
 assert(js.includes('b.addEventListener("click"'), "DOM marker controls must have a direct click handler");
 assert(js.includes('selectStory(d.items[0].id,false)'), "Selecting a map marker must open its story");
 assert(js.includes('safeUrl(x.link)'), "Only valid original source URLs may be rendered");
+assert(js.includes("id:link,headline:headline,link:link"), "Story selection IDs must remain stable when the feed refreshes");
 assert(js.includes('textContent=s.headline'), "Headline content must be inserted as text, not HTML");
 assert(js.includes('REFRESH_MS=300000'), "The newsroom feed must refresh periodically");
 assert(js.includes('precision') && js.includes('approximate text match'), "Approximate map locations must be disclosed");
