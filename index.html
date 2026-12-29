@@ -88,7 +88,7 @@
       <div id="lead-story" class="lead-story"></div><div class="home-globe-stage"><img class="home-kingfisher-globe" src="kingfisher-globe.svg" alt="IronTeal Kingfisher Globe: a rotating dotted Earth with teal orbital rings, illuminated cities and a glowing kingfisher" loading="eager" decoding="async"></div>
       <div id="top-side" class="stack"></div>
     </div>
-    <div id="latest-list" class="grid3 home-grid"></div></div><aside class="home-community-card" aria-label="IronTeal community and games"><a class="home-community-brand" href="community.html"><img src="logo.svg" alt=""><span><strong>Join IronTeal Community</strong><small>Read · Share · Connect</small></span></a><a class="home-join-button" href="members.html">Join now →</a><div class="home-games-heading"><span>♟ Mind Games</span><small>Play · Challenge · Relax</small></div><div class="home-games-grid"><a href="mind-games.html#tab-sudoku"><b>▦</b><span>Sudoku</span></a><a href="mind-games.html#tab-crossword"><b>▤</b><span>Crossword</span></a><a href="mind-games.html#tab-wordsearch"><b>⌕</b><span>Word Search</span></a></div><a class="home-play-button" href="mind-games.html">Play now →</a></aside></div>
+    <div id="latest-list" class="grid3 home-grid"></div></div><aside class="home-community-card" aria-label="IronTeal community and games"><a class="home-community-brand" href="community.html"><img src="logo.svg" alt=""><span><strong>Join IronTeal Community</strong><small>Read · Share · Connect</small></span></a><a class="home-join-button" href="members.html">Join now →</a><div class="home-games-heading"><span>Mind Games</span><small>Play · Challenge · Relax</small></div><div class="home-games-grid"><a href="mind-games.html#tab-sudoku"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span>Sudoku</span></a><a href="mind-games.html#tab-crossword"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7h8M12 7v10M8 17h8"/></svg><span>Crossword</span></a><a href="mind-games.html#tab-wordsearch"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Word Search</span></a></div><a class="home-play-button" href="mind-games.html">Play now →</a></aside></div>
 </section>
 
 <main>
@@ -406,15 +406,13 @@
     var track = document.getElementById("tick-track");
     var tickerEl = document.getElementById("hero-ticker");
     if (!track || !tickerEl || !items.length) return;
-    var html = items.map(function (h) {
-      var link = /^https?:\/\//i.test(h.link || "") ? h.link : "";
-      var title = esc(h.headline || h.title || "");
-      var body = link ? '<a class="tick-item" href="' + esc(link) + '" target="_blank" rel="noopener">' + title + "<em>" + esc(h.outlet || "") + "</em></a>"
-        : '<span class="tick-item">' + title + "<em>" + esc(h.outlet || "") + "</em></span>";
-      return body;
-    }).join("");
-    var decorativeHtml = html.replace(/<a class="tick-item"/g, '<a class="tick-item" tabindex="-1"');
-    track.innerHTML = '<div class="tick-group">' + html + '</div><div class="tick-group" aria-hidden="true">' + decorativeHtml + "</div>";
+    var headline = items[0] || {};
+    var link = /^https?:\\/\\//i.test(headline.link || "") ? headline.link : "";
+    var title = esc(headline.headline || headline.title || "");
+    if (!title) return;
+    track.innerHTML = link
+      ? '<a class="tick-item" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + title + '</a>'
+      : '<span class="tick-item">' + title + '</span>';
     tickerEl.hidden = false;
   }
 
