@@ -22,7 +22,8 @@ jobs:
           python3 scripts/check_scheduled_workflow_health.py \
             --timezone Africa/Nairobi \
             --workflow daily-news.yml \
-            --workflow daily-blogs.yml
+            --workflow daily-blogs.yml \
+            --workflow daily-finalization.yml
       - name: Check every public page, feed, story page and image
         shell: bash
         run: |

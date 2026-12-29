@@ -4,12 +4,6 @@ on:
   schedule:
     - cron: "35 7 * * *" # 10:35 Africa/Nairobi; leave 25 minutes for final verification
   workflow_dispatch:
-  workflow_run:
-    workflows:
-      - "IronTeal AutoBlog (daily publish, manual preview or publish)"
-      - "Publish approved stories and post queued social items"
-    types: [completed]
-    branches: [main]
 
 concurrency:
   group: site-writes
@@ -21,7 +15,6 @@ permissions:
 
 jobs:
   finalize:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'IronTeal AutoBlog (daily publish, manual preview or publish)' || github.event.workflow_run.event != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -36,16 +29,23 @@ jobs:
           python-version: "3.12"
       - name: Install cover, newsletter and validation dependencies
         run: python -m pip install --quiet pillow jinja2 httpx openai
+      - name: Publish editor-approved stories due by the 11 AM finalization
+        id: scheduled_publish
+        timeout-minutes: 5
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SCHEDULED_COVER_TARGETS_FILE: ${{ runner.temp }}/finalization-cover-targets.txt
+        run: python scripts/publish-scheduled.py
       - name: Find matching covers for every published story and blog
         id: cover_sweep
         continue-on-error: true
-        timeout-minutes: 7
+        timeout-minutes: 8
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
-        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --max 20 --budget 300 --skip-existing-cover-verification --defer-db-patch --report "$RUNNER_TEMP/final-cover-report.json"
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --max 40 --budget 360 --skip-existing-cover-verification --defer-db-patch --report "$RUNNER_TEMP/final-cover-report.json"
       - name: Localize curated licensed covers to first-party assets
         continue-on-error: true
         timeout-minutes: 5

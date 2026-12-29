@@ -52,3 +52,22 @@ jobs:
         run: |
           git add news.json archive newsletter
           bash scripts/safe-publish-commit.sh "Refresh hourly headlines"
+
+      - name: Wait for Cloudflare to serve the refreshed headline feed
+        timeout-minutes: 8
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            if curl -fsS -H "Cache-Control: no-cache" "$SITE_BASE_URL/news.json?hourly-refresh=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/live-news.json"; then
+              if cmp -s news.json "$RUNNER_TEMP/live-news.json"; then
+                echo "Cloudflare is serving the refreshed headline feed."
+                exit 0
+              fi
+            fi
+            echo "Waiting for the hourly headline feed to reach Cloudflare ($attempt/36)..."
+            sleep 10
+          done
+          echo "::error title=Hourly headline refresh not live::Cloudflare did not serve the refreshed news.json within six minutes."
+          exit 1
