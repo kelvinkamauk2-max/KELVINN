@@ -137,7 +137,7 @@ function normalizeFeed(payload){
 var seen={},out=[];
 (payload&&Array.isArray(payload.items)?payload.items:[]).forEach(function(x,index){
 var headline=String(x.headline||"").trim(),link=safeUrl(x.link);if(!headline||!link||seen[link])return;seen[link]=1;
-var story={id:"story-"+index,headline:headline,link:link,outlet:String(x.outlet||"Source not named"),category:String(x.category||"World"),date:String(x.date||""),time:String(x.time||""),summary:String(x.summary||"").trim()};
+var story={id:link,headline:headline,link:link,outlet:String(x.outlet||"Source not named"),category:String(x.category||"World"),date:String(x.date||""),time:String(x.time||""),summary:String(x.summary||"").trim()};
 story.location=findLocation(story);out.push(story);
 });
 out.sort(function(a,b){return (Date.parse(b.time)||0)-(Date.parse(a.time)||0);});
