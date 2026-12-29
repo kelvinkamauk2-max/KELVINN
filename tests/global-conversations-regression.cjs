@@ -2,6 +2,7 @@
 const fs=require("node:fs");
 const assert=require("node:assert/strict");
 const page=fs.readFileSync("living-globe.html","utf8");
+const homepage=fs.readFileSync("index.html","utf8");
 const globe=fs.readFileSync("living-globe.js","utf8");
 const chat=fs.readFileSync("global-conversations.js","utf8");
 const chatCss=fs.readFileSync("global-conversations.css","utf8");
@@ -10,6 +11,7 @@ const moderation=fs.readFileSync("global-moderation.js","utf8");
 const migration=fs.readFileSync("supabase/migration-49-global-conversations.sql","utf8");
 const sqlTests=fs.readFileSync("supabase/tests/global-conversations.sql","utf8");
 
+assert.ok(homepage.includes('href="living-globe.html"'),"Homepage menu must link to the Living Globe experience");
 assert.ok(page.includes('id="global-conversations"'),"Living Globe must contain the conversation panel");
 assert.ok(page.includes('id="global-room-list"')&&page.includes('id="global-message-list"'),"Room list and live message list must exist");
 assert.ok(page.includes('src="supabase-config.js"')&&page.includes('src="rms.js"'),"Conversation panel must use the existing IronTeal Supabase client");
