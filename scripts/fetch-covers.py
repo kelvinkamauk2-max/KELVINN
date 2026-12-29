@@ -914,7 +914,7 @@ def story_query(title, category):
     return [fallback] if fallback else []
 
 
-def story_targets(url, anon):
+def story_targets(url, anon, only_keys=None):
     if not (url and anon):
         return []
     rows = []
@@ -1016,9 +1016,11 @@ def story_targets(url, anon):
     targets = []
     # Check every published/story cover URL, not just the newest page. Use a
     # bounded worker pool so a full archive audit fits the recovery time budget.
+    selected = set(only_keys or [])
     cover_checks = [
         ("story-" + str(row.get("id")), str(row.get("cover_url") or "").strip())
         for row in rows if isinstance(row, dict) and row.get("id") is not None
+        and (not selected or "story-" + str(row.get("id")) in selected)
         and str(row.get("cover_url") or "").strip().startswith(("https://", "http://"))
     ]
 
@@ -1222,8 +1224,8 @@ def main():
 
     # Published stories come first so the per-run --max quota always covers
     # live articles before research drafts.
-    targets = story_targets(db_url, anon) + research_targets()
     only = {k.strip() for k in args.only.split(",") if k.strip()}
+    targets = story_targets(db_url, anon, only_keys=only or None) + research_targets()
     if not args.dry_run:
         reuse_research_covers(targets, manifest, only_keys=only or None)
     else:

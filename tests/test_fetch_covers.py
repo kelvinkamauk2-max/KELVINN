@@ -59,6 +59,23 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("--patch-only", workflow[patch:])
         self.assertIn('report["unresolved_count"]', workflow[patch:])
 
+class SelectedCoverVerificationTests(unittest.TestCase):
+    def test_selected_cover_pass_does_not_probe_unrelated_archive_images(self):
+        rows = [
+            {"id": "selected-id", "title": "Selected", "category": "News", "cover_url": "https://cdn.test/selected.jpg"},
+            {"id": "unrelated-id", "title": "Unrelated", "category": "News", "cover_url": "https://cdn.test/unrelated.jpg"},
+        ]
+        with patch.dict(os.environ, {}, clear=True), patch.object(covers, "get_json", return_value=rows), patch.object(
+            covers, "verify_public_cover"
+        ) as verify:
+            result = covers.story_targets(
+                "https://example.supabase.co", "anon-key",
+                only_keys={"story-selected-id"},
+            )
+        self.assertEqual(len(result), 2)
+        verify.assert_called_once_with("https://cdn.test/selected.jpg", timeout=covers.TIMEOUT)
+
+
 class AutomatedCoverWorkflowTests(unittest.TestCase):
     def test_local_downloadable_providers_are_tried_before_unsplash_hotlinks(self):
         self.assertEqual(
