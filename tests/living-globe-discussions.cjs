@@ -15,7 +15,7 @@ assert.doesNotMatch(html,/cdn\.jsdelivr\.net\/npm\/@supabase/);
 assert.match(js,/auth\.getSession/);
 assert.match(js,/rpc\("has_reading_access"\)/);
 assert.match(js,/function isMember\(\)\{return !!user&&canPost;\}/);
-assert.match(html,/data-discussion-member-status/);\nassert.match(html,/policies\\.html#living-globe-community/);
+assert.match(html,/data-discussion-member-status/);
 assert.match(html,/policies\.html#living-globe-community/);
 assert.match(js,/living_globe_discussions/);
 assert.match(js,/living_globe_discussion_reactions/);
