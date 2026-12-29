@@ -96,6 +96,30 @@ async function main() {
 
       if (route === "/") {
         await page.waitForTimeout(300);
+        const themeToggle = page.locator("#theme-toggle");
+        if (await themeToggle.count() !== 1) {
+          failures.push("/: expected one theme toggle");
+        } else {
+          const before = await themeToggle.getAttribute("aria-pressed");
+          await themeToggle.click();
+          const toggled = await themeToggle.getAttribute("aria-pressed");
+          if (toggled === before) failures.push("/: homepage theme toggle did not update its accessible state");
+          await themeToggle.click();
+          if (await themeToggle.getAttribute("aria-pressed") !== before) failures.push("/: homepage theme toggle did not restore its original state");
+        }
+        for (const href of ["login.html","members.html","published.html","following.html","community.html","newsletter.html"]) {
+          if (await page.locator('a[href="' + href + '"]').count() === 0) failures.push("/: missing account/editorial navigation link " + href);
+        }
+        const subscribeInput = page.locator('#subscribe form[data-subscribe] input[type="email"]');
+        const subscribeButton = page.locator('#subscribe form[data-subscribe] button[type="submit"]');
+        if (await subscribeInput.count() !== 1 || await subscribeButton.count() !== 1) {
+          failures.push("/: newsletter signup controls are missing");
+        } else {
+          await subscribeInput.fill("not-an-email");
+          await subscribeButton.click();
+          const message = await page.locator('#subscribe [data-sub-status]').textContent();
+          if (!message?.includes("doesn't look right")) failures.push("/: newsletter invalid-email feedback did not appear");
+        }
         const hiddenTickerLinks = page.locator('#hero-ticker [aria-hidden="true"] a');
         const hiddenTickerCount = await hiddenTickerLinks.count();
         if (hiddenTickerCount) {
@@ -105,17 +129,29 @@ async function main() {
       }
 
       if (keyboardRoutes.has(route)) {
-        const skip = page.locator("a.skip");
+        // Use a fresh tab on the homepage because its read-only interaction smoke
+        // checks intentionally click controls before the first-tab accessibility test.
+        let keyboardPage = page;
+        if (route === "/") {
+          keyboardPage = await context.newPage();
+          await keyboardPage.route("**/*", (request) => {
+            const target = new URL(request.request().url());
+            if (target.origin === new URL(base).origin) return request.continue();
+            return request.abort();
+          });
+          await keyboardPage.goto(base + route, { waitUntil: "domcontentloaded", timeout: 30000 });
+        }
+        const skip = keyboardPage.locator("a.skip");
         if (await skip.count() !== 1) {
           failures.push(route + ": expected exactly one skip link");
         } else {
           const href = await skip.getAttribute("href");
           const targetExists = href?.startsWith("#")
-            ? await page.locator(href).count() > 0
+            ? await keyboardPage.locator(href).count() > 0
             : false;
           if (!targetExists) failures.push(route + ": skip link target is missing (" + href + ")");
-          await page.keyboard.press("Tab");
-          const firstFocusIsSkip = await page.evaluate(() =>
+          await keyboardPage.keyboard.press("Tab");
+          const firstFocusIsSkip = await keyboardPage.evaluate(() =>
             document.activeElement?.matches("a.skip") === true
           );
           const visible = await skip.evaluate((element) => {

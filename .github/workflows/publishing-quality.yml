@@ -21,6 +21,8 @@ jobs:
         run: python -m py_compile scripts/validate-publishing.py scripts/fetch-covers.py
       - name: Test IronTeal teal-bird brand motion
         run: node tests/brand-motion.cjs
+      - name: Test editorial and community experience
+        run: node tests/editorial-community.cjs
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
