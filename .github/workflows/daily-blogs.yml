@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Install image processing for optional cover localization
+        run: python -m pip install --quiet pillow
       - uses: actions/setup-node@v7
         with:
           node-version: 20
@@ -99,7 +101,6 @@ jobs:
           fi
           targets=$(paste -sd, "$targets_file")
           echo "Assigning covers only to these AutoBlog draft keys: $targets"
-          python -m pip install --quiet pillow
           python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --only "$targets" --max 20 --budget 240 --defer-db-patch --report "$RUNNER_TEMP/autoblog-cover-report.json"
       - name: Summarize AutoBlog cover assignment
         if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || github.event_name == 'push')
