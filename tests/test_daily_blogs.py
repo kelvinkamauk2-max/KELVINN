@@ -145,7 +145,7 @@ class DailyBlogsTests(unittest.TestCase):
         self.assertIn("Best places and experiences to explore", prompt)
         self.assertIn("Include a realistic one-day or weekend route", prompt)
         self.assertIn("vivid, place-specific opening", prompt)
-        self.assertIn("never fabricate a sponsor", prompt)
+        self.assertIn("never fabricate a sponsor", prompt.lower())
         self.assertIn("clearly labelled sponsored features", prompt)
 
     def test_daily_travel_rotation_includes_more_of_kenyas_nature_destinations(self):
