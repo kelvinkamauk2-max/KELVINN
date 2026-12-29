@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a18">
+<meta name="description" content="Join account-connected conversations from across the world on IronTeal.">
+<meta name="robots" content="noindex,follow">
+<title>Global Discussion | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="global-discussions.css">
+</head>
+<body>
+<header class="gd-top">
+  <a class="gd-brand" href="index.html"><img src="logo.svg" alt=""><span>Iron<span>Teal</span><small>THE WORLD, IN CONVERSATION</small></span></a>
+  <nav aria-label="Main navigation"><a href="living-globe.html">Living Globe</a><a href="community.html">Community</a><a href="messages.html">Private messages</a><a href="profile.html" id="gd-profile-link" hidden>My profile</a></nav>
+  <a class="gd-account" id="gd-account-link" href="login.html?next=global-discussions.html">Sign in</a>
+</header>
+<main class="gd-shell">
+  <section class="gd-hero">
+    <div><p class="gd-kicker">THE WORLD, IN CONVERSATION</p><h1>Global <em>Discussion</em></h1><p>Real conversations from real IronTeal members. Follow a room, share a perspective and engage respectfully across borders.</p></div>
+    <div class="gd-live"><span></span><div><strong id="gd-connection">Connecting</strong><small id="gd-connection-note">Loading the public discussion feed</small></div></div>
+  </section>
+  <section class="gd-layout">
+    <aside class="gd-rooms">
+      <div class="gd-section-title">DISCUSSION ROOMS</div>
+      <div id="gd-room-list" class="gd-room-list"><p class="gd-muted">Loading rooms…</p></div>
+      <div class="gd-community-note"><strong>One global community.</strong><p>Posts are linked to member accounts. Public profile details shown here are limited to the display name, username and avatar selected for the discussion.</p></div>
+    </aside>
+    <section class="gd-main">
+      <div class="gd-room-heading"><div><p class="gd-kicker">NOW DISCUSSING</p><h2 id="gd-room-title">World Desk</h2><p id="gd-room-description">Loading room details…</p></div><span id="gd-message-count">— posts</span></div>
+      <div id="gd-compose-wrap" class="gd-compose-wrap" hidden>
+        <form id="gd-compose" class="gd-compose">
+          <label class="gd-sr-only" for="gd-message">Write a message</label>
+          <textarea id="gd-message" maxlength="2000" rows="3" placeholder="Add a thoughtful contribution to the conversation…" required></textarea>
+          <div class="gd-compose-foot"><small><span id="gd-char-count">0</span>/2000 · Keep it factual and respectful.</small><button type="submit" id="gd-send">Post to room</button></div>
+        </form>
+      </div>
+      <div id="gd-signin-prompt" class="gd-signin" hidden><strong>Join the conversation with your IronTeal account.</strong><p>Anyone can read public posts. Approved members can publish, report and block accounts.</p><a href="login.html?next=global-discussions.html">Sign in to participate</a> <a href="members.html">Create a free account</a></div>
+      <div id="gd-status" class="gd-status" role="status" aria-live="polite"></div>
+      <div id="gd-feed" class="gd-feed" aria-live="polite"><p class="gd-muted">Loading the latest conversations…</p></div>
+      <button type="button" id="gd-load-more" class="gd-load-more" hidden>Load older posts</button>
+    </section>
+  </section>
+  <section id="gd-moderation" class="gd-moderation" hidden>
+    <div class="gd-section-title">EDITORIAL MODERATION</div>
+    <h2>Community reports</h2>
+    <p>Review member-submitted reports and take proportionate action. Every moderation action is recorded.</p>
+    <div id="gd-report-queue"><p class="gd-muted">No reports loaded.</p></div>
+  </section>
+  <footer class="gd-footer"><span>IRONTEAL · EXPLORE · UNDERSTAND · CONNECT</span><span>Be curious. Be fair. Keep the conversation human.</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="global-discussions.js"></script>
+</body>
+</html>
