@@ -86,7 +86,9 @@ begin
       'ironteal-daily-guard-2',
       'ironteal-daily-guard-3',
       'ironteal-headlines',
-      'ironteal-scheduled-publish',
+      'ironteal-scheduled-publish-regular',
+      'ironteal-scheduled-publish-before-deadline',
+      'ironteal-scheduled-publish-after-deadline',
       'ironteal-site-refresh',
       'ironteal-finalize-11am',
       'ironteal-autoblog-morning-recovery',
@@ -111,8 +113,13 @@ select cron.schedule('ironteal-daily-guard-3', '40 11 * * *',
   $$select public.dispatch_github_workflow('retry-daily.yml')$$);
 select cron.schedule('ironteal-headlines', '5 * * * *',
   $$select public.dispatch_github_workflow('refresh-headlines.yml')$$);
-select cron.schedule('ironteal-scheduled-publish', '*/15 * * * *',
-  $$select public.dispatch_github_workflow('scheduled.yml')$$);
+-- Reserve 10:35-11:15 Nairobi for the final cover/page/newsletter pass.
+select cron.schedule('ironteal-scheduled-publish-regular', '*/15 0-6,9-23 * * *',
+  $select public.dispatch_github_workflow('scheduled.yml')$);
+select cron.schedule('ironteal-scheduled-publish-before-deadline', '0,15,30 7 * * *',
+  $select public.dispatch_github_workflow('scheduled.yml')$);
+select cron.schedule('ironteal-scheduled-publish-after-deadline', '15,30,45 8 * * *',
+  $select public.dispatch_github_workflow('scheduled.yml')$);
 select cron.schedule('ironteal-site-refresh', '20 */2 * * *',
   $$select public.dispatch_github_workflow('refresh-site.yml')$$);
 select cron.schedule('ironteal-autoblog-morning-recovery', '45 5 * * *',
