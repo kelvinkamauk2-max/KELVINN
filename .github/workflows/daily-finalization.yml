@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "35 7 * * *" # 10:35 Africa/Nairobi; leave 25 minutes for final verification
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/daily-finalization.yml"
   workflow_run:
     workflows: ["IronTeal AutoBlog (daily publish, manual preview or publish)"]
     types: [completed]

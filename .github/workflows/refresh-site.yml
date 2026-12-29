@@ -25,6 +25,7 @@ on:
       - "scripts/send-newsletter.py"
       - "scripts/fetch-covers.py"
       - "scripts/localize-cover-assets.py"
+      - ".github/workflows/refresh-site.yml"
       - "covers.json"
 
 permissions:
