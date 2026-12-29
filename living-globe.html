@@ -9,12 +9,13 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="stylesheet" href="living-globe.css">
+<link rel="stylesheet" href="global-conversations.css">
 <script src="https://unpkg.com/globe.gl"></script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html"><img src="logo.svg" alt=""><span>Iron<span>Teal</span><small>THE WORLD, IN FOCUS</small></span></a>
-  <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="community.html">Community</a></nav>
+  <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="community.html">Community</a><a href="#global-conversations">Conversations</a></nav>
   <span class="edition-pill"><i></i> WORLD PULSE</span>
 </header>
 <main class="shell">
@@ -48,8 +49,34 @@
       </article>
     </aside>
   </section>
+  <section class="global-conversations" id="global-conversations" aria-labelledby="global-conversations-title">
+    <header class="global-conversations-heading">
+      <div><p class="eyebrow">IRONTEAL MEMBER NETWORK</p><h2 id="global-conversations-title">Conversations <em>around the world</em></h2><p>Discuss the reporting with approved IronTeal members. Choose a region or follow the story you just explored on the globe.</p></div>
+      <p id="global-chat-status" class="global-chat-status" role="status">Checking member access…</p>
+    </header>
+    <div class="global-chat-layout">
+      <nav id="global-room-list" class="global-room-list" aria-label="Conversation rooms"><p class="global-loading">Loading conversation rooms…</p></nav>
+      <section class="global-chat-box" aria-label="Global member conversation">
+        <header class="global-chat-room-head">
+          <div><span id="global-room-kind">WORLD ROOM</span><h3 id="global-room-name">World Square</h3><p id="global-room-description">A shared room for conversations that cross borders.</p><p id="global-room-context" class="global-room-context" hidden></p></div>
+          <a href="global-moderation.html" id="global-moderation-link" hidden>Moderation queue</a>
+        </header>
+        <div id="global-message-list" class="global-message-list" role="log" aria-live="polite" aria-relevant="additions text"><p class="global-loading">Checking your IronTeal account…</p></div>
+        <div id="global-chat-access" class="global-chat-access" hidden></div>
+        <form id="global-message-form" class="global-message-form" hidden>
+          <label for="global-message-input">Join the conversation</label>
+          <div><textarea id="global-message-input" maxlength="2000" rows="2" placeholder="Share a considered thought…" required></textarea><button type="submit">Post</button></div>
+          <small>Messages are visible to approved IronTeal members. Community rules and moderation apply.</small>
+        </form>
+      </section>
+    </div>
+  </section>
   <footer><span>IRONTEAL · EXPLORE · UNDERSTAND · CONNECT</span><span>Independent journalism, worldwide.</span></footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="global-conversations.js"></script>
 <script src="living-globe.js"></script>
 </body>
 </html>
