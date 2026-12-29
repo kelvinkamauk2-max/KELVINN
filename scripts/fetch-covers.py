@@ -469,6 +469,26 @@ def draft_key_from_note(note):
     return match.group(1) if match else ""
 
 
+# Never reattach old research-draft images to these stories. They require
+# their own verified, story-specific cover or the branded fallback.
+NO_REUSE_STORY_COVER_KEYS = {
+    "story-a32b251a-b123-4df9-99e3-ee5755e5823e",  # Kenya Power token-credit plan
+    "story-ab8734e3-a004-4d7a-ad98-c2b1b141c4cb",  # flu season and vaccination
+    "story-bddb8220-96db-469b-b83f-49d7c654fa19",  # ceasefires, protests and factory blast
+    "story-18fa5b29-95aa-4963-a9b0-7a06b246bd21",  # Wordle answer
+    "story-e4ee3297-3d97-43a1-9474-08b833240109",  # Neel Nanda / Google DeepMind
+    "story-3eb96372-c6a5-4ee6-a5ed-24addbf4d60e",  # central bank policy
+    "story-9a95a9f8-24aa-4607-867c-56335fc04279",  # Big Tech AI returns
+    "story-05cb3909-07df-4697-be21-26b2c3ca96f8",  # Nigerian truck art
+    "story-972563ee-5465-45cc-b3ce-9e1f63f67f45",  # Cuba airstrike claim
+    "story-c962a78f-2597-49ae-91cd-9812f19a0ec0",  # Cuba airstrike condemnation
+    "story-c727c8de-55ad-4501-8bab-ed2ca0c57973",  # enterprise AI agents
+    "story-3b553212-4e12-4438-a693-3d1a35b66171",  # autonomous AI workflows
+    "story-0bfeb844-db56-44af-b6f7-e7a4016324f2",  # Image Comics
+    "story-a517131c-087b-4d05-84c9-4f161e8b6fa4",  # wearable health monitoring
+}
+
+
 def reuse_research_covers(targets, manifest, only_keys=None):
     """Match submitted stories to their source drafts by ID, with title fallback for legacy rows."""
     selected = set(only_keys or [])
@@ -496,6 +516,8 @@ def reuse_research_covers(targets, manifest, only_keys=None):
         key, title, _query = item[:3]
         draft_key = item[3] if len(item) > 3 else ""
         if not key.startswith("story-"):
+            continue
+        if key in NO_REUSE_STORY_COVER_KEYS:
             continue
         existing_story_cover = manifest.get(key) or {}
         existing_asset = os.path.join(COVERS_DIR, key + ".jpg")
