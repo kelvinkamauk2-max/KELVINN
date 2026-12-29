@@ -69,7 +69,7 @@ class AutomatedCoverWorkflowTests(unittest.TestCase):
     def test_scheduled_publisher_assigns_covers_before_exporting_pages(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "scheduled.yml").read_text(encoding="utf-8")
         self.assertLess(
-            workflow.index("Find and stage matching covers for published stories"),
+            workflow.index("Find and stage matching covers for newly published scheduled stories"),
             workflow.index("Generate full article pages for every published story"),
         )
         self.assertIn("--patch-only --repair-existing", workflow)
