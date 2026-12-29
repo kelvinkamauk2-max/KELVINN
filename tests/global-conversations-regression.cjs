@@ -12,7 +12,7 @@ const migration=fs.readFileSync("supabase/migration-49-global-conversations.sql"
 const sqlTests=fs.readFileSync("supabase/tests/global-conversations.sql","utf8");
 
 assert.ok(homepage.includes('href="living-globe.html"'),"Homepage menu must link to the Living Globe experience");
-assert.ok(page.includes('id="global-conversations"'),"Living Globe must contain the conversation panel");
+assert.ok(page.includes('id="global-conversations"')&&page.includes('href="#global-conversations"'),"Living Globe must contain and link to the conversation panel");
 assert.ok(page.includes('id="global-room-list"')&&page.includes('id="global-message-list"'),"Room list and live message list must exist");
 assert.ok(page.includes('src="supabase-config.js"')&&page.includes('src="rms.js"'),"Conversation panel must use the existing IronTeal Supabase client");
 assert.ok(page.indexOf('src="global-conversations.js"')<page.indexOf('src="living-globe.js"'),"Conversation listener must attach before newsroom story events");
