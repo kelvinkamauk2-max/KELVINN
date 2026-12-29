@@ -36,7 +36,7 @@ function renderMessage(message){
    if(r.error){status("Could not remove your post: "+r.error.message);remove.disabled=false;}else{status("Your post was removed.");await loadFeed(true);}
   });actions.appendChild(remove);
  }
- if(user&&message.author_id!==user.id&&!blockedIds[message.author_id]&&message.moderation_status==="visible"){
+ if(canPost&&user&&message.author_id!==user.id&&!blockedIds[message.author_id]&&message.moderation_status==="visible"){
   var report=el("button","","Report");report.type="button";report.addEventListener("click",function(){showReportForm(card,message);});
   var block=el("button","gd-danger","Block member");block.type="button";block.addEventListener("click",async function(){
    if(!confirm("Block this member in Global Discussion? Their posts will be hidden from your view. This does not change private-message settings."))return;
