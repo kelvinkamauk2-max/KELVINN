@@ -1359,18 +1359,26 @@ def main():
                 continue
             query = "id=eq.%s" % urllib.parse.quote(sid)
             replace_existing = args.repair_existing and key in repair_keys
-            if not args.force and not replace_existing:
-                query += "&or=(cover_url.is.null,cover_url.eq.)"
             url = "%s/rest/v1/stories?%s" % (db_url, query)
             try:
                 headers = supabase_headers(service)
-                existing = get_json("%s/rest/v1/stories?select=id,cover_url&id=eq.%s" % (
+                existing = get_json("%s/rest/v1/stories?select=id,title,cover_url&id=eq.%s" % (
                     db_url, urllib.parse.quote(sid)), headers)
                 if not isinstance(existing, list) or not existing:
                     raise RuntimeError("story row was not found in the stories table")
-                if not args.force and not replace_existing and existing[0].get("cover_url"):
+                current_cover_url = str(existing[0].get("cover_url") or "").strip()
+                current_title = norm_title(existing[0].get("title") or "")
+                manifest_title = norm_title(cover.get("title") or "")
+                sync_existing = bool(
+                    current_cover_url and current_cover_url != cover_url
+                    and manifest_title and current_title == manifest_title
+                )
+                if not args.force and not replace_existing and not sync_existing and current_cover_url:
                     already_assigned += 1
                     continue
+                if not args.force and not replace_existing and not sync_existing:
+                    query += "&or=(cover_url.is.null,cover_url.eq.)"
+                    url = "%s/rest/v1/stories?%s" % (db_url, query)
                 response = get(url, {**headers,
                           "Content-Type": "application/json", "Prefer": "return=representation"},
                     data=json.dumps({"cover_url": cover_url}).encode(),
