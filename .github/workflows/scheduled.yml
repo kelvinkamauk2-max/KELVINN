@@ -55,13 +55,15 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -s "$SCHEDULED_COVER_TARGETS_FILE" ]; then
+            echo "has_targets=false" >> "$GITHUB_OUTPUT"
             echo "No scheduled stories were published; skipping cover search."
             exit 0
           fi
+          echo "has_targets=true" >> "$GITHUB_OUTPUT"
           targets=$(paste -sd, "$SCHEDULED_COVER_TARGETS_FILE")
           python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --only "$targets" --max 30 --budget 180 --defer-db-patch --report "$RUNNER_TEMP/scheduled-cover-report.json"
       - name: Localize curated licensed covers
-        if: steps.covers.outcome == 'success' && hashFiles(format('{0}/scheduled-cover-targets.txt', runner.temp)) != ''
+        if: steps.covers.outcome == 'success' && steps.covers.outputs.has_targets == 'true'
         continue-on-error: true
         timeout-minutes: 3
         env:
