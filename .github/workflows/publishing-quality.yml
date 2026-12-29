@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Compile publishing validator and cover pipeline
         run: python -m py_compile scripts/validate-publishing.py scripts/fetch-covers.py
+      - name: Test IronTeal teal-bird brand motion
+        run: node tests/brand-motion.cjs
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
@@ -38,8 +40,6 @@ jobs:
         run: node tests/messaging-enhancements.cjs
       - name: Test Mind Games interactions
         run: node tests/mind-games-interactions.cjs
-      - name: Test IronTeal teal-bird brand motion
-        run: node tests/brand-motion.cjs
       - name: Validate committed publishing bundle
         run: python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
       - name: Validate local links and assets
