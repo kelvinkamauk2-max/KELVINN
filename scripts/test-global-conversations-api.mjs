@@ -103,16 +103,13 @@ try{
  report("Member can block another account using existing block controls",blocked.ok,"HTTP "+blocked.status);
  await expectEmpty("global_conversation_messages?select=id&id=eq."+blockMessage,"member","Blocked member messages are hidden from the blocker");
 
- const rateBodies=[];
- for(let i=0;i<8;i++){
-  const id=await createMessage("rate",world.id,"Rate fixture "+i+" "+randomUUID());rateBodies.push(id);
- }
- const overLimit=await request("global_conversation_messages","rate",{method:"POST",body:JSON.stringify({room_id:world.id,author_id:ids.rate,body:"Ninth rate fixture "+randomUUID()})});
- report("Database rate limit blocks a ninth post in one minute",!overLimit.ok,"HTTP "+overLimit.status);
  const duplicateBody="Duplicate fixture "+randomUUID();
  await createMessage("rate",world.id,duplicateBody);
  const duplicate=await request("global_conversation_messages","rate",{method:"POST",body:JSON.stringify({room_id:world.id,author_id:ids.rate,body:duplicateBody})});
  report("Database rejects duplicate rapid posts",!duplicate.ok,"HTTP "+duplicate.status);
+ for(let i=0;i<7;i++)await createMessage("rate",world.id,"Rate fixture "+i+" "+randomUUID());
+ const overLimit=await request("global_conversation_messages","rate",{method:"POST",body:JSON.stringify({room_id:world.id,author_id:ids.rate,body:"Ninth rate fixture "+randomUUID()})});
+ report("Database rate limit blocks a ninth post in one minute",!overLimit.ok,"HTTP "+overLimit.status);
 }finally{
  await cleanup();
 }
