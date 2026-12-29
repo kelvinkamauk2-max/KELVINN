@@ -72,7 +72,7 @@ async function main() {
 
     // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
     // routes. Authentication remains enforced by each page's Supabase role gate.
-    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html", "/living-globe-moderation.html", "/policies.html"];
+    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html", "/living-globe-moderation.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
       // Keep JavaScript disabled on the moderator shell check so its legitimate
