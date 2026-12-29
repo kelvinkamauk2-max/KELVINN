@@ -36,7 +36,7 @@ assert.match(migration,/interval '1 minute'/,"Message rate limit window must be 
 assert.match(migration,/has_reading_access\(\)/,"Database policies must use IronTeal member access");
 assert.match(migration,/current_role\(\) in \('admin','editor'\)/,"Only editors and admins may moderate");
 assert.match(migration,/alter publication supabase_realtime add table public\.global_conversation_messages/,"Real messages must be published to Supabase Realtime");
-assert.match(migration,/global_moderation_events/,"Moderation decisions must be auditable");
+assert.match(migration,/global_conversation_moderation_events/,"Moderation decisions must be auditable");
 assert.match(sqlTests,/simulated messages/,"SQL tests must assert no demo messages are inserted");
 assert.ok(!/INSERT INTO public\.global_conversation_messages/i.test(migration),"Migration must never seed simulated messages");
 assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY|eyJ[A-Za-z0-9_-]{20,}/.test(chat+moderation),"Client code must not contain service-role credentials or tokens");
