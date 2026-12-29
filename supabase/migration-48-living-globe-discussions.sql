@@ -232,7 +232,7 @@ revoke all on public.living_globe_discussion_reports from anon,authenticated;
 grant select on public.living_globe_discussions to anon,authenticated;
 grant insert (parent_id,region_key,region_label,topic,body) on public.living_globe_discussions to authenticated;
 grant delete on public.living_globe_discussions to authenticated;
--- Discussion status changes are available only through the audited moderator RPC.
+grant update (status) on public.living_globe_discussions to authenticated;
 
 grant select on public.living_globe_discussion_reactions to anon,authenticated;
 grant insert (discussion_id,user_id,emoji) on public.living_globe_discussion_reactions to authenticated;
@@ -240,7 +240,7 @@ grant delete on public.living_globe_discussion_reactions to authenticated;
 
 grant select on public.living_globe_discussion_reports to authenticated;
 grant insert (discussion_id,reporter_id,reason,details) on public.living_globe_discussion_reports to authenticated;
--- Report status changes are available only through the audited moderator RPC.
+grant update (status) on public.living_globe_discussion_reports to authenticated;
 
 revoke all on function public.set_living_globe_discussion_author() from public,anon,authenticated;
 revoke all on function public.touch_living_globe_discussion() from public,anon,authenticated;
@@ -261,7 +261,65 @@ end;
 $$;
 
 
--- Moderator changes are atomic and leave a private audit record.
+-- A trigger writes an audit row for every status transition, including direct
+-- moderator REST updates. The trigger function is not executable as an RPC.
+create or replace function public.log_living_globe_moderation_action()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  action_name text;
+  target_discussion uuid;
+  target_report uuid;
+  moderator uuid := auth.uid();
+  note_text text := left(coalesce(current_setting('it.living_globe_moderation_note', true),''),1000);
+begin
+  if moderator is null or public.current_role() not in ('editor','admin') then
+    raise exception 'Only editors and admins may change Living Globe moderation status';
+  end if;
+
+  if tg_table_name = 'living_globe_discussions' then
+    target_discussion := new.id;
+    if old.status = 'visible' and new.status = 'hidden' then action_name := 'hide_post';
+    elsif old.status in ('hidden','removed') and new.status = 'visible' then action_name := 'restore_post';
+    elsif old.status in ('visible','hidden') and new.status = 'removed' then action_name := 'remove_post';
+    end if;
+  elsif tg_table_name = 'living_globe_discussion_reports' then
+    target_discussion := new.discussion_id;
+    target_report := new.id;
+    if old.status = 'open' and new.status = 'reviewing' then action_name := 'review_report';
+    elsif old.status in ('open','reviewing') and new.status = 'resolved' then action_name := 'resolve_report';
+    elsif old.status in ('open','reviewing') and new.status = 'dismissed' then action_name := 'dismiss_report';
+    end if;
+  end if;
+
+  if action_name is not null then
+    insert into public.living_globe_discussion_moderation_actions
+      (discussion_id,report_id,moderator_id,action,note)
+    values (target_discussion,target_report,moderator,action_name,note_text);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists living_globe_discussions_audit_status on public.living_globe_discussions;
+create trigger living_globe_discussions_audit_status
+after update of status on public.living_globe_discussions
+for each row when (old.status is distinct from new.status)
+execute function public.log_living_globe_moderation_action();
+
+drop trigger if exists living_globe_discussion_reports_audit_status on public.living_globe_discussion_reports;
+create trigger living_globe_discussion_reports_audit_status
+after update of status on public.living_globe_discussion_reports
+for each row when (old.status is distinct from new.status)
+execute function public.log_living_globe_moderation_action();
+
+revoke all on function public.log_living_globe_moderation_action() from public,anon,authenticated;
+
+-- The RPC runs with caller privileges; moderator-only UPDATE grants and RLS
+-- policies still apply. The trigger above guarantees the audit entry.
 create or replace function public.moderate_living_globe_discussion(
   p_discussion_id uuid,
   p_report_id uuid,
@@ -270,9 +328,9 @@ create or replace function public.moderate_living_globe_discussion(
 )
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
-as $
+as $$
 declare
   target_discussion uuid;
   affected integer := 0;
@@ -296,6 +354,11 @@ begin
   if target_discussion is null then
     raise exception 'A discussion is required';
   end if;
+  if p_action in ('review_report','resolve_report','dismiss_report') and p_report_id is null then
+    raise exception 'A report is required for this action';
+  end if;
+
+  perform set_config('it.living_globe_moderation_note',left(coalesce(p_note,''),1000),true);
 
   if p_action = 'review_report' then
     update public.living_globe_discussion_reports set status='reviewing'
@@ -321,13 +384,8 @@ begin
   if affected = 0 then
     raise exception 'No matching report or discussion was updated; refresh the queue and try again';
   end if;
-
-  insert into public.living_globe_discussion_moderation_actions
-    (discussion_id,report_id,moderator_id,action,note)
-  values
-    (target_discussion,p_report_id,auth.uid(),p_action,left(coalesce(p_note,''),1000));
 end;
-$;
+$$;
 revoke all on function public.moderate_living_globe_discussion(uuid,uuid,text,text) from public,anon,authenticated;
 grant execute on function public.moderate_living_globe_discussion(uuid,uuid,text,text) to authenticated;
 
