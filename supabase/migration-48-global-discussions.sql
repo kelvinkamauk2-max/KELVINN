@@ -91,7 +91,12 @@ create policy "global discussion messages: read visible or admin"
   using (
     (moderation_status = 'visible'
       and exists (select 1 from public.global_discussion_rooms r
-                  where r.id = room_id and r.is_active))
+                  where r.id = room_id and r.is_active)
+      and (auth.uid() is null or not exists (
+        select 1 from public.global_discussion_blocks b
+        where (b.blocker_id = auth.uid() and b.blocked_id = author_id)
+           or (b.blocker_id = author_id and b.blocked_id = auth.uid())
+      )))
     or (auth.uid() is not null and public.current_role() = 'admin')
   );
 
@@ -192,16 +197,6 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended(new.author_id::text, 481206));
-
-  if exists (
-    select 1 from public.global_discussion_blocks b
-    where (b.blocker_id = new.author_id and b.blocked_id = (
-      select m.author_id from public.global_discussion_messages m
-      where m.id = new.id
-    ))
-  ) then
-    raise exception 'Posting is unavailable for this account.';
-  end if;
 
   select count(*) into recent_count
     from public.global_discussion_messages m
@@ -316,7 +311,7 @@ revoke all on public.global_discussion_moderation_actions from anon, authenticat
 grant select on public.global_discussion_rooms to anon, authenticated;
 grant select on public.global_discussion_messages to anon, authenticated;
 grant insert (room_id, author_id, body) on public.global_discussion_messages to authenticated;
-grant update (body, edited_at, deleted_at) on public.global_discussion_messages to authenticated;
+grant update (body, deleted_at) on public.global_discussion_messages to authenticated;
 grant update (moderation_status) on public.global_discussion_messages to authenticated;
 grant select, delete on public.global_discussion_blocks to authenticated;
 grant insert (blocker_id, blocked_id) on public.global_discussion_blocks to authenticated;
