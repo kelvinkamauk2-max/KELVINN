@@ -8,7 +8,7 @@ concurrency:
 
 on:
   schedule:
-    - cron: "0 * * * *"   # hourly (UTC); GitHub may start it late
+    - cron: "5 * * * *" # five minutes after each hour; 10:05 refresh feeds the 10:35 finalizer   # hourly (UTC); GitHub may start it late
   workflow_dispatch:
 
 permissions:

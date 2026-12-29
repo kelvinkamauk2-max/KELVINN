@@ -96,6 +96,16 @@ class AutomatedCoverWorkflowTests(unittest.TestCase):
         self.assertIn("Rebuild the public newsletter with the latest story covers", workflow)
         self.assertIn("git add news.json archive newsletter", workflow)
 
+    def test_cover_scheduler_reserves_the_1045_to_1115_nairobi_finalization_window(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "scheduled.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "0,15,30 7 * * *"', workflow)
+        self.assertIn('cron: "15,30,45 8 * * *"', workflow)
+        self.assertNotIn('cron: "*/15 * * * *"', workflow)
+
+    def test_hourly_headlines_run_five_minutes_after_the_hour(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "refresh-headlines.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "5 * * * *"', workflow)
+
     def test_daily_finalizer_has_nairobi_11am_deadline_and_full_live_audit(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily-finalization.yml").read_text(encoding="utf-8")
         self.assertIn('cron: "35 7 * * *"', workflow)

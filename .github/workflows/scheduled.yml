@@ -2,7 +2,9 @@ name: Publish approved stories and post queued social items
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # every 15 minutes
+    - cron: "*/15 0-6,9-23 * * *" # every 15 minutes outside the finalization window
+    - cron: "0,15,30 7 * * *" # 10:00, 10:15 and 10:30 Nairobi
+    - cron: "15,30,45 8 * * *" # resume at 11:15 Nairobi after the final audit   # every 15 minutes
   workflow_dispatch:
   # Run immediately when the publishing/export workflow itself changes, so
   # the newly deployed automation can reconcile any published pages at once.
