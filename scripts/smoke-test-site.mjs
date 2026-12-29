@@ -138,10 +138,24 @@ async function main() {
       if (route === "/living-globe.html") {
         if (await check.locator("#globe").count() !== 1 ||
             await check.locator("#globe-discussions").count() !== 1 ||
-            !(await check.evaluate(() => window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED === false))) {
-          throw new Error("Living Globe must serve the interactive map and keep public discussions disabled until the controlled rollout.");
+            !(await check.evaluate(() => window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED === true))) {
+          throw new Error("Living Globe must serve the interactive map with the verified public discussion feature enabled.");
+        }
+        await check.waitForFunction(() => {
+          const status = document.querySelector("[data-discussion-status]");
+          return status && status.textContent.startsWith("Community discussion ·");
+        }, null, { timeout: 20000 });
+        if (!(await check.locator("[data-discussion-login]").isVisible()) ||
+            !(await check.locator("[data-discussion-composer]").isHidden())) {
+          throw new Error("Guests must be able to read discussions but must sign in before posting.");
         }
       }
+      if (route === "/policies.html") {
+        if (await check.locator("#living-globe-community").count() !== 1) {
+          throw new Error("Policies page must expose the Living Globe community guidelines.");
+        }
+      }
+
       if (route === "/about.html") {
         if (await check.locator("#about-ironteal").count() !== 1 ||
             await check.locator("#contact").count() !== 1 ||

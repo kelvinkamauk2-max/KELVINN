@@ -17,7 +17,7 @@ assert.ok(sql.includes("living_globe_discussion_moderation_actions"));
 const smoke=fs.readFileSync("scripts/smoke-test-site.mjs","utf8");
 assert.ok(smoke.includes('"/living-globe.html"'));
 assert.ok(smoke.includes('"/living-globe-moderation.html"'));
-assert.ok(smoke.includes("IT_LIVING_GLOBE_DISCUSSIONS_ENABLED === false"));
+assert.ok(smoke.includes("IT_LIVING_GLOBE_DISCUSSIONS_ENABLED === true"));
 assert.ok(sql.includes("moderate_living_globe_discussion"));
 assert.ok(sql.includes("security invoker"));
 assert.ok(sql.includes("log_living_globe_moderation_action"));

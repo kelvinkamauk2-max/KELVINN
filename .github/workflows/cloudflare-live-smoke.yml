@@ -9,6 +9,7 @@ on:
       - "covers.json"
       - "index.html"
       - "about.html"
+      - "policies.html"
       - "living-globe.html"
       - "living-globe.js"
       - "living-globe.css"
@@ -24,6 +25,7 @@ on:
       - "scripts/smoke-test-site.mjs"
       - "living-globe.html"
       - "living-globe-moderation.html"
+      - "policies.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
   workflow_dispatch:
   schedule:
@@ -55,7 +57,8 @@ jobs:
         shell: bash
         run: |
           if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-            echo "site_url=https://feature-living-globe-moderat.ironteal.pages.dev" >> "$GITHUB_OUTPUT"
+            slug="$(printf '%s' "$GITHUB_HEAD_REF" | tr '/' '-' | cut -c1-28)"
+            echo "site_url=https://${slug}.ironteal.pages.dev" >> "$GITHUB_OUTPUT"
           else
             echo "site_url=https://ironteal.pages.dev" >> "$GITHUB_OUTPUT"
           fi

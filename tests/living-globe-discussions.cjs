@@ -8,7 +8,7 @@ const policySql=fs.readFileSync("supabase/migration-49-living-globe-select-polic
 assert.match(html,/id="globe-discussions"/);
 assert.match(html,/living-globe-discussions\.css/);
 assert.match(html,/living-globe-discussions\.js/);
-assert.match(html,/IT_LIVING_GLOBE_DISCUSSIONS_ENABLED\s*=\s*false/);
+assert.match(html,/IT_LIVING_GLOBE_DISCUSSIONS_ENABLED\s*=\s*true/);
 assert.match(js,/IT_LIVING_GLOBE_DISCUSSIONS_ENABLED!==true/);
 assert.match(js,/script\.src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"/);
 assert.doesNotMatch(html,/cdn\.jsdelivr\.net\/npm\/@supabase/);
@@ -16,6 +16,7 @@ assert.match(js,/auth\.getSession/);
 assert.match(js,/rpc\("has_reading_access"\)/);
 assert.match(js,/function isMember\(\)\{return !!user&&canPost;\}/);
 assert.match(html,/data-discussion-member-status/);
+assert.match(html,/policies\.html#living-globe-community/);
 assert.match(js,/living_globe_discussions/);
 assert.match(js,/living_globe_discussion_reactions/);
 assert.match(js,/living_globe_discussion_reports/);
