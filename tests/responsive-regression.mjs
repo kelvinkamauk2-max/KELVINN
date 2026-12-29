@@ -1,4 +1,8 @@
 import { chromium } from "playwright";
+import { execFileSync } from "node:child_process";
+
+// Keep the Global Discussion schema/account-isolation checks in this test-only workflow.
+execFileSync(process.execPath, ["tests/global-discussions.cjs"], { stdio: "inherit" });
 
 const base = (process.env.SITE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const routes = [
@@ -9,7 +13,7 @@ const routes = [
   "/join.html", "/desk.html", "/dashboard.html", "/board.html", "/growth.html",
   "/admin.html", "/revenue.html", "/news-bots.html", "/newsletter-campaigns.html",
   "/write.html", "/advertise.html", "/help.html", "/policies.html", "/work.html",
-  "/contributor.html", "/newsletter.html", "/reader.html", "/security.html", "/pending.html",
+  "/contributor.html", "/newsletter.html", "/reader.html", "/security.html", "/pending.html", "/global-discussions.html",
   "/portfolio.html", "/masthead.html", "/newsletter/"
 ];
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
@@ -19,7 +23,7 @@ const keyboardRoutes = new Set([
   "/search.html", "/members.html", "/members-admin.html", "/account.html", "/profile.html", "/profile-view.html",
   "/community.html", "/following.html", "/messages.html", "/notifications.html", "/saved.html", "/revenue.html", "/newsletter-campaigns.html", "/mind-games.html", "/join.html",
   "/desk.html", "/news-bots.html", "/write.html", "/advertise.html", "/help.html", "/policies.html",
-  "/contributor.html", "/newsletter.html", "/reader.html", "/security.html", "/pending.html",
+  "/contributor.html", "/newsletter.html", "/reader.html", "/security.html", "/pending.html", "/global-discussions.html",
   "/portfolio.html", "/masthead.html", "/newsletter/"
 ]);
 
