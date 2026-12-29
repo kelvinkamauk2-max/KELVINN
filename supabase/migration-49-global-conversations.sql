@@ -87,7 +87,8 @@ stable
 security definer
 set search_path = public, pg_temp
 as $$
-  select coalesce(public.current_role() in ('admin','editor'), false);
+  select public.has_reading_access()
+     and coalesce(public.current_role() in ('admin','editor'), false);
 $$;
 
 revoke all on function public.global_conversation_can_moderate() from public, anon;
