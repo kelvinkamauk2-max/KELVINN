@@ -1,0 +1,29 @@
+name: Global Discussion isolated checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "global-discussions.*"
+      - "supabase/migration-48-global-discussions.sql"
+      - "tests/global-discussions.cjs"
+      - "tests/responsive-regression.mjs"
+      - "living-globe.html"
+      - "living-globe.css"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Check Global Discussion JavaScript syntax
+        run: node --check global-discussions.js
+      - name: Test account, moderation, realtime and workflow isolation
+        run: node tests/global-discussions.cjs
