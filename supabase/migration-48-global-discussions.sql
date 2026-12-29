@@ -322,12 +322,10 @@ grant select on public.global_discussion_rooms to anon, authenticated;
 grant select on public.global_discussion_messages to anon, authenticated;
 grant insert (room_id, author_id, body) on public.global_discussion_messages to authenticated;
 grant update (body, deleted_at) on public.global_discussion_messages to authenticated;
-grant update (moderation_status) on public.global_discussion_messages to authenticated;
 grant select, delete on public.global_discussion_blocks to authenticated;
 grant insert (blocker_id, blocked_id) on public.global_discussion_blocks to authenticated;
 grant select on public.global_discussion_reports to authenticated;
 grant insert (message_id, reporter_id, reason, details) on public.global_discussion_reports to authenticated;
-grant update (status, reviewed_by, reviewed_at) on public.global_discussion_reports to authenticated;
 grant select on public.global_discussion_moderation_actions to authenticated;
 
 insert into public.global_discussion_rooms (slug, title, description, sort_order)
