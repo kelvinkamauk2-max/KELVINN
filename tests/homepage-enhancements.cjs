@@ -5,9 +5,8 @@ const css = fs.readFileSync("homepage-reference.css", "utf8");
 const js = fs.readFileSync("homepage-enhancements.js", "utf8");
 
 for (const fragment of [
-  'id="nairobi-weather"', 'id="it-language"', 'aria-label="Quick actions"',
-  'href="#latest">', 'href="#headlines">', 'href="#my-reporting">',
-  'href="community.html"', 'href="mind-games.html"'
+  'id="nairobi-weather"', 'id="it-language"', 'id="theme-toggle"',
+  'href="community.html"', 'href="mind-games.html"', 'class="it-weather-wrap"'
 ]) assert(html.includes(fragment), "Missing homepage enhancement: " + fragment);
 
 assert(html.includes('src="homepage-enhancements.js" defer'), "Enhancement script must load deferred");
@@ -15,7 +14,8 @@ assert(html.indexOf('id="it-language"') < html.indexOf('id="theme-toggle"'), "La
 assert(js.includes("api.open-meteo.com/v1/forecast"), "Nairobi weather must use the no-key weather endpoint");
 assert(js.includes('weather.textContent = "Nairobi · Weather unavailable"'), "Weather failure must degrade gracefully");
 assert(js.includes("translate.google.com/translate"), "Language choices must open a translated page");
-assert(css.includes(".it-home-actions"), "Quick actions must be styled");
-assert(css.includes("@media(max-width:760px)"), "Quick actions must be responsive");
+assert(css.includes(".topbar-in") && css.includes("flex-wrap:wrap"), "Top bar must wrap on narrow viewports");
+assert(css.includes(".theme-btn>span:not(.ico-sun):not(.ico-moon){display:none}"), "Dark mode control must be icon-only");
+assert(!html.includes('class="it-home-actions"'), "Redundant quick-action row must be removed");
 assert(css.includes(":focus-visible"), "New controls must retain visible keyboard focus");
 console.log("IronTeal homepage enhancements checks passed.");

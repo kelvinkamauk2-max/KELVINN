@@ -56,10 +56,13 @@ class CanonicalHostTests(unittest.TestCase):
         content = (ROOT / "style.css").read_text(encoding="utf-8")
         self.assertIn("--on-accent:#071A18", content)
 
-    def test_homepage_decorative_ticker_copy_is_not_keyboard_focusable(self):
+    def test_homepage_breaking_ticker_shows_one_static_accessible_headline(self):
         content = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('var decorativeHtml = html.replace(/<a class="tick-item"/g', content)
-        self.assertIn('tabindex="-1"', content)
+        styles = (ROOT / "homepage-reference.css").read_text(encoding="utf-8")
+        self.assertIn("var headline = items[0] || {};", content)
+        self.assertIn('track.innerHTML = link', content)
+        self.assertNotIn("var decorativeHtml =", content)
+        self.assertIn(".home-page .it-ticker .tick-track{width:100%;animation:none!important;transform:none!important}", styles)
 
 
     def test_public_metadata_stays_within_search_snippet_limits(self):

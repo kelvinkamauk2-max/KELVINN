@@ -27,7 +27,7 @@ jobs:
         run: node tests/editorial-community.cjs
       - name: Test screenshot-aligned homepage experience
         run: node tests/homepage-reference.cjs
-      - name: Test homepage weather, language and quick actions
+      - name: Test homepage weather, language and top-bar controls
         run: node tests/homepage-enhancements.cjs
       - name: Test homepage navigation overflow and responsive wrapping
         run: node tests/homepage-navigation.cjs

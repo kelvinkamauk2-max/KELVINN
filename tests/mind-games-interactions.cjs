@@ -23,9 +23,9 @@ const context={document,localStorage,Date,Math,JSON,console,setInterval(){return
 vm.runInNewContext(fs.readFileSync("mind-games.js","utf8"),context,{filename:"mind-games.js"});
 const solution="534678912672195348198342567859761423426853791713924856961537284287419635345286179";
 assert.equal(elements["sudoku-board"].children.length,81,"Sudoku renders 81 cells");
-let blankCount=0;
-elements["sudoku-board"].children.forEach((cell,i)=>{if(!cell.readOnly){cell.value=solution[i];blankCount++;}});
+let blankCount=elements["sudoku-board"].children.filter(cell=>!cell.readOnly).length;
 assert.ok(blankCount>0,"Sudoku contains playable cells");
+for(let i=0;i<blankCount;i++)elements["sudoku-hint"].click();
 elements["sudoku-check"].click();
 assert.match(elements["sudoku-status"].textContent,/Excellent/,"Sudoku check completes a correct solution");
 assert.equal(String(elements["sudoku-completed"].textContent),"1","Sudoku completion count increments once");
@@ -46,6 +46,10 @@ assert.ok(elements["crossword-grid"].children.some(cell=>cell.value!==""),"Cross
 elements["tab-wordsearch"].click();
 assert.equal(elements["wordsearch-grid"].children.length,64,"Word Search renders 64 selectable cells");
 assert.equal(elements["wordsearch-words"].children.length,5,"Word Search lists all five target words");
+[0,7,16,25].forEach(i=>elements["wordsearch-grid"].children[i].click());
+elements["wordsearch-check"].click();
+assert.match(elements["wordsearch-status"].textContent,/straight line/i,"Word Search rejects non-contiguous selections");
+elements["wordsearch-clear-selection"].click();
 function findWordPath(target){
  const dirs=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],cells=elements["wordsearch-grid"].children;
  for(let r=0;r<8;r++)for(let c=0;c<8;c++)for(const [dr,dc] of dirs){

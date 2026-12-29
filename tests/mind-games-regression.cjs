@@ -1,0 +1,18 @@
+"use strict";
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const html = fs.readFileSync("mind-games.html", "utf8");
+const js = fs.readFileSync("mind-games.js", "utf8");
+const navigation = fs.readFileSync("mind-games-navigation.js", "utf8");
+for (const id of ["tab-sudoku", "tab-crossword", "tab-wordsearch", "tab-memory"]) assert.ok(html.includes('id="' + id + '"'), "Missing game tab: " + id);
+for (const panel of ["sudoku-panel", "crossword-panel", "wordsearch-panel", "memory-panel"]) assert.ok(html.includes('id="' + panel + '"'), "Missing game panel: " + panel);
+assert.match(js, /function generateSolution\(\)/, "Sudoku must generate fresh valid solutions");
+assert.match(js, /shuffle\(Array\.from\(\{length:81\}/, "Sudoku clue positions must vary");
+assert.match(js, /function isStraightSelection\(indices\)/, "Word Search must validate contiguous straight-line selections");
+assert.match(js, /w\.split\(""\)\.reverse\(\)\.join\(""\)/, "Word Search must accept reverse selections");
+assert.match(js, /deck=shuffle\(symbols\.concat\(symbols\)\)/, "Memory Match must use a proper shuffle");
+assert.match(navigation, /"tab-wordsearch": "wordsearch"/, "Word Search deep link must map to its panel");
+assert.match(navigation, /activateFromHash\(\)/, "Game page must activate the game named in the URL hash");
+assert.match(navigation, /addEventListener\("hashchange"/, "Changing a game hash must switch the active panel");
+assert.ok(html.includes('src="mind-games.js"') && html.includes('src="mind-games-navigation.js"'), "Both game scripts must load");
+console.log("IronTeal Mind Games integrity checks passed.");
