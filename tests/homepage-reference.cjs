@@ -2,6 +2,7 @@ const fs = require("fs");
 const assert = require("assert");
 const html = fs.readFileSync("index.html", "utf8");
 const css = fs.readFileSync("homepage-reference.css", "utf8");
+const globe = fs.readFileSync("kingfisher-globe.svg", "utf8");
 assert(!html.includes("\\n<link rel=\"stylesheet\""), "Stylesheet links must be separate HTML tags");
 assert(/<aside class="home-community-card"[\s\S]*?<\/aside><\/div>\s*<\/section>/.test(html), "Latest layout must close the sidebar and wrapper exactly once");
 const required = [
@@ -24,6 +25,9 @@ assert(html.indexOf("</header>") < html.indexOf('<section id="latest">'), "Lead 
 assert(!html.includes('class="it-category-strip"') && !html.includes('class="it-home-actions"'), "Duplicate category strip and oversized quick actions must be removed");
 assert(/function ticker\(items\)[\s\S]*?var headline = items\[0\]/.test(html), "Breaking News must show one readable, still headline");
 assert(css.includes(".home-kingfisher-globe") && css.includes("home-kingfisher-globe"), "Kingfisher Globe artwork must be styled");
+assert(globe.includes("animateMotion") && globe.includes("bird-orbit"), "Kingfisher must circle the dotted globe");
+assert(globe.includes("globe-dots") && globe.includes("city-light") && globe.includes("orbit-ring"), "Globe must include dotted continents, city lights and teal rings");
+assert(globe.includes("globe-title") && globe.includes("title-in"), "Kingfisher Globe title must fade in");
 assert(css.includes(".it-menu-panel") && css.includes(".it-search-link"), "Compact menu and adjacent search control must be styled");
 assert(css.includes("flex-wrap:wrap") && css.includes("overflow-wrap:anywhere"), "Top bar must wrap instead of clipping");
 assert(css.includes('it-signature-turn 54s'), "IT signature rotation must be present");
