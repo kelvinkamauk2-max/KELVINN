@@ -802,7 +802,7 @@ STORY_QUERY_HINTS = (
     ("trades union congress warns government", ["Paul Nowak at the TUC", "TUC Deputy General Secretary Paul Nowak"]),
     ("changing weather and intensifying droughts", ["Camels in North Horr", "North Kenya camel herd watering place"]),
     ("holiday classics dominate billboard hot 100", ["Mariah Carey GMA Fly Like a Bird 2005", "Mariah Carey GMA 2005", "Mariah Carey Live"]),
-    ("meta discloses over $100 million annual spend on news licensing", ["The newsroom at DR", "newsroom Danish Broadcasting Corporation", "journalists newsroom publishing"]),
+    ("meta discloses over $100 million annual spend on news licensing", ["2010 newspaper press Bulawayo Zimbabwe", "newspaper press Bulawayo", "newspaper printing press Zimbabwe"]),
     ("enterprise ai adoption accelerates across global markets", ["AI Roundtable in Lausanne", "AI roundtable Lausanne", "artificial intelligence research institute office"]),
     ("big tech faces mounting pressure to prove returns on record ai capital spending", ["HIVE Computing at FDA", "HIVE Computing FDA server room", "FDA high performance computing server room"]),
     ("exploring the hits charts and cultural milestones defining the year in latin music", ["Jerry Rivera Concierto Chile 2", "Jerry Rivera live concert", "Puerto Rican salsa singer concert"]),
