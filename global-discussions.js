@@ -86,7 +86,7 @@ async function loadFeed(reset){
   .select("id,room_id,author_id,author_display_name,author_username,author_avatar_url,body,moderation_status,created_at,edited_at,deleted_at")
   .eq("room_id",activeRoom.id).order("created_at",{ascending:false}).range(start,start+pageSize-1);
  if(r.error){status("Discussion feed could not load. "+r.error.message);return;}
- var rows=(r.data||[]).slice().reverse();
+ var rows=r.data||[];
  if(reset){renderFeed(rows,false);}else renderFeed(rows,true);
  offset+=r.data.length;
  loadMore.hidden=r.data.length<pageSize;
