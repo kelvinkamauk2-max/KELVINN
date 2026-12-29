@@ -65,7 +65,7 @@ class DailyBlogsTests(unittest.TestCase):
 
     def test_autoblog_workflow_has_topic_deadline_and_progress_artifact(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
-        self.assertIn("--topic-timeout 900", workflow)
+        self.assertIn("--topic-timeout 420", workflow)
         self.assertIn("AUTOBLOG_PROGRESS_FILE", workflow)
         self.assertIn("Preserve AutoBlog progress and partial drafts", workflow)
         self.assertIn("if: always()", workflow)
@@ -96,6 +96,63 @@ class DailyBlogsTests(unittest.TestCase):
         self.assertEqual(len(set(selected)), 6)
         self.assertIn("Health systems", selected)
         self.assertIn("Climate response", selected)
+
+    def test_daily_selection_reserves_and_rotates_one_kenya_destination(self):
+        topics = [
+            "AI monetization",
+            "Explore Kenya: Mombasa and Fort Jesus",
+            "Explore Kenya: Diani Beach and Kisite-Mpunguti",
+            "Climate response",
+        ]
+        state = {"last": {
+            "Explore Kenya: Mombasa and Fort Jesus": "2026-12-28T08:00:00",
+            "Explore Kenya: Diani Beach and Kisite-Mpunguti": "2026-12-27T08:00:00",
+        }}
+        selected = daily_blogs.select_topics(topics, state, 2)
+        self.assertEqual(selected[0], "Explore Kenya: Diani Beach and Kisite-Mpunguti")
+        self.assertEqual(len([x for x in selected if x.startswith("Explore Kenya:")]), 1)
+
+    def test_first_unrun_destination_follows_editorial_rotation_order(self):
+        topics = [
+            "Explore Kenya: Mombasa Old Town and Fort Jesus",
+            "Explore Kenya: Diani Beach",
+            "Explore Kenya: Maasai Mara",
+        ]
+        selected = daily_blogs.select_topics(topics, {}, 1)
+        self.assertEqual(selected, ["Explore Kenya: Mombasa Old Town and Fort Jesus"])
+
+    def test_travel_topics_use_the_travel_category(self):
+        self.assertEqual(daily_blogs.category_for_topic("Explore Kenya: Diani Beach"), "Travel")
+
+    def test_travel_queries_prioritize_authoritative_kenyan_sources(self):
+        queries = daily_blogs.auto_writer.build_queries(
+            "Explore Kenya: Diani Beach and Kisite-Mpunguti", None, 4
+        )
+        self.assertTrue(any("kws.go.ke" in q for q in queries))
+        self.assertTrue(any("tourkenya.go.ke" in q for q in queries))
+
+    def test_travel_article_uses_its_own_prompt_template(self):
+        with patch.object(daily_blogs.auto_writer, "load_template", return_value="<<TOPIC>> <<SOURCES>>") as load:
+            with patch.object(daily_blogs.auto_writer.ra, "chat", return_value="draft"):
+                result = daily_blogs.auto_writer.compose_article(
+                    {}, "IronTeal Desk", "Explore Kenya: Diani Beach", "weekend guide", []
+                )
+        self.assertEqual(result, "draft")
+        self.assertEqual(load.call_args.args[0], "travel-writer.txt")
+
+    def test_travel_prompt_requires_best_places_and_a_reader_friendly_trip_plan(self):
+        prompt = (ROOT / "research-kit" / "prompts" / "travel-writer.txt").read_text(encoding="utf-8")
+        self.assertIn("Best places and experiences to explore", prompt)
+        self.assertIn("Include a realistic one-day or weekend route", prompt)
+        self.assertIn("vivid, place-specific opening", prompt)
+        self.assertIn("never fabricate a sponsor", prompt.lower())
+        self.assertIn("clearly labelled sponsored features", prompt)
+
+    def test_daily_travel_rotation_includes_more_of_kenyas_nature_destinations(self):
+        topics = (ROOT / "research-kit" / "topics.txt").read_text(encoding="utf-8")
+        self.assertIn("Explore Kenya: Kakamega Forest", topics)
+        self.assertIn("Explore Kenya: Meru National Park", topics)
+        self.assertIn("Explore Kenya: Mount Elgon National Park", topics)
 
     def test_category_mapping_uses_existing_story_categories(self):
         self.assertEqual(daily_blogs.category_for_topic("health systems and medicines"), "Health")
