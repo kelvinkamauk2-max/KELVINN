@@ -94,8 +94,7 @@ create policy "global discussion messages: read visible or admin"
                   where r.id = room_id and r.is_active)
       and (auth.uid() is null or not exists (
         select 1 from public.global_discussion_blocks b
-        where (b.blocker_id = auth.uid() and b.blocked_id = author_id)
-           or (b.blocker_id = author_id and b.blocked_id = auth.uid())
+        where b.blocker_id = auth.uid() and b.blocked_id = author_id
       )))
     or (auth.uid() is not null and public.current_role() = 'admin')
   );
