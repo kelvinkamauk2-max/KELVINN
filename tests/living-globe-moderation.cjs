@@ -24,6 +24,6 @@ assert.ok(sql.includes("log_living_globe_moderation_action"));
 assert.ok(sql.includes("revoke all on function public.log_living_globe_moderation_action() from public,anon,authenticated"));
 assert.ok(sql.includes("grant update (status) on public.living_globe_discussions to authenticated"));
 assert.ok(sql.includes("grant update (status) on public.living_globe_discussion_reports to authenticated"));
-assert.ok(sql.includes("current_role() in ('editor','admin')"));
+assert.ok(sql.includes("current_role()) in ('editor','admin')"));
 assert.ok(!/create\s+table(?:\s+if\s+not\s+exists)?\s+public\.(member_messages|member_conversations|story_comments)/i.test(sql));
 console.log("Living Globe moderator UI, editor/admin gates, invoker RPC, trigger audit and isolated database controls passed.");
