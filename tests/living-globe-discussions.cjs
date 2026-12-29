@@ -4,6 +4,7 @@ const html=fs.readFileSync("living-globe.html","utf8");
 const js=fs.readFileSync("living-globe-discussions.js","utf8");
 const css=fs.readFileSync("living-globe-discussions.css","utf8");
 const sql=fs.readFileSync("supabase/migration-48-living-globe-discussions.sql","utf8");
+const policySql=fs.readFileSync("supabase/migration-49-living-globe-select-policy-consolidation.sql","utf8");
 assert.match(html,/id="globe-discussions"/);
 assert.match(html,/living-globe-discussions\.css/);
 assert.match(html,/living-globe-discussions\.js/);
@@ -31,5 +32,9 @@ assert.ok(sql.includes("discussion_id uuid references public.living_globe_discus
 assert.match(sql,/15 minutes/);
 assert.doesNotMatch(sql,/create\s+table(?:\s+if\s+not\s+exists)?\s+public\.(member_messages|member_conversations|story_comments)/i);
 assert.doesNotMatch(js,/member_messages|member_conversations|story_comments/);
+assert.ok(policySql.includes("living globe discussions: public and moderator read"));
+assert.ok(policySql.includes("(select auth.uid()) is not null"));
+assert.ok(policySql.includes("(select public.current_role()) in ('editor','admin')"));
+assert.ok(!policySql.includes("create policy \"living globe discussions: moderator inspection\""));
 assert.match(css,/\.globe-discussions/);
 console.log("Living Globe discussion isolation, account gates, moderation and migration safeguards passed.");

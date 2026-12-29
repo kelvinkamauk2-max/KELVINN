@@ -11,3 +11,23 @@ select routine_name, privilege_type, grantee
 from information_schema.routine_privileges
 where specific_schema='public' and routine_name='moderate_living_globe_discussion'
 order by grantee;
+
+-- Confirm public readers and moderators share one SELECT policy.
+select policyname,roles,cmd,qual
+from pg_policies
+where schemaname='public' and tablename='living_globe_discussions' and cmd='SELECT'
+order by policyname;
+do $policycheck$
+declare
+  policy_count integer;
+begin
+  select count(*) into policy_count
+  from pg_policies
+  where schemaname='public'
+    and tablename='living_globe_discussions'
+    and cmd='SELECT';
+  if policy_count <> 1 then
+    raise exception 'Expected exactly one Living Globe discussion SELECT policy; found %', policy_count;
+  end if;
+end;
+$policycheck$;

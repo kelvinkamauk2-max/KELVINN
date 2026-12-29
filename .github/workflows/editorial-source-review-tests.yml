@@ -5,6 +5,7 @@ on:
     paths:
       - "supabase/migration-47-editorial-review-access.sql"
       - "supabase/migration-48-living-globe-discussions.sql"
+      - "supabase/migration-49-living-globe-select-policy-consolidation.sql"
       - "supabase/tests/living-globe-moderation.sql"
       - "scripts/test-living-globe-moderation-api.mjs"
       - "tests/living-globe-moderation.cjs"
