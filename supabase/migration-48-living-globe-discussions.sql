@@ -164,12 +164,11 @@ create policy "living globe discussions: eligible members post"
   with check (author_id = auth.uid() and public.has_reading_access() and status = 'visible');
 
 drop policy if exists "living globe discussions: author or moderator delete" on public.living_globe_discussions;
-create policy "living globe discussions: author or moderator delete"
+drop policy if exists "living globe discussions: author delete" on public.living_globe_discussions;
+create policy "living globe discussions: author delete"
   on public.living_globe_discussions for delete to authenticated
-  using (
-    (author_id = auth.uid() and created_at > now() - interval '15 minutes')
-    or public.current_role() in ('editor','admin')
-  );
+  using (author_id = auth.uid() and created_at > now() - interval '15 minutes');
+-- Moderators remove posts with the audited status transition RPC, not DELETE.
 
 drop policy if exists "living globe discussions: moderators review" on public.living_globe_discussions;
 create policy "living globe discussions: moderators review"
