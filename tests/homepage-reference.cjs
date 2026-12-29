@@ -16,6 +16,8 @@ for (const fragment of required) assert(html.includes(fragment), "Missing homepa
 assert(html.includes('src="supabase-config.js"'), "Existing Supabase client configuration must remain wired");
 assert(html.includes('src="rms.js"'), "Existing RMS publishing/story loader must remain wired");
 assert(html.includes('src="subscribe.js"'), "Existing newsletter subscription handler must remain wired");
+assert(/var src = hasCover \? s\.cover_url : fallback;/.test(html), "Homepage story cards must never substitute a generic unrelated cover");
+assert(html.includes("else{this.remove()}"), "A broken story-specific image must be removed rather than replaced with unrelated artwork");
 assert(css.includes('.home-earth{') && css.includes('it-earth-turn 90s'), "Globe rotation must be present");
 assert(css.includes('it-signature-turn 54s'), "IT signature rotation must be present");
 assert(css.includes('prefers-reduced-motion:reduce'), "Reduced-motion support must be present");
