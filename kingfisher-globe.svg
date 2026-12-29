@@ -25,16 +25,53 @@
 </g>
 <circle cx="350" cy="218" r="143" fill="none" stroke="#6bffe8" stroke-opacity=".32" stroke-width="1.5"/>
 <path d="M112 218 C150 102 240 45 350 38 C467 30 578 105 603 214" fill="none" stroke="#2be6d2" stroke-opacity=".32" stroke-width="1.2" stroke-dasharray="3 8"/>
-<g class="kingfisher" filter="url(#glow)"><animateMotion begin="3.4s" dur="14s" repeatCount="indefinite" rotate="auto"><mpath xlink:href="#bird-orbit"/></animateMotion>
- <g transform="translate(-20 -12) scale(.82)">
-  <path d="M10 23 C19 8 39 6 52 15 C61 21 65 33 57 40 C49 47 32 43 23 37 C17 34 12 29 10 23Z" fill="url(#birdBody)"/>
-  <path d="M25 22 C37 8 55 11 61 25 C48 29 40 38 29 39 C25 34 23 28 25 22Z" fill="#087e79"/>
-  <path d="M28 22 C38 15 47 16 54 24 C44 27 37 33 30 34 C27 30 26 26 28 22Z" fill="#a5fff1" opacity=".8"/>
-  <circle cx="51" cy="12" r="11" fill="#2dd4bf"/>
-  <path d="M59 10 L86 16 L60 20Z" fill="#ff9d43"/>
-  <circle cx="54" cy="9" r="2" fill="#062321"/>
-  <path d="M17 32 L-2 47 L26 39Z" fill="#0b8e84"/>
-  <path d="M40 39 L48 54 L50 40Z" fill="#ff9d43" opacity=".9"/>
+<!-- Visual direction reference supplied by the IronTeal team: https://claude.ai/code/artifact/59df7f6c-98a8-43c4-9e18-0733095500fb -->
+<g class="kingfisher" filter="url(#glow)">
+ <animateMotion begin="3.4s" dur="14s" repeatCount="indefinite" rotate="auto"><mpath xlink:href="#bird-orbit"/></animateMotion>
+ <g class="kingfisher-anatomy" transform="translate(-20 -12) scale(.82)">
+  <!-- Far wing: offset slightly to create depth behind the body. -->
+  <g class="wing wing-far">
+   <animateTransform attributeName="transform" type="rotate" values="-23 35 25; 15 35 25; -23 35 25" dur=".84s" begin=".09s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.48;1" keySplines=".35 0 .65 1;.35 0 .65 1"/>
+   <path d="M34 27 C24 17 13 4 9 -13 C23 -5 39 5 48 17 C44 22 40 26 34 27Z" fill="#075e5a"/>
+   <path d="M28 19 C18 9 12 -1 9 -13 C20 -5 31 5 38 18Z" fill="#0b827a"/>
+   <path d="M31 20 L15 -7 M35 21 L21 -4 M39 22 L28 1 M42 22 L35 7" fill="none" stroke="#52e7d5" stroke-width="1.1" stroke-linecap="round" opacity=".58"/>
+  </g>
+  <!-- Tail feathers fan naturally behind the body. -->
+  <g class="tail-feathers">
+   <path d="M22 34 C11 38 1 48 -8 52 C7 49 20 44 29 39Z" fill="#087e79"/>
+   <path d="M24 35 C13 43 8 50 4 57 C17 49 26 43 31 39Z" fill="#16a99c"/>
+   <path d="M22 35 L-2 49 M25 37 L9 51" fill="none" stroke="#8ff8e9" stroke-width=".9" opacity=".58"/>
+  </g>
+  <!-- Body and warm breast retain the signature teal/orange palette. -->
+  <path d="M13 28 C20 14 39 10 54 17 C64 22 69 34 60 42 C51 49 32 44 22 39 C17 36 14 32 13 28Z" fill="url(#birdBody)"/>
+  <path d="M27 34 C36 28 48 29 61 35 C57 43 47 46 37 42 C32 40 29 37 27 34Z" fill="#ffad5c" opacity=".94"/>
+  <path d="M31 35 C39 32 48 33 55 36" fill="none" stroke="#ffe0b8" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+  <!-- Near wing: layered coverts, secondaries and fine feather shafts. -->
+  <g class="wing wing-near">
+   <animateTransform attributeName="transform" type="rotate" values="-19 35 25; 27 35 25; -19 35 25" dur=".84s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.48;1" keySplines=".35 0 .65 1;.35 0 .65 1"/>
+   <path d="M34 27 C24 17 12 3 7 -16 C21 -10 42 0 53 15 C49 22 42 27 34 27Z" fill="#087e79"/>
+   <path d="M31 23 C20 13 13 1 8 -14 C22 -7 34 3 43 18Z" fill="#12aa9d"/>
+   <path d="M34 24 C25 13 19 3 16 -8 C29 0 39 9 46 20Z" fill="#26cdbb"/>
+   <path d="M36 24 C31 14 28 6 27 -2 C37 6 44 14 49 21Z" fill="#68eadb"/>
+   <path d="M33 23 L10 -12 M36 23 L17 -9 M39 23 L24 -5 M42 23 L31 0 M45 23 L38 7 M48 22 L44 13" fill="none" stroke="#b7fff4" stroke-width=".9" stroke-linecap="round" opacity=".62"/>
+   <g class="feather-tips" fill="#064f4b">
+    <path d="M10 -13 C5 -19 3 -24 2 -29 C10 -24 16 -18 20 -10Z"/>
+    <path d="M18 -9 C14 -17 13 -23 14 -28 C21 -20 25 -13 27 -5Z"/>
+    <path d="M27 -3 C24 -11 25 -17 28 -22 C33 -13 35 -6 35 1Z"/>
+   </g>
+   <path d="M11 -12 C18 2 27 14 39 23" fill="none" stroke="#d2fff8" stroke-width="1.15" stroke-linecap="round" opacity=".72"/>
+  </g>
+  <!-- Head, crown, eye stripe and beak. -->
+  <path d="M39 18 C43 7 56 5 64 13 C69 18 67 27 60 31 C52 34 43 29 39 18Z" fill="#2dd4bf"/>
+  <path d="M42 15 C48 5 60 5 66 13 C57 11 51 15 45 21Z" fill="#087e79"/>
+  <path d="M44 22 C51 18 58 18 64 21 C60 27 52 29 46 26Z" fill="#d9fff8" opacity=".9"/>
+  <path d="M49 28 C55 27 61 25 65 22 C63 32 56 35 48 32Z" fill="#ff9d43"/>
+  <path d="M62 17 L91 21 L64 25Z" fill="#ff9d43"/>
+  <path d="M65 21 L88 21.2 L65 22.8Z" fill="#ffd19a" opacity=".9"/>
+  <circle cx="59" cy="16" r="2.1" fill="#062321"/>
+  <circle cx="59.6" cy="15.3" r=".65" fill="#fff"/>
+  <!-- Feet tuck back in flight. -->
+  <path d="M42 42 L46 48 L51 47 M49 42 L53 47 L57 46" fill="none" stroke="#ffad5c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
  </g>
 </g>
 <text x="350" y="432" text-anchor="middle" fill="#effffb" font-family="Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="7" class="globe-title">IRONTEAL</text>
@@ -54,6 +91,14 @@
  @keyframes title-in{to{opacity:1}}
  @keyframes particle-in{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}to{opacity:1;transform:translate(0,0) scale(1)}}
  @media(prefers-reduced-motion:reduce){animateMotion{display:none!important}.orbit-ring,.particles,.globe-dots,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
+
+ .kingfisher-anatomy{transform-box:view-box}
+ .wing{transform-box:view-box;transform-origin:35px 25px}
+ .wing-near{filter:drop-shadow(0 1px 1px #002b28aa)}
+ .feather-tips{opacity:.88}
+ .tail-feathers{transform-box:fill-box;transform-origin:100% 0%;animation:tail-steady 1.68s ease-in-out infinite}
+ @keyframes tail-steady{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg)}}
+ @media(prefers-reduced-motion:reduce){.kingfisher animateMotion,.kingfisher animateTransform{display:none!important}.wing,.tail-feathers{animation:none!important;transform:none!important}}
 </style>
 
 
