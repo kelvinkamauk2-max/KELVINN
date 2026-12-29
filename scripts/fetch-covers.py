@@ -1122,21 +1122,24 @@ def external_cover_url(entry):
 def public_cover_url(entry, site_url):
     if not isinstance(entry, dict):
         return ""
-    if entry.get("provider") == "Unsplash":
-        return str(entry.get("url") or "")
+    # Prefer the site's verified local copy for every provider, including
+    # Unsplash. External URLs remain attribution/source metadata and a fallback
+    # only when a local asset could not be created.
     if entry.get("file"):
         return (
             site_url.rstrip("/") + "/" + str(entry["file"]) + "?v=" +
             urllib.parse.quote(str(entry.get("fetched") or "1"), safe="")
         )
+    if entry.get("provider") == "Unsplash":
+        return str(entry.get("url") or "")
     return external_cover_url(entry)
 
 
 def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=None):
     """Retry missing, corrupt, low-resolution, and duplicated story covers.
 
-    Unsplash photos are intentionally hotlinked and do not have local files.
-    Every other provider must have a valid local image asset.
+    All providers are served from local files when a verified copy exists.
+    An external URL is retained only as a fallback when localization failed.
     """
     if force or key not in manifest:
         return True
