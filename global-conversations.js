@@ -7,7 +7,7 @@ var form=document.getElementById("global-message-form"),input=document.getElemen
 var roomName=document.getElementById("global-room-name"),roomKind=document.getElementById("global-room-kind");
 var roomDescription=document.getElementById("global-room-description"),roomContext=document.getElementById("global-room-context");
 var moderationLink=document.getElementById("global-moderation-link"),sendButton=form&&form.querySelector("button[type=submit]");
-var selectedRoomSlug="world",loading=false;
+var selectedRoomSlug="world",loading=false,pendingGlobeSelection=null;
 
 function el(tag,className,text){var node=document.createElement(tag);if(className)node.className=className;if(text!==undefined&&text!==null)node.textContent=text;return node;}
 function setStatus(message){if(statusEl)statusEl.textContent=message||"";}
@@ -154,7 +154,8 @@ async function init(){
  rooms=roomResult.data||[];
  if(!rooms.length){migrationUnavailable();return;}
  form.hidden=false;accessEl.hidden=true;renderRooms();
- await selectRoom("world","");
+ if(pendingGlobeSelection){var pending=pendingGlobeSelection;pendingGlobeSelection=null;await selectRoom(regionForLocation(pending.location),pending.headline||pending.location&&pending.location.label||"");}
+ else await selectRoom("world","");
  setStatus("Connected · approved IronTeal member");
 }
 form.addEventListener("submit",async function(event){
@@ -166,9 +167,9 @@ form.addEventListener("submit",async function(event){
  input.value="";setStatus("Message posted.");await loadMessages();
 });
 window.addEventListener("ironteal:globe-story-selected",function(event){
- var data=event.detail||{},slug=regionForLocation(data.location);
+ var data=event.detail||{};pendingGlobeSelection=data;
  if(!rooms.length)return;
- selectRoom(slug,data.headline||data.location&&data.location.label||"");
+ pendingGlobeSelection=null;selectRoom(regionForLocation(data.location),data.headline||data.location&&data.location.label||"");
 });
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&activeRoom)loadMessages();});
 window.addEventListener("beforeunload",clearChannel);
