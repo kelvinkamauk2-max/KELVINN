@@ -68,7 +68,7 @@ async function main() {
 
     // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
     // routes. Authentication remains enforced by each page's Supabase role gate.
-    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html"];
+    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html", "/living-globe-moderation.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
       const check = await browser.newPage();
@@ -105,7 +105,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html"];
+    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
@@ -119,6 +119,20 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
+      }
+
+      if (route === "/living-globe.html") {
+        if (await check.locator("#globe").count() !== 1 ||
+            await check.locator("#globe-discussions").count() !== 1 ||
+            !(await check.evaluate(() => window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED === false))) {
+          throw new Error("Living Globe must serve the interactive map and keep public discussions disabled until the controlled rollout.");
+        }
+      }
+      if (route === "/living-globe-moderation.html") {
+        if (await check.locator("#mod-queue").count() !== 1 ||
+            await check.locator("#mod-audit").count() !== 1) {
+          throw new Error("Protected Living Globe moderation workspace is missing its queue or audit region.");
+        }
       }
 
       if (route === "/about.html") {
