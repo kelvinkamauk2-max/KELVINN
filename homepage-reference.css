@@ -202,3 +202,14 @@
 .home-page .globe-artifact-meta span+span,.home-page .globe-artifact-footer span+span{text-align:right}
 @media(max-width:430px){.home-page .globe-artifact-meta,.home-page .globe-artifact-footer{left:1.1rem;right:1.1rem;font-size:.52rem;letter-spacing:.1em}}
 @media(prefers-reduced-motion:reduce){.home-page .home-globe-stage:before{opacity:.5}}
+
+
+/* Editorial priority: the lead story and its own cover image are the first visual on desktop. */
+.home-page #latest .lead-story{grid-column:1;grid-row:1}
+.home-page #latest .home-globe-stage{grid-column:2;grid-row:1}
+.home-page #latest #top-side{grid-column:1/-1;grid-row:2}
+@media(max-width:760px){
+  .home-page #latest .lead-story{grid-column:1;grid-row:1}
+  .home-page #latest .home-globe-stage{grid-column:1;grid-row:2}
+  .home-page #latest #top-side{grid-column:1;grid-row:3}
+}
