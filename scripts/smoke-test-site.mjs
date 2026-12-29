@@ -333,6 +333,27 @@ async function main() {
   {
     "id": "f5bcca0c-9fb9-467b-9034-b1172b784aa6",
     "title": "Changing Weather and Intensifying Droughts Put Pressure on Kenya's Herders and Camels"
+  },
+  {
+    "id": "8b83b5e9-dd30-426b-bdc5-83dc5c9eceec",
+    "title": "Legendary French Automotive Designer Paul Bracq Dies at Age 92"
+  },
+  {
+    "id": "064dfbd9-3f8c-486a-aabe-ad61b0b9508d",
+    "title": "Global Risk Analytics Market Surges Toward USD 54.69 Billion Amid Escalating AI Cyber Threats",
+    "sourceAliases": ["https://commons.wikimedia.org/wiki/Special:FilePath/SOC_Security_Monitors.jpg?width=1280"]
+  },
+  {
+    "id": "47f6ff31-48fb-416d-9703-cc79c6f9c20a",
+    "title": "Holiday Classics Dominate Billboard Hot 100 as Mariah Carey Continues Historic Chart Reign"
+  },
+  {
+    "id": "df7b0316-7235-4b85-b58c-eba229be15b0",
+    "title": "AI-Accelerated Cyberattacks and Regulatory Pressures Drive Surging Global Cybersecurity and Risk Analytics Markets in 2026"
+  },
+  {
+    "id": "c3f7d156-2ca4-4d40-b6d2-461dd3a3b61c",
+    "title": "Global Climate Disasters Drive Economic Losses, Infrastructure Strain, and New Artificial Intelligence Response Initiatives"
   }
 ];
     const manifestResponse = await page.request.get(base + "/covers.json?smoke=" + Date.now());
@@ -371,7 +392,8 @@ async function main() {
         naturalHeight: img.naturalHeight
       }));
       const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null]
+        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
+        ...(target.sourceAliases || [])]
         .filter(Boolean).map(sourceKey);
       if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
           /newsroom-card\.png/i.test(imageState.src) || !expectedSources.includes(sourceKey(imageState.src))) {
