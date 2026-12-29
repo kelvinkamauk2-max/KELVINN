@@ -68,11 +68,11 @@ begin
     raise exception 'Migration 49 must not insert simulated messages, reports or moderation events.';
   end if;
 
-  if exists (
+  if not exists (
     select 1 from pg_publication_tables
     where pubname='supabase_realtime' and schemaname='public'
       and tablename='global_conversation_messages'
-  ) is false then
+  ) then
     raise exception 'Global messages must be registered for Supabase Realtime.';
   end if;
 end $$;
