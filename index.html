@@ -407,7 +407,7 @@
     var tickerEl = document.getElementById("hero-ticker");
     if (!track || !tickerEl || !items.length) return;
     var headline = items[0] || {};
-    var link = /^https?:\\/\\//i.test(headline.link || "") ? headline.link : "";
+    var link = /^https?:\/\//i.test(headline.link || "") ? headline.link : "";
     var title = esc(headline.headline || headline.title || "");
     if (!title) return;
     track.innerHTML = link
