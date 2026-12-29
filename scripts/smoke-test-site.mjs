@@ -377,7 +377,7 @@ async function main() {
       if (!coverResponse?.ok()) {
         throw new Error("Curated cover story did not open for " + target.id + " (HTTP " + (coverResponse?.status() || "no response") + ").");
       }
-      const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\\s+/g, " ").trim();
+      const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
       if (!renderedTitle.includes(target.title)) {
         throw new Error("Curated cover story title mismatch for " + target.id + ": " + renderedTitle);
       }
@@ -391,10 +391,10 @@ async function main() {
         naturalHeight: img.naturalHeight
       }));
       const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\\//, "") : null]
+        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null]
         .filter(Boolean).map(sourceKey);
       if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
-          /newsroom-card\\.png/i.test(imageState.src) || !expectedSources.includes(sourceKey(imageState.src))) {
+          /newsroom-card\.png/i.test(imageState.src) || !expectedSources.includes(sourceKey(imageState.src))) {
         throw new Error("Curated cover image failed live source/pixel verification for " + target.id + ": " + JSON.stringify(imageState));
       }
       recentCoverChecks.push({ id: target.id, title: renderedTitle, src: imageState.src,
@@ -478,7 +478,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, recentCoverChecks, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
   } finally {
     await browser.close();
   }
