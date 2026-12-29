@@ -59,6 +59,20 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("--patch-only", workflow[patch:])
         self.assertIn('report["unresolved_count"]', workflow[patch:])
 
+    def test_autoblog_installs_pillow_before_optional_cover_localization(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "daily-blogs.yml"
+        ).read_text(encoding="utf-8")
+        self.assertLess(
+            workflow.index("Install image processing for optional cover localization"),
+            workflow.index("Localize curated licensed covers to first-party assets"),
+        )
+        self.assertIn(
+            "python -m pip install --quiet pillow",
+            workflow.split("Install image processing for optional cover localization", 1)[1].split("      - name:", 1)[0],
+        )
+
 class SkipExistingCoverVerificationTests(unittest.TestCase):
     def test_skip_flag_avoids_network_probes_for_existing_archive_images(self):
         rows = [
