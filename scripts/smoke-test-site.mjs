@@ -71,7 +71,11 @@ async function main() {
     const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html", "/living-globe-moderation.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
-      const check = await browser.newPage();
+      // Keep JavaScript disabled on the moderator shell check so its legitimate
+      // editor/admin redirect does not navigate away before the static HTML is inspected.
+      const check = route === "/living-globe-moderation.html"
+        ? await browser.newPage({ javaScriptEnabled: false })
+        : await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
       const routeResponse = await check.goto(base + route + "?smoke=" + Date.now(), {
         waitUntil: "domcontentloaded", timeout: 45000
@@ -100,8 +104,8 @@ async function main() {
         }
       }
       if (route === "/living-globe-moderation.html") {
-        const protectedHtml = await routeResponse.text();
-        if (!protectedHtml.includes('id="mod-queue"') || !protectedHtml.includes('id="mod-audit"')) {
+        if (await check.locator("#mod-queue").count() !== 1 ||
+            await check.locator("#mod-audit").count() !== 1) {
           throw new Error("Protected Living Globe moderation workspace is missing its queue or audit region.");
         }
       }
