@@ -9,6 +9,7 @@ the new local files.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import json
@@ -132,6 +133,10 @@ def download_image(url: str) -> tuple[bytes, int, int]:
     raise RuntimeError(f"image download retries exhausted: {last_error}")
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", default="", help="comma-separated exact story keys to localize")
+    args = parser.parse_args()
+    selected = {item.strip() for item in args.only.split(",") if item.strip()}
     if not MANIFEST_PATH.exists():
         raise SystemExit("covers.json is missing")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -160,6 +165,8 @@ def main() -> int:
 
     for key, entry in manifest.items():
         if not key.startswith("story-") or not isinstance(entry, dict):
+            continue
+        if selected and key not in selected:
             continue
         if key in ENTRY_OVERRIDES:
             entry.update(ENTRY_OVERRIDES[key])
@@ -222,7 +229,14 @@ def main() -> int:
             encoding="utf-8",
         )
 
+    if selected:
+        completed = {item["key"] for item in localized}
+        completed.update(item["key"] for item in skipped if item.get("reason") == "already local")
+        missing = selected - completed - {item["key"] for item in failed}
+        failed.extend({"key": key, "reason": "requested story key is absent from covers.json" if key not in manifest else "requested story was not localized"} for key in sorted(missing))
+
     summary = {
+        "selected": sorted(selected),
         "localized": len(localized),
         "already_local_or_skipped": len(skipped),
         "failed": len(failed),
@@ -231,7 +245,7 @@ def main() -> int:
         "failures": failed,
     }
     print("COVER LOCALIZATION SUMMARY " + json.dumps(summary, ensure_ascii=False))
-    return 0
+    return 1 if selected and failed else 0
 
 
 if __name__ == "__main__":
