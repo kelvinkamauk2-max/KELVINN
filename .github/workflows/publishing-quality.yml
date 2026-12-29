@@ -23,6 +23,8 @@ jobs:
         run: node tests/brand-motion.cjs
       - name: Test editorial and community experience
         run: node tests/editorial-community.cjs
+      - name: Test screenshot-aligned homepage experience
+        run: node tests/homepage-reference.cjs
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
