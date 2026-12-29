@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" class="it-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#062522">
+<title>Editorial source register | IronTeal</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="editorial-sources.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to editorial source register</a>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> <span id="who">IronTeal · Editorial sources</span></span>
+    <nav aria-label="Editorial workspace">
+      <a href="dashboard.html">Command centre</a>
+      <a href="board.html">Editorial board</a>
+      <a href="desk.html">My desk</a>
+      <a href="newsroom.html">Newsroom</a>
+      <a href="#" id="logout">Log out</a>
+    </nav>
+  </div>
+</div>
+<main id="main-content" class="wrap source-shell">
+  <header class="source-hero">
+    <p class="kicker">PRIVATE EDITORIAL WORKSPACE · EDITORS AND ADMINS</p>
+    <h1>Editorial source register</h1>
+    <p>Keep reporting leads, research URLs, verification notes and image-credit records separate from the public article. Only editor-approved reader text is eligible for publication.</p>
+    <div class="source-principles"><span>Private source URLs</span><span>Human classification</span><span>Public copy reviewed separately</span></div>
+  </header>
+
+  <div id="preview-lock" class="source-notice" hidden>
+    <strong>Read-only preview.</strong> This Cloudflare preview currently points to the production Supabase project. Reads are allowed for verification, but saving, deleting or marking stories reviewed is disabled here to protect production data.
+  </div>
+  <div id="source-status" class="source-status" role="status" aria-live="polite">Checking editorial access…</div>
+
+  <section id="source-workspace" hidden>
+    <div class="source-metrics" aria-label="Source register summary">
+      <div><strong id="metric-stories">—</strong><span>Stories in register</span></div>
+      <div><strong id="metric-reviewed">—</strong><span>Human-reviewed</span></div>
+      <div><strong id="metric-pending">—</strong><span>Awaiting review</span></div>
+      <div><strong id="metric-sources">—</strong><span>Private source records</span></div>
+    </div>
+
+    <div class="source-layout">
+      <aside class="source-list-panel" aria-labelledby="story-list-heading">
+        <div class="source-panel-heading">
+          <div><p class="kicker">01 · STORY QUEUE</p><h2 id="story-list-heading">Choose a story</h2></div>
+        </div>
+        <label class="source-search-label" for="story-search">Search newsroom stories</label>
+        <input id="story-search" type="search" placeholder="Search title or status">
+        <div class="source-filter">
+          <label for="review-filter">Review status</label>
+          <select id="review-filter">
+            <option value="all">All stories</option>
+            <option value="pending">Awaiting review</option>
+            <option value="reviewed">Reviewed</option>
+          </select>
+        </div>
+        <div id="story-list" class="source-story-list"><p class="muted">Loading stories…</p></div>
+      </aside>
+
+      <section class="source-detail-panel" aria-labelledby="selected-title">
+        <div id="empty-selection" class="source-empty">
+          <span class="source-mark" aria-hidden="true">IT</span>
+          <h2>Select a story to begin</h2>
+          <p>Each story has a private working copy, a separately managed source register and a reader-safe version that requires explicit human approval.</p>
+        </div>
+
+        <div id="selected-story" hidden>
+          <div class="source-story-heading">
+            <div>
+              <p class="kicker">02 · EDITORIAL REVIEW</p>
+              <h2 id="selected-title">Story title</h2>
+              <p id="selected-meta" class="muted"></p>
+            </div>
+            <span id="selected-state" class="source-state">Awaiting review</span>
+          </div>
+
+          <details class="source-working-copy">
+            <summary>Open private working copy</summary>
+            <p class="muted">Staff-only editorial text. Do not paste confidential reporting into the public-safe body.</p>
+            <pre id="working-copy"></pre>
+          </details>
+
+          <section class="source-section" aria-labelledby="source-records-heading">
+            <div class="source-section-heading">
+              <div><p class="kicker">03 · PRIVATE RECORDS</p><h3 id="source-records-heading">Sources and verification</h3></div>
+              <span id="source-record-count" class="source-count">0 records</span>
+            </div>
+            <p class="muted">Classify every source manually. URLs and verification notes remain private; only approved citation wording without links or image-credit wording can be exposed publicly. Source URLs remain private for every classification.</p>
+            <div id="unmatched-urls" class="source-unmatched" hidden>
+              <h4>URLs found in the working copy</h4>
+              <p class="muted">These links are not yet in the private register. Review each one and assign its correct classification; nothing is imported automatically.</p>
+              <ul id="unmatched-url-list"></ul>
+            </div>
+            <div id="source-record-list" class="source-record-list"><p class="muted">Select a story to load its source records.</p></div>
+
+            <form id="source-form" class="source-form" novalidate>
+              <input type="hidden" id="source-id">
+              <h4 id="source-form-heading">Add a source record</h4>
+              <label for="source-url">Private source URL</label>
+              <input id="source-url" type="url" inputmode="url" placeholder="https://publisher.example/article" required>
+              <label for="source-title">Source title or description</label>
+              <input id="source-title" type="text" maxlength="300" placeholder="Publisher, document or reporting lead">
+              <label for="source-type">Classification</label>
+              <select id="source-type" required>
+                <option value="" disabled selected>Choose a classification</option>
+                <option value="internal_reporting">Internal reporting / tip / contact</option>
+                <option value="background_research">Background research</option>
+                <option value="public_citation">Public citation wording (URL remains private)</option>
+                <option value="image_credit">Image licence / credit record</option>
+                <option value="legal_reference">Legal reference</option>
+              </select>
+              <label for="source-note">Verification notes <span class="muted">(private)</span></label>
+              <textarea id="source-note" rows="3" maxlength="4000" placeholder="What was checked, by whom, and any limitations"></textarea>
+              <label for="source-credit">Public credit / citation text <span class="muted">(optional)</span></label>
+              <input id="source-credit" type="text" maxlength="500" placeholder="Exact wording approved for public display">
+              <label class="source-check"><input id="credit-public" type="checkbox"> Allow this attribution text to appear publicly (image-credit records only)</label>
+              <div class="source-actions">
+                <button class="btn" id="save-source" type="submit">Save private source</button>
+                <button class="btn alt" id="cancel-source" type="button">Clear form</button>
+              </div>
+              <p id="source-form-status" class="source-inline-status" role="status"></p>
+            </form>
+          </section>
+
+          <section class="source-section" aria-labelledby="public-body-heading">
+            <div><p class="kicker">04 · READER-SAFE COPY</p><h3 id="public-body-heading">Public article body</h3></div>
+            <p class="muted">Prepare the exact text readers may see. Preserve the article's reporting and approved citation wording without links. Do not include any source URLs, verification notes or image-source URLs.</p>
+            <label for="public-body" class="source-search-label">Reader-safe article text</label>
+            <textarea id="public-body" class="source-public-body" rows="14" placeholder="Paste or prepare the complete reader-safe article text after reviewing every source."></textarea>
+            <label class="source-confirm"><input id="review-confirm" type="checkbox"> I have reviewed every URL in the working copy, classified each source, kept all source URLs private, preserved approved citation wording without links and checked required image-credit wording.</label>
+            <div class="source-actions">
+              <button class="btn" id="complete-review" type="button">Save and mark reviewed</button>
+            </div>
+            <p id="review-status" class="source-inline-status" role="status"></p>
+            <p class="source-footnote">Marking a story reviewed does not publish or republish it. It only records the approved reader-safe copy and review metadata.</p>
+          </section>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="gate.js" data-roles="editor,admin"></script>
+<script src="rms.js"></script>
+<script src="editorial-sources.js"></script>
+</body>
+</html>

@@ -35,5 +35,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify live Cloudflare homepage, archive, story links and images
         env:
-          SITE_URL: https://ironteal.pages.dev
+          SITE_URL: ${{ github.event_name == 'pull_request' && 'https://security-editorial-source-pr.ironteal.pages.dev' || 'https://ironteal.pages.dev' }}
         run: node scripts/smoke-test-site.mjs

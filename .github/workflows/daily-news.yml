@@ -130,12 +130,13 @@ jobs:
               echo "::warning title=Cover assignment report missing::Continuing with newsletter generation; inspect the cover job logs."
             fi
           fi
-      - name: Export published stories for search engines
+      - name: Export reviewed public stories for search engines
         timeout-minutes: 5
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
+      - name: Audit public static stories for source URL leaks
+        run: node scripts/audit-static-story-source-urls.mjs
       - name: Build the daily newsletter
         continue-on-error: ${{ github.event_name == 'push' }}
         timeout-minutes: 6

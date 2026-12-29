@@ -68,7 +68,7 @@ async function main() {
 
     // Ensure Cloudflare Pages serves the sign-in and protected editorial HTML
     // routes. Authentication remains enforced by each page's Supabase role gate.
-    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html"];
+    const protectedRoutes = ["/login.html", "/members.html", "/admin.html", "/dashboard.html", "/board.html", "/growth.html", "/messages.html", "/research-copilot.html", "/editorial-sources.html"];
     const routeChecks = [];
     for (const route of protectedRoutes) {
       const check = await browser.newPage();
@@ -240,12 +240,71 @@ async function main() {
     if (!storyResponse?.ok()) {
       throw new Error("Published story link did not open (HTTP " + (storyResponse?.status() || "no response") + "): " + storyUrl);
     }
-    const storyTitle = (await storyPage.locator("article h1").first().textContent() || "").trim();
+    await storyPage.waitForFunction(() => {
+      const headline = document.querySelector("article h1")?.textContent?.trim() || "";
+      const status = document.querySelector("#story-status")?.textContent?.trim() || "";
+      return headline.length > 0 || /awaiting its human source-privacy review/i.test(status);
+    }, null, { timeout: 30000 });
+    const storyTitle = (await storyPage.locator("article h1").first().textContent().catch(() => "") || "").trim();
     const storyBody = (await storyPage.locator(".storybody").innerText().catch(() => "")).trim();
-    if (!storyTitle) throw new Error("Published story page has no article headline: " + storyUrl);
-    if (storyBody.length < 200 || /full text will be archived here shortly/i.test(storyBody)) {
-      throw new Error("Published story page is missing its full article text: " + storyUrl);
+    const storyStatus = (await storyPage.locator("#story-status").innerText().catch(() => "")).trim();
+    if (!storyTitle && !/awaiting its human source-privacy review/i.test(storyStatus)) {
+      throw new Error("Published story route rendered neither a headline nor the safe review-pending message: " + storyUrl);
     }
+    if (storyBody.length > 0 && storyBody.length < 200) {
+      throw new Error("Published story route rendered an unexpectedly truncated approved article body: " + storyUrl);
+    }
+    if (storyBody.length === 0 && !/awaiting its human source-privacy review/i.test(storyStatus)) {
+      throw new Error("Unreviewed published story did not show the safe review-pending message: " + storyUrl);
+    }
+    if (/full text will be archived here shortly/i.test(storyBody)) {
+      throw new Error("Published story route rendered a placeholder instead of approved article content: " + storyUrl);
+    }
+
+    // Exercise the new reviewed-only reader mode without changing the normal
+    // story route. Unreviewed stories must show a safe holding message and no
+    // working-copy article body; reviewed stories may render the approved body.
+    const safeReader = await browser.newPage();
+    const safeReaderErrors = [];
+    const safeReaderConsoleErrors = [];
+    captureHttpFailures(safeReader, "reviewed-only story preview", httpFailures);
+    safeReader.on("pageerror", (error) => safeReaderErrors.push(error.message));
+    safeReader.on("console", (message) => {
+      if (message.type() === "error") safeReaderConsoleErrors.push(message.text().slice(0, 500));
+    });
+    const safeUrl = storyUrl + (storyUrl.includes("?") ? "&" : "?") + "sourcePrivacyPreview=1";
+    const safeResponse = await safeReader.goto(safeUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+    if (!safeResponse?.ok()) {
+      throw new Error("Reviewed-only story preview did not open (HTTP " + (safeResponse?.status() || "no response") + ").");
+    }
+    try {
+      await safeReader.waitForFunction(() => {
+        const status = document.querySelector("#story-status");
+        return status && (status.hidden ||
+          (status.textContent.trim().length > 0 && !/^Loading the story/i.test(status.textContent.trim())));
+      }, null, { timeout: 30000 });
+    } catch (error) {
+      const pendingStatus = (await safeReader.locator("#story-status").textContent().catch(() => "" ) || "").trim();
+      throw new Error(
+        "Reviewed-only story preview did not finish loading; status=" + JSON.stringify(pendingStatus) +
+        "; pageErrors=" + JSON.stringify(safeReaderErrors) +
+        "; consoleErrors=" + JSON.stringify(safeReaderConsoleErrors) +
+        "; httpFailures=" + JSON.stringify(httpFailures.filter((item) => item.page === "reviewed-only story preview")) +
+        "; cause=" + error.message
+      );
+    }
+    const safeStatus = (await safeReader.locator("#story-status").textContent().catch(() => "") || "").trim();
+    const safeBodyCount = await safeReader.locator(".storybody").count();
+    if (/endpoint is unavailable/i.test(safeStatus)) {
+      throw new Error("Reviewed-only story RPC failed: " + safeStatus);
+    }
+    if (/(?:has not completed|is awaiting) its human source-privacy review/i.test(safeStatus) && safeBodyCount !== 0) {
+      throw new Error("Unreviewed story exposed a working-copy body in reviewed-only reader mode.");
+    }
+    if (!/(?:has not completed|is awaiting) its human source-privacy review/i.test(safeStatus) && safeBodyCount === 0) {
+      throw new Error("Reviewed-only reader rendered neither an approved body nor a safe pending-review message (status: " + safeStatus + ").");
+    }
+    await safeReader.close();
     await storyPage.close();
 
     // Verify the specifically repaired health-story cover in a real browser.
@@ -261,8 +320,9 @@ async function main() {
       throw new Error("Repaired health story did not open (HTTP " + (healthResponse?.status() || "no response") + ").");
     }
     const healthCanonical = await healthPage.locator('link[rel="canonical"]').getAttribute("href");
-    if (healthCanonical !== base + "/stories/" + healthStoryId) {
-      throw new Error("Repaired health story has an inconsistent canonical URL: " + healthCanonical);
+    // Preview pages must retain the production canonical origin for SEO.
+    if (healthCanonical !== "https://ironteal.pages.dev/stories/" + healthStoryId) {
+      throw new Error("Repaired health story has an inconsistent production canonical URL: " + healthCanonical);
     }
     const healthHero = healthPage.locator("article img.hero");
     if (await healthHero.count() !== 1) throw new Error("Repaired health story is missing its hero cover.");
