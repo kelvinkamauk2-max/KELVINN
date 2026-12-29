@@ -295,14 +295,6 @@ async function main() {
     "title": "Enterprise AI Agents Face Severe Integration Hurdles and Growing Cybersecurity Risks"
   },
   {
-    "id": "1c82fee3-9d45-4575-9d78-c53837913e5b",
-    "title": "Global Renewable Energy Investment and Grid Modernization Accelerate Amid Surging Demand"
-  },
-  {
-    "id": "37ca78ef-3648-4592-adb0-78a9f7de225b",
-    "title": "Copyright Offices and Courts Face Surging AI Licensing and Legal Battles"
-  },
-  {
     "id": "39c732a9-cc6f-49b6-9489-3e30c7669efd",
     "title": "Big Tech Faces Mounting Scrutiny and Cash Constraints Amid Unprecedented Artificial Intelligence Spending Surge"
   },
@@ -331,24 +323,12 @@ async function main() {
     "title": "Nigerian Data Centres Form Coalition Ahead of Central Bank Payment Localisation Deadline"
   },
   {
-    "id": "97c9e68d-75bc-4da2-af52-ffe7abdc792a",
-    "title": "Global Specialty Drug Spending Surges as Market Growth Faces Structural Pricing Constraints and Regulatory Scrutiny"
-  },
-  {
-    "id": "99004bd8-d58c-495a-a278-37f8d6c0eb40",
-    "title": "Big Tech Faces Mounting Investor Pressure to Prove Sustainable Returns on Massive AI Spending"
-  },
-  {
     "id": "d11b49be-5fd3-4dc9-81cf-58c8a4f6cc94",
     "title": "Somalis Fear Impact of Trump's Threat to Block US Money Transfers to Somalia"
   },
   {
     "id": "d5f7ee74-8356-4597-bf57-c679e07f86a4",
     "title": "Global Central Banks Accelerate Rate Hikes Amid Energy Pressures and Persistent Inflation"
-  },
-  {
-    "id": "e1f92fcf-f6e9-4e8c-b4e5-865b7043a038",
-    "title": "U.S. Crude Output Hits Record High While Global Energy Markets Face Price Shifts"
   },
   {
     "id": "f5bcca0c-9fb9-467b-9034-b1172b784aa6",
