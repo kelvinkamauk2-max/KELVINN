@@ -52,7 +52,7 @@ try {
   const source = page.locator("#story-detail a.source-link");
   assert.equal(await source.count(), 1, "Story details must expose the original publisher link");
   assert.match(await source.getAttribute("href") || "", /^https:\/\/example\.com\//);
-  const headline = page.getByRole("button", { name: /Nairobi launches a new public transport corridor/ });
+  const headline = page.locator(".story-item").filter({ hasText: "Nairobi launches a new public transport corridor" });
   await headline.click();
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi launches/);
   await markers.last().focus();
