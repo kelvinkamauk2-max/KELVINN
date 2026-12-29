@@ -5,18 +5,18 @@ if(!root)return;
 var status=root.querySelector("[data-discussion-status]");
 var feed=root.querySelector("[data-discussion-feed]");
 var composer=root.querySelector("[data-discussion-composer]");
-var login=root.querySelector("[data-discussion-login]");
+var login=root.querySelector("[data-discussion-login]");\nvar memberStatus=root.querySelector("[data-discussion-member-status]");
 var form=root.querySelector("form");
 var reportReason=["harassment","spam","misinformation","hate","other"];
 var emojis=["👍","❤️","😂","😮","👏","💡"];
-var sb=null,user=null,posts=[],reactions=[],channel=null;
+var sb=null,user=null,canPost=false,posts=[],reactions=[],channel=null;
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function say(message){if(status)status.textContent=message;}
 function dateLabel(value){var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
-function isMember(){return !!user;}
+function isMember(){return !!user&&canPost;}
 function makeReaction(post,emoji){
 var row=reactions.filter(function(r){return r.discussion_id===post.id&&r.emoji===emoji;});
-var mine=row.some(function(r){return r.user_id===user.id;});
+var mine=!!user&&row.some(function(r){return r.user_id===user.id;});
 var b=el("button","globe-discussion-action",emoji+" "+row.length);b.type="button";b.setAttribute("aria-pressed",String(mine));b.disabled=!isMember();
 b.addEventListener("click",async function(){
  if(!user){say("Sign in to react to a discussion.");return;}
@@ -58,7 +58,7 @@ meta.append(el("time","",dateLabel(post.created_at)));
 card.append(meta,el("p","globe-discussion-text",post.body));
 var actions=el("div","globe-discussion-card-actions");
 emojis.forEach(function(emoji){actions.append(makeReaction(post,emoji));});
-if(user&&post.author_id!==user.id){var report=el("button","globe-discussion-action","Report");report.type="button";var reportPanel=reportForm(post);report.addEventListener("click",function(){reportPanel.hidden=!reportPanel.hidden;});actions.append(report);card.append(actions,reportPanel);}else card.append(actions);
+if(isMember()&&post.author_id!==user.id){var report=el("button","globe-discussion-action","Report");report.type="button";var reportPanel=reportForm(post);report.addEventListener("click",function(){reportPanel.hidden=!reportPanel.hidden;});actions.append(report);card.append(actions,reportPanel);}else card.append(actions);
 if(user){
  var reply=el("button","globe-discussion-action","Reply");reply.type="button";reply.addEventListener("click",function(){
   var target=root.querySelector("#globe-discussion-body");if(target){target.value="@"+(post.author_name||"member")+" ";target.focus();root.querySelector("[name=parent_id]").value=post.id;}
