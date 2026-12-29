@@ -2,46 +2,52 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071a18">
-<meta name="description" content="Explore world events, reporting and conversations on the IronTeal Living Globe. Interactive demonstration using sample stories.">
+<meta name="description" content="Explore the latest world headlines on the IronTeal Living Globe.">
 <title>Living Globe | IronTeal</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://unpkg.com">
 <link rel="stylesheet" href="living-globe.css">
 <script src="https://unpkg.com/globe.gl"></script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html"><img src="logo.svg" alt=""><span>Iron<span>Teal</span><small>THE WORLD, IN FOCUS</small></span></a>
-  <nav><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="community.html">Community</a></nav>
-  <span class="demo-pill">DEMO · SAMPLE STORIES</span>
+  <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="community.html">Community</a></nav>
+  <span class="edition-pill"><i></i> WORLD PULSE</span>
 </header>
 <main class="shell">
   <section class="intro">
-    <div><p class="eyebrow">A WORLD IN MOTION</p><h1>Living <em>Globe</em></h1><p>Explore the stories shaping our world. Move across the map, follow events through time and join the conversation.</p></div>
-    <button id="focus-toggle" class="focus-button" type="button" aria-pressed="false">◎ Focus mode <span>OFF</span></button>
+    <div><p class="eyebrow">THE WORLD, IN MOTION</p><h1>Living <em>Globe</em></h1><p>Follow the latest reporting across the world. Explore the map, find a developing story and open the original source.</p></div>
+    <div class="feed-state"><span class="feed-light"></span><span id="feed-status" role="status">Connecting to the newsroom…</span><small id="feed-updated">Loading latest headlines</small></div>
   </section>
-  <div class="demo-warning" role="note"><strong>Prototype environment</strong> These are fictional demonstration stories and conversations, not live reporting. No messages or fact-checks are sent or saved.</div>
-  <section class="workspace" aria-label="Interactive world globe and story explorer">
+  <section class="pulse-strip" aria-label="Newsroom feed summary">
+    <div><strong id="headline-total">—</strong><span>HEADLINES</span></div>
+    <div><strong id="mapped-total">—</strong><span>MAPPED LOCATIONS</span></div>
+    <div><strong id="source-total">—</strong><span>NEWS SOURCES</span></div>
+    <div class="pulse-note">Headlines refresh from IronTeal’s newsroom feed. Map locations are approximate matches from report text.</div>
+  </section>
+  <section class="workspace" aria-label="World map and latest headlines">
     <div class="globe-panel">
-      <div class="globe-heading"><span><b>●</b> GLOBAL PULSE</span><span id="story-count">06 STORY LOCATIONS</span></div>
-      <div id="globe" aria-label="Interactive 3D Earth. Drag to rotate and select a marker to open a sample story."></div>
-      <div class="globe-hint">DRAG TO ROTATE <i>·</i> SCROLL TO ZOOM <i>·</i> SELECT A MARKER</div>
-      <div class="timeline">
-        <div class="timeline-top"><label for="day-slider">EXPLORE THE DAY</label><output id="time-label" for="day-slider">12:00 UTC</output></div>
-        <input id="day-slider" type="range" min="0" max="24" step="1" value="12">
-        <div class="timeline-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
-      </div>
+      <div class="globe-heading"><span><b>●</b> GLOBAL PULSE</span><span id="map-caption">LATEST REPORTED LOCATIONS</span></div>
+      <div id="globe" aria-label="Interactive 3D Earth. Select a glowing marker to open stories from that location."></div>
+      <div class="globe-footer"><span><i class="legend-pulse"></i> Story locations</span><span>DRAG TO ROTATE <b>·</b> SCROLL TO ZOOM</span><button id="spin-toggle" type="button" aria-pressed="false">Pause rotation</button></div>
+      <div class="map-note">Markers indicate an approximate city or country mentioned in a headline or summary. They are not precise incident coordinates.</div>
     </div>
     <aside class="story-panel">
-      <div class="panel-head"><span>STORY EXPLORER</span><span class="live-dot">SAMPLE DATA</span></div>
-      <div id="story-list" class="story-list" aria-live="polite"></div>
+      <div class="panel-head"><span>THE LATEST</span><span id="result-count">Loading</span></div>
+      <div class="filters">
+        <label class="search-wrap"><span class="sr-only">Search headlines</span><input id="story-search" type="search" placeholder="Search headlines, places or publishers…"></label>
+        <div id="category-filters" class="category-filters" aria-label="Filter headlines by category"></div>
+      </div>
+      <div id="story-list" class="story-list" aria-live="polite"><p class="loading-state">Gathering the latest headlines…</p></div>
       <article id="story-detail" class="story-detail" aria-live="polite">
-        <div class="empty-detail"><span>◎</span><h2>Choose a point on the globe</h2><p>Select a story marker or a headline to explore its details, verification checklist and conversation.</p></div>
+        <div class="empty-detail"><span>◎</span><h2>Follow a story</h2><p>Select a marker on the globe or a headline to explore its reporting and open the original source.</p></div>
       </article>
     </aside>
   </section>
-  <footer><span>IRONTEAL · EXPLORE · ENGAGE · BELONG</span><span>Independent journalism, worldwide.</span></footer>
+  <footer><span>IRONTEAL · EXPLORE · UNDERSTAND · CONNECT</span><span>Independent journalism, worldwide.</span></footer>
 </main>
 <script src="living-globe.js"></script>
 </body>
