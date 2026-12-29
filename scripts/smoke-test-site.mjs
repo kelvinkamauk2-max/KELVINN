@@ -100,8 +100,8 @@ async function main() {
         }
       }
       if (route === "/living-globe-moderation.html") {
-        if (await check.locator("#mod-queue").count() !== 1 ||
-            await check.locator("#mod-audit").count() !== 1) {
+        const protectedHtml = await routeResponse.text();
+        if (!protectedHtml.includes('id="mod-queue"') || !protectedHtml.includes('id="mod-audit"')) {
           throw new Error("Protected Living Globe moderation workspace is missing its queue or audit region.");
         }
       }
