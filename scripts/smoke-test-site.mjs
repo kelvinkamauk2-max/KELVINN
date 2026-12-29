@@ -542,7 +542,7 @@ async function main() {
     }
     await newsletterPage.close();
 
-    const images = archive.locator(".storycard img.thumb");    const images = archive.locator(".storycard img.thumb");
+    const images = archive.locator(".storycard img.thumb");
     const imageCount = await images.count();
     let loadedImages = 0;
     for (let i = 0; i < Math.min(imageCount, 5); i += 1) {
