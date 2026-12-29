@@ -1,0 +1,38 @@
+"use strict";
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const page = fs.readFileSync("global-discussions.html", "utf8");
+const js = fs.readFileSync("global-discussions.js", "utf8");
+const css = fs.readFileSync("global-discussions.css", "utf8");
+const migration = fs.readFileSync("supabase/migration-48-global-discussions.sql", "utf8");
+const globe = fs.readFileSync("living-globe.html", "utf8");
+
+assert.match(page, /global-discussions\.css/);
+assert.match(page, /global-discussions\.js/);
+assert.match(page, /supabase-config\.js/);
+assert.match(page, /messages\.html/); // private messages remain a separate destination
+assert.match(globe, /global-discussions\.html/);
+assert.match(js, /auth\.getSession\(\)/);
+assert.match(js, /has_reading_access/);
+assert.match(js, /global_discussion_messages/);
+assert.match(js, /postgres_changes/);
+assert.match(js, /global_discussion_reports/);
+assert.match(js, /global_discussion_blocks/);
+assert.match(js, /moderate_global_discussion_message/);
+assert.match(js, /review_global_discussion_report/);
+assert.match(js, /No posts in this room yet\. Start the first real conversation/);
+assert.doesNotMatch(js, /sample message|demo message|mock post|fake conversation/i);
+assert.match(css, /@media\(max-width:760px\)/);
+assert.match(migration, /create table if not exists public\.global_discussion_rooms/);
+assert.match(migration, /create table if not exists public\.global_discussion_messages/);
+assert.match(migration, /create table if not exists public\.global_discussion_reports/);
+assert.match(migration, /enable row level security/);
+assert.match(migration, /public\.has_reading_access\(\)/);
+assert.match(migration, /public\.current_role\(\)/);
+assert.match(migration, /moderate_global_discussion_message/);
+assert.match(migration, /review_global_discussion_report/);
+assert.match(migration, /alter publication supabase_realtime add table public\.global_discussion_messages/);
+assert.doesNotMatch(migration, /create table if not exists public\.member_(conversations|messages|message_reports)/i);
+assert.doesNotMatch(migration, /alter table public\.member_(conversations|messages|message_reports|blocks)/i);
+assert.doesNotMatch(migration, /newsletter_subscribers|news_automation_schedules|stories\s+(add|alter|update|delete)/i);
+console.log("Global Discussion isolation, account, realtime and moderation checks passed.");
