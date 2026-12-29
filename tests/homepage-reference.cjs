@@ -25,6 +25,7 @@ assert(html.indexOf("</header>") < html.indexOf('<section id="latest">'), "Lead 
 assert(!html.includes('class="it-category-strip"') && !html.includes('class="it-home-actions"'), "Duplicate category strip and oversized quick actions must be removed");
 assert(/function ticker\(items\)[\s\S]*?var headline = items\[0\]/.test(html), "Breaking News must show one readable, still headline");
 assert(css.includes(".home-kingfisher-globe") && css.includes("home-kingfisher-globe"), "Kingfisher Globe artwork must be styled");
+assert(css.includes(".home-page #latest .lead-story{grid-column:1;grid-row:1}") && css.includes(".home-page #latest .home-globe-stage{grid-column:2;grid-row:1}"), "Lead story and its cover must lead the desktop layout before the decorative globe");
 assert(globe.includes("animateMotion") && globe.includes("bird-orbit"), "Kingfisher must circle the dotted globe");
 assert(globe.includes("globe-dots") && globe.includes("city-light") && globe.includes("orbit-ring"), "Globe must include dotted continents, city lights and teal rings");
 assert(globe.includes("globe-title") && globe.includes("title-in"), "Kingfisher Globe title must fade in");
