@@ -34,6 +34,7 @@ import submit_story as ss  # noqa: E402
 DEFAULT_MAX_ARTICLES = 15  # fixed daily full-article target; quality gates may reduce the published count
 MARKER = "IRONTEAL_AUTOBLOG_V1"
 CATEGORIES = {
+    "explore kenya": "Travel",
     "travel": "Travel",
     "tourism": "Travel",
     "destination": "Travel",
