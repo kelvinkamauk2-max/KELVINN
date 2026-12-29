@@ -54,6 +54,9 @@ URL_OVERRIDES = {
     "story-653a235d-0006-4dea-970b-ffd5d0828251": commons_file_url(
         "Oklahoma City, OK- Field Hearing on medical debt (16055950036).jpg", 1280
     ),
+    "story-05cb3909-07df-4697-be21-26b2c3ca96f8": "https://upload.wikimedia.org/wikipedia/commons/4/48/Eko_O_Ni_Baje_bus.jpg",
+    "story-972563ee-5465-45cc-b3ce-9e1f63f67f45": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Evening_in_Havana1.jpg",
+    "story-c962a78f-2597-49ae-91cd-9812f19a0ec0": "https://upload.wikimedia.org/wikipedia/commons/0/0a/43461-African_Union_37th_Summit.jpg",
 }
 
 ENTRY_OVERRIDES = {
