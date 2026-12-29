@@ -1,0 +1,22 @@
+.it-moderation{padding-bottom:2rem}
+.it-mod-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 16px}
+.it-mod-summary>div{border:1px solid #cbd5d1;border-radius:10px;padding:14px;background:#f7faf8;display:flex;flex-direction:column;gap:4px}
+.it-mod-summary strong{font-size:26px;color:#0d5148}.it-mod-summary span{font-size:10px;letter-spacing:1.2px;color:#527069;font-weight:800}
+.it-mod-filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.it-mod-filters [aria-pressed=true]{background:#0e776b;color:white;border-color:#0e776b}
+.it-mod-queue{display:grid;gap:12px}
+.it-mod-card{border:1px solid #d3dfda;border-radius:12px;background:white;padding:16px;min-width:0}
+.it-mod-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.it-mod-card h3{font-size:16px;margin:4px 0;color:#102d28}
+.it-mod-meta{font-size:11px;color:#60766f;display:flex;flex-wrap:wrap;gap:8px}
+.it-mod-reason{display:inline-block;border-radius:99px;padding:3px 8px;background:#eaf4f1;color:#14584d;font-size:10px;font-weight:800}
+.it-mod-content{padding:12px;border-left:3px solid #159786;background:#f5faf8;border-radius:5px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#1b3630}
+.it-mod-details{font-size:12px;color:#5b706a;white-space:pre-wrap;overflow-wrap:anywhere}
+.it-mod-note{width:100%;min-height:58px;border:1px solid #c8d6d0;border-radius:7px;padding:9px;font:inherit;font-size:12px;margin:10px 0}
+.it-mod-actions{display:flex;flex-wrap:wrap;gap:8px}
+.it-mod-actions button{cursor:pointer}.it-mod-actions button:disabled{opacity:.55;cursor:wait}
+.it-mod-audit{display:grid;gap:8px}
+.it-mod-audit-row{border-bottom:1px solid #dce6e1;padding:10px 0;font-size:12px;color:#536b63}
+.it-mod-audit-row strong{color:#173e36}
+.it-mod-empty{padding:18px;border:1px dashed #bdcec6;border-radius:9px;color:#5d756d;font-size:13px}
+@media(max-width:600px){.it-mod-summary{gap:7px}.it-mod-summary>div{padding:10px}.it-mod-summary strong{font-size:21px}.it-mod-card{padding:12px}}
