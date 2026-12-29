@@ -17,6 +17,7 @@ on:
       - "scripts/export-stories.js"
       - "scripts/fix-titles.py"
       - "covers.json"
+      - "ops/cover-repair-request-2026-12-28.txt"
       - ".github/workflows/refresh-site.yml"
 
 permissions:
