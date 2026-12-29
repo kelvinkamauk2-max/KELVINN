@@ -68,7 +68,7 @@ var locations=[
 {key:"japan",label:"Japan",precision:"Country-level",lat:36.2048,lng:138.2529,aliases:["Japan"]},
 {key:"switzerland",label:"Switzerland",precision:"Country-level",lat:46.8182,lng:8.2275,aliases:["Switzerland"]},
 {key:"brazil",label:"Brazil",precision:"Country-level",lat:-14.235,lng:-51.9253,aliases:["Brazil"]},
-{key:"united-states",label:"United States",precision:"Country-level",lat:39.8283,lng:-98.5795,aliases:["United States","U.S.A.","USA","U.S.","US"]},
+{key:"united-states",label:"United States",precision:"Country-level",lat:39.8283,lng:-98.5795,aliases:["United States","U.S.A.","USA","U.S."]},
 {key:"yemen",label:"Yemen",precision:"Country-level",lat:15.5527,lng:48.5164,aliases:["Yemen"]},
 {key:"united-kingdom",label:"United Kingdom",precision:"Country-level",lat:55.3781,lng:-3.436,aliases:["United Kingdom","Britain","British","UK"]},
 {key:"france",label:"France",precision:"Country-level",lat:46.2276,lng:2.2137,aliases:["France"]},
