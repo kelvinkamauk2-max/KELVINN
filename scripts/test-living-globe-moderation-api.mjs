@@ -57,9 +57,13 @@ try{
 
  const readerPatch=await request("living_globe_discussions?id=eq."+discussionId,"reader",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status:"visible"})});
  check("ordinary reader cannot directly change discussion status",[401,403].includes(readerPatch.status)||readerPatch.ok&&((await readerPatch.json()).length===0),"HTTP "+readerPatch.status);
+ const readerReportPatch=await request("living_globe_discussion_reports?id=eq."+reportId,"reader",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status:"resolved"})});
+ check("ordinary reader cannot directly change report status",[401,403].includes(readerReportPatch.status)||readerReportPatch.ok&&((await readerReportPatch.json()).length===0),"HTTP "+readerReportPatch.status);
 
  const audit=await rows("living_globe_discussion_moderation_actions?select=id,action,moderator_id&discussion_id=eq."+discussionId,"editor");
  check("moderator audit trail records the hide action",audit.response.ok&&audit.data.some((x)=>x.action==="hide_post"&&x.moderator_id===editorId),"HTTP "+audit.response.status);
+ const forgedAudit=await request("living_globe_discussion_moderation_actions","editor",{method:"POST",body:JSON.stringify({discussion_id:discussionId,moderator_id:editorId,action:"hide_post",note:"forged"})});
+ check("clients cannot forge moderation audit rows",!forgedAudit.ok,"HTTP "+forgedAudit.status);
 
  const restored=await moderate("restore_post","editor",reportId);
  check("editor can restore hidden discussion",restored.ok,"HTTP "+restored.status);
