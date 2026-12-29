@@ -122,7 +122,7 @@ async function loadReports(){
   });
   if(m.id){
    var hide=el("button","secondary","Hide reported post");hide.type="button";
-   hide.addEventListener("click",async function(){hide.disabled=true;var result=await db.rpc("moderate_global_discussion_message",{target_message:m.id,next_status:"hidden",moderation_note:"Actioned from member report "+report.id});if(result.error){status("Could not hide post: "+result.error.message);hide.disabled=false;return;}await db.rpc("review_global_discussion_report",{target_report:report.id,next_status:"resolved"});status("Reported post hidden and report resolved.");await loadFeed(true);await loadReports();});
+   hide.addEventListener("click",async function(){hide.disabled=true;var result=await db.rpc("moderate_global_discussion_message",{target_message:m.id,next_status:"hidden",moderation_note:"Actioned from member report "+report.id});if(result.error){status("Could not hide post: "+result.error.message);hide.disabled=false;return;}await db.rpc("review_global_discussion_report",{target_report:report.id,next_status:"resolved"});status("Reported post hidden and report resolved.");await loadFeed(true);await loadReports();await loadAudit();});
    actions.appendChild(hide);
   }
   row.appendChild(actions);reportQueue.appendChild(row);
