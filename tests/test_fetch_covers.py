@@ -86,7 +86,7 @@ class AutomatedCoverWorkflowTests(unittest.TestCase):
         self.assertIn("final-cover-patch.json", workflow)
 
 
-class PhotoIdentityTests(unittest.TestCase):class PhotoIdentityTests(unittest.TestCase):
+class PhotoIdentityTests(unittest.TestCase):
     def test_wikimedia_image_urls_remain_distinct_when_landing_paths_match(self):
         first = {
             "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/first.jpg",
