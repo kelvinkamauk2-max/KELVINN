@@ -382,6 +382,125 @@ async function main() {
       await coverPage.close();
     }
 
+    // Audit every published archive card against its own generated story page.
+    // This is broader than the curated regression list above: all published covers
+    // must load, and each story hero must use the same image as its archive card.
+    const allPublishedCards = await archive.locator(".storycard").evaluateAll(async (cards) => {
+      return await Promise.all(cards.map(async (card) => {
+        const link = card.querySelector("h3 a[href*='story.html?id=']");
+        const img = card.querySelector("img.thumb");
+        if (!link || !img) return { id: null, title: "", href: "", image: null };
+        img.loading = "eager";
+        try { await img.decode(); } catch {}
+        const url = new URL(link.href);
+        return {
+          id: url.searchParams.get("id"),
+          title: (link.textContent || "").replace(/\\s+/g, " ").trim(),
+          href: link.href,
+          image: {
+            src: img.currentSrc || img.src,
+            complete: img.complete,
+            naturalWidth: img.naturalWidth,
+            naturalHeight: img.naturalHeight
+          }
+        };
+      }));
+    });
+    const allStoryCoverChecks = [];
+    const allStoryCoverFailures = [];
+    const allStoryAttributionWarnings = [];
+    let nextCoverAudit = 0;
+    async function auditPublishedCard(card) {
+      if (!card.id || !card.title || !card.image) {
+        allStoryCoverFailures.push({ id: card.id, reason: "Archive card is missing its story link, title, or image." });
+        return;
+      }
+      const manifestEntry = liveCoverManifest["story-" + card.id];
+      const manifestMatches = !!(manifestEntry && manifestEntry.title === card.title && manifestEntry.url);
+      const imageSrc = card.image.src || "";
+      const brandedFallback = /newsroom-card\\.png/i.test(imageSrc);
+      const thumbnailFallback = /\\/thumbs\\//i.test(imageSrc);
+      const hasCoverPhoto = !brandedFallback && !thumbnailFallback;
+      if (!card.image.complete || card.image.naturalWidth < 1 || card.image.naturalHeight < 1) {
+        allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Archive cover failed to decode.", image: card.image });
+        return;
+      }
+      if (manifestMatches && !hasCoverPhoto) {
+        allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "A manifest-backed cover exists but the archive displays a fallback.", image: card.image });
+        return;
+      }
+      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || !manifestEntry.landing)) {
+        allStoryAttributionWarnings.push({ id: card.id, title: card.title, creator: manifestEntry.creator || null, license: manifestEntry.license || null, landing: manifestEntry.landing || null });
+      }
+
+      const coverPage = await browser.newPage();
+      captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
+      try {
+        const response = await coverPage.goto(base + "/stories/" + card.id + "?cover-audit=" + Date.now(), {
+          waitUntil: "domcontentloaded", timeout: 45000
+        });
+        if (!response?.ok()) {
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story page did not open.", status: response?.status() || null });
+          return;
+        }
+        const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\\s+/g, " ").trim();
+        if (renderedTitle !== card.title) {
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story title differs from archive title.", renderedTitle });
+          return;
+        }
+        const hero = coverPage.locator("article img.hero");
+        const heroCount = await hero.count();
+        if (hasCoverPhoto && heroCount !== 1) {
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Covered archive story does not have exactly one article hero.", heroCount, archiveImage: imageSrc });
+          return;
+        }
+        if (!hasCoverPhoto && heroCount > 0) {
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Archive shows a fallback but article page has an inconsistent hero image.", heroCount, archiveImage: imageSrc });
+          return;
+        }
+        let heroState = null;
+        if (heroCount === 1) {
+          await hero.evaluate((img) => img.decode().catch(() => {}));
+          heroState = await hero.evaluate((img) => ({
+            src: img.currentSrc || img.src,
+            complete: img.complete,
+            naturalWidth: img.naturalWidth,
+            naturalHeight: img.naturalHeight,
+            alt: img.alt || ""
+          }));
+          if (!heroState.complete || heroState.naturalWidth < 1 || heroState.naturalHeight < 1 ||
+              sourceKey(heroState.src) !== sourceKey(imageSrc)) {
+            allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Article hero failed to decode or differs from its archive cover.", archiveImage: imageSrc, hero: heroState });
+            return;
+          }
+          if (!heroState.alt) {
+            allStoryAttributionWarnings.push({ id: card.id, title: card.title, warning: "Article hero has no alt text." });
+          }
+        }
+        allStoryCoverChecks.push({ id: card.id, title: card.title, hasCoverPhoto, archiveImage: imageSrc, heroImage: heroState?.src || null });
+      } finally {
+        await coverPage.close();
+      }
+    }
+    const coverAuditWorkers = Array.from({ length: Math.min(6, allPublishedCards.length) }, async () => {
+      while (nextCoverAudit < allPublishedCards.length) {
+        const card = allPublishedCards[nextCoverAudit++];
+        await auditPublishedCard(card);
+      }
+    });
+    await Promise.all(coverAuditWorkers);
+    const allStoryCoverSummary = {
+      archiveStories: allPublishedCards.length,
+      storyPagesChecked: allStoryCoverChecks.length,
+      storiesWithCoverPhotos: allStoryCoverChecks.filter((x) => x.hasCoverPhoto).length,
+      brandedOrLegacyFallbacks: allStoryCoverChecks.filter((x) => !x.hasCoverPhoto).length,
+      failures: allStoryCoverFailures,
+      attributionWarnings: allStoryAttributionWarnings
+    };
+    if (allStoryCoverFailures.length) {
+      throw new Error("Full published-story cover audit found failures: " + JSON.stringify(allStoryCoverSummary));
+    }
+
     const images = archive.locator(".storycard img.thumb");
     const imageCount = await images.count();
     let loadedImages = 0;
@@ -458,7 +577,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, recentCoverChecks, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, recentCoverChecks, allStoryCoverSummary, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
   } finally {
     await browser.close();
   }
