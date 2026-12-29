@@ -53,3 +53,29 @@
 .home-page .it-home-actions a span{color:#8ff8e9;font-size:1.1rem}
 @media(max-width:760px){.home-page .top-actions{gap:.45rem}.home-page .it-weather{font-size:.66rem}.home-page .it-language-control{font-size:0}.home-page .it-language-control select{font-size:.68rem;max-width:6.2rem}.home-page .it-home-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin:.55rem .7rem;padding:.35rem}.home-page .it-home-actions a:last-child{grid-column:1/-1}}
 @media(max-width:430px){.home-page .it-weather{max-width:8.5rem;overflow:hidden;text-overflow:ellipsis}.home-page .it-home-actions a{font-size:.72rem;min-height:2.8rem;padding:.45rem}}
+
+
+/* Navigation overflow repair: keep every destination visible instead of clipping the last links. */
+.home-page .it-brand-row{min-width:0;grid-template-columns:minmax(15rem,auto) minmax(0,1fr)}
+.home-page .it-mainnav{min-width:0;width:100%;max-width:100%}
+.home-page .it-mainnav .wrap{width:100%;min-width:0;max-width:none;box-sizing:border-box;display:flex;flex-flow:row wrap;align-content:center;align-items:center;justify-content:flex-start;gap:.2rem .28rem;overflow:visible}
+.home-page .it-mainnav a{flex:0 0 auto;min-width:max-content;padding:.58rem .4rem;font-size:clamp(.68rem,.72vw,.78rem);line-height:1.15}
+.home-page .it-mainnav .it-search-link{margin-left:auto}
+@media(min-width:1101px) and (max-width:1500px){
+  .home-page .it-brand-row{grid-template-columns:minmax(13rem,auto) minmax(0,1fr);gap:.8rem}
+  .home-page .it-brand-lockup{min-width:13rem;gap:.55rem;padding-right:.75rem}
+  .home-page .it-brand-lockup .mark-badge{width:4.3rem;height:4.3rem}
+  .home-page .it-brand-lockup .logo{width:3.7rem;height:3.7rem}
+  .home-page .it-brand-copy .word{font-size:clamp(1.8rem,3vw,2.5rem)}
+  .home-page .it-mainnav a{padding:.48rem .32rem;font-size:.68rem}
+}
+@media(max-width:1100px){
+  .home-page .it-brand-row{grid-template-columns:minmax(0,1fr);gap:.55rem}
+  .home-page .it-mainnav .wrap{justify-content:flex-start;gap:.25rem .35rem}
+  .home-page .it-mainnav a{font-size:.74rem;padding:.55rem .5rem}
+}
+@media(max-width:520px){
+  .home-page .it-mainnav .wrap{gap:.18rem .22rem}
+  .home-page .it-mainnav a{font-size:.68rem;padding:.48rem .34rem}
+  .home-page .it-mainnav .it-search-link{margin-left:0}
+}
