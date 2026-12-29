@@ -2,8 +2,8 @@ const fs = require("fs");
 const assert = require("assert");
 const html = fs.readFileSync("index.html", "utf8");
 const css = fs.readFileSync("homepage-reference.css", "utf8");
-assert(!/\\\\n<link rel="stylesheet"/.test(html), "Stylesheet links must be separate HTML tags");
-assert(/<aside class="home-community-card"[\\s\\S]*?<\\/aside><\\/div>\\s*<\\/section>/.test(html), "Latest layout must close the sidebar and wrapper exactly once");
+assert(!html.includes("\\n<link rel=\"stylesheet\""), "Stylesheet links must be separate HTML tags");
+assert(/<aside class="home-community-card"[\s\S]*?<\/aside><\/div>\s*<\/section>/.test(html), "Latest layout must close the sidebar and wrapper exactly once");
 const required = [
   'id="today"', 'id="theme-toggle"', 'id="account-links"', 'id="hero-ticker"',
   'id="tick-track"', 'class="it-category-strip"', 'id="lead-story"',
@@ -12,7 +12,7 @@ const required = [
   'href="mind-games.html#tab-crossword"', 'href="mind-games.html#tab-wordsearch"',
   'id="headlines-list"', 'data-subscribe', 'id="my-reporting"'
 ];
-for (const fragment of required) assert(html.includes(fragment), `Missing homepage feature: ${fragment}`);
+for (const fragment of required) assert(html.includes(fragment), \`Missing homepage feature: \${fragment}\`);
 assert(html.includes('src="supabase-config.js"'), "Existing Supabase client configuration must remain wired");
 assert(html.includes('src="rms.js"'), "Existing RMS publishing/story loader must remain wired");
 assert(html.includes('src="subscribe.js"'), "Existing newsletter subscription handler must remain wired");
