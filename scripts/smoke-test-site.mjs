@@ -122,8 +122,9 @@ async function main() {
       }
 
       if (route === "/about.html") {
-        const aboutText = await check.locator("main").innerText();
-        if (!aboutText.includes("About IronTeal") || !aboutText.includes("Contact the newsroom") || !aboutText.includes("Living Globe")) {
+        if (await check.locator("#about-ironteal").count() !== 1 ||
+            await check.locator("#contact").count() !== 1 ||
+            await check.locator("#living-globe").count() !== 1) {
           throw new Error("About page must expose the About, Contact and Living Globe sections.");
         }
         if (await check.locator("a[href='living-globe.html']").count() < 1) {
