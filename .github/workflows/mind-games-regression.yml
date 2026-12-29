@@ -1,0 +1,29 @@
+name: Mind Games regression
+on:
+  pull_request:
+    paths:
+      - "mind-games.html"
+      - "mind-games.js"
+      - "mind-games-navigation.js"
+      - "tests/mind-games-navigation.cjs"
+      - ".github/workflows/mind-games-regression.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mind-games.html"
+      - "mind-games.js"
+      - "mind-games-navigation.js"
+      - "tests/mind-games-navigation.cjs"
+      - ".github/workflows/mind-games-regression.yml"
+permissions:
+  contents: read
+jobs:
+  mind-games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify game deep links and reset safeguards
+        run: node tests/mind-games-navigation.cjs
