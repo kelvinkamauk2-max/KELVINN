@@ -48,6 +48,7 @@ jobs:
           node tests/homepage-reference.cjs
           node tests/homepage-navigation.cjs
           node tests/homepage-enhancements.cjs
+          node tests/mind-games-regression.cjs
           node tests/brand-motion.cjs
       - name: Test reader, member and editorial layouts at phone, tablet and desktop widths
         env:
