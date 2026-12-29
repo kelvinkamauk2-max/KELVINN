@@ -47,3 +47,7 @@ jobs:
         env:
           SITE_URL: http://127.0.0.1:8765
         run: node tests/responsive-regression.mjs
+      - name: Test Living Globe real marker selection in Chromium
+        env:
+          SITE_URL: http://127.0.0.1:8765
+        run: node tests/living-globe-browser.mjs
