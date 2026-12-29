@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<title>About IronTeal | Contact &amp; Living Globe</title>
+<meta name="description" content="Meet IronTeal, contact the newsroom and explore the Living Globe — a real-time view of headlines around the world.">
+<link rel="canonical" href="https://ironteal.pages.dev/about.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.about-hero{padding:3.5rem 0 2.5rem;background:radial-gradient(ellipse at 82% 15%,#14544a 0,transparent 42%),#071a18;color:#fff}
+.about-hero .eyebrow,.hub-card .eyebrow{color:#5eead4;font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.about-hero h1{font-family:var(--serif);font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.03;max-width:850px;margin:.6rem 0 1rem;color:#fff}
+.about-hero p{max-width:720px;color:#c5d8d3;font-size:1.08rem}
+.hub-nav{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem}
+.hub-nav a{color:#062b27;background:#5eead4;border-radius:999px;padding:.7rem 1rem;text-decoration:none;font-weight:800}
+.hub-nav a.secondary{background:transparent;color:#d9fff6;border:1px solid #4b8f83}
+.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;align-items:stretch}
+.hub-card{border:1px solid var(--rule);border-radius:14px;padding:clamp(1.2rem,3vw,2rem);background:var(--panel, #fff);min-width:0}
+.hub-card h2{margin:.3rem 0 .8rem}
+.hub-card p{line-height:1.7}
+.globe-feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:1.5rem;align-items:center;background:linear-gradient(125deg,#071a18,#103b35);color:#effffb;border-color:#23685d;overflow:hidden}
+.globe-feature h2{color:#fff;font-family:var(--serif);font-size:clamp(1.8rem,4vw,2.8rem);border:0;margin:.3rem 0 .7rem}
+.globe-feature p{color:#c0d8d1}
+.globe-art{display:grid;place-items:center;min-height:220px;position:relative}
+.globe-art img{width:min(100%,290px);height:auto;filter:drop-shadow(0 0 24px #22c6b177);animation:globe-drift 9s ease-in-out infinite}
+@keyframes globe-drift{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+.globe-feature .btn{display:inline-flex;margin-top:.7rem;background:#5eead4;color:#062b27;font-weight:800}
+.contact-list{list-style:none;padding:0;margin:1rem 0 0}
+.contact-list li{padding:.8rem 0;border-top:1px solid var(--rule)}
+.contact-list a{font-weight:700}
+@media(max-width:700px){.hub-grid{grid-template-columns:1fr}.globe-feature{grid-column:auto;grid-template-columns:1fr}.globe-art{min-height:170px}.globe-art img{width:210px}.about-hero{padding:2.5rem 0 2rem}}
+@media(prefers-reduced-motion:reduce){.globe-art img{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to main content</a>
+<header class="about-hero">
+  <div class="wrap">
+    <a href="index.html" aria-label="IronTeal home"><img src="logo.svg" alt="IronTeal teal bird logo" width="62" height="62"></a>
+    <p class="eyebrow">Independent journalism · Worldwide</p>
+    <h1>The world, in focus.</h1>
+    <p>Get to know IronTeal, reach the newsroom, and explore the stories shaping our connected world — all from one place.</p>
+    <nav class="hub-nav" aria-label="Explore this page">
+      <a href="#about-iron teal">About IronTeal</a>
+      <a class="secondary" href="#contact">Contact the newsroom</a>
+      <a class="secondary" href="#living-globe">Explore the Living Globe</a>
+    </nav>
+  </div>
+</header>
+<main id="main-content">
+<section>
+  <div class="wrap">
+    <div class="hub-grid">
+      <article class="hub-card" id="about-ironteal">
+        <p class="eyebrow">Who we are</p>
+        <h2>About IronTeal</h2>
+        <p>IronTeal is an independent newsroom and media studio founded by Kelvin Kamau. We cover world affairs, business, technology, sport and culture, with an East African perspective and a worldwide outlook.</p>
+        <p>Our aim is to make important developments easier to follow. Stories are reviewed before publication, corrections and clarifications are recorded, and sponsored content is clearly labelled.</p>
+        <p><a href="masthead.html">Meet the editor and read our newsroom standards →</a></p>
+      </article>
+      <article class="hub-card" id="contact">
+        <p class="eyebrow">Get in touch</p>
+        <h2>Contact the newsroom</h2>
+        <p>Send news tips, corrections, press enquiries, story pitches or partnership requests directly to the desk. Include the relevant story link or supporting details where possible.</p>
+        <ul class="contact-list">
+          <li><strong>News tips:</strong> <a href="mailto:kelvinkamauk2@gmail.com?subject=NEWS%20TIP">Email the newsroom</a></li>
+          <li><strong>Corrections:</strong> <a href="mailto:kelvinkamauk2@gmail.com?subject=CORRECTION">Report a correction</a></li>
+          <li><strong>Press and contributor enquiries:</strong> <a href="mailto:kelvinkamauk2@gmail.com?subject=PRESS%20ENQUIRY">Contact the editor</a></li>
+          <li><strong>Advertising and partnerships:</strong> <a href="mailto:kelvinkamauk2@gmail.com?subject=ADVERTISING">Discuss a partnership</a></li>
+        </ul>
+        <p><a href="join.html">Contributor applications</a> · <a href="advertise.html">Advertising information</a></p>
+      </article>
+      <article class="hub-card globe-feature" id="living-globe">
+        <div>
+          <p class="eyebrow">Explore · Engage · Belong</p>
+          <h2>See the world through the Living Globe</h2>
+          <p>Explore an interactive 3D Earth connected to the latest headlines in the IronTeal newsroom. Rotate the globe, select mapped story locations, filter reports and open the original publisher's coverage.</p>
+          <a class="btn" href="living-globe.html">Enter the Living Globe →</a>
+        </div>
+        <div class="globe-art"><img src="kingfisher-globe.svg" alt="IronTeal's teal kingfisher orbiting a rotating globe" loading="lazy"></div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="panel">
+  <div class="wrap">
+    <h2>Explore more of IronTeal</h2>
+    <p class="sub">Continue to the newsroom, community and reader services.</p>
+    <p class="btns"><a class="btn alt" href="newsroom.html">Newsroom</a> <a class="btn alt" href="community.html">Community</a> <a class="btn alt" href="newsletter.html">The IronTeal Daily</a> <a class="btn alt" href="policies.html">Policies</a></p>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="index.html">Home</a> · <a href="about.html">About &amp; Contact</a> · <a href="masthead.html">Masthead and standards</a> · <a href="policies.html">Policies</a></div></footer>
+<script src="consent.js" defer></script>
+<script src="analytics.js" defer></script>
+</body>
+</html>
