@@ -9,7 +9,7 @@ const checks = [
   ["existing globe rotation remains present", /\.globe\s*\{[^}]*animation:\s*globe-spin\s+180s/i.test(css) || /\.masthead \.globe\s*\{[^}]*animation-duration:\s*90s/i.test(css)],
   ["brand signature receives continuous rotation", /img\[src\$="logo\.svg"\],\s*\.logo,\s*\.logo-sm\s*\{[^}]*animation:\s*it-signature-spin\s+54s\s+linear\s+infinite/s.test(css)],
   ["globe motion is tuned for visibility", /\.masthead \.globe\s*\{[^}]*animation-duration:\s*90s/s.test(css)],
-  ["signature spin keyframes exist", /@keyframes it-signature-spin[\\s\\S]*?to\\s*\\{\\s*transform:\\s*rotate\\(360deg\\)/.test(css)],
+  ["signature spin keyframes exist", /@keyframes it-signature-spin[\s\S]*?to\s*\{\s*transform:\s*rotate\(360deg\)/.test(css)],
   ["reduced-motion users are respected", /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*img\[src\$="logo\.svg"\][^}]*animation:\s*none\s*!important/s.test(css)],
   ["teal bird artwork is embedded in IT signature", /<g transform="translate\(55\.9 10\.5\) scale\(0\.21\)">/.test(logo)],
   ["bird uses turquoise primary colour", /fill="#2DD4BF"/.test(logo)],
