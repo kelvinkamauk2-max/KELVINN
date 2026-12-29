@@ -90,8 +90,8 @@ jobs:
               # Omit only the historical malformed multiline schedule rows from this
               # disposable local schema test; never change the production migration.
               awk '
-                /^select cron\\.schedule.*ironteal-scheduled-publish-/ { skip=1; next }
-                skip && /^[[:space:]]*\\$select public\\.dispatch_github_workflow/ { skip=0; next }
+                /^select cron/ && /ironteal-scheduled-publish-/ { skip=1; next }
+                skip && index($0, "$select public.dispatch_github_workflow") > 0 { skip=0; next }
                 skip { skip=0 }
                 { print }
               ' "$migration" > "$RUNNER_TEMP/migration-21-local.sql"
