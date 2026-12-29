@@ -77,6 +77,13 @@ try{
  const reportResolved=await rows("living_globe_discussion_reports?select=status&id=eq."+reportId,"editor");
  check("resolved report status is saved",reportResolved.response.ok&&reportResolved.data[0]?.status==="resolved","HTTP "+reportResolved.response.status);
 
+ const removed=await moderate("remove_post","editor",reportId);
+ check("editor can remove a post through the audited workflow",removed.ok,"HTTP "+removed.status);
+ const readerRemoved=await rows("living_globe_discussions?select=id&id=eq."+discussionId,"reader");
+ check("removed discussion is hidden from readers",readerRemoved.response.ok&&readerRemoved.data.length===0,"HTTP "+readerRemoved.response.status);
+ const restoreRemoved=await moderate("restore_post","editor",reportId);
+ check("editor can restore a removed post",restoreRemoved.ok,"HTTP "+restoreRemoved.status);
+
  const second=await request("living_globe_discussion_reports?select=id","reader",{method:"POST",body:JSON.stringify({discussion_id:discussionId,reporter_id:readerId,reason:"spam",details:"Second disposable report "+marker})});
  if(!second.ok)throw new Error("Could not create second report fixture HTTP "+second.status);
  const secondId=(await second.json())?.[0]?.id;reportIds.push(secondId);
