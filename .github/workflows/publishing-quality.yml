@@ -27,6 +27,8 @@ jobs:
         run: node tests/homepage-reference.cjs
       - name: Test homepage weather, language and quick actions
         run: node tests/homepage-enhancements.cjs
+      - name: Test homepage navigation overflow and responsive wrapping
+        run: node tests/homepage-navigation.cjs
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
