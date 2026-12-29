@@ -39,7 +39,8 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("schedule:", workflow)
-        self.assertIn("inputs.confirm_activation == 'ACTIVATE'", workflow)
+        self.assertIn('test "$(head -n 1 ops/cover-repair-request-2026-12-28.txt)" = "ACTIVATE"', workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
         self.assertIn("group: site-writes", workflow)
         publish = workflow.index("Publish cover files and attribution manifest first")
         patch = workflow.index("Update missing, duplicate and broken story cover URLs after assets are published")
@@ -592,9 +593,24 @@ class CoverMatchingRecoveryTests(unittest.TestCase):
         names = [name for name, _ in covers.PROVIDERS]
         self.assertLess(names.index("Wikimedia"), names.index("Openverse"))
 
-    def test_ranked_provider_without_metadata_keeps_provider_ranking(self):
-        self.assertTrue(covers.candidate_matches_query({}, "Kenya safari", "Pexels"))
-        self.assertFalse(covers.candidate_matches_query({}, "Kenya safari", "Openverse"))
+    def test_candidates_without_descriptive_metadata_are_rejected(self):
+        for provider in ("Pexels", "Unsplash", "Wikimedia", "Openverse"):
+            with self.subTest(provider=provider):
+                self.assertFalse(covers.candidate_matches_query({}, "Kenya safari", provider))
+
+    def test_candidate_must_match_at_least_two_subject_terms(self):
+        self.assertTrue(covers.candidate_matches_query(
+            {"alt": "Kenya safari landscape with elephants"},
+            "Kenya safari", "Pexels"
+        ))
+        self.assertFalse(covers.candidate_matches_query(
+            {"alt": "Per-capita energy-related carbon dioxide emissions map"},
+            "U.S. Energy Information Administration Raises", "Wikimedia"
+        ))
+        self.assertFalse(covers.candidate_matches_query(
+            {"alt": "Jennifer Smith on World Economic Forum"},
+            "Global Climate Disasters Drive Economic", "Wikimedia"
+        ))
 
     def test_placeholder_headline_does_not_get_a_category_photo(self):
         self.assertEqual(covers.story_query("Headline", "Business"), [])
