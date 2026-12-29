@@ -73,7 +73,7 @@ class SelectedCoverVerificationTests(unittest.TestCase):
                 only_keys={"story-selected-id"},
             )
         self.assertEqual(len(result), 2)
-        verify.assert_called_once_with("https://cdn.test/selected.jpg", timeout=covers.TIMEOUT)
+        verify.assert_called_once_with("https://cdn.test/selected.jpg", timeout=6)
 
 
 class AutomatedCoverWorkflowTests(unittest.TestCase):
