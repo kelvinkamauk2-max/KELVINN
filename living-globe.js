@@ -47,8 +47,8 @@
         .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
         .backgroundColor("rgba(0,0,0,0)")
         .showAtmosphere(true).atmosphereColor("#2dd4bf").atmosphereAltitude(.16)
-        .pointsData(stories).pointLat(d=>d.lat).pointLng(d=>d.lng).pointAltitude(d=>selected?.id===d.id?.16:.08)
-        .pointRadius(d=>selected?.id===d.id?.34:.22).pointColor(d=>selected?.id===d.id?"#ffffff":"#2dd4bf")
+        .pointsData(stories).pointLat(d=>d.lat).pointLng(d=>d.lng).pointAltitude(d => selected && selected.id === d.id ? .16 : .08)
+        .pointRadius(d => selected && selected.id === d.id ? .34 : .22).pointColor(d=>selected?.id===d.id?"#ffffff":"#2dd4bf")
         .pointResolution(20).pointsMerge(false).onPointClick(d=>selectStory(d,true))
         .pointLabel(d=>'<div style="background:#061b19;border:1px solid #2dd4bf;padding:8px 10px;border-radius:7px;color:#eafffb;font:12px Public Sans,sans-serif">'+d.city+' · SAMPLE STORY</div>');
       globe.controls().autoRotate=true; globe.controls().autoRotateSpeed=.35; globe.controls().enableDamping=true; globe.controls().dampingFactor=.08;
