@@ -873,9 +873,10 @@ def story_query(title, category):
     """Prefer a subject-specific query; never assign a random photo to a placeholder headline."""
     if is_placeholder_headline(title):
         return []
-    low = (title or "").lower()
+    low = re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
     for phrase, queries in STORY_QUERY_HINTS:
-        if phrase in low:
+        normalized_phrase = re.sub(r"[^a-z0-9]+", " ", phrase.lower()).strip()
+        if normalized_phrase and normalized_phrase in low:
             return list(queries)
     if "tourism" in low or "safari" in low:
         return ["Kenya safari"]
