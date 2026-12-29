@@ -17,3 +17,17 @@ select policyname,roles,cmd,qual
 from pg_policies
 where schemaname='public' and tablename='living_globe_discussions' and cmd='SELECT'
 order by policyname;
+do $
+declare
+  policy_count integer;
+begin
+  select count(*) into policy_count
+  from pg_policies
+  where schemaname='public'
+    and tablename='living_globe_discussions'
+    and cmd='SELECT';
+  if policy_count <> 1 then
+    raise exception 'Expected exactly one Living Globe discussion SELECT policy; found %', policy_count;
+  end if;
+end;
+$;
