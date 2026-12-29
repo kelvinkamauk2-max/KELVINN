@@ -190,6 +190,17 @@ jobs:
           if report["database_update_errors"]:
               raise SystemExit("One or more cover URLs could not be verified and saved.")
           PY
+      - name: Regenerate article pages after cover URL updates
+        if: steps.cover_patch.outcome == 'success'
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/export-stories.js
+      - name: Publish article pages with confirmed cover URLs
+        if: steps.cover_patch.outcome == 'success'
+        run: |
+          git add -A -- stories
+          bash scripts/safe-publish-commit.sh "Sync article pages with verified covers"
       - name: Email the daily digest after the live site is verified
         if: github.event_name != 'push'
         id: newsletter_send
