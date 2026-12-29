@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a18">
+<title>Living Globe — IronTeal</title>
+<meta name="description" content="Explore a globe-led view of world events, timelines and editorial fact checks from IronTeal.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="living-globe.css">
+<script src="https://unpkg.com/globe.gl"></script>
+<script defer src="living-globe.js"></script>
+</head>
+<body>
+<header class="lg-top">
+  <a class="lg-brand" href="index.html"><span class="lg-mark">IT</span><span><strong>Iron<span>Teal</span></strong><small>The world, in focus.</small></span></a>
+  <nav aria-label="Living Globe navigation"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a class="active" href="living-globe.html">Living Globe</a></nav>
+  <span class="lg-live"><i></i> INTERACTIVE EXPERIENCE</span>
+</header>
+<main class="lg-shell">
+  <section class="lg-intro">
+    <div><p class="eyebrow">IRONTEAL · WORLD DESK</p><h1>The world, <em>in focus.</em></h1><p>Explore the places behind the headlines. Rotate the Earth, follow a story and examine its reporting trail.</p></div>
+    <div class="lg-disclaimer"><strong>PROTOTYPE · SAMPLE STORIES</strong><span>Demonstration content only. This is not a live news feed and no sample story represents a verified current event.</span></div>
+  </section>
+  <section class="lg-workspace" aria-label="Interactive world news globe">
+    <div class="lg-globe-card">
+      <div class="lg-globe-head"><div><span class="eyebrow">GLOBAL VIEW</span><h2>Explore the globe</h2></div><div class="lg-globe-actions"><button id="auto-rotate" class="lg-control active" type="button" aria-pressed="true">Ⅱ Pause rotation</button><button id="reset-view" class="lg-control" type="button">◎ Reset view</button></div></div>
+      <div id="globe" role="img" aria-label="Interactive realistic Earth globe. Use the story list to select a location. Drag to rotate and use touch or scroll to zoom."><div class="lg-loading">Loading satellite globe…</div></div>
+      <div class="lg-map-legend"><span><i class="dot teal"></i> Sample story location</span><span><i class="dot white"></i> Selected story</span><span>Drag to rotate · Scroll or pinch to zoom</span></div>
+    </div>
+    <aside class="lg-side">
+      <div class="lg-panel-head"><div><span class="eyebrow">ON THE MAP</span><h2>Story signals</h2></div><span id="story-count" class="lg-count">6 SAMPLES</span></div>
+      <div class="lg-filters" role="group" aria-label="Filter sample stories"><button type="button" class="filter active" data-filter="all">All</button><button type="button" class="filter" data-filter="Africa">Africa</button><button type="button" class="filter" data-filter="Europe">Europe</button><button type="button" class="filter" data-filter="Asia">Asia</button></div>
+      <div id="story-list" class="lg-story-list" aria-live="polite"></div>
+    </aside>
+  </section>
+  <section class="lg-lower">
+    <article class="lg-card lg-timeline">
+      <div class="lg-card-title"><div><span class="eyebrow">MOVE THROUGH THE DAY</span><h2>Story timeline</h2></div><output id="timeline-time">All sample updates</output></div>
+      <input id="timeline" type="range" min="0" max="24" step="1" value="24" aria-label="Filter sample stories by hour">
+      <div class="lg-time-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      <p class="lg-hint">Move the slider to see which sample reports had appeared by that point in the day.</p>
+    </article>
+    <article class="lg-card lg-detail" id="story-detail" aria-live="polite">
+      <div class="lg-card-title"><div><span class="eyebrow">SELECTED REPORT</span><h2 id="detail-title">Choose a story</h2></div><span class="lg-sample-tag">SAMPLE</span></div>
+      <p id="detail-summary" class="lg-detail-summary">Select a marker on the globe or a story from the list to inspect its demonstration report.</p>
+      <div class="lg-detail-meta"><span id="detail-place">World location</span><span id="detail-time">Sample timeline</span></div>
+      <div class="lg-source"><span class="eyebrow">DEMONSTRATION SOURCE</span><strong id="detail-source">Illustrative newsroom desk</strong><small>Not a real publisher or source citation.</small></div>
+      <div class="lg-checks"><div class="lg-check-head"><div><span class="eyebrow">EDITORIAL WORKFLOW</span><h3>Fact-check checklist</h3></div><span id="check-progress">0 / 5</span></div>
+        <label><input type="checkbox" class="fact-check"> Primary source identified</label>
+        <label><input type="checkbox" class="fact-check"> Independent corroboration found</label>
+        <label><input type="checkbox" class="fact-check"> Location and date confirmed</label>
+        <label><input type="checkbox" class="fact-check"> Supporting evidence reviewed</label>
+        <label><input type="checkbox" class="fact-check"> Editor sign-off completed</label>
+        <p class="lg-hint">These are personal prototype interactions only. Ticking boxes does not verify a story or change its publication status.</p>
+      </div>
+    </article>
+  </section>
+  <section class="lg-bottom">
+    <div><span class="eyebrow">READ WITHOUT DISTRACTION</span><h2>Focus on the story.</h2><p>Focus mode expands the selected report and hides the surrounding controls.</p></div>
+    <button id="focus-toggle" class="lg-focus-btn" type="button" aria-pressed="false">Enter focus mode ↗</button>
+  </section>
+</main>
+<footer class="lg-footer"><a href="index.html">← Back to IronTeal</a><span>IronTeal · The world, in focus.</span><span>Prototype experience · Sample data</span></footer>
+<div id="focus-overlay" class="lg-focus-overlay" hidden><button id="exit-focus" type="button" class="lg-exit-focus">Exit focus mode ×</button><div class="lg-focus-content"><span class="eyebrow">IRONTEAL · FOCUS MODE · SAMPLE</span><h2 id="focus-title">Choose a story</h2><p id="focus-summary">Select a story to read it here.</p><div id="focus-meta"></div><p class="lg-focus-note">Demonstration content only. This is not a live news report.</p></div></div>
+</body>
+</html>
