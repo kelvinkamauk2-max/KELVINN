@@ -1,0 +1,150 @@
+name: Finalize newsroom pages and cover photos by 11 AM Nairobi
+
+on:
+  schedule:
+    - cron: "35 7 * * *" # 10:35 Africa/Nairobi; leave 25 minutes for final verification
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["IronTeal AutoBlog (daily publish, manual preview or publish)"]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install cover, newsletter and validation dependencies
+        run: python -m pip install --quiet pillow jinja2 httpx openai
+      - name: Find matching covers for every published story and blog
+        id: cover_sweep
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --max 30 --budget 600 --defer-db-patch --report "$RUNNER_TEMP/final-cover-report.json"
+      - name: Localize curated licensed covers to first-party assets
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/localize-cover-assets.py
+      - name: Publish cover assets before database assignment
+        id: cover_assets
+        run: |
+          git add covers covers.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "All discovered cover assets are already deployed."
+          else
+            bash scripts/safe-publish-commit.sh "Finalize verified story cover assets"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Wait for Cloudflare to serve the final cover manifest
+        if: steps.cover_assets.outputs.changed == 'true'
+        timeout-minutes: 6
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$SITE_BASE_URL/covers.json?final-cover-deploy=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/live-covers.json"; then
+              if python - "$RUNNER_TEMP/live-covers.json" <<'PY'
+          import json, sys
+          local = json.load(open("covers.json", encoding="utf-8"))
+          live = json.load(open(sys.argv[1], encoding="utf-8"))
+          if all(live.get(key) == value for key, value in local.items()):
+              raise SystemExit(0)
+          raise SystemExit(1)
+          PY
+              then
+                echo "Cloudflare is serving the latest cover manifest."
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error title=Cover assets not live::Cloudflare did not serve the current covers.json."
+          exit 1
+      - name: Assign only verified live cover URLs to story records
+        timeout-minutes: 6
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --report "$RUNNER_TEMP/final-cover-patch.json"
+          python - "$RUNNER_TEMP/final-cover-patch.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("Cover URLs confirmed:", report["database_updates_confirmed"])
+          print("Unresolved covers:", report["unresolved_count"])
+          if report["database_update_errors"]:
+              print("\n".join(report["database_update_errors"]))
+              raise SystemExit(1)
+          PY
+      - name: Export every published story and blog page
+        timeout-minutes: 6
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: node scripts/export-stories.js
+      - name: Build the current public newsletter with matching cover photos
+        timeout-minutes: 6
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+        run: python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Validate the complete publishing bundle
+        timeout-minutes: 5
+        run: python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
+      - name: Publish final story pages, newsletter and feed
+        timeout-minutes: 5
+        run: |
+          git add stories contributors newsletter sitemap.xml feed.xml
+          bash scripts/safe-publish-commit.sh "Finalize the daily newsroom edition"
+      - name: Run the complete live Cloudflare browser audit
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          gh workflow run cloudflare-live-smoke.yml --ref main
+          python scripts/wait_for_cloudflare_smoke.py "$commit" --attempts 36 --interval 10
+      - name: Fail visibly if any published story still lacks a suitable licensed cover
+        if: always()
+        run: |
+          if [ ! -f "$RUNNER_TEMP/final-cover-patch.json" ]; then
+            echo "::error title=Cover reconciliation report missing::No final cover patch report was produced."
+            exit 1
+          fi
+          python - "$RUNNER_TEMP/final-cover-patch.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          if report.get("unresolved_count", 0):
+              for item in report.get("unresolved", []):
+                  print("UNRESOLVED:", item.get("title"), "—", item.get("reason"))
+              raise SystemExit("The live edition was refreshed, but some stories still need a suitable licensed photo.")
+          print("Every checked published story has a verified cover assignment.")
+          PY

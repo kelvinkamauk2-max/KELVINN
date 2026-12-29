@@ -4,7 +4,8 @@ name: Recover failed daily AutoBlog run
 # It never invokes or changes the daily-news workflow.
 on:
   schedule:
-    - cron: "0 12 * * *" # 15:00 Africa/Nairobi
+    - cron: "45 5 * * *" # 08:45 Africa/Nairobi: recover a missing/failed morning run before 11:00
+    - cron: "0 12 * * *" # 15:00 Africa/Nairobi: afternoon safety net
   workflow_dispatch:
 
 permissions:
@@ -14,7 +15,7 @@ permissions:
 jobs:
   recover:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     steps:
       - name: Check today's scheduled AutoBlog run and retry once if needed
         env:

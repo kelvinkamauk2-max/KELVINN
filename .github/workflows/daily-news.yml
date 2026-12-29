@@ -130,6 +130,11 @@ jobs:
               echo "::warning title=Cover assignment report missing::Continuing with newsletter generation; inspect the cover job logs."
             fi
           fi
+      - name: Localize curated licensed covers to first-party assets
+        if: steps.covers.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/localize-cover-assets.py
       - name: Export published stories for search engines
         timeout-minutes: 5
         env:

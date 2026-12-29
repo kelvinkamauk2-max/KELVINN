@@ -20,6 +20,11 @@ on:
     paths:
       - "scripts/export-stories.js"
       - "scripts/fix-titles.py"
+      - "scripts/build-newsletter.py"
+      - "scripts/newsletter-template.html"
+      - "scripts/send-newsletter.py"
+      - "scripts/fetch-covers.py"
+      - "scripts/localize-cover-assets.py"
       - "covers.json"
 
 permissions:
@@ -45,9 +50,17 @@ jobs:
           SITE_BASE_URL: https://ironteal.pages.dev
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node scripts/export-stories.js
+      - name: Rebuild the public newsletter with story covers
+        timeout-minutes: 5
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          python -m pip install --quiet jinja2 httpx openai
+          python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Commit when something changed
         run: |
-          git add stories contributors sitemap.xml feed.xml
+          git add stories contributors sitemap.xml feed.xml newsletter
           bash scripts/safe-publish-commit.sh "Refresh published story pages"
       - name: Verify the live Cloudflare deployment
         timeout-minutes: 20

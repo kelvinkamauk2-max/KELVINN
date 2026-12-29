@@ -24,7 +24,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -39,19 +39,95 @@ jobs:
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/publish-scheduled.py
+      - name: Install cover and newsletter dependencies
+        run: python -m pip install --quiet pillow jinja2 httpx openai
+      - name: Find and stage matching covers for published stories
+        id: covers
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --max 8 --budget 240 --defer-db-patch --report "$RUNNER_TEMP/scheduled-cover-report.json"
+      - name: Localize curated licensed covers
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python scripts/localize-cover-assets.py
+      - name: Publish cover assets before assigning their database URLs
+        id: cover_assets
+        run: |
+          git add covers covers.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new cover assets to deploy."
+          else
+            bash scripts/safe-publish-commit.sh "Stage covers for approved stories"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Wait for Cloudflare to serve the staged cover manifest
+        if: steps.cover_assets.outputs.changed == 'true'
+        timeout-minutes: 6
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$SITE_BASE_URL/covers.json?cover-deploy=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/live-covers.json"; then
+              if python - "$RUNNER_TEMP/live-covers.json" <<'PY'
+          import json, sys
+          local = json.load(open("covers.json", encoding="utf-8"))
+          live = json.load(open(sys.argv[1], encoding="utf-8"))
+          if all(live.get(key) == value for key, value in local.items()):
+              raise SystemExit(0)
+          raise SystemExit(1)
+          PY
+              then
+                echo "Cloudflare is serving the current cover manifest."
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error title=Cover deployment not visible::Cloudflare did not serve the newly published cover manifest."
+          exit 1
+      - name: Assign only verified live cover URLs in Supabase
+        timeout-minutes: 5
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          set -euo pipefail
+          python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --report "$RUNNER_TEMP/scheduled-cover-patch.json"
+          python - "$RUNNER_TEMP/scheduled-cover-patch.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("Confirmed cover URL updates:", report["database_updates_confirmed"])
+          print("Unresolved covers:", report["unresolved_count"])
+          if report["database_update_errors"]:
+              print("\n".join(report["database_update_errors"]))
+              raise SystemExit(1)
+          PY
       - name: Generate full article pages for every published story
         timeout-minutes: 5
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SITE_BASE_URL: https://ironteal.pages.dev
         run: node scripts/export-stories.js
+      - name: Build the public newsletter with verified story covers
+        timeout-minutes: 5
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python scripts/build-newsletter.py --site-dir "$GITHUB_WORKSPACE"
       - name: Validate story pages and public article links
         timeout-minutes: 3
         run: python scripts/validate-publishing.py --site-dir "$GITHUB_WORKSPACE"
       - name: Deploy generated article pages
         timeout-minutes: 5
         run: |
-          git add stories contributors sitemap.xml feed.xml
+          git add stories contributors sitemap.xml feed.xml newsletter
           bash scripts/safe-publish-commit.sh "Publish full story pages"
       - name: Send due Telegram queue items
         continue-on-error: true
