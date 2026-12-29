@@ -230,15 +230,14 @@ function coverCredit(coverUrl, covers) {
 }
 
 function storyCard(s) {
-  const thumbRel = "../thumbs/" + s.id + ".png";
-  const hasThumb = fs.existsSync(path.join(ROOT, "thumbs", s.id + ".png"));
   const cover = s.cover_url ? absMedia(s.cover_url) : "";
-  const src = cover || (hasThumb ? thumbRel : "");
+  const brandedFallback = "../og/newsroom-card.png";
+  const src = cover || brandedFallback;
   let img = "";
   if (src) {
     let onerr = "";
-    if (cover && hasThumb) onerr = ' onerror="if(this.getAttribute(\'src\')!==\'' + thumbRel + '\'){this.src=\'' + thumbRel + '\'}else{this.remove()}"';
-    else if (cover) onerr = ' onerror="this.remove()"';
+    if (cover) onerr = ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'' + brandedFallback + '\'}else{this.remove()}"';
+    else onerr = ' onerror="this.remove()"';
     img = '<img class="thumb" loading="lazy" src="' + esc(src) + '" alt=""' + onerr + ">";
   }
   return '<div class="storycard">' + img + sponsorLabel(s) +
@@ -332,16 +331,14 @@ async function main() {
       ? "../contributors/" + s.author_id
       : "../contributor.html?id=" + encodeURIComponent(s.author_id || "");
     const description = metaDescription(s.dek, s.title);
-    const thumbRel = "../thumbs/" + s.id + ".png";
-    const hasThumb = fs.existsSync(path.join(ROOT, "thumbs", s.id + ".png"));
     if (!s.cover_url) {
       const known = covers.find(function (c) { return c && c.file === "covers/story-" + s.id + ".jpg"; });
       if (known) s.cover_url = SITE + "/" + known.file;
     }
     const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
-    const heroSrc = coverSrc || (hasThumb ? thumbRel : "");
-    const thumbAbs = hasThumb ? SITE + "/thumbs/" + s.id + ".png" : "";
-    const shareImage = coverSrc || thumbAbs || (SITE + "/og/newsroom-card.png");
+    const brandedHeroSrc = "../og/newsroom-card.png";
+    const heroSrc = coverSrc || brandedHeroSrc;
+    const shareImage = coverSrc || (SITE + "/og/newsroom-card.png");
     const ups = updatesBy[s.id] || [];
     const fullHtml = bodyHtml(s.body);
 
@@ -392,9 +389,10 @@ async function main() {
     let heroHtml = "";
     if (heroSrc) {
       let onerr = "";
-      if (coverSrc && hasThumb) onerr = ' onerror="if(this.getAttribute(\'src\')!==\'' + thumbRel + '\'){this.src=\'' + thumbRel + '\'}else{this.remove()}"';
-      else if (coverSrc) onerr = ' onerror="this.remove()"';
-      heroHtml = '<img class="hero" src="' + esc(heroSrc) + '" alt="' + esc(coverAlt(s.cover_url, covers, s.title)) + '"' + onerr + ">\n";
+      if (coverSrc) onerr = ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'../og/newsroom-card.png\'}else{this.remove()}"';
+      else onerr = ' onerror="this.remove()"';
+      const heroAlt = coverSrc ? coverAlt(s.cover_url, covers, s.title) : "IronTeal newsroom artwork";
+      heroHtml = '<img class="hero" src="' + esc(heroSrc) + '" alt="' + esc(heroAlt) + '"' + onerr + ">\n";
     }
 
     const creditHtml = coverCredit(s.cover_url, covers);
@@ -430,7 +428,7 @@ async function main() {
         description: description,
         canonical: canonical,
         image: shareImage,
-        imageAlt: coverAlt(s.cover_url, covers, s.title),
+        imageAlt: coverSrc ? coverAlt(s.cover_url, covers, s.title) : "IronTeal newsroom artwork",
         ogType: "article",
         publishedAt: s.published_at,
         modifiedAt: (ups.length ? ups[ups.length - 1].created_at : s.published_at),
