@@ -105,3 +105,12 @@ jobs:
           else
             python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
           fi
+      - name: Regenerate article pages from the confirmed cover URLs
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/export-stories.js
+      - name: Publish refreshed article pages
+        run: |
+          git add -A -- stories
+          GIT_COMMIT_NAME="ironteal-cover-bot" GIT_COMMIT_EMAIL="actions@users.noreply.github.com" bash scripts/safe-publish-commit.sh "Sync article pages with repaired covers"
