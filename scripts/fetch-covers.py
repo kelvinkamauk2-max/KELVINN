@@ -171,7 +171,7 @@ def unsplash(query):
             "landing": links.get("html"),
             "download_location": links.get("download_location"),
             "provider": "Unsplash",
-            "alt": clean(p.get("alt_description")),
+            "alt": clean(p.get("alt_description") or p.get("description")),
         })
     return out
 
@@ -302,15 +302,16 @@ def candidate_matches_query(candidate, query, provider=None):
     metadata = clean(" ".join(
         str(candidate.get(field) or "") for field in ("alt", "tags", "title")
     ))
+    # Do not assign an image when its own descriptive metadata cannot
+    # substantiate a match. Provider ranking alone is not enough for news.
     if not metadata:
-        # Pexels and Unsplash return relevance-ranked results; trust that ranking
-        # only when the provider supplies no descriptive metadata to check.
-        return provider in RANKED_PROVIDERS
-    tokens = query_tokens(query)
-    if not tokens:
         return False
-    minimum_overlap = 1 if provider == "Wikimedia" or len(tokens) <= 3 else 2
-    return score(candidate, query) >= minimum_overlap
+    tokens = query_tokens(query)
+    if len(tokens) < 2:
+        return False
+    # Require at least two matching subject terms for every provider;
+    # one shared generic word must never attach an unrelated photo.
+    return score(candidate, query) >= 2
 
 
 def usable(c):
@@ -779,9 +780,49 @@ STORY_QUERY_HINTS = (
     ("barcelona rejects massive bid for yamal", ["Lamine Yamal FC Barcelona football", "FC Barcelona football stadium players"]),
     ("how to adjust your apple watch vibration", ["Apple Watch smartwatch closeup wrist", "smartwatch digital watch on wrist"]),
     ("venezuela’s rodríguez announces pardons", ["Venezuela National Assembly building Caracas", "Venezuela government building national flag"]),
+
+    # Targeted recovery for stories still missing verified covers.
+    ("nigerian data centres form coalition", ["Nigeria data centre server facility", "Lagos data center server racks"]),
+    ("organized prostate cancer testing", ["Karolinska Institutet prostate cancer", "Stockholm hospital prostate MRI"]),
+    ("enterprise ai agents face severe", ["enterprise AI agent automation", "cybersecurity enterprise network"]),
+    ("legendary french automotive designer paul bracq", ["Paul Bracq automotive designer portrait", "Paul Bracq Mercedes Pagoda"]),
+    ("africa moves to reduce import dependence", ["African pharmaceutical manufacturing", "African medicine production factory"]),
+    ("somalis fear impact of trump", ["Somalia remittance money transfer", "Somali diaspora remittances"]),
+    ("scientists uncover natural safety mechanisms", ["cancer immunotherapy laboratory research", "oncology immunotherapy scientists"]),
+    ("patent cliffs and regulatory pressures", ["pharmaceutical drug manufacturing", "pharmaceutical research laboratory"]),
+    ("big tech faces mounting pressure to prove returns", ["AI data center GPU server racks", "hyperscale data centre servers"]),
+    ("media and publishing economics face severe", ["newsroom journalists digital publishing", "newspaper printing press"]),
+    ("ai-accelerated cyberattacks and regulatory pressures", ["cybersecurity operations center analyst", "enterprise network security monitoring"]),
+    ("global central banks accelerate rate hikes", ["central bank monetary policy building", "central bank interest rates"]),
+    ("enterprise ai adoption shifts toward production scale", ["enterprise AI workflow automation", "business AI data analytics"]),
+    ("big tech faces mounting scrutiny and cash constraints", ["AI data center GPU server racks", "hyperscale data centre servers"]),
+    ("commuter’s canvas project documents generations", ["Nigerian hand painted truck art", "Nigeria decorated lorry art"]),
+    ("exploring the hits charts and cultural milestones", ["Latin music concert singer stage", "Latin music live performance"]),
+    ("premier league season struggles for consistency", ["Premier League football match players", "Manchester City football team"]),
+    ("trades union congress warns government", ["Trades Union Congress Paul Nowak", "UK trade union workers rally"]),
+    ("changing weather and intensifying droughts", ["Kenya camel herders pastoralists drought", "Northern Kenya camel herders"]),
+    ("holiday classics dominate billboard hot 100", ["Mariah Carey singer portrait", "Mariah Carey Christmas performance"]),
+    # No generic location photo for alleged military events without event-specific verification.
+    ("united states launches airstrikes on havana", []),
+    ("global trade and regulatory pressures reshape artificial intelligence infrastructure", ["AI data center servers infrastructure", "European Commission AI regulation"]),
+    ("renewable energy investment surges as grid reliability", ["utility scale battery energy storage", "renewable grid battery storage"]),
+    ("global trade tariffs and supply chains face renewed turmoil", ["cargo container port global shipping", "international shipping containers port"]),
+    ("african customs leaders and trade corridors address", ["African border customs cargo trucks", "African freight corridor railway"]),
+    ("african leaders join global condemnation", []),
+    ("global specialty drug spending surges", ["specialty pharmaceutical manufacturing", "drug research laboratory medicines"]),
+    ("tech giants spend millions on publisher licensing deals", ["digital newsroom publishing journalists", "newspaper publishing press"]),
+    ("big tech faces mounting investor pressure to prove sustainable returns", ["AI data center GPU servers", "hyperscale computing data centre"]),
+    ("global technology firms face new compliance pressures", ["European Parliament technology regulation", "technology policy government hearing"]),
+    ("global renewable energy investment and grid modernization", ["solar farm wind turbines power grid", "battery energy storage renewable grid"]),
+    ("global risk analytics market surges", ["cybersecurity risk analyst operations center", "enterprise cybersecurity monitoring"]),
+    ("big tech ai spending surges past advertising revenues", ["AI data center server racks", "GPU computing infrastructure"]),
+    ("copyright offices and courts face surging ai licensing", ["copyright law court legal books", "United States Copyright Office building"]),
+    ("u.s. crude output hits record high", ["crude oil pumpjack production", "oil refinery crude oil storage"]),
+    ("global climate disasters drive economic losses", ["climate disaster damaged infrastructure", "flood damaged infrastructure climate"]),
+    ("u.s. energy information administration raises", ["Brent crude oil pumpjack", "crude oil refinery oil production"]),
 )
 
-
+ 
 PLACEHOLDER_HEADLINES = {
     "headline", "title", "untitled", "untitled draft", "draft",
     "new story", "article", "coming soon",
