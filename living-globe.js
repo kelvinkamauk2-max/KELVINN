@@ -173,7 +173,7 @@ items.forEach(function(s){var b=document.createElement("button");b.type="button"
 function showEmpty(message){detail.replaceChildren();var wrap=document.createElement("div");wrap.className="empty-detail";var icon=document.createElement("span");icon.textContent="◎";var h=document.createElement("h2");h.textContent="Follow a story";var p=document.createElement("p");p.textContent=message||"Select a marker on the globe or a headline to explore its reporting and open the original source.";wrap.append(icon,h,p);detail.append(wrap);}
 function focusLocation(loc){if(!globe||!loc)return;globe.pointOfView({lat:loc.lat,lng:loc.lng,altitude:1.65},900);}
 function selectStory(id,moveMap){
-var s=stories.find(function(x){return x.id===id;});if(!s)return;selectedId=id;renderList();syncMarkerSelection();detail.replaceChildren();
+var s=stories.find(function(x){return x.id===id;});if(!s)return;selectedId=id;window.dispatchEvent(new CustomEvent("ironteal:globe-story-selected",{detail:{id:s.id,headline:s.headline,location:s.location?{label:s.location.label,lat:s.location.lat,lng:s.location.lng}:null}}));renderList();syncMarkerSelection();detail.replaceChildren();
 var kicker=document.createElement("div");kicker.className="detail-kicker";kicker.textContent=s.category.toUpperCase()+" / ORIGINAL REPORTING";
 var h=document.createElement("h2");h.textContent=s.headline;
 var meta=document.createElement("div");meta.className="detail-meta";meta.textContent=[s.outlet,formatTime(s.time)||s.date].filter(Boolean).join(" · ");
