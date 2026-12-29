@@ -18,7 +18,8 @@ assert(html.includes('src="rms.js"'), "Existing RMS publishing/story loader must
 assert(html.includes('src="subscribe.js"'), "Existing newsletter subscription handler must remain wired");
 assert(/var src = hasCover \? s\.cover_url : fallback;/.test(html), "Homepage story cards must never substitute a generic unrelated cover");
 assert(html.includes("else{this.remove()}"), "A broken story-specific image must be removed rather than replaced with unrelated artwork");
-assert(css.includes('.home-earth{') && css.includes('it-earth-turn 90s'), "Globe rotation must be present");
+assert(html.includes("The_Blue_Marble_%28remastered%29.jpg") && html.includes("NASA Apollo 17 Blue Marble"), "Hero globe must use a real, attributed Earth photograph centred on Africa");
+assert(css.includes('.home-earth{') && css.includes('it-earth-turn 120s') && css.includes('rotateY(360deg)'), "Real globe must retain slow rotation");
 assert(css.includes('it-signature-turn 54s'), "IT signature rotation must be present");
 assert(css.includes('prefers-reduced-motion:reduce'), "Reduced-motion support must be present");
 assert(css.includes('.front[hidden]'), "Loading state must remain hidden until stories render");
