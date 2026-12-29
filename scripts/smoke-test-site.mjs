@@ -494,7 +494,7 @@ async function main() {
       }
       if (manifestMatches && hasCoverPhoto) {
         const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-          manifestEntry.file ? new URL(manifestEntry.file, base).href : null].filter(Boolean);
+          manifestEntry.file ? new URL(manifestEntry.file, canonicalBase).href : null].filter(Boolean);
         if (!expectedSources.some((source) => sourceKey(source) === sourceKey(imageSrc))) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published cover URL does not match its attribution manifest entry.", image: imageSrc, expectedSources });
           return;
