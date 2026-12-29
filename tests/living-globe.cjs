@@ -1,0 +1,13 @@
+const fs = require("fs");
+const assert = require("assert");
+const html = fs.readFileSync("living-globe.html", "utf8");
+const js = fs.readFileSync("living-globe.js", "utf8");
+const css = fs.readFileSync("living-globe.css", "utf8");
+const home = fs.readFileSync("index.html", "utf8");
+for (const id of ["globe","story-list","timeline","story-detail","focus-toggle","focus-overlay"]) assert(html.includes('id="'+id+'"'), "Missing Living Globe UI: "+id);
+for (const phrase of ["PROTOTYPE","SAMPLE STORIES","not a live news feed","Fact-check checklist","Focus mode"]) assert(html.toLowerCase().includes(phrase.toLowerCase()), "Missing sample-data disclosure or feature: "+phrase);
+for (const token of ["pointsData","onPointClick","pointOfView","autoRotate","fact-check","focus-toggle","timeline"]) assert(js.includes(token), "Missing globe interaction: "+token);
+assert(js.includes("earth-blue-marble.jpg"), "A real Earth texture must be used");
+assert(home.includes('href="living-globe.html"'), "Homepage must link to Living Globe");
+assert(css.includes("@media(max-width:600px)"), "Mobile layout must be present");
+console.log("Living Globe prototype structure and interaction checks passed.");
