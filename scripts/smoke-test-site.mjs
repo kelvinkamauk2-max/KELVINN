@@ -254,7 +254,7 @@ async function main() {
     const healthPage = await browser.newPage();
     captureHttpFailures(healthPage, "repaired health story", httpFailures);
     const healthResponse = await healthPage.goto(
-      base + "/stories/" + healthStoryId + "?smoke=" + Date.now(),
+      base + "/stories/" + healthStoryId + ".html?smoke=" + Date.now(),
       { waitUntil: "domcontentloaded", timeout: 45000 }
     );
     if (!healthResponse?.ok()) {
@@ -372,7 +372,7 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "curated cover " + target.id, httpFailures);
       const coverResponse = await coverPage.goto(
-        base + "/stories/" + target.id + "?smoke=cover-" + Date.now(),
+        base + "/stories/" + target.id + ".html?smoke=cover-" + Date.now(),
         { waitUntil: "domcontentloaded", timeout: 45000 }
       );
       if (!coverResponse?.ok()) {
