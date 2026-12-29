@@ -58,6 +58,27 @@ create table if not exists public.living_globe_discussion_reports (
 create index if not exists living_globe_discussion_reports_queue_idx
   on public.living_globe_discussion_reports (status,created_at desc);
 
+-- Private, append-only record of moderation decisions.
+create table if not exists public.living_globe_discussion_moderation_actions (
+  id uuid primary key default gen_random_uuid(),
+  discussion_id uuid not null references public.living_globe_discussions(id) on delete cascade,
+  report_id uuid references public.living_globe_discussion_reports(id) on delete set null,
+  moderator_id uuid not null references public.profiles(id) on delete restrict,
+  action text not null check (action in ('review_report','resolve_report','dismiss_report','hide_post','restore_post','remove_post')),
+  note text not null default '' check (char_length(note) <= 1000),
+  created_at timestamptz not null default now()
+);
+create index if not exists living_globe_discussion_moderation_actions_created_idx
+  on public.living_globe_discussion_moderation_actions (created_at desc);
+
+alter table public.living_globe_discussion_moderation_actions enable row level security;
+drop policy if exists "living globe moderation actions: moderators read" on public.living_globe_discussion_moderation_actions;
+create policy "living globe moderation actions: moderators read"
+  on public.living_globe_discussion_moderation_actions for select to authenticated
+  using (public.current_role() in ('editor','admin'));
+revoke all on public.living_globe_discussion_moderation_actions from anon,authenticated;
+grant select on public.living_globe_discussion_moderation_actions to authenticated;
+
 -- Snapshot only a safe display name. No email, private profile fields or
 -- private-message records are exposed through the public discussion feed.
 create or replace function public.set_living_globe_discussion_author()
@@ -130,6 +151,12 @@ drop policy if exists "living globe discussions: public visible feed" on public.
 create policy "living globe discussions: public visible feed"
   on public.living_globe_discussions for select to anon,authenticated
   using (status = 'visible');
+
+-- Editors and admins may inspect hidden or removed posts while handling reports.
+drop policy if exists "living globe discussions: moderator inspection" on public.living_globe_discussions;
+create policy "living globe discussions: moderator inspection"
+  on public.living_globe_discussions for select to authenticated
+  using (public.current_role() in ('editor','admin'));
 
 drop policy if exists "living globe discussions: eligible members post" on public.living_globe_discussions;
 create policy "living globe discussions: eligible members post"
@@ -205,7 +232,7 @@ revoke all on public.living_globe_discussion_reports from anon,authenticated;
 grant select on public.living_globe_discussions to anon,authenticated;
 grant insert (parent_id,region_key,region_label,topic,body) on public.living_globe_discussions to authenticated;
 grant delete on public.living_globe_discussions to authenticated;
-grant update (status) on public.living_globe_discussions to authenticated;
+-- Discussion status changes are available only through the audited moderator RPC.
 
 grant select on public.living_globe_discussion_reactions to anon,authenticated;
 grant insert (discussion_id,user_id,emoji) on public.living_globe_discussion_reactions to authenticated;
@@ -213,7 +240,7 @@ grant delete on public.living_globe_discussion_reactions to authenticated;
 
 grant select on public.living_globe_discussion_reports to authenticated;
 grant insert (discussion_id,reporter_id,reason,details) on public.living_globe_discussion_reports to authenticated;
-grant update (status) on public.living_globe_discussion_reports to authenticated;
+-- Report status changes are available only through the audited moderator RPC.
 
 revoke all on function public.set_living_globe_discussion_author() from public,anon,authenticated;
 revoke all on function public.touch_living_globe_discussion() from public,anon,authenticated;
@@ -232,5 +259,76 @@ begin
   end if;
 end;
 $$;
+
+
+-- Moderator changes are atomic and leave a private audit record.
+create or replace function public.moderate_living_globe_discussion(
+  p_discussion_id uuid,
+  p_report_id uuid,
+  p_action text,
+  p_note text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  target_discussion uuid;
+  affected integer := 0;
+begin
+  if auth.uid() is null or public.current_role() not in ('editor','admin') then
+    raise exception 'Only editors and admins may moderate Living Globe discussions';
+  end if;
+  if p_action not in ('review_report','resolve_report','dismiss_report','hide_post','restore_post','remove_post') then
+    raise exception 'Unsupported moderation action';
+  end if;
+
+  target_discussion := p_discussion_id;
+  if p_report_id is not null then
+    select r.discussion_id into target_discussion
+      from public.living_globe_discussion_reports r
+     where r.id = p_report_id;
+    if target_discussion is null or target_discussion <> p_discussion_id then
+      raise exception 'Report does not belong to the selected discussion';
+    end if;
+  end if;
+  if target_discussion is null then
+    raise exception 'A discussion is required';
+  end if;
+
+  if p_action = 'review_report' then
+    update public.living_globe_discussion_reports set status='reviewing'
+     where id=p_report_id and status='open';
+  elsif p_action = 'resolve_report' then
+    update public.living_globe_discussion_reports set status='resolved'
+     where id=p_report_id and status in ('open','reviewing');
+  elsif p_action = 'dismiss_report' then
+    update public.living_globe_discussion_reports set status='dismissed'
+     where id=p_report_id and status in ('open','reviewing');
+  elsif p_action = 'hide_post' then
+    update public.living_globe_discussions set status='hidden'
+     where id=target_discussion and status='visible';
+  elsif p_action = 'restore_post' then
+    update public.living_globe_discussions set status='visible'
+     where id=target_discussion and status in ('hidden','removed');
+  elsif p_action = 'remove_post' then
+    update public.living_globe_discussions set status='removed'
+     where id=target_discussion and status in ('visible','hidden');
+  end if;
+
+  get diagnostics affected = row_count;
+  if affected = 0 then
+    raise exception 'No matching report or discussion was updated; refresh the queue and try again';
+  end if;
+
+  insert into public.living_globe_discussion_moderation_actions
+    (discussion_id,report_id,moderator_id,action,note)
+  values
+    (target_discussion,p_report_id,auth.uid(),p_action,left(coalesce(p_note,''),1000));
+end;
+$;
+revoke all on function public.moderate_living_globe_discussion(uuid,uuid,text,text) from public,anon,authenticated;
+grant execute on function public.moderate_living_globe_discussion(uuid,uuid,text,text) to authenticated;
 
 commit;
