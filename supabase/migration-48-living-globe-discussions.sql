@@ -338,7 +338,7 @@ begin
   if auth.uid() is null or public.current_role() not in ('editor','admin') then
     raise exception 'Only editors and admins may moderate Living Globe discussions';
   end if;
-  if p_action not in ('review_report','resolve_report','dismiss_report','hide_post','restore_post','remove_post') then
+  if p_action is null or p_action not in ('review_report','resolve_report','dismiss_report','hide_post','restore_post','remove_post') then
     raise exception 'Unsupported moderation action';
   end if;
 
