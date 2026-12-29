@@ -61,9 +61,9 @@ create index if not exists living_globe_discussion_reports_queue_idx
 -- Private, append-only record of moderation decisions.
 create table if not exists public.living_globe_discussion_moderation_actions (
   id uuid primary key default gen_random_uuid(),
-  discussion_id uuid not null references public.living_globe_discussions(id) on delete cascade,
+  discussion_id uuid references public.living_globe_discussions(id) on delete set null,
   report_id uuid references public.living_globe_discussion_reports(id) on delete set null,
-  moderator_id uuid not null references public.profiles(id) on delete restrict,
+  moderator_id uuid not null,
   action text not null check (action in ('review_report','resolve_report','dismiss_report','hide_post','restore_post','remove_post')),
   note text not null default '' check (char_length(note) <= 1000),
   created_at timestamptz not null default now()
@@ -75,7 +75,7 @@ alter table public.living_globe_discussion_moderation_actions enable row level s
 drop policy if exists "living globe moderation actions: moderators read" on public.living_globe_discussion_moderation_actions;
 create policy "living globe moderation actions: moderators read"
   on public.living_globe_discussion_moderation_actions for select to authenticated
-  using (public.current_role() in ('editor','admin'));
+  using ((select public.current_role()) in ('editor','admin'));
 revoke all on public.living_globe_discussion_moderation_actions from anon,authenticated;
 grant select on public.living_globe_discussion_moderation_actions to authenticated;
 
@@ -161,20 +161,20 @@ create policy "living globe discussions: moderator inspection"
 drop policy if exists "living globe discussions: eligible members post" on public.living_globe_discussions;
 create policy "living globe discussions: eligible members post"
   on public.living_globe_discussions for insert to authenticated
-  with check (author_id = auth.uid() and public.has_reading_access() and status = 'visible');
+  with check (author_id = (select auth.uid()) and (select public.has_reading_access()) and status = 'visible');
 
 drop policy if exists "living globe discussions: author or moderator delete" on public.living_globe_discussions;
 drop policy if exists "living globe discussions: author delete" on public.living_globe_discussions;
 create policy "living globe discussions: author delete"
   on public.living_globe_discussions for delete to authenticated
-  using (author_id = auth.uid() and created_at > now() - interval '15 minutes');
+  using (author_id = (select auth.uid()) and created_at > now() - interval '15 minutes');
 -- Moderators remove posts with the audited status transition RPC, not DELETE.
 
 drop policy if exists "living globe discussions: moderators review" on public.living_globe_discussions;
 create policy "living globe discussions: moderators review"
   on public.living_globe_discussions for update to authenticated
-  using (public.current_role() in ('editor','admin'))
-  with check (public.current_role() in ('editor','admin'));
+  using ((select public.current_role()) in ('editor','admin'))
+  with check ((select public.current_role()) in ('editor','admin'));
 
 drop policy if exists "living globe reactions: public visible counts" on public.living_globe_discussion_reactions;
 create policy "living globe reactions: public visible counts"
@@ -188,8 +188,8 @@ drop policy if exists "living globe reactions: eligible members react" on public
 create policy "living globe reactions: eligible members react"
   on public.living_globe_discussion_reactions for insert to authenticated
   with check (
-    user_id = auth.uid()
-    and public.has_reading_access()
+    user_id = (select auth.uid())
+    and (select public.has_reading_access())
     and exists (
       select 1 from public.living_globe_discussions d
       where d.id = discussion_id and d.status = 'visible'
@@ -199,14 +199,14 @@ create policy "living globe reactions: eligible members react"
 drop policy if exists "living globe reactions: remove own" on public.living_globe_discussion_reactions;
 create policy "living globe reactions: remove own"
   on public.living_globe_discussion_reactions for delete to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 drop policy if exists "living globe reports: submit own" on public.living_globe_discussion_reports;
 create policy "living globe reports: submit own"
   on public.living_globe_discussion_reports for insert to authenticated
   with check (
-    reporter_id = auth.uid()
-    and public.has_reading_access()
+    reporter_id = (select auth.uid())
+    and (select public.has_reading_access())
     and exists (
       select 1 from public.living_globe_discussions d
       where d.id = discussion_id and d.status = 'visible'
@@ -216,7 +216,7 @@ create policy "living globe reports: submit own"
 drop policy if exists "living globe reports: reporter or moderator read" on public.living_globe_discussion_reports;
 create policy "living globe reports: reporter or moderator read"
   on public.living_globe_discussion_reports for select to authenticated
-  using (reporter_id = auth.uid() or public.current_role() in ('editor','admin'));
+  using (reporter_id = (select auth.uid()) or (select public.current_role()) in ('editor','admin'));
 
 drop policy if exists "living globe reports: moderators review" on public.living_globe_discussion_reports;
 create policy "living globe reports: moderators review"
