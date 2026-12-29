@@ -316,6 +316,9 @@ begin
   if p_action not in ('hide','restore','remove') then
     raise exception 'Unknown moderation action.';
   end if;
+  if p_action in ('hide','remove') and char_length(btrim(coalesce(p_reason,''))) < 3 then
+    raise exception 'A short moderation reason is required for hide and remove actions.';
+  end if;
 
   select status into current_status
   from public.global_conversation_messages
@@ -380,11 +383,16 @@ drop policy if exists "global messages: approved members read visible" on public
 create policy "global messages: approved members read visible"
   on public.global_conversation_messages for select to authenticated
   using (
-    status = 'visible'
-    and public.has_reading_access()
-    and not exists (
-      select 1 from public.member_blocks b
-      where b.blocker_id = auth.uid() and b.blocked_id = author_id
+    public.has_reading_access()
+    and (
+      public.global_conversation_can_moderate()
+      or (
+        status = 'visible'
+        and not exists (
+          select 1 from public.member_blocks b
+          where b.blocker_id = auth.uid() and b.blocked_id = author_id
+        )
+      )
     )
   );
 
