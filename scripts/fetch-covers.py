@@ -1368,6 +1368,24 @@ def main():
                 or norm_title(item[1]) in selected_titles
             )
         }
+        # Read the published-story cover state in one request. The previous
+        # per-story GET plus per-story image verification made a no-op repair
+        # pass take several minutes across the full archive.
+        try:
+            existing_rows = get_json(
+                "%s/rest/v1/stories?select=id,title,cover_url&limit=5000" % db_url,
+                supabase_headers(service),
+            )
+            if not isinstance(existing_rows, list):
+                raise RuntimeError("Supabase returned an unexpected cover-state response")
+            existing_by_id = {
+                str(row.get("id")): row for row in existing_rows
+                if isinstance(row, dict) and row.get("id")
+            }
+        except Exception as exc:
+            existing_by_id = {}
+            patch_errors.append("could not load existing cover URLs in one batch: %s" % exc)
+
         for key in sorted(target_keys):
             cover = manifest.get(key)
             if not cover:
@@ -1376,24 +1394,15 @@ def main():
             cover_url = public_cover_url(cover, site_url)
             if not cover_url:
                 continue
-            try:
-                verify_public_cover(cover_url)
-            except Exception as exc:
-                message = "cover asset for %s was not verified after deployment: %s" % (sid, exc)
-                patch_errors.append(message)
-                print("  ! " + message)
-                continue
             query = "id=eq.%s" % urllib.parse.quote(sid)
             replace_existing = args.repair_existing and key in repair_keys
             url = "%s/rest/v1/stories?%s" % (db_url, query)
             try:
-                headers = supabase_headers(service)
-                existing = get_json("%s/rest/v1/stories?select=id,title,cover_url&id=eq.%s" % (
-                    db_url, urllib.parse.quote(sid)), headers)
-                if not isinstance(existing, list) or not existing:
+                existing = existing_by_id.get(sid)
+                if not existing:
                     raise RuntimeError("story row was not found in the stories table")
-                current_cover_url = str(existing[0].get("cover_url") or "").strip()
-                current_title = norm_title(existing[0].get("title") or "")
+                current_cover_url = str(existing.get("cover_url") or "").strip()
+                current_title = norm_title(existing.get("title") or "")
                 manifest_title = norm_title(cover.get("title") or "")
                 sync_existing = bool(
                     current_cover_url and current_cover_url != cover_url
@@ -1402,9 +1411,20 @@ def main():
                 if not args.force and not replace_existing and not sync_existing and current_cover_url:
                     already_assigned += 1
                     continue
+
+                # Only verify an asset when a database change is actually needed.
+                try:
+                    verify_public_cover(cover_url)
+                except Exception as exc:
+                    message = "cover asset for %s was not verified after deployment: %s" % (sid, exc)
+                    patch_errors.append(message)
+                    print("  ! " + message)
+                    continue
+
                 if not args.force and not replace_existing and not sync_existing:
                     query += "&or=(cover_url.is.null,cover_url.eq.)"
                     url = "%s/rest/v1/stories?%s" % (db_url, query)
+                headers = supabase_headers(service)
                 response = get(url, {**headers,
                           "Content-Type": "application/json", "Prefer": "return=representation"},
                     data=json.dumps({"cover_url": cover_url}).encode(),
@@ -1413,6 +1433,7 @@ def main():
                 if not isinstance(updated, list) or not updated:
                     raise RuntimeError("database returned no updated story row")
                 patched += len(updated)
+                existing_by_id[sid]["cover_url"] = cover_url
                 BROKEN_STORY_COVER_KEYS.discard(key)
             except Exception as exc:
                 message = "could not confirm cover_url for %s: %s" % (sid, exc)
