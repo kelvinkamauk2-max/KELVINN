@@ -700,8 +700,9 @@ STORY_QUERY_HINTS = (
         "scrabble letter tiles",
     ]),
     ("a horrible flu season arrives early", [
-        "influenza flu vaccination healthcare doctor clinic",
-        "flu vaccine syringe medical vaccination",
+        "Fluzone vaccine extracting.jpg",
+        "CDC Clinic Chief Nurse Lee Ann Jean-Louis extracting influenza vaccine",
+        "influenza vaccine syringe nurse vaccination clinic",
     ]),
     ("ai integration strains newsroom independence", ["AI newsroom", "journalists artificial intelligence"]),
     ("ai monetization strategies at big tech companies", ["AI data center", "technology servers"]),
@@ -814,6 +815,8 @@ STORY_QUERY_HINTS = (
     ("big tech faces mounting pressure to prove returns on record ai capital spending", ["Dcentre racks.jpg Macquarie Telecom data center Sydney", "managed server racks data center"]),
     ("global trade and regulatory pressures reshape artificial intelligence infrastructure", ["Wikimedia racks ULSFO 2013 06 06 10", "Wikimedia servers ULSFO data center racks"]),
     ("exploring the hits charts and cultural milestones defining the year in latin music", ["Carlos Vives en concierto", "Colombian singer Carlos Vives concert", "Jerry Rivera Concierto Chile 2"]),
+    ("competition authority asked to probe kenya power", ["PrepaymentMeter.jpg", "electricity prepayment meter and tokens", "Kenya prepaid electricity token meter"]),
+    ("holiday ceasefires mass protests and a deadly factory blast", ["Barič explosion from 30km away", "Barič explosion December 2026 Serbia", "2026 Barič factory explosion"]),
     # No generic location photo for alleged military events without event-specific verification.
     ("united states launches airstrikes on havana", []),
     ("global trade and regulatory pressures reshape artificial intelligence infrastructure", ["PDC server room Stockholm", "Stockholm data center server room", "server racks computing infrastructure"]),
