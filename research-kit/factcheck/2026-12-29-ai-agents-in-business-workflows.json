@@ -1,0 +1,80 @@
+{
+  "topic": "AI agents in business workflows",
+  "angle": "criticisms, limits and what is not working",
+  "generated": "2026-12-29T01:59:14",
+  "claims": [
+    {
+      "claim": "As businesses increasingly deploy AI agents to execute tasks, interact with business software, and make decisions with limited human intervention, enterprises are encountering severe structural barriers",
+      "status": "supported",
+      "source": 3,
+      "note": "Supported by source [3] describing AI moving beyond chatbots to digital workers executing tasks, interacting with software, and making decisions with limited human intervention."
+    },
+    {
+      "claim": "According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, the average enterprise manages 957 applications, a figure that rises to 1,057 for organizations furthest along in their agentic AI journey",
+      "status": "supported",
+      "source": 7,
+      "note": "Directly supported by source [7]."
+    },
+    {
+      "claim": "The overall average of connected applications stands at just 27%, though companies that have achieved agentic transformation demonstrate better integration with nearly one-third, or 32%, of their applications connected",
+      "status": "supported",
+      "source": 7,
+      "note": "Directly supported by source [7]."
+    },
+    {
+      "claim": "These connectivity deficits stem directly from complex, tightly coupled IT environments and accumulated legacy technical debt that requires immediate process streamlining",
+      "status": "supported",
+      "source": 7,
+      "note": "Directly supported by source [7]."
+    },
+    {
+      "claim": "Consequently, 71% of respondents reported that their systems are overly interdependent",
+      "status": "supported",
+      "source": 7,
+      "note": "Directly supported by source [7]."
+    },
+    {
+      "claim": "This severe coupling critically hinders broader AI adoption, with data integration cited as a major hurdle by 82% of IT leaders",
+      "status": "supported",
+      "source": 7,
+      "note": "Directly supported by source [7]."
+    },
+    {
+      "claim": "The deployment of autonomous agents—which possess independent authority, credentials, and tool-execution capabilities—is also creating acute security challenges",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly supported by source [9]."
+    },
+    {
+      "claim": "Traditional AI and cybersecurity risk management frameworks from organizations like NIST and ISO/IEC were built on the assumption of deterministic rules and operations, including role-based access control, standard firewall policies, and conventional process execution patterns",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly supported by source [9]."
+    },
+    {
+      "claim": "Autonomous AI agents bypass these conventional safeguards by introducing probabilistic reasoning, multistep autonomous operations, and dynamic tool usage",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly supported by source [9]."
+    },
+    {
+      "claim": "Amid these growing exposures, cybersecurity teams are increasingly being drawn into AI projects, with 51% of ISACA’s 2026 respondents involved, up from 40% in 2025",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly supported by source [9]."
+    },
+    {
+      "claim": "However, organizational readiness for AI failures lags dangerously behind",
+      "status": "supported",
+      "source": 9,
+      "note": "Source [9] states readiness lags behind."
+    },
+    {
+      "claim": "Fully 71% of organizations have run no AI-related incident response exercises, and only 3% maintain mature runbooks for AI-specific incidents",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly supported by source [9]."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"As businesses increasingly deploy AI agents to execute tasks, interact with business software, and make decisions with limited human intervention, enterprises are encountering severe structural barriers\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Supported by source [3] describing AI moving beyond chatbots to digital workers executing tasks, interacting with software, and making decisions with limited human intervention.\"\n    },\n    {\n      \"claim\": \"According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, the average enterprise manages 957 applications, a figure that rises to 1,057 for organizations furthest along in their agentic AI journey\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Directly supported by source [7].\"\n    },\n    {\n      \"claim\": \"The overall average of connected applications stands at just 27%, though companies that have achieved agentic transformation demonstrate better integration with nearly one-third, or 32%, of their applications connected\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Directly supported by source [7].\"\n    },\n    {\n      \"claim\": \"These connectivity deficits stem directly from complex, tightly coupled IT environments and accumulated legacy technical debt that requires immediate process streamlining\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Directly supported by source [7].\"\n    },\n    {\n      \"claim\": \"Consequently, 71% of respondents reported that their systems are overly interdependent\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Directly supported by source [7].\"\n    },\n    {\n      \"claim\": \"This severe coupling critically hinders broader AI adoption, with data integration cited as a major hurdle by 82% of IT leaders\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Directly supported by source [7].\"\n    },\n    {\n      \"claim\": \"The deployment of autonomous agents—which possess independent authority, credentials, and tool-execution capabilities—is also creating acute security challenges\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly supported by source [9].\"\n    },\n    {\n      \"claim\": \"Traditional AI and cybersecurity risk management frameworks from organizations like NIST and ISO/IEC were built on the assumption of deterministic rules and operations, including role-based access control, standard firewall policies, and conventional process execution patterns\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly supported by source [9].\"\n    },\n    {\n      \"claim\": \"Autonomous AI agents bypass these conventional safeguards by introducing probabilistic reasoning, multistep autonomous operations, and dynamic tool usage\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly supported by source [9].\"\n    },\n    {\n      \"claim\": \"Amid these growing exposures, cybersecurity teams are increasingly being drawn into AI projects, with 51% of ISACA’s 2026 respondents involved, up from 40% in 2025\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly supported by source [9].\"\n    },\n    {\n      \"claim\": \"However, organizational readiness for AI failures lags dangerously behind\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Source [9] states readiness lags behind.\"\n    },\n    {\n      \"claim\": \"Fully 71% of organizations have run no AI-related incident response exercises, and only 3% maintain mature runbooks for AI-specific incidents\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly supported by source [9].\"\n    }\n  ],\n  \"corrected_article\": \"# Enterprise AI Agents Face Severe Integration Hurdles and Growing Cybersecurity Risks\\n\\n**Dek:** While businesses rapidly adopt autonomous digital workers, IT leaders grapple with low application connectivity, legacy technical debt, and a glaring lack of incident response readiness.\\n\\n## Integration Bottlenecks and Legacy Debt\\n\\nAs businesses increasingly deploy AI agents to execute tasks, interact with business software, and make decisions with limited human intervention [3], enterprises are encountering severe structural barriers [7]. According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, the average enterprise manages 957 applications, a figure that rises to 1,057 for organizations furthest along in their agentic AI journey [7]. \\n\\nDespite this high volume of software, application connectivity remains stubbornly low [7]. The overall average of connected applications stands at just 27%, though companies that have achieved agentic transformation demonstrate better integration with nearly one-third, or 32%, of their applications connected [7]. \\n\\nThese connectivity deficits stem directly from complex, tightly coupled IT environments and accumulated legacy technical debt that requires immediate process streamlining [7]. Consequently, 71% of respondents reported that their systems are overly interdependent [7]. This severe coupling critically hinders broader AI adoption, with data integration cited as a major hurdle by 82% of IT leaders [7]. \\n\\n## Cybersecurity Vulnerabilities and Unpreparedness\\n\\nThe deployment of autonomous agents—which possess independent authority, credentials, and tool-execution capabilities—is also creating acute security challenges [9]. Traditional AI and cybersecurity risk management frameworks from organizations like NIST and ISO/IEC were built on the assumption of deterministic rules and operations, including role-based access control, standard firewall policies, and conventional process execution patterns [9]. \\n\\nAutonomous AI agents bypass these conventional safeguards by introducing probabilistic reasoning, multistep autonomous operations, and dynamic tool usage [9]. Amid these growing exposures, cybersecurity teams are increasingly being drawn into AI projects, with 51% of ISACA’s 2026 respondents involved, up from 40% in 2025 [9]. \\n\\nHowever, organizational readiness for AI failures lags behind [9]. Fully 71% of organizations have run no AI-related incident response exercises, and only 3% maintain mature runbooks for AI-specific incidents [9].\"\n}"
+}
