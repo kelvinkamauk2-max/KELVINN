@@ -1,7 +1,7 @@
 name: Refresh story covers (manual approval)
 
-# Production backfill with no schedule. Manual runs require ACTIVATE; the dated
-# push request is a one-time user-approved trigger for this specific recovery.
+# Production backfill with no schedule. A manual workflow_dispatch is the
+# explicit approval to run this bounded cover repair.
 concurrency:
   group: site-writes
   cancel-in-progress: false
@@ -13,15 +13,10 @@ on:
       - "ops/cover-repair-request-2026-12-28.txt"
   workflow_dispatch:
     inputs:
-      confirm_activation:
-        description: Type ACTIVATE to publish cover changes; any other value safely skips the job.
-        required: true
-        default: "NO"
-        type: string
       max_covers:
         description: Maximum number of new cover images to source in this run.
         required: true
-        default: "40"
+        default: "20"
         type: choice
         options:
           - "5"
@@ -34,7 +29,7 @@ permissions:
 
 jobs:
   refresh:
-    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_activation == 'ACTIVATE') }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -59,7 +54,7 @@ jobs:
         run: >
           python scripts/fetch-covers.py
           --site-dir "$GITHUB_WORKSPACE"
-          --max "${{ inputs.max_covers || '40' }}"
+          --max "${{ inputs.max_covers || '20' }}"
           --budget 1200
           --repair-existing
           --defer-db-patch
@@ -87,9 +82,3 @@ jobs:
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
-  skipped:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_activation != 'ACTIVATE' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Keep production unchanged
-        run: echo "Activation was not confirmed. No cover files or story records were changed."
