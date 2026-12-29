@@ -78,7 +78,11 @@ def select_topics(topics, state, count=0):
         " ".join(str(topic).split()) for topic in topics if str(topic).strip()
     ))
     last = state.get("last") or {}
-    ordered = sorted(unique, key=lambda topic: (str(last.get(topic) or ""), topic))
+    configured_order = {topic: index for index, topic in enumerate(unique)}
+    ordered = sorted(
+        unique,
+        key=lambda topic: (str(last.get(topic) or ""), configured_order[topic]),
+    )
     if not count or count < 1:
         return ordered
     travel = [topic for topic in ordered if topic.lower().startswith("explore kenya:")]

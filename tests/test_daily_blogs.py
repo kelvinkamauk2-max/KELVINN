@@ -112,6 +112,15 @@ class DailyBlogsTests(unittest.TestCase):
         self.assertEqual(selected[0], "Explore Kenya: Diani Beach and Kisite-Mpunguti")
         self.assertEqual(len([x for x in selected if x.startswith("Explore Kenya:")]), 1)
 
+    def test_first_unrun_destination_follows_editorial_rotation_order(self):
+        topics = [
+            "Explore Kenya: Mombasa Old Town and Fort Jesus",
+            "Explore Kenya: Diani Beach",
+            "Explore Kenya: Maasai Mara",
+        ]
+        selected = daily_blogs.select_topics(topics, {}, 1)
+        self.assertEqual(selected, ["Explore Kenya: Mombasa Old Town and Fort Jesus"])
+
     def test_travel_topics_use_the_travel_category(self):
         self.assertEqual(daily_blogs.category_for_topic("Explore Kenya: Diani Beach"), "Travel")
 
