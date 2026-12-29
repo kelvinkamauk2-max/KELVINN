@@ -9,11 +9,21 @@ on:
       - "covers.json"
       - "index.html"
       - "about.html"
+      - "living-globe.html"
+      - "living-globe.js"
+      - "living-globe.css"
+      - "living-globe-discussions.js"
+      - "living-globe-discussions.css"
+      - "living-globe-moderation.html"
+      - "living-globe-moderation.js"
+      - "living-globe-moderation.css"
       - "scripts/smoke-test-site.mjs"
   pull_request:
     branches: [main]
     paths:
       - "scripts/smoke-test-site.mjs"
+      - "living-globe.html"
+      - "living-globe-moderation.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
   workflow_dispatch:
   schedule:
