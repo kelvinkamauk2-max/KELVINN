@@ -24,7 +24,7 @@ assert.match(sql,/create table if not exists public\.living_globe_discussions/i)
 assert.match(sql,/create table if not exists public\.living_globe_discussion_reactions/i);
 assert.match(sql,/create table if not exists public\.living_globe_discussion_reports/i);
 assert.match(sql,/public\.has_reading_access\(\)/);
-assert.match(sql,/public\.current_role\(\) in \('editor','admin'\)/);
+assert.match(sql,/public\.current_role\(\)\) in \('editor','admin'\)/);
 assert.match(sql,/author_id = \(select auth\.uid\(\)\)/);
 assert.match(sql,/status = 'visible'/);
 assert.match(sql,/discussion_id uuid references public\\.living_globe_discussions\\(id\\) on delete set null/);
