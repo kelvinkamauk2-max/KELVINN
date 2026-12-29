@@ -107,6 +107,32 @@ async function main() {
           await themeToggle.click();
           if (await themeToggle.getAttribute("aria-pressed") !== before) failures.push("/: homepage theme toggle did not restore its original state");
         }
+        const menu = page.locator(".it-menu");
+        if (await menu.count() !== 1) {
+          failures.push("/: expected one compact site menu");
+        } else {
+          await menu.locator("summary").click();
+          if (!(await page.locator(".it-menu-panel").isVisible())) failures.push("/: compact menu did not open");
+          if (await page.locator('.it-menu-panel a[href="newsroom.html"]').count() === 0) failures.push("/: menu is missing newsroom navigation");
+        }
+        if (await page.locator('.it-header-tools a.it-search-link[href="search.html"]').count() !== 1) {
+          failures.push("/: search icon is missing beside the brand");
+        }
+        const headerOrder = await page.evaluate(() => {
+          const header = document.querySelector("header.masthead");
+          return !!header && header.nextElementSibling === document.querySelector("main") &&
+            document.querySelector("main")?.firstElementChild === document.querySelector("#latest");
+        });
+        if (!headerOrder) failures.push("/: lead story is not the first main section after Breaking News");
+        if (await page.locator(".it-category-strip, .it-home-actions").count()) failures.push("/: redundant category or quick-action row remains");
+        if ((await themeToggle.textContent()).trim()) failures.push("/: dark-mode control must be icon-only");
+        const globeLoaded = await page.locator(".home-kingfisher-globe").evaluate((img) => img.complete && img.naturalWidth > 0);
+        if (!globeLoaded) failures.push("/: Kingfisher Globe artwork did not load");
+        const tickerMotion = await page.locator("#tick-track").evaluate((el) => getComputedStyle(el).animationName);
+        if (tickerMotion !== "none") failures.push("/: Breaking News headline must not auto-scroll");
+        const tickerCount = await page.locator("#tick-track .tick-item").count();
+        if (tickerCount > 1) failures.push("/: Breaking News must show only one readable headline");
+        if (await page.locator(".it-menu[open]").count()) await menu.locator("summary").click();
         for (const href of ["login.html","members.html","published.html","following.html","community.html","newsletter.html"]) {
           if (await page.locator('a[href="' + href + '"]').count() === 0) failures.push("/: missing account/editorial navigation link " + href);
         }
