@@ -1,0 +1,23 @@
+const fs = require("fs");
+const assert = require("assert");
+const html = fs.readFileSync("index.html", "utf8");
+const css = fs.readFileSync("homepage-reference.css", "utf8");
+const required = [
+  'id="today"', 'id="theme-toggle"', 'id="account-links"', 'id="hero-ticker"',
+  'id="tick-track"', 'class="it-category-strip"', 'id="lead-story"',
+  'class="home-globe-stage"', 'id="top-side"', 'id="latest-list"',
+  'class="home-community-card"', 'logo-bird.svg', 'href="mind-games.html#tab-sudoku"',
+  'href="mind-games.html#tab-crossword"', 'href="mind-games.html#tab-wordsearch"',
+  'id="headlines-list"', 'data-subscribe', 'id="my-reporting"'
+];
+for (const fragment of required) assert(html.includes(fragment), `Missing homepage feature: ${fragment}`);
+assert(html.includes('src="supabase-config.js"'), "Existing Supabase client configuration must remain wired");
+assert(html.includes('src="rms.js"'), "Existing RMS publishing/story loader must remain wired");
+assert(html.includes('src="subscribe.js"'), "Existing newsletter subscription handler must remain wired");
+assert(css.includes('.home-earth{') && css.includes('it-earth-turn 90s'), "Globe rotation must be present");
+assert(css.includes('it-signature-turn 54s'), "IT signature rotation must be present");
+assert(css.includes('prefers-reduced-motion:reduce'), "Reduced-motion support must be present");
+assert(css.includes('.front[hidden]'), "Loading state must remain hidden until stories render");
+assert(css.includes('.side-story .thumb'), "Supporting stories must retain their cover images");
+assert(css.includes('@media(max-width:760px)'), "Mobile layout must be responsive");
+console.log("IronTeal reference homepage structure and preservation checks passed.");
