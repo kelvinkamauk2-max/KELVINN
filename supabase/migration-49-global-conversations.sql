@@ -314,7 +314,7 @@ begin
   if not public.global_conversation_can_moderate() then
     raise exception 'Only IronTeal moderators may moderate public conversations.';
   end if;
-  if p_action not in ('hide','restore','remove') then
+  if p_action is null or p_action not in ('hide','restore','remove') then
     raise exception 'Unknown moderation action.';
   end if;
   if p_action in ('hide','remove') and char_length(btrim(coalesce(p_reason,''))) < 3 then
@@ -358,7 +358,7 @@ begin
   if not public.global_conversation_can_moderate() then
     raise exception 'Only IronTeal moderators may review reports.';
   end if;
-  if p_status not in ('reviewed','dismissed','actioned') then
+  if p_status is null or p_status not in ('reviewed','dismissed','actioned') then
     raise exception 'Unknown report review status.';
   end if;
   update public.global_conversation_reports
