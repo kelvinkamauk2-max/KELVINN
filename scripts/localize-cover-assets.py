@@ -69,7 +69,46 @@ ENTRY_OVERRIDES = {
         "width": 644,
         "height": 425,
         "fetched": "2026-12-29",
-    }
+    },
+    "story-05cb3909-07df-4697-be21-26b2c3ca96f8": {
+        "title": "Commuter’s Canvas Project Documents Generations of Hand-Painted Truck Art Across Nigeria",
+        "creator": "Slashme",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Eko_O_Ni_Baje_bus.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "Lagos bus with hand-painted Eyo masquerades and the slogan Eko o ni baje; an example of Nigerian vehicle art.",
+        "query": "Hand-painted Eyo masquerades on a Lagos public-transport bus, Nigerian vehicle art",
+        "width": 1288,
+        "height": 1544,
+        "fetched": "2026-12-29",
+    },
+    "story-972563ee-5465-45cc-b3ce-9e1f63f67f45": {
+        "title": "United States Launches Airstrikes on Havana as Lawmakers and Military Figures Question Strategic Plan",
+        "creator": "Michael Kuhn (kuhnmi)",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Evening_in_Havana1.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "Havana skyline at dusk, Cuba (file photograph; not a photograph of the reported strikes).",
+        "query": "Havana skyline at dusk, contextual file photograph of the city",
+        "width": 5941,
+        "height": 3342,
+        "fetched": "2026-12-29",
+    },
+    "story-c962a78f-2597-49ae-91cd-9812f19a0ec0": {
+        "title": "African Leaders Join Global Condemnation of United States Airstrikes on Cuba",
+        "creator": "Johnson Matandi",
+        "license": "CC0 1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:43461-African_Union_37th_Summit.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "Heads of state and government at the 37th Ordinary Session of the African Union Assembly (file photo).",
+        "query": "Heads of state and government at the African Union Assembly",
+        "width": 1520,
+        "height": 811,
+        "fetched": "2026-12-29",
+    },
 }
 
 
@@ -140,6 +179,9 @@ def main() -> int:
     if not MANIFEST_PATH.exists():
         raise SystemExit("covers.json is missing")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    for key in selected:
+        if key not in manifest and key in ENTRY_OVERRIDES:
+            manifest[key] = dict(ENTRY_OVERRIDES[key])
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
 
     localized = []

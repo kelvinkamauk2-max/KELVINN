@@ -3,6 +3,12 @@ name: Cloudflare live browser smoke test
 on:
   push:
     branches: [main]
+    paths:
+      - "published.html"
+      - "stories/**"
+      - "covers.json"
+      - "index.html"
+      - "scripts/smoke-test-site.mjs"
   pull_request:
     branches: [main]
     paths:
