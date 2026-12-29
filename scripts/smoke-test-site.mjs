@@ -278,6 +278,130 @@ async function main() {
     }
     await healthPage.close();
 
+
+    // Verify every cover added in the latest curated recovery pass on its own live story page.
+    // The manifest mapping, headline, exact image source, and decoded pixels must all agree.
+    const recentCoverTargets = [
+  {
+    "id": "0907631c-4b19-481b-b96a-7b2ea05b42c4",
+    "title": "African Customs Leaders and Trade Corridors Address Market and Financial Impacts of Regional Integration"
+  },
+  {
+    "id": "0a2da72e-1d9e-4505-bbd0-26b23813beb6",
+    "title": "Media and Publishing Economics Face Severe Headwinds Amid the Broader Artificial Intelligence Boom"
+  },
+  {
+    "id": "19d8e81a-1b46-4547-9cbb-a6a00736c501",
+    "title": "Enterprise AI Agents Face Severe Integration Hurdles and Growing Cybersecurity Risks"
+  },
+  {
+    "id": "1c82fee3-9d45-4575-9d78-c53837913e5b",
+    "title": "Global Renewable Energy Investment and Grid Modernization Accelerate Amid Surging Demand"
+  },
+  {
+    "id": "37ca78ef-3648-4592-adb0-78a9f7de225b",
+    "title": "Copyright Offices and Courts Face Surging AI Licensing and Legal Battles"
+  },
+  {
+    "id": "39c732a9-cc6f-49b6-9489-3e30c7669efd",
+    "title": "Big Tech Faces Mounting Scrutiny and Cash Constraints Amid Unprecedented Artificial Intelligence Spending Surge"
+  },
+  {
+    "id": "502e2e65-86ff-43bc-a684-464c833dbc7a",
+    "title": "Enterprise AI Adoption Shifts Toward Production Scale and Measurable Financial Returns"
+  },
+  {
+    "id": "5b8dd578-4dc6-47ff-8e94-dda74a9bb5de",
+    "title": "Organized Prostate Cancer Testing Cuts Wait Times for MRI and Biopsy in Stockholm"
+  },
+  {
+    "id": "661284f2-ba7d-4994-93c5-36ae0b2151b1",
+    "title": "Renewable Energy Investment Surges as Grid Reliability Drives Advanced Storage Integration"
+  },
+  {
+    "id": "6f6b318a-76e8-4456-b00a-528ea81a52cd",
+    "title": "Trades Union Congress Warns Government Against Real-Terms Pay Cuts Amid Cost of Living Crisis"
+  },
+  {
+    "id": "87842388-b61e-4e04-8941-32d53a9da988",
+    "title": "Global Trade Tariffs and Supply Chains Face Renewed Turmoil Amid New U.S. Duties and Legal Shifts"
+  },
+  {
+    "id": "96894b5f-8a3d-4ca5-851d-5fdaf1d860be",
+    "title": "Nigerian Data Centres Form Coalition Ahead of Central Bank Payment Localisation Deadline"
+  },
+  {
+    "id": "97c9e68d-75bc-4da2-af52-ffe7abdc792a",
+    "title": "Global Specialty Drug Spending Surges as Market Growth Faces Structural Pricing Constraints and Regulatory Scrutiny"
+  },
+  {
+    "id": "99004bd8-d58c-495a-a278-37f8d6c0eb40",
+    "title": "Big Tech Faces Mounting Investor Pressure to Prove Sustainable Returns on Massive AI Spending"
+  },
+  {
+    "id": "d11b49be-5fd3-4dc9-81cf-58c8a4f6cc94",
+    "title": "Somalis Fear Impact of Trump's Threat to Block US Money Transfers to Somalia"
+  },
+  {
+    "id": "d5f7ee74-8356-4597-bf57-c679e07f86a4",
+    "title": "Global Central Banks Accelerate Rate Hikes Amid Energy Pressures and Persistent Inflation"
+  },
+  {
+    "id": "e1f92fcf-f6e9-4e8c-b4e5-865b7043a038",
+    "title": "U.S. Crude Output Hits Record High While Global Energy Markets Face Price Shifts"
+  },
+  {
+    "id": "f5bcca0c-9fb9-467b-9034-b1172b784aa6",
+    "title": "Changing Weather and Intensifying Droughts Put Pressure on Kenya's Herders and Camels"
+  }
+];
+    const manifestResponse = await page.request.get(base + "/covers.json?smoke=" + Date.now());
+    if (!manifestResponse.ok()) throw new Error("Live cover manifest is unavailable (HTTP " + manifestResponse.status() + ").");
+    const liveCoverManifest = await manifestResponse.json();
+    const recentCoverChecks = [];
+    const sourceKey = (value) => {
+      const parsed = new URL(value, base);
+      return parsed.origin + parsed.pathname;
+    };
+    for (const target of recentCoverTargets) {
+      const manifestEntry = liveCoverManifest["story-" + target.id];
+      if (!manifestEntry || manifestEntry.title !== target.title || !manifestEntry.url) {
+        throw new Error("Live cover manifest is missing or mis-maps story " + target.id + ".");
+      }
+      const coverPage = await browser.newPage();
+      captureHttpFailures(coverPage, "curated cover " + target.id, httpFailures);
+      const coverResponse = await coverPage.goto(
+        base + "/stories/" + target.id + "?smoke=cover-" + Date.now(),
+        { waitUntil: "domcontentloaded", timeout: 45000 }
+      );
+      if (!coverResponse?.ok()) {
+        throw new Error("Curated cover story did not open for " + target.id + " (HTTP " + (coverResponse?.status() || "no response") + ").");
+      }
+      const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\\s+/g, " ").trim();
+      if (!renderedTitle.includes(target.title)) {
+        throw new Error("Curated cover story title mismatch for " + target.id + ": " + renderedTitle);
+      }
+      const hero = coverPage.locator("article img.hero");
+      if (await hero.count() !== 1) throw new Error("Curated cover story is missing its single hero image: " + target.id);
+      await hero.evaluate((img) => img.decode().catch(() => {}));
+      const imageState = await hero.evaluate((img) => ({
+        src: img.currentSrc || img.src,
+        complete: img.complete,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight
+      }));
+      const expectedSources = [manifestEntry.url, manifestEntry.original_url,
+        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\\//, "") : null]
+        .filter(Boolean).map(sourceKey);
+      if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
+          /newsroom-card\\.png/i.test(imageState.src) || !expectedSources.includes(sourceKey(imageState.src))) {
+        throw new Error("Curated cover image failed live source/pixel verification for " + target.id + ": " + JSON.stringify(imageState));
+      }
+      recentCoverChecks.push({ id: target.id, title: renderedTitle, src: imageState.src,
+        naturalWidth: imageState.naturalWidth, naturalHeight: imageState.naturalHeight });
+      await coverPage.close();
+    }
+
     const images = archive.locator(".storycard img.thumb");
     const imageCount = await images.count();
     let loadedImages = 0;
