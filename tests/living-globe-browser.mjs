@@ -41,9 +41,7 @@ try {
   const markers = page.locator(".marker-button");
   await markers.first().waitFor({ timeout: 30000 });
   assert.equal(await markers.count(), 2, "Both distinct story locations should be mapped");
-  await markers.filter({ has: page.locator(".marker-count") }).first().click().catch(async () => {
-    await markers.first().click();
-  });
+  await markers.first().click();
   await page.locator("#story-detail h2").waitFor({ timeout: 5000 });
   const heading = await page.locator("#story-detail h2").textContent();
   assert.match(heading || "", /Nairobi|Gaza/, "Selecting a map marker must open its matching story");
@@ -53,6 +51,9 @@ try {
   const headline = page.getByRole("button", { name: /Nairobi launches a new public transport corridor/ });
   await headline.click();
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi launches/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+  assert.ok(widths.document <= widths.viewport + 1, "The globe must not cause horizontal overflow on mobile");
   console.log("Living Globe browser marker and story-selection checks passed.");
 } finally {
   await browser.close();
