@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Rebuild stories/*.html, contributors/*.html, sitemap.xml and feed.xml from
-// the published stories in Supabase. Also rebuild after cover repairs so story
+// the published stories in Supabase. The cover workflow triggers this exporter
+// after its successful database patch so story
 // hero images and Open Graph metadata reflect the latest published_briefs URLs.
 // Runs in the daily GitHub Action (and by hand: `node scripts/export-stories.js`).
 // Uses the public anon key, or the
