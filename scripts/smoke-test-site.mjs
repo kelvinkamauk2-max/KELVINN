@@ -1,6 +1,10 @@
 import { chromium } from "playwright";
 
 const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/$/, "");
+// Preview deployments intentionally keep production canonical URLs.
+const canonicalBase = new URL(base).hostname === "ironteal.pages.dev"
+  ? base
+  : "https://ironteal.pages.dev";
 const expectedMarker = "og/newsroom-card.png";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -289,7 +293,7 @@ async function main() {
       throw new Error("Repaired health story did not open (HTTP " + (healthResponse?.status() || "no response") + ").");
     }
     const healthCanonical = await healthPage.locator('link[rel="canonical"]').getAttribute("href");
-    if (healthCanonical !== base + "/stories/" + healthStoryId) {
+    if (healthCanonical !== canonicalBase + "/stories/" + healthStoryId) {
       throw new Error("Repaired health story has an inconsistent canonical URL: " + healthCanonical);
     }
     const healthHero = healthPage.locator("article img.hero");
