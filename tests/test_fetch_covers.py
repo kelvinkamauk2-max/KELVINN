@@ -76,6 +76,22 @@ class SkipExistingCoverVerificationTests(unittest.TestCase):
         verify.assert_not_called()
 
 
+    def test_skip_flag_does_not_reprobe_existing_external_manifest_cover(self):
+        entry = {
+            "url": "https://cdn.test/already-assigned.jpg",
+            "provider": "Wikimedia",
+            "creator": "Test creator",
+            "license": "CC BY 4.0",
+            "landing": "https://commons.wikimedia.org/wiki/File:Test.jpg",
+        }
+        with patch.object(covers, "verify_public_cover") as verify:
+            needs_refresh = covers.cover_needs_refresh(
+                "story-existing", {"story-existing": entry}, "/tmp/covers",
+                verify_existing=False,
+            )
+        self.assertFalse(needs_refresh)
+        verify.assert_not_called()
+
 class SelectedCoverVerificationTests(unittest.TestCase):
     def test_selected_cover_pass_does_not_probe_unrelated_archive_images(self):
         rows = [

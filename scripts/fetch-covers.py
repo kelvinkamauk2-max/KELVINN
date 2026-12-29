@@ -1139,7 +1139,7 @@ def public_cover_url(entry, site_url):
     return external_cover_url(entry)
 
 
-def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=None):
+def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=None, verify_existing=True):
     """Retry missing, corrupt, low-resolution, and duplicated story covers.
 
     All providers are served from local files when a verified copy exists.
@@ -1165,6 +1165,8 @@ def cover_needs_refresh(key, manifest, covers_dir, force=False, duplicate_keys=N
     # real image bytes. This avoids broken CDN copies while retaining credit.
     external = external_cover_url(entry)
     if external:
+        if not verify_existing:
+            return bool(entry.get("low_res"))
         try:
             verify_public_cover(external, timeout=6)
             return bool(entry.get("low_res"))
@@ -1247,7 +1249,8 @@ def main():
     def needs(key):
         return cover_needs_refresh(
             key, manifest, COVERS_DIR, force=args.force,
-            duplicate_keys=repair_keys
+            duplicate_keys=repair_keys,
+            verify_existing=not args.skip_existing_cover_verification,
         )
 
     todo = [(item[0], item[1], item[2]) for item in targets
