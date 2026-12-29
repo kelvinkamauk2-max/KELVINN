@@ -7,7 +7,6 @@ concurrency:
 # The daily run exports story pages once, at 03:30 UTC. This keeps the public
 # copies current: a story published from the Board gets its static page and
 # sitemap entry within two hours instead of waiting for the next daily run.
-# Explicit cover-repair requests also rebuild static story pages after their DB patch.
 on:
   schedule:
     - cron: "20 */2 * * *"
@@ -18,8 +17,6 @@ on:
       - "scripts/export-stories.js"
       - "scripts/fix-titles.py"
       - "covers.json"
-      - "ops/cover-repair-request-2026-12-28.txt"
-      - ".github/workflows/refresh-site.yml"
 
 permissions:
   contents: write
