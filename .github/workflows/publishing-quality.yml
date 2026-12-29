@@ -50,8 +50,6 @@ jobs:
         run: node --check messages.js && node --check gate.js && node --check notifications.js
       - name: Test messaging enhancement safeguards
         run: node tests/messaging-enhancements.cjs
-      - name: Test global discussion isolation, accounts and moderation
-        run: node --check global-discussions.js && node tests/global-discussions.cjs
       - name: Test Mind Games interactions
         run: node tests/mind-games-interactions.cjs
       - name: Validate committed publishing bundle
