@@ -40,6 +40,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
       - name: Repair 'Headline:' label prefixes in story titles
         timeout-minutes: 5
         env:

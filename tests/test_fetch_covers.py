@@ -59,7 +59,34 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("--patch-only", workflow[patch:])
         self.assertIn('report["unresolved_count"]', workflow[patch:])
 
-class PhotoIdentityTests(unittest.TestCase):
+class AutomatedCoverWorkflowTests(unittest.TestCase):
+    def test_local_downloadable_providers_are_tried_before_unsplash_hotlinks(self):
+        self.assertEqual(
+            [name for name, _provider in covers.PROVIDERS],
+            ["Wikimedia", "Openverse", "Pexels", "Unsplash"],
+        )
+
+    def test_scheduled_publisher_assigns_covers_before_exporting_pages(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "scheduled.yml").read_text(encoding="utf-8")
+        self.assertLess(
+            workflow.index("Find and stage matching covers for published stories"),
+            workflow.index("Generate full article pages for every published story"),
+        )
+        self.assertIn("--patch-only --repair-existing", workflow)
+
+    def test_hourly_headline_refresh_rebuilds_the_public_newsletter(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "refresh-headlines.yml").read_text(encoding="utf-8")
+        self.assertIn("Rebuild the public newsletter with the latest story covers", workflow)
+        self.assertIn("git add news.json archive newsletter", workflow)
+
+    def test_daily_finalizer_has_nairobi_11am_deadline_and_full_live_audit(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily-finalization.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "35 7 * * *"', workflow)
+        self.assertIn("cloudflare-live-smoke.yml", workflow)
+        self.assertIn("final-cover-patch.json", workflow)
+
+
+class PhotoIdentityTests(unittest.TestCase):class PhotoIdentityTests(unittest.TestCase):
     def test_wikimedia_image_urls_remain_distinct_when_landing_paths_match(self):
         first = {
             "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/first.jpg",

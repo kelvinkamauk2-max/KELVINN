@@ -518,7 +518,31 @@ async function main() {
       throw new Error("Full published-story cover audit found failures: " + JSON.stringify(allStoryCoverSummary));
     }
 
-    const images = archive.locator(".storycard img.thumb");
+    const newsletterPage = await browser.newPage();
+    captureHttpFailures(newsletterPage, "daily newsletter", httpFailures);
+    newsletterPage.on("pageerror", (error) => errors.push(error.message));
+    const newsletterResponse = await newsletterPage.goto(
+      base + "/newsletter/?smoke=" + Date.now(),
+      { waitUntil: "domcontentloaded", timeout: 45000 }
+    );
+    if (!newsletterResponse?.ok()) {
+      throw new Error("Public newsletter page did not open (HTTP " + (newsletterResponse?.status() || "no response") + ").");
+    }
+    const newsletterImages = newsletterPage.locator("article img.story-cover");
+    const newsletterCoverCount = await newsletterImages.count();
+    await newsletterImages.evaluateAll((images) => Promise.all(images.map((img) => img.decode().catch(() => {}))));
+    const newsletterCoverFailures = await newsletterImages.evaluateAll((images) => images
+      .map((img) => ({ src: img.currentSrc || img.src, complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight }))
+      .filter((img) => !img.complete || img.naturalWidth < 1 || img.naturalHeight < 1));
+    if (newsletterCoverCount < 1) {
+      throw new Error("Public newsletter contains no newsroom cover images.");
+    }
+    if (newsletterCoverFailures.length) {
+      throw new Error("One or more newsletter story covers failed to decode: " + JSON.stringify(newsletterCoverFailures));
+    }
+    await newsletterPage.close();
+
+    const images = archive.locator(".storycard img.thumb");    const images = archive.locator(".storycard img.thumb");
     const imageCount = await images.count();
     let loadedImages = 0;
     for (let i = 0; i < Math.min(imageCount, 5); i += 1) {
@@ -594,7 +618,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, recentCoverChecks, allStoryCoverSummary, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, recentCoverChecks, allStoryCoverSummary, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, newsletterCoverCount, newsletterCoverFailures: newsletterCoverFailures.length, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
   } finally {
     await browser.close();
   }
