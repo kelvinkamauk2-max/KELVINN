@@ -12,7 +12,7 @@ const required = [
   'href="mind-games.html#tab-crossword"', 'href="mind-games.html#tab-wordsearch"',
   'id="headlines-list"', 'data-subscribe', 'id="my-reporting"'
 ];
-for (const fragment of required) assert(html.includes(fragment), \`Missing homepage feature: \${fragment}\`);
+for (const fragment of required) assert(html.includes(fragment), "Missing homepage feature: " + fragment);
 assert(html.includes('src="supabase-config.js"'), "Existing Supabase client configuration must remain wired");
 assert(html.includes('src="rms.js"'), "Existing RMS publishing/story loader must remain wired");
 assert(html.includes('src="subscribe.js"'), "Existing newsletter subscription handler must remain wired");
