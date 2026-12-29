@@ -248,6 +248,67 @@ async function main() {
     }
     await storyPage.close();
 
+    // Independently verify all ten repaired cover references through the public story reader.
+    // These are read-only browser GETs: block every non-safe method so this check
+    // cannot submit forms, write analytics, or mutate publishing/editorial data.
+    const repairedCoverIds = [
+      "37ca78ef-3648-4592-adb0-78a9f7de225b",
+      "064dfbd9-3f8c-486a-aabe-ad61b0b9508d",
+      "1c82fee3-9d45-4575-9d78-c53837913e5b",
+      "e1f92fcf-f6e9-4e8c-b4e5-865b7043a038",
+      "915ee737-ea33-4bfa-b856-e27ac3bc45e4",
+      "97bb08b7-ed58-41b6-9425-1341c74af7f3",
+      "97c9e68d-75bc-4da2-af52-ffe7abdc792a",
+      "99004bd8-d58c-495a-a278-37f8d6c0eb40",
+      "dc4820d6-9652-4981-821f-e7b56e2ed605",
+      "4a5b0d8f-d1fd-4623-b4d8-33ca03fad782"
+    ];
+    if (new Set(repairedCoverIds).size !== 10) {
+      throw new Error("The repaired-cover test must contain ten unique story IDs.");
+    }
+    const repairedCovers = [];
+    for (const storyId of repairedCoverIds) {
+      const label = "repaired cover " + storyId;
+      const coverPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+      captureHttpFailures(coverPage, label, httpFailures);
+      coverPage.on("pageerror", (error) => errors.push(label + ": " + error.message));
+      await coverPage.route("**/*", (route) => {
+        const method = route.request().method().toUpperCase();
+        if (["GET", "HEAD", "OPTIONS"].includes(method)) return route.continue();
+        return route.abort("blockedbyclient");
+      });
+      const coverResponse = await coverPage.goto(
+        base + "/story.html?id=" + encodeURIComponent(storyId) + "&smoke=cover-" + Date.now(),
+        { waitUntil: "domcontentloaded", timeout: 45000 }
+      );
+      if (!coverResponse?.ok()) {
+        throw new Error(label + " story reader failed (HTTP " + (coverResponse?.status() || "no response") + ").");
+      }
+      await coverPage.locator("#story h1").waitFor({ state: "visible", timeout: 45000 });
+      const hero = coverPage.locator("#story img.hero");
+      await hero.waitFor({ state: "visible", timeout: 45000 });
+      await hero.evaluate((img) => img.decode());
+      const coverState = await hero.evaluate((img) => ({
+        title: document.querySelector("#story h1")?.textContent?.trim() || "",
+        src: img.currentSrc || img.src,
+        complete: img.complete,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight
+      }));
+      if (!coverState.title || !coverState.complete || coverState.naturalWidth < 1 || coverState.naturalHeight < 1) {
+        throw new Error(label + " failed to decode a real hero image: " + JSON.stringify(coverState));
+      }
+      const canonical = await coverPage.locator('link[rel="canonical"]').getAttribute("href");
+      if (canonical !== base + "/stories/" + storyId) {
+        throw new Error(label + " has an unexpected canonical URL: " + canonical);
+      }
+      repairedCovers.push({ storyId, title: coverState.title, imageUrl: safeDiagnosticUrl(coverState.src), naturalWidth: coverState.naturalWidth, naturalHeight: coverState.naturalHeight });
+      await coverPage.close();
+    }
+    if (repairedCovers.length !== 10) {
+      throw new Error("Expected ten individually verified repaired covers; got " + repairedCovers.length + ".");
+    }
+
     // Verify the specifically repaired health-story cover in a real browser.
     // The database field and HTML src are not enough: require decoded image pixels.
     const healthStoryId = "653a235d-0006-4dea-970b-ffd5d0828251";
@@ -354,7 +415,7 @@ async function main() {
 
     await Promise.all([page.close(), archive.close(), mobile.close(), mobileArchive.close()]);
     if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
+    console.log(JSON.stringify({ cloudflareHomepage: response.status(), editorialRoutes: routeChecks, homepageStoryCards: homeLinks, KNAReportingLinks: reportingCount, globalHeadlineLinks: globalHeadlineCount, globalHeadlineSources: globalOutletCount, archiveStoryCards: archiveCount, repairedCovers, testedImages: Math.min(imageCount, 5), loadedImages, mobileHomepage: mobileMetrics, mobileArchive: archiveMobileMetrics, firstStoryHref: href, openedStoryTitle: storyTitle, storyBodyCharacters: storyBody.length, javascriptErrors: errors.length, consoleErrors, httpFailureCount: httpFailures.length, httpFailures }, null, 2));
   } finally {
     await browser.close();
   }
