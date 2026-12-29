@@ -25,7 +25,7 @@
 </g>
 <circle cx="350" cy="218" r="143" fill="none" stroke="#6bffe8" stroke-opacity=".32" stroke-width="1.5"/>
 <path d="M112 218 C150 102 240 45 350 38 C467 30 578 105 603 214" fill="none" stroke="#2be6d2" stroke-opacity=".32" stroke-width="1.2" stroke-dasharray="3 8"/>
-<g class="kingfisher" filter="url(#glow)">
+<g class="kingfisher" filter="url(#glow)"><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath xlink:href="#bird-orbit"/></animateMotion>
  <g transform="translate(-20 -12) scale(.82)">
   <path d="M10 23 C19 8 39 6 52 15 C61 21 65 33 57 40 C49 47 32 43 23 37 C17 34 12 29 10 23Z" fill="url(#birdBody)"/>
   <path d="M25 22 C37 8 55 11 61 25 C48 29 40 38 29 39 C25 34 23 28 25 22Z" fill="#087e79"/>
@@ -41,7 +41,7 @@
 <text x="350" y="453" text-anchor="middle" fill="#8ff8e9" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="4" class="globe-tagline">THE WORLD, IN FOCUS</text>
 <style>
  .orbit-ring{transform-origin:350px 218px;animation:orbit-turn 34s linear infinite}
- .kingfisher{animation:bird-glide 14s linear infinite}
+ .globe-dots{transform-origin:350px 218px;animation:globe-spin 90s linear infinite}
  .city-light{opacity:0;animation:city-appear 1.2s ease-out forwards;transform-box:fill-box;transform-origin:center}
  .city-light:nth-child(2n){animation-delay:1.2s}.city-light:nth-child(3n){animation-delay:2s}
  .globe-title,.globe-tagline{opacity:0;animation:title-in 1.5s ease-out 2.1s forwards}
@@ -49,12 +49,12 @@
  .particle{fill:#9affef;filter:url(#glow);animation:particle-pulse 2.6s ease-in-out var(--delay) infinite alternate}
  .p1,.p3{fill:#21d9c8}.p2{fill:#ffad5c}
  @keyframes orbit-turn{to{transform:rotate(360deg)}}
- @keyframes bird-glide{from{offset-distance:0%}to{offset-distance:100%}}
+ @keyframes globe-spin{to{transform:rotate(360deg)}}
  @keyframes city-appear{to{opacity:1}}
  @keyframes title-in{to{opacity:1}}
  @keyframes particle-pulse{from{opacity:.25;transform:scale(.65)}to{opacity:1;transform:scale(1.35)}}
- @media(prefers-reduced-motion:reduce){.orbit-ring,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
+ @media(prefers-reduced-motion:reduce){.orbit-ring,.globe-dots,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
 </style>
 <path d="M 162 205 C 180 72 300 38 415 67 C 553 102 580 266 490 342 C 397 420 230 373 162 258 C 145 230 148 214 162 205" fill="none" stroke="none" id="motion-path"/>
-<g class="kingfisher-motion"><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath xlink:href="#motion-path"/></animateMotion></g>
+
 </svg>
