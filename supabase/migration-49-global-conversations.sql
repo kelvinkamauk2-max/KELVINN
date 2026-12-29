@@ -488,7 +488,7 @@ set name = excluded.name,
     sort_order = excluded.sort_order,
     updated_at = now();
 
-do $
+do $$
 begin
   if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     create publication supabase_realtime;
