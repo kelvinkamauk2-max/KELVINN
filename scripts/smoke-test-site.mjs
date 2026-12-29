@@ -454,8 +454,8 @@ async function main() {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Covered archive story does not have exactly one article hero.", heroCount, archiveImage: imageSrc });
           return;
         }
-        if (!hasCoverPhoto && heroCount > 0) {
-          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Archive shows a fallback but article page has an inconsistent hero image.", heroCount, archiveImage: imageSrc });
+        if (!hasCoverPhoto && heroCount !== 1) {
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Story page does not show the branded fallback for a story without a verified cover photo.", heroCount, archiveImage: imageSrc });
           return;
         }
         let heroState = null;
@@ -468,9 +468,11 @@ async function main() {
             naturalHeight: img.naturalHeight,
             alt: img.alt || ""
           }));
-          if (!heroState.complete || heroState.naturalWidth < 1 || heroState.naturalHeight < 1 ||
-              sourceKey(heroState.src) !== sourceKey(imageSrc)) {
-            allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Article hero failed to decode or differs from its archive cover.", archiveImage: imageSrc, hero: heroState });
+          const heroMatchesArchive = hasCoverPhoto
+            ? sourceKey(heroState.src) === sourceKey(imageSrc)
+            : /newsroom-card\\.png/i.test(heroState.src);
+          if (!heroState.complete || heroState.naturalWidth < 1 || heroState.naturalHeight < 1 || !heroMatchesArchive) {
+            allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Article hero failed to decode or differs from its archive cover/fallback.", archiveImage: imageSrc, hero: heroState });
             return;
           }
           if (!heroState.alt) {
