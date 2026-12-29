@@ -10,7 +10,7 @@ const required = [
   'class="home-globe-stage"', 'id="top-side"', 'id="latest-list"',
   'class="home-community-card"', 'logo-bird.svg', 'href="mind-games.html#tab-sudoku"',
   'href="mind-games.html#tab-crossword"', 'href="mind-games.html#tab-wordsearch"',
-  'id="headlines-list"', 'data-subscribe', 'id="my-reporting"'
+  'id="headlines-list"', 'data-subscribe', 'id="my-reporting"', '<h2>Latest News</h2>'
 ];
 for (const fragment of required) assert(html.includes(fragment), "Missing homepage feature: " + fragment);
 assert(html.includes('src="supabase-config.js"'), "Existing Supabase client configuration must remain wired");
