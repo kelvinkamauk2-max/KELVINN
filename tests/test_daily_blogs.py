@@ -65,7 +65,7 @@ class DailyBlogsTests(unittest.TestCase):
 
     def test_autoblog_workflow_has_topic_deadline_and_progress_artifact(self):
         workflow = (ROOT / ".github" / "workflows" / "daily-blogs.yml").read_text(encoding="utf-8")
-        self.assertIn("--topic-timeout 300", workflow)
+        self.assertIn("--topic-timeout 420", workflow)
         self.assertIn("AUTOBLOG_PROGRESS_FILE", workflow)
         self.assertIn("Preserve AutoBlog progress and partial drafts", workflow)
         self.assertIn("if: always()", workflow)

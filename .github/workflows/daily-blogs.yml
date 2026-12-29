@@ -77,7 +77,7 @@ jobs:
         id: autoblog_publish
         continue-on-error: true
         timeout-minutes: 90
-        run: python research-kit/daily_blogs.py --auto-publish --max-articles 15 --retries 1 --quality-retries 1 --topic-timeout 300 --progress-file "$AUTOBLOG_PROGRESS_FILE"
+        run: python research-kit/daily_blogs.py --auto-publish --max-articles 15 --retries 1 --quality-retries 1 --topic-timeout 420 --progress-file "$AUTOBLOG_PROGRESS_FILE"
       - name: Assign licensed covers to this run's AutoBlog submissions
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish') || (github.event_name == 'push')
         id: autoblog_covers
