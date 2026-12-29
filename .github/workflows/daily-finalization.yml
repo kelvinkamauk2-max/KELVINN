@@ -9,7 +9,9 @@ on:
     paths:
       - ".github/workflows/daily-finalization.yml"
   workflow_run:
-    workflows: ["IronTeal AutoBlog (daily publish, manual preview or publish)"]
+    workflows:
+      - "IronTeal AutoBlog (daily publish, manual preview or publish)"
+      - "Publish approved stories and post queued social items"
     types: [completed]
     branches: [main]
 
@@ -23,6 +25,7 @@ permissions:
 
 jobs:
   finalize:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'IronTeal AutoBlog (daily publish, manual preview or publish)' || github.event.workflow_run.event != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
