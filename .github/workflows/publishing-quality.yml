@@ -25,6 +25,8 @@ jobs:
         run: node tests/editorial-community.cjs
       - name: Test screenshot-aligned homepage experience
         run: node tests/homepage-reference.cjs
+      - name: Test homepage weather, language and quick actions
+        run: node tests/homepage-enhancements.cjs
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
