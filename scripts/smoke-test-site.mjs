@@ -105,7 +105,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html"];
+    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
@@ -119,6 +119,17 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
+      }
+
+      if (route === "/about.html") {
+        if (await check.locator("#about-ironteal").count() !== 1 ||
+            await check.locator("#contact").count() !== 1 ||
+            await check.locator("#living-globe").count() !== 1) {
+          throw new Error("About page must expose the About, Contact and Living Globe sections.");
+        }
+        if (await check.locator("a[href='living-globe.html']").count() < 1) {
+          throw new Error("About page is missing its Living Globe entry link.");
+        }
       }
 
       if (route === "/newsroom-next.html") {

@@ -1,0 +1,14 @@
+const fs=require("node:fs");
+const assert=require("node:assert/strict");
+const html=fs.readFileSync("about.html","utf8");
+const home=fs.readFileSync("index.html","utf8");
+const globe=fs.readFileSync("living-globe.html","utf8");
+assert.match(html,/<title>About IronTeal \| Contact &amp; Living Globe<\/title>/);
+assert.match(html,/id="about-ironteal"/);
+assert.match(html,/id="contact"/);
+assert.match(html,/id="living-globe"/);
+assert.match(html,/mailto:/);
+assert.match(html,/href="living-globe\.html"/);
+assert.match(home,/href="about\.html">About &amp; Contact/);
+assert.match(globe,/href="about\.html">About &amp; Contact/);
+console.log("About, Contact and Living Globe hub navigation checks passed.");

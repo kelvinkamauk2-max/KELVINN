@@ -8,6 +8,7 @@ on:
       - "stories/**"
       - "covers.json"
       - "index.html"
+      - "about.html"
       - "scripts/smoke-test-site.mjs"
   pull_request:
     branches: [main]

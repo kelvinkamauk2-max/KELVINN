@@ -9,6 +9,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="stylesheet" href="living-globe.css">
+<link rel="stylesheet" href="living-globe-discussions.css">
 <script src="https://unpkg.com/globe.gl"></script>
 </head>
 <body>
@@ -48,8 +49,33 @@
       </article>
     </aside>
   </section>
+  <section class="globe-discussions" id="globe-discussions" aria-labelledby="globe-discussions-title">
+    <div class="globe-discussions-head"><div><span class="globe-discussions-eyebrow">GLOBAL CONVERSATION</span><h2 id="globe-discussions-title">Discuss the stories shaping our world</h2><p>A public, moderated space for IronTeal members to exchange perspectives by topic and region. Separate from private messages.</p></div><div class="globe-discussions-status" data-discussion-status role="status">Preparing community space…</div></div>
+    <div class="globe-discussions-body">
+      <div class="globe-discussion-feed">
+        <div class="globe-discussion-login" data-discussion-login hidden>Sign in with your IronTeal account to post, reply and react. <a href="login.html?next=living-globe.html">Log in</a> · <a href="members.html">Create a free account</a></div>\n        <div class="globe-discussion-login" data-discussion-member-status hidden>Your account does not currently have permission to post in public discussions. Reader accounts and approved staff accounts can participate.</div>
+        <div class="globe-discussion-composer" data-discussion-composer hidden>
+          <form>
+            <label for="globe-discussion-body">Start a conversation</label>
+            <textarea id="globe-discussion-body" maxlength="1600" required placeholder="Share a perspective, question or useful context…"></textarea>
+            <div class="globe-discussion-compose-row">
+              <label>Topic<select name="topic"><option>General</option><option>World</option><option>Kenya</option><option>Business</option><option>Technology</option><option>Climate</option><option>Sport</option><option>Culture</option></select></label>
+              <label>Region<select name="region"><option value="world">Global</option><option value="africa">Africa</option><option value="east-africa">East Africa</option><option value="kenya">Kenya</option><option value="europe">Europe</option><option value="middle-east">Middle East</option><option value="asia">Asia</option><option value="americas">Americas</option><option value="other">Other regions</option></select></label>
+            </div>
+            <input type="hidden" name="parent_id" value="">
+            <div class="globe-discussion-actions"><small>Be respectful. Do not share private information or unverified allegations.</small><button class="globe-discussion-button" type="submit">Post to the globe</button></div>
+          </form>
+        </div>
+        <div class="globe-discussion-list" data-discussion-feed aria-live="polite"><p class="globe-discussion-empty">The discussion space is being prepared.</p></div>
+      </div>
+      <aside class="globe-discussion-aside"><h3>A better global conversation</h3><p>Bring evidence, curiosity and respect. Discuss ideas, not people.</p><ul><li>Use the topic and region labels to add context.</li><li>Keep personal messages and sensitive details private.</li><li>Report harassment, spam, hate or misinformation for moderator review.</li><li>Posts may be hidden while a report is reviewed.</li></ul><p>Public discussion is visible to visitors. Only eligible signed-in IronTeal accounts can post or react.</p></aside>
+    </div>
+  </section>
   <footer><span>IRONTEAL · EXPLORE · UNDERSTAND · CONNECT</span><span>Independent journalism, worldwide.</span></footer>
 </main>
 <script src="living-globe.js"></script>
+<script>window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED = false;</script>
+<script src="supabase-config.js"></script>
+<script src="living-globe-discussions.js" defer></script>
 </body>
 </html>

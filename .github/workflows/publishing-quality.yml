@@ -23,6 +23,10 @@ jobs:
         run: node tests/brand-motion.cjs
       - name: Test Living Globe live feed and marker interaction safeguards
         run: node tests/living-globe-live.cjs
+      - name: Test account-connected Living Globe discussion safeguards
+        run: node tests/living-globe-discussions.cjs
+      - name: Test About and Contact hub navigation
+        run: node tests/about-contact-hub.cjs
       - name: Test editorial and community experience
         run: node tests/editorial-community.cjs
       - name: Test screenshot-aligned homepage experience
