@@ -5,8 +5,12 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const css = fs.readFileSync(path.join(root, "editorial-community.css"), "utf8");
 const story = fs.readFileSync(path.join(root, "story.html"), "utf8");
+const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const community = fs.readFileSync(path.join(root, "community.html"), "utf8");
 const checks = [
+  ["homepage loads the scoped editorial experience", /editorial-community\\.css/.test(home) && /<body class="home-page">/.test(home)],
+  ["homepage story hierarchy and card styling are scoped", /\\.home-page \\#latest \\.front/.test(css) && /\\.home-page \\.home-grid \\.storycard/.test(css)],
+  ["mobile homepage navigation remains touch-scrollable and keyboard reachable", /\\.home-page nav\\.mainnav \\.wrap[\\s\\S]*?scroll-snap-type:x proximity/.test(css) && /\\.home-page nav\\.mainnav a[\\s\\S]*?min-height:3rem/.test(css)],
   ["story page loads the additive editorial stylesheet", /editorial-community\.css/.test(story)],
   ["article shell is scoped without changing story data flow", /class="wrap article story-reading-layout"/.test(story)],
   ["article cover uses a responsive editorial crop", /\.story-reading-layout>\.hero[\s\S]*?aspect-ratio:16\/9/.test(css)],
