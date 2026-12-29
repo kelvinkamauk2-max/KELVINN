@@ -53,8 +53,8 @@
  @keyframes city-appear{to{opacity:1}}
  @keyframes title-in{to{opacity:1}}
  @keyframes particle-pulse{from{opacity:.25;transform:scale(.65)}to{opacity:1;transform:scale(1.35)}}
- @media(prefers-reduced-motion:reduce){.orbit-ring,.particles,.globe-dots,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
+ @media(prefers-reduced-motion:reduce){animateMotion{display:none!important}.orbit-ring,.particles,.globe-dots,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
 </style>
-<path d="M 162 205 C 180 72 300 38 415 67 C 553 102 580 266 490 342 C 397 420 230 373 162 258 C 145 230 148 214 162 205" fill="none" stroke="none" id="motion-path"/>
+
 
 </svg>
