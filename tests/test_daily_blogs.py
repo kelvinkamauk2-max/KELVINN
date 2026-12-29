@@ -140,6 +140,20 @@ class DailyBlogsTests(unittest.TestCase):
         self.assertEqual(result, "draft")
         self.assertEqual(load.call_args.args[0], "travel-writer.txt")
 
+    def test_travel_prompt_requires_best_places_and_a_reader_friendly_trip_plan(self):
+        prompt = (ROOT / "research-kit" / "prompts" / "travel-writer.txt").read_text(encoding="utf-8")
+        self.assertIn("Best places and experiences to explore", prompt)
+        self.assertIn("A realistic one-day or weekend route", prompt)
+        self.assertIn("vivid, place-specific opening", prompt)
+        self.assertIn("never fabricate a sponsor", prompt)
+        self.assertIn("clearly labelled sponsored features", prompt)
+
+    def test_daily_travel_rotation_includes_more_of_kenyas_nature_destinations(self):
+        topics = (ROOT / "research-kit" / "topics.txt").read_text(encoding="utf-8")
+        self.assertIn("Explore Kenya: Kakamega Forest", topics)
+        self.assertIn("Explore Kenya: Meru National Park", topics)
+        self.assertIn("Explore Kenya: Mount Elgon National Park", topics)
+
     def test_category_mapping_uses_existing_story_categories(self):
         self.assertEqual(daily_blogs.category_for_topic("health systems and medicines"), "Health")
         self.assertEqual(daily_blogs.category_for_topic("African infrastructure and trade"), "Business")
