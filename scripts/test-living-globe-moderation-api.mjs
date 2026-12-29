@@ -28,7 +28,7 @@ async function moderate(action,role,reportId){
  return rpc("moderate_living_globe_discussion",role,{p_discussion_id:discussionId,p_report_id:reportId,p_action:action,p_note:"Disposable local moderation test "+marker});
 }
 try{
- const created=await request("living_globe_discussions?select=id","editor",{method:"POST",body:JSON.stringify({region_key:"world",region_label:"Global",topic:"General",body:"Disposable moderation fixture "+marker})});
+ const created=await request("living_globe_discussions?select=id","reader",{method:"POST",body:JSON.stringify({region_key:"world",region_label:"Global",topic:"General",body:"Disposable moderation fixture "+marker})});
  if(!created.ok)throw new Error("Could not create discussion fixture HTTP "+created.status+": "+(await created.text()).slice(0,400));
  discussionId=(await created.json())?.[0]?.id;
  if(!discussionId)throw new Error("Discussion fixture returned no id.");
@@ -54,6 +54,8 @@ try{
  check("hidden discussion is no longer visible to readers",readerAfterHide.response.ok&&readerAfterHide.data.length===0,"HTTP "+readerAfterHide.response.status);
  const editorHidden=await rows("living_globe_discussions?select=id,status&id=eq."+discussionId,"editor");
  check("moderator can inspect hidden discussion",editorHidden.response.ok&&editorHidden.data.length===1&&editorHidden.data[0].status==="hidden","HTTP "+editorHidden.response.status);
+ const moderatorDelete=await request("living_globe_discussions?id=eq."+discussionId,"editor",{method:"DELETE",headers:{Prefer:"return=representation"}});
+ check("moderators must use audited removal instead of hard delete",[401,403].includes(moderatorDelete.status)||moderatorDelete.ok&&((await moderatorDelete.json()).length===0),"HTTP "+moderatorDelete.status);
 
  const readerPatch=await request("living_globe_discussions?id=eq."+discussionId,"reader",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status:"visible"})});
  check("ordinary reader cannot directly change discussion status",[401,403].includes(readerPatch.status)||readerPatch.ok&&((await readerPatch.json()).length===0),"HTTP "+readerPatch.status);
@@ -84,7 +86,7 @@ try{
  check("admin can inspect moderation audit trail",adminAudit.response.ok&&adminAudit.data.some((x)=>x.action==="dismiss_report"),"HTTP "+adminAudit.response.status);
 }finally{
  if(discussionId){
-  const cleanup=await request("living_globe_discussions?id=eq."+discussionId,"editor",{method:"DELETE"});
+  const cleanup=await request("living_globe_discussions?id=eq."+discussionId,"reader",{method:"DELETE"});
   if(!cleanup.ok)console.error("WARN could not remove disposable discussion fixture: HTTP "+cleanup.status);
  }
 }
