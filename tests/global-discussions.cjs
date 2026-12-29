@@ -32,6 +32,8 @@ assert.match(migration, /enable row level security/);
 assert.match(migration, /public\.has_reading_access\(\)/);
 assert.match(migration, /public\.current_role\(\)/);
 assert.match(migration, /global_discussion_is_blocked/);
+assert.doesNotMatch(migration, /grant update \(moderation_status\)/i);
+assert.doesNotMatch(migration, /grant update \(status, reviewed_by, reviewed_at\)/i);
 assert.match(migration, /Public discussion identity is deliberately limited to the account username/);
 assert.match(migration, /new\\.author_avatar_url :=/);
 assert.doesNotMatch(migration, /member_profile\\.full_name|member_profile\\.avatar_url/);
