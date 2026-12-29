@@ -9,7 +9,7 @@ const required = [
   'id="today"', 'id="theme-toggle"', 'id="account-links"', 'id="hero-ticker"',
   'id="tick-track"', 'id="lead-story"',
   'class="home-globe-stage"', 'id="top-side"', 'id="latest-list"',
-  'class="home-community-card"', 'logo-bird.svg', 'href="mind-games.html#tab-sudoku"',
+  'class="home-community-card"', 'globe-artifact-meta', 'globe-artifact-footer', 'logo-bird.svg', 'href="mind-games.html#tab-sudoku"',
   'href="mind-games.html#tab-crossword"', 'href="mind-games.html#tab-wordsearch"',
   'id="headlines-list"', 'data-subscribe', 'id="my-reporting"', '<h2>Top story</h2>',
   '<details class="it-menu">', '<a class="it-search-link"', 'src="kingfisher-globe.svg"'
