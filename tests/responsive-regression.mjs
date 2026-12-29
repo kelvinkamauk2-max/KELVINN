@@ -96,6 +96,30 @@ async function main() {
 
       if (route === "/") {
         await page.waitForTimeout(300);
+        const themeToggle = page.locator("#theme-toggle");
+        if (await themeToggle.count() !== 1) {
+          failures.push("/: expected one theme toggle");
+        } else {
+          const before = await themeToggle.getAttribute("aria-pressed");
+          await themeToggle.click();
+          const toggled = await themeToggle.getAttribute("aria-pressed");
+          if (toggled === before) failures.push("/: homepage theme toggle did not update its accessible state");
+          await themeToggle.click();
+          if (await themeToggle.getAttribute("aria-pressed") !== before) failures.push("/: homepage theme toggle did not restore its original state");
+        }
+        for (const href of ["login.html","members.html","published.html","following.html","community.html","newsletter.html"]) {
+          if (await page.locator('a[href="' + href + '"]').count() === 0) failures.push("/: missing account/editorial navigation link " + href);
+        }
+        const subscribeInput = page.locator('#subscribe form[data-subscribe] input[type="email"]');
+        const subscribeButton = page.locator('#subscribe form[data-subscribe] button[type="submit"]');
+        if (await subscribeInput.count() !== 1 || await subscribeButton.count() !== 1) {
+          failures.push("/: newsletter signup controls are missing");
+        } else {
+          await subscribeInput.fill("not-an-email");
+          await subscribeButton.click();
+          const message = await page.locator('#subscribe [data-sub-status]').textContent();
+          if (!message?.includes("doesn't look right")) failures.push("/: newsletter invalid-email feedback did not appear");
+        }
         const hiddenTickerLinks = page.locator('#hero-ticker [aria-hidden="true"] a');
         const hiddenTickerCount = await hiddenTickerLinks.count();
         if (hiddenTickerCount) {
