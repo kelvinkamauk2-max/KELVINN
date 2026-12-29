@@ -80,6 +80,23 @@ alter table public.global_discussion_blocks enable row level security;
 alter table public.global_discussion_reports enable row level security;
 alter table public.global_discussion_moderation_actions enable row level security;
 
+-- RLS helper: read only the caller's own block relationship. Anonymous visitors
+-- never learn block data; the helper returns false when auth.uid() is null.
+create or replace function public.global_discussion_is_blocked(target_author uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $fn$
+  select auth.uid() is not null and exists (
+    select 1 from public.global_discussion_blocks b
+    where b.blocker_id = auth.uid() and b.blocked_id = target_author
+  );
+$fn$;
+revoke all on function public.global_discussion_is_blocked(uuid) from public;
+grant execute on function public.global_discussion_is_blocked(uuid) to anon, authenticated;
+
 drop policy if exists "global discussion rooms: read active" on public.global_discussion_rooms;
 create policy "global discussion rooms: read active"
   on public.global_discussion_rooms for select to anon, authenticated
@@ -92,10 +109,7 @@ create policy "global discussion messages: read visible or admin"
     (moderation_status = 'visible'
       and exists (select 1 from public.global_discussion_rooms r
                   where r.id = room_id and r.is_active)
-      and (auth.uid() is null or not exists (
-        select 1 from public.global_discussion_blocks b
-        where b.blocker_id = auth.uid() and b.blocked_id = author_id
-      )))
+      and not public.global_discussion_is_blocked(author_id))
     or (auth.uid() is not null and public.current_role() = 'admin')
   );
 
@@ -143,8 +157,7 @@ create policy "global discussion blocks: create own"
     blocker_id = auth.uid()
     and blocked_id <> auth.uid()
     and public.has_reading_access()
-    and exists (select 1 from public.profiles p where p.id = blocked_id)
-  );
+  ); -- the foreign key verifies that the target profile exists
 drop policy if exists "global discussion blocks: remove own" on public.global_discussion_blocks;
 create policy "global discussion blocks: remove own"
   on public.global_discussion_blocks for delete to authenticated
