@@ -9,6 +9,8 @@ assert.match(html,/living-globe-discussions\.css/);
 assert.match(html,/living-globe-discussions\.js/);
 assert.match(html,/IT_LIVING_GLOBE_DISCUSSIONS_ENABLED\s*=\s*false/);
 assert.match(js,/IT_LIVING_GLOBE_DISCUSSIONS_ENABLED!==true/);
+assert.match(js,/script\.src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"/);
+assert.doesNotMatch(html,/cdn\.jsdelivr\.net\/npm\/@supabase/);
 assert.match(js,/auth\.getSession/);
 assert.match(js,/living_globe_discussions/);
 assert.match(js,/living_globe_discussion_reactions/);
