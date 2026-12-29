@@ -36,7 +36,7 @@ for (const [role, profileRole] of [["admin","admin"],["editor","editor"],["reade
   await call("/rest/v1/profiles?id=eq." + userId, serviceKey, serviceKey, {
     method: "PATCH",
     headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ role: profileRole })
+    body: JSON.stringify({ role: profileRole, account_status: "approved" })
   });
   const session = await call("/auth/v1/token?grant_type=password", anonKey, anonKey, {
     method: "POST",
