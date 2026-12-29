@@ -143,9 +143,10 @@ class AutomatedCoverWorkflowTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily-finalization.yml").read_text(encoding="utf-8")
         self.assertIn('cron: "35 7 * * *"', workflow)
         self.assertIn("cloudflare-live-smoke.yml", workflow)
-        self.assertIn("Publish approved stories and post queued social items", workflow)
-        self.assertIn("github.event.workflow_run.event != 'schedule'", workflow)
+        self.assertIn("python scripts/publish-scheduled.py", workflow)
+        self.assertIn("--max 40 --budget 360", workflow)
         self.assertIn("final-cover-patch.json", workflow)
+        self.assertNotIn("workflow_run:", workflow)
 
 
 class PhotoIdentityTests(unittest.TestCase):
