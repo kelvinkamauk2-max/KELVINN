@@ -470,7 +470,7 @@ async function main() {
           }));
           const heroMatchesArchive = hasCoverPhoto
             ? sourceKey(heroState.src) === sourceKey(imageSrc)
-            : /newsroom-card\\.png/i.test(heroState.src);
+            : /newsroom-card\.png/i.test(heroState.src);
           if (!heroState.complete || heroState.naturalWidth < 1 || heroState.naturalHeight < 1 || !heroMatchesArchive) {
             allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Article hero failed to decode or differs from its archive cover/fallback.", archiveImage: imageSrc, hero: heroState });
             return;
