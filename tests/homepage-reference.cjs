@@ -2,6 +2,8 @@ const fs = require("fs");
 const assert = require("assert");
 const html = fs.readFileSync("index.html", "utf8");
 const css = fs.readFileSync("homepage-reference.css", "utf8");
+assert(!html.includes('\\\\n<link rel="stylesheet"'), "Stylesheet links must be separate HTML tags");
+assert(html.includes('</aside></div>\\n </section>'), "Latest news layout must close its content and sidebar wrappers cleanly");
 const required = [
   'id="today"', 'id="theme-toggle"', 'id="account-links"', 'id="hero-ticker"',
   'id="tick-track"', 'class="it-category-strip"', 'id="lead-story"',
