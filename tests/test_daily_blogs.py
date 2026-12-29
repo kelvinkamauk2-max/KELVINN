@@ -143,7 +143,7 @@ class DailyBlogsTests(unittest.TestCase):
     def test_travel_prompt_requires_best_places_and_a_reader_friendly_trip_plan(self):
         prompt = (ROOT / "research-kit" / "prompts" / "travel-writer.txt").read_text(encoding="utf-8")
         self.assertIn("Best places and experiences to explore", prompt)
-        self.assertIn("A realistic one-day or weekend route", prompt)
+        self.assertIn("Include a realistic one-day or weekend route", prompt)
         self.assertIn("vivid, place-specific opening", prompt)
         self.assertIn("never fabricate a sponsor", prompt)
         self.assertIn("clearly labelled sponsored features", prompt)
