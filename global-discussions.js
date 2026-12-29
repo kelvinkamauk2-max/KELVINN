@@ -94,7 +94,7 @@ async function loadFeed(reset){
 }
 async function loadReports(){
  if(!isAdmin)return;
- var r=await db.from("global_discussion_reports").select("id,message_id,reporter_id,reason,details,status,created_at").eq("status","open").order("created_at",{ascending:true}).limit(50);
+ var r=await db.from("global_discussion_reports").select("id,message_id,reporter_id,reason,details,status,created_at").in("status",["open","reviewing"]).order("created_at",{ascending:true}).limit(50);
  if(r.error){reportQueue.replaceChildren(el("p","gd-muted","Moderation queue unavailable: "+r.error.message));return;}
  reportQueue.replaceChildren();
  if(!r.data.length){reportQueue.appendChild(el("p","gd-muted","No open reports. The queue is clear."));return;}
