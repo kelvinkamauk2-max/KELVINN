@@ -1,0 +1,104 @@
+{
+  "topic": "cybersecurity and digital privacy risks for consumers and enterprises",
+  "angle": "latest statistics and hard data",
+  "generated": "2026-12-30T09:30:06",
+  "claims": [
+    {
+      "claim": "According to Verizon’s May 2026 Data Breach Investigations Report (DBIR), which analyzed more than 31,000 incidents including over 22,000 confirmed breaches across 145 countries, vulnerability exploitation accounted for 31% of breaches [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "For the first time in the report’s 19-year history, vulnerability exploitation surpassed credential abuse as the leading initial access mechanism [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "Third-party involvement in breaches rose from 30% to 48%, while ransomware increased from 44% to 48% [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "Data from the Google Threat Intelligence Group (GTIG) indicated that average monthly zero-day exploitation increased from eight vulnerabilities in 2025 to 11 between January and August 2026 [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "Amid accelerated vulnerability discovery, Microsoft addressed a record 1,413 vulnerabilities in October, followed by another 1,094 in November, and more than 1,300 in December, totaling over 3,800 vulnerabilities across three releases [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "Disruptions during the period affected Microsoft 365, the Federal Aviation Administration (FAA), JPMorgan Chase, and the National Security Agency (NSA) [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "On December 29, 2026, Google confirmed a security breach involving its Gemini 4 Hydrogen and Gemini 4 Carbon models [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "The intrusion occurred on December 24 and 25 when an attacker exploited a vulnerability associated with an employee credential to access a cloud-based testing environment and obtain proprietary code [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "Google subsequently blocked unauthorized access and initiated an investigation [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "In Hong Kong, several major enterprises in the insurance and payment sectors were hit by successive data leakage incidents, with multiple institutions notifying customers that their data was accessed without authorization [10].",
+      "status": "supported",
+      "source": 10,
+      "note": "Directly matches source [10]."
+    },
+    {
+      "claim": "Cheng Qiliang, General Manager of Kaspersky Greater China, stated that modern cyber threats involve generative AI lowering the barrier for attackers to create forgeries, amplifying cascading impacts across supply chains [10].",
+      "status": "supported",
+      "source": 10,
+      "note": "Directly matches source [10]."
+    },
+    {
+      "claim": "Qiliang noted that once attackers obtain complete user identity profiles, compromised passwords do not stop them from using AI to forge emails, messages, and voice recordings to carry out impersonation fraud [10].",
+      "status": "supported",
+      "source": 10,
+      "note": "Directly matches source [10]."
+    },
+    {
+      "claim": "The global risk analytics market is projected to grow from USD 35.68 billion in 2026 to USD 54.69 billion by 2031, registering a compound annual growth rate of 8.9% during the forecast period [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Directly matches source [3]."
+    },
+    {
+      "claim": "Incident response and crisis management services are expected to register the fastest growth between 2026 and 2031, while financial risk is expected to hold the largest market share in 2026 [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Directly matches source [3]."
+    },
+    {
+      "claim": "In an experiment run by the Ponemon Institute and sponsored by 3M, 91% of visual hacking attempts succeeded, and 52% of the sensitive information captured came from screens [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Directly matches source [2]."
+    },
+    {
+      "claim": "To mitigate everyday digital and physical privacy risks, consumers utilize hardware solutions such as 3M privacy filters—which feature a 60-degree viewing window—alongside physical accessories like PortaPow’s USB data blocker, which blocks data transfer during public charging, and hardware-secured cryptocurrency storage devices like Ledger's Nano X [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Directly matches source [2]."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"According to Verizon’s May 2026 Data Breach Investigations Report (DBIR), which analyzed more than 31,000 incidents including over 22,000 confirmed breaches across 145 countries, vulnerability exploitation accounted for 31% of breaches [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"For the first time in the report’s 19-year history, vulnerability exploitation surpassed credential abuse as the leading initial access mechanism [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"Third-party involvement in breaches rose from 30% to 48%, while ransomware increased from 44% to 48% [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"Data from the Google Threat Intelligence Group (GTIG) indicated that average monthly zero-day exploitation increased from eight vulnerabilities in 2025 to 11 between January and August 2026 [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"Amid accelerated vulnerability discovery, Microsoft addressed a record 1,413 vulnerabilities in October, followed by another 1,094 in November, and more than 1,300 in December, totaling over 3,800 vulnerabilities across three releases [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"Disruptions during the period affected Microsoft 365, the Federal Aviation Administration (FAA), JPMorgan Chase, and the National Security Agency (NSA) [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"On December 29, 2026, Google confirmed a security breach involving its Gemini 4 Hydrogen and Gemini 4 Carbon models [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"The intrusion occurred on December 24 and 25 when an attacker exploited a vulnerability associated with an employee credential to access a cloud-based testing environment and obtain proprietary code [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"Google subsequently blocked unauthorized access and initiated an investigation [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"In Hong Kong, several major enterprises in the insurance and payment sectors were hit by successive data leakage incidents, with multiple institutions notifying customers that their data was accessed without authorization [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Directly matches source [10].\"\n    },\n    {\n      \"claim\": \"Cheng Qiliang, General Manager of Kaspersky Greater China, stated that modern cyber threats involve generative AI lowering the barrier for attackers to create forgeries, amplifying cascading impacts across supply chains [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Directly matches source [10].\"\n    },\n    {\n      \"claim\": \"Qiliang noted that once attackers obtain complete user identity profiles, compromised passwords do not stop them from using AI to forge emails, messages, and voice recordings to carry out impersonation fraud [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Directly matches source [10].\"\n    },\n    {\n      \"claim\": \"The global risk analytics market is projected to grow from USD 35.68 billion in 2026 to USD 54.69 billion by 2031, registering a compound annual growth rate of 8.9% during the forecast period [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Directly matches source [3].\"\n    },\n    {\n      \"claim\": \"Incident response and crisis management services are expected to register the fastest growth between 2026 and 2031, while financial risk is expected to hold the largest market share in 2026 [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Directly matches source [3].\"\n    },\n    {\n      \"claim\": \"In an experiment run by the Ponemon Institute and sponsored by 3M, 91% of visual hacking attempts succeeded, and 52% of the sensitive information captured came from screens [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Directly matches source [2].\"\n    },\n    {\n      \"claim\": \"To mitigate everyday digital and physical privacy risks, consumers utilize hardware solutions such as 3M privacy filters—which feature a 60-degree viewing window—alongside physical accessories like PortaPow’s USB data blocker, which blocks data transfer during public charging, and hardware-secured cryptocurrency storage devices like Ledger's Nano X [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Directly matches source [2].\"\n    }\n  ],\n  \"corrected_article\": \"# Global Risk Analytics Market Projected to Reach USD 54.69 Billion by 2031 Amid Escalating Cyber Threats\\n\\n**Dek:** Industry reports and data from 2026 highlight surging vulnerability exploits, massive software patch volumes, and critical AI-related security breaches across global enterprises.\\n\\n## Rising Vulnerability Exploits and Enterprise Impacts\\n\\nAccording to Verizon’s May 2026 Data Breach Investigations Report (DBIR), which analyzed more than 31,000 incidents including over 22,000 confirmed breaches across 145 countries, vulnerability exploitation accounted for 31% of breaches [1]. For the first time in the report’s 19-year history, vulnerability exploitation surpassed credential abuse as the leading initial access mechanism [1]. Third-party involvement in breaches rose from 30% to 48%, while ransomware increased from 44% to 48% [1]. \\n\\nData from the Google Threat Intelligence Group (GTIG) indicated that average monthly zero-day exploitation increased from eight vulnerabilities in 2025 to 11 between January and August 2026 [1]. Amid accelerated vulnerability discovery, Microsoft addressed a record 1,413 vulnerabilities in October, followed by another 1,094 in November, and more than 1,300 in December, totaling over 3,800 vulnerabilities across three releases [1]. Disruptions during the period affected Microsoft 365, the Federal Aviation Administration (FAA), JPMorgan Chase, and the National Security Agency (NSA) [1].\\n\\n## Corporate Security Breaches and Intellectual Property Risks\\n\\nOn December 29, 2026, Google confirmed a security breach involving its Gemini 4 Hydrogen and Gemini 4 Carbon models [9]. The intrusion occurred on December 24 and 25 when an attacker exploited a vulnerability associated with an employee credential to access a cloud-based testing environment and obtain proprietary code [9]. Google subsequently blocked unauthorized access and initiated an investigation [9]. \\n\\nIn Hong Kong, several major enterprises in the insurance and payment sectors were hit by successive data leakage incidents, with multiple institutions notifying customers that their data was accessed without authorization [10]. Cheng Qiliang, General Manager of Kaspersky Greater China, stated that modern cyber threats involve generative AI lowering the barrier for attackers to create forgeries, amplifying cascading impacts across supply chains [10]. Qiliang noted that once attackers obtain complete user identity profiles, compromised passwords do not stop them from using AI to forge emails, messages, and voice recordings to carry out impersonation fraud [10].\\n\\n## Market Projections and Consumer Privacy Tools\\n\\nTo counter mounting threats, organizations are increasing investments in security solutions. The global risk analytics market is projected to grow from USD 35.68 billion in 2026 to USD 54.69 billion by 2031, registering a compound annual growth rate of 8.9% during the forecast period [3]. Incident response and crisis management services are expected to register the fastest growth between 2026 and 2031, while financial risk is expected to hold the largest market share in 2026 [3].\\n\\nFor individual consumers, everyday privacy risks remain widespread [2]. In an experiment run by the Ponemon Institute and sponsored by 3M, 91% of visual hacking attempts succeeded, and 52% of the sensitive information captured came from screens [2]. To mitigate everyday digital and physical privacy risks, consumers utilize hardware solutions such as 3M privacy filters—which feature a 60-degree viewing window—alongside physical accessories like PortaPow’s USB data blocker, which blocks data transfer during public charging, and hardware-secured cryptocurrency storage devices like Ledger's Nano X [2].\"\n}"
+}
