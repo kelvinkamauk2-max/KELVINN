@@ -50,4 +50,4 @@ jobs:
             exit 0
           fi
           git commit -m "Localize licensed Mombasa editorial photographs"
-          git push origin "HEAD:\${TARGET_BRANCH}"
+          git push origin "HEAD:${TARGET_BRANCH}"
