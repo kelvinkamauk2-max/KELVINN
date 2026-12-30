@@ -3,7 +3,7 @@
 Additive, independent data modules using static HTML/JavaScript and a public Supabase Edge Function gateway. No database migration is needed. The gateway does not write to the newsroom, article store, newsletter, subscriber data or publishing queue and has no service-role access.
 
 ## Modules
-Markets (NSE and FX), sports (football standings), fashion, music, technology, world, tourism and jobs. Kenya links to the existing Kenya Desk. Special Features has its own editorial destination and is never auto-published from feeds.
+Markets (NSE and FX), sports (football standings, fixtures/results and top scorers), fashion, music, technology, world, tourism and jobs. Kenya links to the existing Kenya Desk. Special Features has its own editorial destination and is never auto-published from feeds.
 
 ## Deployment
 After reviewing and merging this PR, deploy only the new function: `supabase functions deploy live-data --no-verify-jwt`. It is a public-read endpoint, limited to the IronTeal production origin, with provider credentials kept in Supabase Edge Function secrets. No other function or database object needs changing.
@@ -25,3 +25,11 @@ Provider keys never enter browser files. A module outage does not affect other m
 
 ## External dependencies not yet procurable in code
 A genuinely real-time NSE service requires a vendor contract, API specification, public display/redistribution licence and credentials. Football coverage depends on provider plan. Fashion/music and other RSS publishers need approved URLs and terms review. Until those external prerequisites are supplied, modules correctly display “Provider setup required”; do not describe them as live.
+
+
+## Provider procurement checks (30 December 2026)
+- **NSE real-time target:** ICE's NSE catalogue confirms Level 1 streaming equities and indices, and lists real-time, delayed and end-of-day frequencies. Request a written quote and a public website display/redistribution licence before implementation against the vendor's actual API/stream specification: https://developer.ice.com/fixed-income-data-services/catalog/nairobi-securities-exchange-nse
+- **Synergy / myStocks:** Synergy states that it is NSE-licensed to publish information live or delayed, but its public terms say redistribution is not permitted without its express prior written consent. A normal web subscription is not a public website data licence: https://live.mystocks.co.ke/terms.php
+- **MyStocks Africa Partner API:** its current partner documentation describes African equity prices as 15-minute delayed and says real-time delivery is unavailable pending feed verification. It is not suitable for the agreed real-time NSE launch target. Public website/widget use must be covered by the executed partner data schedule: https://partners.mystocks.africa/partners/docs/data-licensing
+- **Football:** football-data.org Standard is listed at €49/month for 30 competitions, live scores, fixtures, league tables, line-ups/substitutions, goal scorers, bookings/cards and squads (VAT may apply). Free is 12 competitions with delayed scores; competition availability still needs checking before enabling. https://www.football-data.org/pricing
+- Verified global competition codes added to the selector include EL, EC, WC, BSA, MLS, CLI, ELC, SPL and QCAF, alongside the major European leagues. Cup competitions may not have league standings; fixtures/results and scorers are shown where the provider supplies them.
