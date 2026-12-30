@@ -30,58 +30,48 @@ The vendor endpoint must return JSON directly or inside `data`: `{"source":"Lice
 Provider keys never enter browser files. A module outage does not affect other modules or daily publishing. No fake sample values or standings are shown. RSS sources require HTTPS and exact hostname allowlisting; redirects and oversized responses are rejected. Feed cards link to the original publisher. External feeds never auto-publish Special Features. The public gateway also applies a best-effort per-IP limit of 20 requests per minute and short in-memory caching to reduce accidental provider-quota exhaustion; this is not a replacement for vendor-side quota controls.
 
 
-## Provider selection and completion plan
+## Free-first provider strategy
 
-| Module | Preferred source path | Current state | Go-live condition |
+Paid feeds are optional upgrades, not prerequisites for the platform. The first complete release should use free public sources and free API tiers, with every module independent and clearly labelled by freshness.
+
+| Module | Free-first source | What can be delivered without payment | Important limitation |
 |---|---|---|---|
-| NSE equities and indices | Direct NSE data-services licence or ICE NSE Level 1 distribution | Candidate identified; no contract or credentials | Written real-time public-display/redistribution rights, vendor API/stream specification, quote, SLA and credentials |
-| FX | CBK daily reference rates; optional licensed streaming FX provider for intraday pairs | Normalized adapter contract only | Confirm CBK source/attribution and date semantics; separately license streaming FX if marketed as live |
-| Football | football-data.org | Adapter implemented; token and entitlements not configured | Confirm competition coverage, request quota and permitted public display for each league/cup |
-| Music charts | Soundcharts API; SongBoost for East African radio/TV chart discovery | Research candidates only; no API contract | Obtain API documentation, country/genre coverage, attribution, chart methodology, historical access and public-display rights |
-| Fashion | Publisher RSS/Atom feeds and approved designer/brand newsroom feeds | Feed reader implemented; allowlist empty until approved | Approve each publisher, feed URL, attribution, image policy and reuse terms |
-| Technology and World | Official institutions, research publishers and established newsroom feeds | Feed reader implemented; allowlist empty until approved | Approve source list and exact hostnames; prioritize primary sources and clearly attribute secondary reporting |
-| Tourism | Tourism boards, parks, airlines and approved travel publishers | Feed reader implemented; allowlist empty until approved | Confirm source rights, price/date freshness and distinction between editorial guidance and bookable offers |
-| Jobs and careers | Employer career pages and structured vacancy feeds | Editorial feed only; no verified vacancy provider | Only label a record a vacancy if employer, location, deadline and original application URL are present |
+| NSE markets | Official NSE public market reports and downloadable daily statistics where available; public exchange/company disclosures for company news | End-of-day index/company snapshots, market summaries, historical context and company announcements when the source provides reusable data | Do not promise tick-by-tick/live quotes from a daily report. If official public files do not expose a reusable structured feed, link to the original NSE report rather than scraping or republishing a third party's protected data. |
+| FX | Central Bank of Kenya daily exchange rates and its published historical datasets | Daily KES reference rates against USD, GBP, EUR, JPY, UGX, TZS, RWF, ZAR and other published currencies | These are daily indicative/interbank reference rates, not a real-time retail quote from a forex bureau or bank. |
+| Sports | football-data.org free tier; openfootball datasets for supplementary historical/schedule context | League tables, fixtures, results and scorer data for competitions included in the free account | Free tier has limited competition access and delayed scores. Openfootball is volunteer-maintained and does not guarantee real-time results or a fixed update schedule. |
+| Music | Public Spotify Charts pages and public chart pages from music publishers; artist/label release feeds | Editorial chart roundups, weekly rankings where publicly accessible, new-release coverage and artist news with source links | Do not claim an official live chart API where none is available. Preserve chart territory, period, methodology and source; link/embed when republication rights are unclear. |
+| Fashion | Public RSS/Atom feeds from fashion publishers, designer newsrooms, fashion weeks and brand press rooms | New collections, runway coverage, trend reporting, designer profiles and style features | Use publisher-approved feeds and original links; avoid copying full articles or unlicensed images. |
+| Technology and World | Official government/institution feeds, research publishers, public newsroom RSS/Atom feeds | Frequent editorial updates and primary-source announcements | Attribute sources and distinguish reporting from official statements. |
+| Tourism | Tourism Research Institute, KNBS, tourism boards, parks and public destination feeds | Official tourism statistics, downloadable reports, destination guides and public announcements | Statistics may be monthly, quarterly or annual, not live availability or prices. |
+| Jobs and careers | Employer career pages, public ATS/job-board feeds and official scholarship/internship notices | Verified opportunities with direct application links | A listing must show employer, location, deadline and original application URL; otherwise it is career reporting, not a verified vacancy. |
 
-### NSE real-time request-for-quote checklist
+### Free source implementation rules
 
-Send this checklist to both the Nairobi Securities Exchange data-services team and ICE Data Services; it is a preparation document, not an order or acceptance of commercial terms.
-
-1. Quote Level 1 real-time display data for NSE equities and indices, including the NSE 20 Share Index, NASI and other available official indices.
-2. State all one-time, monthly, per-user, per-device, per-display, exchange and redistribution charges in writing, including taxes and minimum contract terms.
-3. Confirm whether a website publisher may display quotes publicly to anonymous visitors, and whether mobile web, cached snapshots, charts, historical data, screenshots, derived values and API redistribution are covered.
-4. Supply the current instrument master/symbol list, field dictionary, units, corporate-action treatment, market phase/status codes, trading calendar and timestamp/time-zone specification.
-5. Provide the exact transport and integration specification (REST, WebSocket, FIX, multicast or file delivery), authentication, sandbox credentials, rate limits, reconnect/replay behavior and sample payloads.
-6. Confirm the actual latency definition, whether data is tick-by-tick or snapshot-based, permitted cache interval, uptime SLA, support escalation and maintenance windows.
-7. Confirm permitted attribution wording, branding requirements, audit/reporting duties, geographic restrictions and termination/data-retention requirements.
-
-**Do not connect a feed until the contract explicitly permits IronTeal's intended public website display and redistribution.** ICE's product page confirms NSE Level 1 streaming availability, but does not itself grant IronTeal a redistribution licence.
-
-### Music chart provider evaluation
-
-- **Soundcharts:** request an API trial and quote for Kenya/East Africa and global chart rankings, airplay, streaming and playlist data. Confirm exactly which charts and territories are included in the proposed plan.
-- **SongBoost:** request a publisher/API partnership discussion for its East African radio/TV chart and trending data. Confirm feed/API access and republication terms; a public chart page alone is not an integration licence.
-- Do not describe social-media trend signals or editorial release feeds as official music charts. Keep chart methodology, territory, period and source visible beside every ranking.
+- Start with free and official data. Do not create a paid subscription or require a paid vendor key for the first release.
+- Use the free football-data.org token and stay within its documented competition and request limits. Cache standings, fixtures and scorers to avoid exhausting the quota.
+- Use CBK daily KES reference rates as a daily dataset. Label the source, as-of date and reporting period. Do not label them real-time.
+- For music charts, publish attributed editorial chart summaries or link/embed public chart pages. Do not imply that Spotify's public chart website is an unrestricted API.
+- For NSE, prefer official exchange reports and public datasets. A free-to-view third-party page is not automatically permission to scrape or redistribute its market feed. If no reusable structured official source is available, show the official report/link and provide end-of-day editorial market summaries from permissible public disclosures rather than inventing data.
+- For RSS feeds, use exact allowlisted hostnames, reject redirects, show source and publication date, link to the original item and avoid copying full article bodies or images without permission.
+- A source outage must affect only its own module. Keep its last verified snapshot with a stale label where appropriate; never silently substitute unrelated or fabricated values.
+- A paid provider may be evaluated later only as an optional adapter upgrade, after the free implementation is working and the user explicitly approves any expenditure.
 
 ### Go-live acceptance checklist
 
-- [ ] Written data licence covers public display and redistribution for the production website.
-- [ ] Provider sandbox and production credentials are stored only as Supabase Edge Function secrets.
-- [ ] Real provider payloads pass schema, timestamp, currency/unit and stale-data tests.
-- [ ] Live, delayed and end-of-day states are distinct and visible to readers.
-- [ ] Provider quota, cache, timeout and outage behavior are verified without coupling modules.
-- [ ] Every RSS hostname is reviewed and explicitly allowlisted.
-- [ ] Mobile and keyboard checks pass for every module and the Special Features destination.
+- [ ] Each module has at least one working free source or a clear original-source link.
+- [ ] Free API quotas, caching, timeout and outage behavior are tested.
+- [ ] Live, delayed, end-of-day, daily-reference and historical states are distinct and visible.
+- [ ] Every value has a source, timestamp/as-of date and reporting period.
+- [ ] RSS hostnames are reviewed and explicitly allowlisted.
+- [ ] Job listings meet the employer/location/deadline/application-link requirement.
+- [ ] Music rankings are labelled by territory and chart period.
+- [ ] Mobile and keyboard checks pass for every module and Special Features.
 - [ ] Cloudflare preview smoke test passes.
-- [ ] Final PR review confirms no changes to the existing publishing schedule, newsroom, newsletter, subscribers, editorial queue or Supabase business data.
+- [ ] Final PR review confirms no changes to existing publishing schedules, newsroom, newsletter, subscribers, editorial queue or Supabase business data.
 
-## External dependencies not yet procurable in code
-A genuinely real-time NSE service requires a vendor contract, API specification, public display/redistribution licence and credentials. Football coverage depends on provider plan. Fashion/music and other RSS publishers need approved URLs and terms review. Until those external prerequisites are supplied, modules correctly display “Provider setup required”; do not describe them as live.
-
-
-## Provider procurement checks (30 December 2026)
-- **NSE real-time target:** ICE's NSE catalogue confirms Level 1 streaming equities and indices, and lists real-time, delayed and end-of-day frequencies. Request a written quote and a public website display/redistribution licence before implementation against the vendor's actual API/stream specification: https://developer.ice.com/fixed-income-data-services/catalog/nairobi-securities-exchange-nse
-- **Synergy / myStocks:** Synergy states that it is NSE-licensed to publish information live or delayed, but its public terms say redistribution is not permitted without its express prior written consent. A normal web subscription is not a public website data licence: https://live.mystocks.co.ke/terms.php
-- **MyStocks Africa Partner API:** its current partner documentation describes African equity prices as 15-minute delayed and says real-time delivery is unavailable pending feed verification. It is not suitable for the agreed real-time NSE launch target. Public website/widget use must be covered by the executed partner data schedule: https://partners.mystocks.africa/partners/docs/data-licensing
-- **Football:** football-data.org Standard is listed at €49/month for 30 competitions, live scores, fixtures, league tables, line-ups/substitutions, goal scorers, bookings/cards and squads (VAT may apply). Free is 12 competitions with delayed scores; competition availability still needs checking before enabling. https://www.football-data.org/pricing
-- Verified global competition codes added to the selector include EL, EC, WC, BSA, MLS, CLI, ELC, SPL and QCAF, alongside the major European leagues. Cup competitions may not have league standings; fixtures/results and scorers are shown where the provider supplies them.
+## Optional paid upgrades (not required for launch)
+- ICE lists NSE Level 1 streaming and end-of-day products. This is a possible future upgrade only; it is not a dependency for the free-first release: https://developer.ice.com/fixed-income-data-services/catalog/nairobi-securities-exchange-nse
+- Synergy / myStocks public terms require express prior written consent for redistribution. Do not scrape or republish its market feed without permission: https://live.mystocks.co.ke/terms.php
+- MyStocks Africa documents 15-minute delayed data and partner terms. Treat it as an optional source only if the applicable public website rights are explicitly granted: https://partners.mystocks.africa/partners/docs/data-licensing
+- football-data.org's paid plans are not required for the first release; use its free tier within its 12-competition and 10-requests/minute limits, and select only supported competitions: https://www.football-data.org/pricing
+- Cup competitions may not have league standings. The interface must show the data actually supplied rather than inventing a league table.
