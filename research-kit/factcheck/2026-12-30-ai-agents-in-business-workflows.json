@@ -1,152 +1,164 @@
 {
   "topic": "AI agents in business workflows",
-  "angle": "criticisms, limits and what is not working",
-  "generated": "2026-12-30T09:16:06",
+  "angle": "market and financial impact",
+  "generated": "2026-12-30T23:29:56",
   "claims": [
     {
-      "claim": "IT leaders point to tightly coupled IT environments and accumulated legacy technical debt as the primary challenges obstructing agentic transformation [6].",
+      "claim": "Businesses scaling autonomous systems encounter a widening gap between deployment speed and operational control, prompting new demands for measurable return on investment.",
       "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
+      "source": 1,
+      "note": "Supported by Forbes article discussing the gap between adoption speed and governance/ROI."
     },
     {
-      "claim": "A significant consequence of this structural friction is that 71% of respondents reported their systems are overly interdependent [6].",
+      "claim": "Enterprise adoption of artificial intelligence shifted decisively from individual productivity tools to the execution of complex business workflows [1].",
       "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
+      "source": 1,
+      "note": "Explicitly stated in source [1]."
     },
     {
-      "claim": "This severe coupling critically hinders artificial intelligence adoption, with 82% of IT leaders citing data integration as a major hurdle [6].",
+      "claim": "Large enterprises increasingly integrated autonomous systems across multiple functions, with McKinsey’s 2026 State of AI report finding that 40% of respondents reported scaling AI agents in at least one business function, up from 27% the previous year [1].",
       "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
+      "source": 1,
+      "note": "Explicitly stated in source [1]."
     },
     {
-      "claim": "Organizations are rapidly adopting autonomous systems while managing vast numbers of separate software tools [6].",
-      "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
-    },
-    {
-      "claim": "The average enterprise manages 957 applications, a figure that rises to 1,057 for organizations furthest along in their agentic artificial intelligence journey [6].",
-      "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
-    },
-    {
-      "claim": "Despite this high volume of software, connectivity remains low across the board [6].",
-      "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
-    },
-    {
-      "claim": "The overall average for connected applications stands at only 27% [6].",
-      "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
-    },
-    {
-      "claim": "Even among companies that have achieved full agentic transformation, only nearly one-third, or 32%, of their applications are connected [6].",
-      "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
-    },
-    {
-      "claim": "Many organizations continue to struggle with data trapped across their application ecosystems [6].",
-      "status": "supported",
-      "source": 6,
-      "note": "Supported by source [6]."
-    },
-    {
-      "claim": "The rapid deployment of autonomous agents into corporate environments has introduced acute security and governance vulnerabilities [7].",
-      "status": "supported",
-      "source": 7,
-      "note": "Supported by source [7]."
-    },
-    {
-      "claim": "Growing enterprise use of artificial intelligence models, copilots, and autonomous agents creates additional exposure because these systems frequently access file shares, databases, knowledge bases, vector databases, and retrieval pipelines [7].",
-      "status": "supported",
-      "source": 7,
-      "note": "Supported by source [7]."
-    },
-    {
-      "claim": "As a result, data visibility and access governance have become essential components of enterprise security [7].",
-      "status": "supported",
-      "source": 7,
-      "note": "Supported by source [7]."
-    },
-    {
-      "claim": "IBM's Cost of a Data Breach Report 2025 placed the global average breach cost at USD 4.44 million, while the United States average reached USD 10.22 million [7].",
-      "status": "supported",
-      "source": 7,
-      "note": "Supported by source [7]."
-    },
-    {
-      "claim": "Organizations face mounting pressure to discover artificial intelligence models, agents, training data, vector databases, and retrieval sources while simultaneously controlling prompts, outputs, identities, and permissions [7].",
-      "status": "supported",
-      "source": 7,
-      "note": "Supported by source [7]."
-    },
-    {
-      "claim": "Regulatory requirements are accelerating investments to secure these workflows, driven by compliance frameworks including GDPR, NIS2, the EU AI Act, DORA, HIPAA, SEC disclosure rules, PCI DSS 4.0, comprehensive United States state privacy laws, and India's data protection rules [7].",
-      "status": "supported",
-      "source": 7,
-      "note": "Supported by source [7]."
-    },
-    {
-      "claim": "These regulations increase pressure on organizations to locate regulated information, monitor access, and demonstrate effective controls [7].",
-      "status": "supported",
-      "source": 7,
-      "note": "Supported by source [7]."
-    },
-    {
-      "claim": "Traditional enterprise software frequently fails to accommodate autonomous tasks natively, requiring structural redesigns [4].",
+      "claim": "Regional figures also reflected rapid expansion, as an OpenAI report noted that AI agents drove 83% of business AI output in India, an increase from 4% in January [4].",
       "status": "supported",
       "source": 4,
-      "note": "Supported by source [4]."
+      "note": "Supported by headline/snippet of source [4]."
     },
     {
-      "claim": "According to software tools provider Infragistics, application developers must increasingly design software for two distinct types of participants: people using traditional interfaces and artificial intelligence agents performing authorized actions within enterprise workflows [4].",
+      "claim": "IT leaders planned to spend 19% of their IT budgets on AI agents [7].",
       "status": "supported",
-      "source": 4,
-      "note": "Supported by source [4]."
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
     },
     {
-      "claim": "This architectural shift demands structured access to business capabilities, strict permission enforcement, clear communication of system activity, and preserved human oversight when decisions carry significant consequences [4].",
+      "claim": "Concurrently, PwC India's AI Readiness and Maturity Index 2026, released in December, reported that 86% of surveyed enterprises were scaling AI and 76% had started realizing returns [8].",
       "status": "supported",
-      "source": 4,
-      "note": "Supported by source [4]."
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
     },
     {
-      "claim": "Regular use of supporting capabilities remains limited, however [9].",
+      "claim": "Despite heavy capital outlays, realizing financial value proved challenging for many boardrooms demanding real-time return on investment [1].",
       "status": "supported",
-      "source": 9,
-      "note": "Supported by source [9]."
+      "source": 1,
+      "note": "Supported by the title/mention of real-time ROI and AI economics in source [1]."
     },
     {
-      "claim": "For instance, plugins remain underused because more than 30% of weekly active users had permissions enabled but never connected one [9].",
-      "status": "unsupported",
-      "source": 9,
-      "note": "Source 9 states 'more than 30% of weekly active users had permission but never connected one', but does not mention 'plugins'. Softened."
-    },
-    {
-      "claim": "Furthermore, capability alone does not guarantee business value or seamless execution [4].",
+      "claim": "PwC India's research found that only 13% of enterprises had achieved advanced AI maturity, while just 40% of organizations moved more than half of their AI pilots into production [8].",
       "status": "supported",
-      "source": 4,
-      "note": "Supported by source [4]."
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
     },
     {
-      "claim": "Operational metrics such as output tokens per active user gauge how deeply organizations use artificial intelligence and how much work employees ask it to take on, but they do not directly measure business value or cost [9].",
+      "claim": "Furthermore, 85% of organizations continued to measure AI through soft or unmeasured performance indicators [8].",
       "status": "supported",
-      "source": 9,
-      "note": "Supported by source [9]."
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
     },
     {
-      "claim": "To overcome these limits, enterprises are increasingly forced to prioritize foundational structural adjustments before advanced autonomous agents can reliably execute instructions across complex corporate environments [10].",
+      "claim": "According to Alteryx data, less than half of organizations reported a measurable impact from agentic AI experiments, and less than a third trusted AI for accurate decision-making [10].",
       "status": "supported",
       "source": 10,
-      "note": "Supported by source [10]."
+      "note": "Explicitly stated in source [10]."
+    },
+    {
+      "claim": "Technical hurdles compounded these financial metrics. According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, which surveyed 1,050 IT leaders globally, the average enterprise managed 957 applications, a figure rising to 1,057 for organizations furthest along in their agentic AI journey [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "Across all surveyed enterprises, only 27% of these applications were connected [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "Companies with full agentic adoption demonstrated slightly higher connectivity, with nearly one-third, or 32%, of their applications connected [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "Complex IT environments and accumulated legacy technical debt created systemic friction [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "Specifically, 71% of respondents reported that their systems were overly interdependent, and 82% cited data integration as a major hurdle to AI implementation [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "As autonomous systems moved from recommendation to execution, operational risks prompted a reevaluation of governance frameworks. According to a report by Progress Software produced in collaboration with SlashData, which surveyed nearly 900 software professionals directly involved in AI engineering, a clear maturity gap emerged [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Explicitly stated in source [6]."
+    },
+    {
+      "claim": "Adoption and integration ranked highest among measured dimensions, while governance and control ranked lowest [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Explicitly stated in source [6]."
+    },
+    {
+      "claim": "The frequency of unintended actions increased with agent autonomy [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Explicitly stated in source [6]."
+    },
+    {
+      "claim": "Organizations where agents only suggested or recommended reported unintended actions at 7%, while the rate rose to 18% where agents executed within defined limits, and 25% where agents planned and executed objectives [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Explicitly stated in source [6]."
+    },
+    {
+      "claim": "Despite these risks, production safeguards remained underused [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Explicitly stated in source [6]."
+    },
+    {
+      "claim": "Six of the eight safeguards measured—including output filtering, model traceability, request and response logging, documented escalation procedures, and named ownership—were utilized by a minority of organizations [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Explicitly stated in source [6]."
+    },
+    {
+      "claim": "While more than half of organizations (54%) required human approval for critical AI agent actions, Progress Software noted that manual review had the weakest association with overall AI engineering maturity among the controls measured [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Explicitly stated in source [6]."
+    },
+    {
+      "claim": "This indicated that more mature organizations supplemented manual oversight with scalable, built-in safeguards [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source [6] noting association and suggesting maturity nuances."
+    },
+    {
+      "claim": "Strategic adjustments were visible across major enterprise software deployments. Kyndryl adopted SAP Autonomous Enterprise capabilities to evaluate assistants and autonomous agents inside its own operations [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Explicitly stated in source [9]."
+    },
+    {
+      "claim": "SAP's suite, which covers domains including finance, procurement, and supply chain, employs deterministic agents that operate inside predefined application processes using established rules and data trails [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Explicitly stated in source [9]."
+    },
+    {
+      "claim": "Through such testing, organizations sought to align deployments with quantifiable operational efficiency [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Supported by source [9] discussing evaluation by measurable business value and operating efficiency."
     }
   ],
-  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"IT leaders point to tightly coupled IT environments and accumulated legacy technical debt as the primary challenges obstructing agentic transformation [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"A significant consequence of this structural friction is that 71% of respondents reported their systems are overly interdependent [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"This severe coupling critically hinders artificial intelligence adoption, with 82% of IT leaders citing data integration as a major hurdle [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"Organizations are rapidly adopting autonomous systems while managing vast numbers of separate software tools [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"The average enterprise manages 957 applications, a figure that rises to 1,057 for organizations furthest along in their agentic artificial intelligence journey [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"Despite this high volume of software, connectivity remains low across the board [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"The overall average for connected applications stands at only 27% [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"Even among companies that have achieved full agentic transformation, only nearly one-third, or 32%, of their applications are connected [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"Many organizations continue to struggle with data trapped across their application ecosystems [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6].\"\n    },\n    {\n      \"claim\": \"The rapid deployment of autonomous agents into corporate environments has introduced acute security and governance vulnerabilities [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"Growing enterprise use of artificial intelligence models, copilots, and autonomous agents creates additional exposure because these systems frequently access file shares, databases, knowledge bases, vector databases, and retrieval pipelines [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"As a result, data visibility and access governance have become essential components of enterprise security [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"IBM's Cost of a Data Breach Report 2025 placed the global average breach cost at USD 4.44 million, while the United States average reached USD 10.22 million [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"Organizations face mounting pressure to discover artificial intelligence models, agents, training data, vector databases, and retrieval sources while simultaneously controlling prompts, outputs, identities, and permissions [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"Regulatory requirements are accelerating investments to secure these workflows, driven by compliance frameworks including GDPR, NIS2, the EU AI Act, DORA, HIPAA, SEC disclosure rules, PCI DSS 4.0, comprehensive United States state privacy laws, and India's data protection rules [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"These regulations increase pressure on organizations to locate regulated information, monitor access, and demonstrate effective controls [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"Traditional enterprise software frequently fails to accommodate autonomous tasks natively, requiring structural redesigns [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source [4].\"\n    },\n    {\n      \"claim\": \"According to software tools provider Infragistics, application developers must increasingly design software for two distinct types of participants: people using traditional interfaces and artificial intelligence agents performing authorized actions within enterprise workflows [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source [4].\"\n    },\n    {\n      \"claim\": \"This architectural shift demands structured access to business capabilities, strict permission enforcement, clear communication of system activity, and preserved human oversight when decisions carry significant consequences [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source [4].\"\n    },\n    {\n      \"claim\": \"Regular use of supporting capabilities remains limited, however [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Supported by source [9].\"\n    },\n    {\n      \"claim\": \"For instance, plugins remain underused because more than 30% of weekly active users had permissions enabled but never connected one [9].\",\n      \"status\": \"unsupported\",\n      \"source\": 9,\n      \"note\": \"Source 9 states 'more than 30% of weekly active users had permission but never connected one', but does not mention 'plugins'. Softened.\"\n    },\n    {\n      \"claim\": \"Furthermore, capability alone does not guarantee business value or seamless execution [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source [4].\"\n    },\n    {\n      \"claim\": \"Operational metrics such as output tokens per active user gauge how deeply organizations use artificial intelligence and how much work employees ask it to take on, but they do not directly measure business value or cost [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Supported by source [9].\"\n    },\n    {\n      \"claim\": \"To overcome these limits, enterprises are increasingly forced to prioritize foundational structural adjustments before advanced autonomous agents can reliably execute instructions across complex corporate environments [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Supported by source [10].\"\n    }\n  ],\n  \"corrected_article\": \"# Enterprise AI Agents Face Deep Integration, Security, and Architectural Hurdles\\n\\n**Dek:** As organizations race to implement autonomous systems in business workflows, severe technical debt, low connectivity, and data exposure risks threaten progress.\\n\\n## The Reality of Enterprise Implementation Limits\\n\\nWhile businesses increasingly deploy artificial intelligence to handle multistep processes and everyday operations, critical operational barriers are hindering widespread success. IT leaders point to tightly coupled IT environments and accumulated legacy technical debt as the primary challenges obstructing agentic transformation [6]. A significant consequence of this structural friction is that 71% of respondents reported their systems are overly interdependent [6]. This severe coupling critically hinders artificial intelligence adoption, with 82% of IT leaders citing data integration as a major hurdle [6].\\n\\nOrganizations are rapidly adopting autonomous systems while managing vast numbers of separate software tools [6]. The average enterprise manages 957 applications, a figure that rises to 1,057 for organizations furthest along in their agentic artificial intelligence journey [6]. Despite this high volume of software, connectivity remains low across the board [6]. The overall average for connected applications stands at only 27% [6]. Even among companies that have achieved full agentic transformation, only nearly one-third, or 32%, of their applications are connected [6]. Many organizations continue to struggle with data trapped across their application ecosystems [6].\\n\\n## Security Pressures and Rising Exposure Risks\\n\\nThe rapid deployment of autonomous agents into corporate environments has introduced acute security and governance vulnerabilities. Growing enterprise use of artificial intelligence models, copilots, and autonomous agents creates additional exposure because these systems frequently access file shares, databases, knowledge bases, vector databases, and retrieval pipelines [7]. As a result, data visibility and access governance have become essential components of enterprise security [7]. \\n\\nThese operational exposures occur against a backdrop of steep financial risks associated with data breaches. IBM's Cost of a Data Breach Report 2025 placed the global average breach cost at USD 4.44 million, while the United States average reached USD 10.22 million [7]. Organizations face mounting pressure to discover artificial intelligence models, agents, training data, vector databases, and retrieval sources while simultaneously controlling prompts, outputs, identities, and permissions [7]. \\n\\nRegulatory requirements are accelerating investments to secure these workflows, driven by compliance frameworks including GDPR, NIS2, the EU AI Act, DORA, HIPAA, SEC disclosure rules, PCI DSS 4.0, comprehensive United States state privacy laws, and India's data protection rules [7]. These regulations increase pressure on organizations to locate regulated information, monitor access, and demonstrate effective controls [7].\\n\\n## Architectural and Collaboration Shortfalls\\n\\nBeyond integration and security roadblocks, application architecture and human-computer collaboration present distinct operational limits. Traditional enterprise software frequently fails to accommodate autonomous tasks natively, requiring structural redesigns. According to software tools provider Infragistics, application developers must increasingly design software for two distinct types of participants: people using traditional interfaces and artificial intelligence agents performing authorized actions within enterprise workflows [4]. \\n\\nThis architectural shift demands structured access to business capabilities, strict permission enforcement, clear communication of system activity, and preserved human oversight when decisions carry significant consequences [4]. Regular use of supporting capabilities remains limited, however [9]. For instance, certain features remain underused because more than 30% of weekly active users had permissions enabled but never connected them [9]. \\n\\nFurthermore, capability alone does not guarantee business value or seamless execution [4]. Operational metrics such as output tokens per active user gauge how deeply organizations use artificial intelligence and how much work employees ask it to take on, but they do not directly measure business value or cost [9]. To overcome these limits, enterprises are increasingly forced to prioritize foundational structural adjustments before advanced autonomous agents can reliably execute instructions across complex corporate environments [10].\"\n}"
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"Businesses scaling autonomous systems encounter a widening gap between deployment speed and operational control, prompting new demands for measurable return on investment.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by Forbes article discussing the gap between adoption speed and governance/ROI.\"\n    },\n    {\n      \"claim\": \"Enterprise adoption of artificial intelligence shifted decisively from individual productivity tools to the execution of complex business workflows [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"Large enterprises increasingly integrated autonomous systems across multiple functions, with McKinsey’s 2026 State of AI report finding that 40% of respondents reported scaling AI agents in at least one business function, up from 27% the previous year [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"Regional figures also reflected rapid expansion, as an OpenAI report noted that AI agents drove 83% of business AI output in India, an increase from 4% in January [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by headline/snippet of source [4].\"\n    },\n    {\n      \"claim\": \"IT leaders planned to spend 19% of their IT budgets on AI agents [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Concurrently, PwC India's AI Readiness and Maturity Index 2026, released in December, reported that 86% of surveyed enterprises were scaling AI and 76% had started realizing returns [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"Despite heavy capital outlays, realizing financial value proved challenging for many boardrooms demanding real-time return on investment [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by the title/mention of real-time ROI and AI economics in source [1].\"\n    },\n    {\n      \"claim\": \"PwC India's research found that only 13% of enterprises had achieved advanced AI maturity, while just 40% of organizations moved more than half of their AI pilots into production [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"Furthermore, 85% of organizations continued to measure AI through soft or unmeasured performance indicators [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"According to Alteryx data, less than half of organizations reported a measurable impact from agentic AI experiments, and less than a third trusted AI for accurate decision-making [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Explicitly stated in source [10].\"\n    },\n    {\n      \"claim\": \"Technical hurdles compounded these financial metrics. According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, which surveyed 1,050 IT leaders globally, the average enterprise managed 957 applications, a figure rising to 1,057 for organizations furthest along in their agentic AI journey [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Across all surveyed enterprises, only 27% of these applications were connected [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Companies with full agentic adoption demonstrated slightly higher connectivity, with nearly one-third, or 32%, of their applications connected [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Complex IT environments and accumulated legacy technical debt created systemic friction [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Specifically, 71% of respondents reported that their systems were overly interdependent, and 82% cited data integration as a major hurdle to AI implementation [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"As autonomous systems moved from recommendation to execution, operational risks prompted a reevaluation of governance frameworks. According to a report by Progress Software produced in collaboration with SlashData, which surveyed nearly 900 software professionals directly involved in AI engineering, a clear maturity gap emerged [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"Adoption and integration ranked highest among measured dimensions, while governance and control ranked lowest [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"The frequency of unintended actions increased with agent autonomy [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"Organizations where agents only suggested or recommended reported unintended actions at 7%, while the rate rose to 18% where agents executed within defined limits, and 25% where agents planned and executed objectives [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"Despite these risks, production safeguards remained underused [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"Six of the eight safeguards measured—including output filtering, model traceability, request and response logging, documented escalation procedures, and named ownership—were utilized by a minority of organizations [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"While more than half of organizations (54%) required human approval for critical AI agent actions, Progress Software noted that manual review had the weakest association with overall AI engineering maturity among the controls measured [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"This indicated that more mature organizations supplemented manual oversight with scalable, built-in safeguards [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source [6] noting association and suggesting maturity nuances.\"\n    },\n    {\n      \"claim\": \"Strategic adjustments were visible across major enterprise software deployments. Kyndryl adopted SAP Autonomous Enterprise capabilities to evaluate assistants and autonomous agents inside its own operations [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Explicitly stated in source [9].\"\n    },\n    {\n      \"claim\": \"SAP's suite, which covers domains including finance, procurement, and supply chain, employs deterministic agents that operate inside predefined application processes using established rules and data trails [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Explicitly stated in source [9].\"\n    },\n    {\n      \"claim\": \"Through such testing, organizations sought to align deployments with quantifiable operational efficiency [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Supported by source [9] discussing evaluation by measurable business value and operating efficiency.\"\n    }\n  ],\n  \"corrected_article\": \"# Enterprise AI Agents Shift Market Focus Toward Governance and Financial Return\\n\\n**Dek:** Businesses scaling autonomous systems encounter a widening gap between deployment speed and operational control, prompting new demands for measurable return on investment.\\n\\n## Market Growth and Adoption Rates\\n\\nEnterprise adoption of artificial intelligence shifted decisively from individual productivity tools to the execution of complex business workflows [1]. Large enterprises increasingly integrated autonomous systems across multiple functions, with McKinsey’s 2026 State of AI report finding that 40% of respondents reported scaling AI agents in at least one business function, up from 27% the previous year [1]. Regional figures also reflected rapid expansion, as an OpenAI report noted that AI agents drove 83% of business AI output in India, an increase from 4% in January [4]. \\n\\nMarket projections indicate substantial capital allocation toward these technologies. IT leaders planned to spend 19% of their IT budgets on AI agents [7]. Concurrently, PwC India's AI Readiness and Maturity Index 2026, released in December, reported that 86% of surveyed enterprises were scaling AI and 76% had started realizing returns [8]. \\n\\n## Financial Returns and Integration Obstacles\\n\\nDespite heavy capital outlays, realizing financial value proved challenging for many boardrooms demanding real-time return on investment [1]. PwC India's research found that only 13% of enterprises had achieved advanced AI maturity, while just 40% of organizations moved more than half of their AI pilots into production [8]. Furthermore, 85% of organizations continued to measure AI through soft or unmeasured performance indicators [8]. According to Alteryx data, less than half of organizations reported a measurable impact from agentic AI experiments, and less than a third trusted AI for accurate decision-making [10]. \\n\\nTechnical hurdles compounded these financial metrics. According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, which surveyed 1,050 IT leaders globally, the average enterprise managed 957 applications, a figure rising to 1,057 for organizations furthest along in their agentic AI journey [7]. Across all surveyed enterprises, only 27% of these applications were connected [7]. Companies with full agentic adoption demonstrated slightly higher connectivity, with nearly one-third, or 32%, of their applications connected [7]. \\n\\nComplex IT environments and accumulated legacy technical debt created systemic friction [7]. Specifically, 71% of respondents reported that their systems were overly interdependent, and 82% cited data integration as a major hurdle to AI implementation [7]. \\n\\n## Governance and Operational Control\\n\\nAs autonomous systems moved from recommendation to execution, operational risks prompted a reevaluation of governance frameworks. According to a report by Progress Software produced in collaboration with SlashData, which surveyed nearly 900 software professionals directly involved in AI engineering, a clear maturity gap emerged [6]. Adoption and integration ranked highest among measured dimensions, while governance and control ranked lowest [6]. \\n\\nThe frequency of unintended actions increased with agent autonomy [6]. Organizations where agents only suggested or recommended reported unintended actions at 7%, while the rate rose to 18% where agents executed within defined limits, and 25% where agents planned and executed objectives [6]. Despite these risks, production safeguards remained underused [6]. Six of the eight safeguards measured—including output filtering, model traceability, request and response logging, documented escalation procedures, and named ownership—were utilized by a minority of organizations [6]. \\n\\nWhile more than half of organizations (54%) required human approval for critical AI agent actions, Progress Software noted that manual review had the weakest association with overall AI engineering maturity among the controls measured [6]. This indicated that more mature organizations supplemented manual oversight with scalable, built-in safeguards [6]. \\n\\nStrategic adjustments were visible across major enterprise software deployments. Kyndryl adopted SAP Autonomous Enterprise capabilities to evaluate assistants and autonomous agents inside its own operations [9]. SAP's suite, which covers domains including finance, procurement, and supply chain, employs deterministic agents that operate inside predefined application processes using established rules and data trails [9]. Through such testing, organizations sought to align deployments with quantifiable operational efficiency [9].\"\n}"
 }
