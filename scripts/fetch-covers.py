@@ -597,7 +597,7 @@ STORY_QUERY_HINTS = (
     ("wartime letters reveal resilience and loneliness", [
         "handwritten wartime letters archive", "British wartime correspondence letters",
     ]),
-    ("wordle puzzle", [
+    ("wordle puzzle 2020", [
         "Wordle style letter tiles word puzzle", "five letter word game tiles",
     ]),
     ("managing website access and blocking unwanted content in google chrome", [
