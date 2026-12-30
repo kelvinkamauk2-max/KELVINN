@@ -119,7 +119,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html"];
+    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html", "/live-data.html", "/special-features.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
