@@ -581,6 +581,61 @@ CATEGORY_QUERIES = {
 # Targeted searches for the remaining live archive records with blank covers.
 # Keep these story-specific; do not fall back to generic category stock imagery.
 STORY_QUERY_HINTS = (
+    ("mombasa a coastal city where heritage wildlife and the indian ocean meet", [
+        "Fort Jesus Mombasa coral stone walls", "Mombasa Old Town Swahili architecture",
+        "Haller Park Mombasa giraffe sanctuary", "Mombasa Marine National Park coral reef",
+    ]),
+    ("climate disasters expose deep response limits", [
+        "climate disaster relief workers", "flood damaged communities", "wildfire aftermath homes",
+    ]),
+    ("cross border logistics and infrastructure gaps threaten african free trade", [
+        "African cargo port containers", "East African freight train", "African border customs trucks",
+    ]),
+    ("vatican welcomes six month old chow chow puppy", [
+        "white chow chow puppy portrait", "chow chow dog fluffy white coat",
+    ]),
+    ("wartime letters reveal resilience and loneliness", [
+        "handwritten wartime letters archive", "British wartime correspondence letters",
+    ]),
+    ("wordle puzzle 2020", [
+        "Wordle style letter tiles word puzzle", "five letter word game tiles",
+    ]),
+    ("managing website access and blocking unwanted content in google chrome", [
+        "Google Chrome browser settings laptop", "Chrome website blocking browser screen",
+    ]),
+    ("four cyberattacks on asian banks", [
+        "bank cybersecurity digital security", "financial cyberattack computer security",
+    ]),
+    ("legendary german born israeli photojournalist", [
+        "Micha Bar Am photojournalist portrait", "Micha Bar Am Magnum photographer",
+    ]),
+    ("russian missile attack hits kyiv", [
+        "Kyiv damaged residential buildings winter", "Kyiv emergency responders damaged city",
+    ]),
+    ("everton left to rue missed chances", [
+        "Everton Manchester City football match", "Everton football players stadium action",
+    ]),
+    ("nagoya university researchers develop new method to produce and purify mrna", [
+        "mRNA molecular biology laboratory research", "scientists RNA research laboratory",
+    ]),
+    ("jennifer lopez shares cheeky christmas gift", [
+        "festive Christmas novelty socks gift", "poodle Christmas socks holiday gift",
+    ]),
+    ("arizona defeats duke 24 14 in the onion holiday bowl", [
+        "Holiday Bowl American football stadium", "college football bowl game field",
+    ]),
+    ("stoke rise to second in sky bet championship", [
+        "Stoke City Bristol City football match", "Stoke City Championship football action",
+    ]),
+    ("understanding the hidden meanings behind white and colored usb ports", [
+        "USB port colors close up computer connectors", "USB A USB C ports closeup",
+    ]),
+    ("trump warns patience with cuba is not unlimited", [
+        "Donald Trump White House press conference", "US Cuba diplomacy press briefing",
+    ]),
+    ("russian forces strike kyiv with missiles", [
+        "Kyiv damaged apartment block winter aftermath", "Ukraine Kyiv emergency services city damage",
+    ]),
     ("big tech ramps up ai capital spending", [
         "AI data center servers", "GPU server racks", "hyperscale data center",
     ]),

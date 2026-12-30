@@ -384,6 +384,33 @@ class PublishedStoryTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertTrue(covers.story_query(title, "Technology"))
 
+    def test_current_december_30_unresolved_stories_have_distinct_subject_queries(self):
+        cases = {
+            "Mombasa: A Coastal City Where Heritage, Wildlife and the Indian Ocean Meet": "Fort Jesus Mombasa",
+            "Climate Disasters Expose Deep Response Limits as Global Costs and Human Toll Mount": "climate disaster relief workers",
+            "Cross-Border Logistics and Infrastructure Gaps Threaten African Free Trade Ambitions": "African cargo port containers",
+            "Vatican Welcomes Six-Month-Old Chow Chow Puppy Named Max to the Papal Household": "white chow chow puppy",
+            "Wartime Letters Reveal Resilience and Loneliness as Britain Edges Toward a Prewar Footing": "handwritten wartime letters",
+            "Wordle Puzzle #2020 Solution Revealed for December 30, 2026": "Wordle style letter tiles",
+            "Managing Website Access and Blocking Unwanted Content in Google Chrome": "Google Chrome browser settings",
+            "Four Cyberattacks on Asian Banks Lead to Unauthorized Transfers Totaling Twenty Million Dollars": "bank cybersecurity",
+            "Legendary German-Born Israeli Photojournalist and Longtime Magnum Member Micha Bar-Am Dies at Age 96": "Micha Bar Am photojournalist",
+            "Russian Missile Attack Hits Kyiv Hours Before Scheduled New Year Ceasefire": "Kyiv damaged residential buildings",
+            "Everton Left to Rue Missed Chances as Goalless Draw Stalls Manchester City’s Momentum": "Everton Manchester City football",
+            "Nagoya University Researchers Develop New Method to Produce and Purify mRNA Without DNA Templates": "mRNA molecular biology",
+            "Jennifer Lopez Shares Cheeky Christmas Gift on TikTok Featuring NSFW Gumball Poodle Socks": "festive Christmas novelty socks",
+            "Arizona Defeats Duke 24-14 in The Onion Holiday Bowl Amid Satirical Shenanigans": "Holiday Bowl American football",
+            "Stoke Rise to Second in Sky Bet Championship After Defeating Relegation-Threatened Bristol City 3-0": "Stoke City Bristol City",
+            "Understanding the Hidden Meanings Behind White and Colored USB Ports on Devices": "USB port colors",
+            "Trump Warns Patience With Cuba Is Not Unlimited After U.S. Strikes Spark International Condemnation": "Donald Trump White House press conference",
+            "Russian Forces Strike Kyiv With Missiles Hours Before Planned New Year Truce": "Kyiv damaged apartment block",
+        }
+        for title, expected in cases.items():
+            with self.subTest(title=title):
+                queries = covers.story_query(title, "World")
+                self.assertTrue(queries)
+                self.assertIn(expected.lower(), " ".join(queries).lower())
+
     def test_story_query_does_not_fall_back_to_generic_category_images(self):
         queries = covers.story_query(
             "AI adoption inside public relations agencies", "Business"
