@@ -32,7 +32,7 @@
     var host = url.hostname.toLowerCase().replace(/^www\./, "");
     if (!hostAllowed(host)) return false;
     if (/gdelt|google news|kenyastar/i.test(String(item.outlet || "") + " " + host)) return false;
-    return KENYA_CONTEXT.test([item.headline, item.summary, item.outlet].join(" "));
+    return KENYA_CONTEXT.test([item.headline, item.summary].join(" "));
   }
 
   function select(items) {
