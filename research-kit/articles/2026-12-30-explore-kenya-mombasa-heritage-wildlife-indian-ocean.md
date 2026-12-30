@@ -2,7 +2,7 @@
 
 **Dek:** From Fort Jesus and the winding lanes of Old Town to Haller Park and protected coral reefs, Mombasa offers a layered coastal escape beyond the beach.
 
-*Byline: IronTeal Travel Desk — final byline to be confirmed*
+*Byline: Kelvin Kamau — Founder & Publisher, IronTeal*
 *Explore Kenya: Places Worth the Journey · 30 December 2026*
 *Editorial status: Research-backed draft for review. Not submitted to the CMS and not approved for publication.*
 
