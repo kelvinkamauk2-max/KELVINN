@@ -115,7 +115,9 @@ def story_cover(site, story, manifest=None):
         return cover_url, alt
     if cover_url and ".." not in Path(cover_url).parts:
         return BASE_URL + "/" + cover_url.lstrip("/"), alt
-    return "", alt
+    # Keep newsroom entries visually complete without inventing a story-specific image.
+    # This neutral branded fallback is also used by the public story reader.
+    return BASE_URL + "/og/newsroom-card.png", "IronTeal newsroom cover"
 
 
 def fetch_sponsor(url, key):

@@ -91,13 +91,13 @@ class NewsletterCoverTests(unittest.TestCase):
             self.assertEqual(url, build_newsletter.BASE_URL + "/covers/story-test.jpg")
             self.assertEqual(alt, "A matching editorial photograph")
 
-    def test_story_without_a_verified_cover_does_not_get_an_unrelated_image(self):
+    def test_story_without_a_verified_cover_uses_the_branded_newsroom_fallback(self):
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
             url, alt = build_newsletter.story_cover(Path(tmp), {"id": "missing", "title": "A story"}, {})
-            self.assertEqual(url, "")
-            self.assertEqual(alt, "A story")
+            self.assertEqual(url, build_newsletter.BASE_URL + "/og/newsroom-card.png")
+            self.assertEqual(alt, "IronTeal newsroom cover")
 
 
 if __name__ == "__main__":
