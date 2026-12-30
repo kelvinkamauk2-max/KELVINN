@@ -521,7 +521,7 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
-        const response = await coverPage.goto(base + "/stories/" + card.id + "?cover-audit=" + Date.now(), {
+        const response = await coverPage.goto(base + "/story.html?id=" + encodeURIComponent(card.id) + "&cover-audit=" + Date.now(), {
           waitUntil: "domcontentloaded", timeout: 45000
         });
         if (!response?.ok()) {

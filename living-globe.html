@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="stylesheet" href="living-globe.css">
 <link rel="stylesheet" href="living-globe-discussions.css">
+<link rel="stylesheet" href="founder-birthday-globe.css">
 <script src="https://unpkg.com/globe.gl"></script>
 </head>
 <body>
@@ -34,8 +35,8 @@
     <div class="globe-panel">
       <div class="globe-heading"><span><b>●</b> GLOBAL PULSE</span><span id="map-caption">LATEST REPORTED LOCATIONS</span></div>
       <div id="globe" aria-label="Interactive 3D Earth. Select a glowing marker to open stories from that location."></div>
-      <div class="globe-footer"><span><i class="legend-pulse"></i> Story locations</span><span>DRAG TO ROTATE <b>·</b> SCROLL TO ZOOM</span><button id="spin-toggle" type="button" aria-pressed="false">Pause rotation</button></div>
-      <div class="map-note">Markers indicate an approximate city or country mentioned in a headline or summary. They are not precise incident coordinates.</div>
+      <div class="globe-footer"><span><i class="legend-pulse"></i> Story locations</span><span class="founder-legend" id="founder-marker-legend" hidden>★ Founder Spotlight</span><span>DRAG TO ROTATE <b>·</b> SCROLL TO ZOOM</span><button id="spin-toggle" type="button" aria-pressed="false">Pause rotation</button></div>
+      <div class="map-note">Story markers indicate approximate places named in reporting, not precise incident coordinates. A separate gold Founder Spotlight marker identifies the birthday feature location, not a news event.</div>
     </div>
     <aside class="story-panel">
       <div class="panel-head"><span>THE LATEST</span><span id="result-count">Loading</span></div>
@@ -49,6 +50,7 @@
       </article>
     </aside>
   </section>
+  <section class="fb-globe-spotlight" id="founder-birthday-spotlight" hidden aria-label="Founder birthday spotlight"><div><span>FOUNDER SPOTLIGHT · 01 JANUARY 2027</span><h2>THE MAN. THE MILESTONE. THE VISION.</h2><p>Founder &amp; Publisher of IronTeal · Nairobi, Kenya</p><a href="founder-birthday.html">Open the birthday feature →</a></div></section>
   <section class="globe-discussions" id="globe-discussions" aria-labelledby="globe-discussions-title">
     <div class="globe-discussions-head"><div><span class="globe-discussions-eyebrow">GLOBAL CONVERSATION</span><h2 id="globe-discussions-title">Discuss the stories shaping our world</h2><p>A public, moderated space for IronTeal members to exchange perspectives by topic and region. Separate from private messages. <a href="policies.html#living-globe-community">Read the community guidelines</a>.</p></div><div class="globe-discussions-status" data-discussion-status role="status">Preparing community space…</div></div>
     <div class="globe-discussions-body">
@@ -74,6 +76,7 @@
   </section>
   <footer><span>IRONTEAL · EXPLORE · UNDERSTAND · CONNECT</span><span>Independent journalism, worldwide.</span></footer>
 </main>
+<script src="founder-birthday.js" defer></script>
 <script src="living-globe.js"></script>
 <script>window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED = true;</script>
 <script src="supabase-config.js"></script>
