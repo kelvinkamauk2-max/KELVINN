@@ -581,6 +581,10 @@ CATEGORY_QUERIES = {
 # Targeted searches for the remaining live archive records with blank covers.
 # Keep these story-specific; do not fall back to generic category stock imagery.
 STORY_QUERY_HINTS = (
+    ("mombasa a coastal city where heritage wildlife and the indian ocean meet", [
+        "Fort Jesus Mombasa coral stone walls", "Mombasa Old Town Swahili architecture",
+        "Haller Park Mombasa giraffe sanctuary", "Mombasa Marine National Park coral reef",
+    ]),
     ("climate disasters expose deep response limits", [
         "climate disaster relief workers", "flood damaged communities", "wildfire aftermath homes",
     ]),
