@@ -111,7 +111,7 @@ async function main() {
         if (await menu.count() !== 1) {
           failures.push("/: expected one compact site menu");
         } else {
-          await menu.locator("summary").click();
+          await menu.locator('summary[aria-label="Open site menu"]').click();
           if (!(await page.locator(".it-menu-panel").isVisible())) failures.push("/: compact menu did not open");
           if (await page.locator('.it-menu-panel a[href="newsroom.html"]').count() === 0) failures.push("/: menu is missing newsroom navigation");
         }
@@ -132,7 +132,7 @@ async function main() {
         if (tickerMotion !== "none") failures.push("/: Breaking News headline must not auto-scroll");
         const tickerCount = await page.locator("#tick-track .tick-item").count();
         if (tickerCount > 1) failures.push("/: Breaking News must show only one readable headline");
-        if (await page.locator(".it-menu[open]").count()) await menu.locator("summary").click();
+        if (await page.locator(".it-menu[open]").count()) await menu.locator('summary[aria-label="Open site menu"]').click();
         for (const href of ["login.html","members.html","published.html","following.html","community.html","newsletter.html"]) {
           if (await page.locator('a[href="' + href + '"]').count() === 0) failures.push("/: missing account/editorial navigation link " + href);
         }
