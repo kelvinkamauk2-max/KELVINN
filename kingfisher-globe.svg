@@ -95,7 +95,7 @@
  @keyframes city-appear{to{opacity:1}}
  @keyframes title-in{to{opacity:1}}
  @keyframes particle-in{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}to{opacity:1;transform:translate(0,0) scale(1)}}
- @media(prefers-reduced-motion:reduce){animateMotion{display:none!important}.orbit-ring,.particles,.globe-dots,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
+ @media(prefers-reduced-motion:reduce){animateMotion{display:none!important}.orbit-ring,.particles,.globe-dots,.globe-grid-rings,.kingfisher,.city-light,.globe-title,.globe-tagline,.particle{animation:none!important;opacity:1!important}}
 
  .kingfisher-anatomy{transform-box:view-box}
  .wing{transform-box:view-box;transform-origin:35px 25px}
