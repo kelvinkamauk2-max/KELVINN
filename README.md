@@ -1,9 +1,9 @@
 # IronTeal
 
-An independent freelance newsroom: a static GitHub Pages site
-(https://kelvinkamauk2-max.github.io/KELVINN/) backed by Supabase for accounts,
-editorial workflow, subscriptions and advertising orders. No build step — the
-HTML, CSS and JavaScript in this repository are served as-is.
+An independent freelance newsroom: a static HTML/CSS/JavaScript site deployed
+on Cloudflare Pages at https://ironteal.pages.dev/, backed by Supabase for
+accounts, editorial workflow, subscriptions and advertising orders. No build
+step — the HTML, CSS and JavaScript in this repository are served as-is.
 
 ## How the site works
 
