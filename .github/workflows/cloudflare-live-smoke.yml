@@ -9,6 +9,10 @@ on:
       - "newsroom.js"
       - "kenya-news.js"
       - "kenya.html"
+      - "live-data.html"
+      - "live-data.js"
+      - "live-data.css"
+      - "special-features.html"
       - "news.json"
       - "scripts/fetch-news.js"
       - "stories/**"
@@ -32,6 +36,10 @@ on:
       - "living-globe.html"
       - "living-globe-moderation.html"
       - "policies.html"
+      - "live-data.html"
+      - "live-data.js"
+      - "live-data.css"
+      - "special-features.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
   workflow_dispatch:
   schedule:
