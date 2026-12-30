@@ -25,6 +25,7 @@ HTML, CSS and JavaScript in this repository are served as-is.
   **live** in `admin.html` render as labelled sponsor cards through `ads.js`
   (non-newsletter packages on pages, newsletter package in the daily digest).
   `ads.js` can also load Google AdSense once `ADSENSE_CLIENT` is set.
+- The independent Live Data Desk (`live-data.html`) and Special Features hub (`special-features.html`) add market, sport, culture and long-form modules. Their provider gateway is isolated from the newsroom and requires separately licensed/configured feeds; see `docs/LIVE-DATA-SETUP.md`.
 - Readers get a personalised `reader.html`, site search in `search.html`, saved
   stories on the device, newsletter signup on every public page, and a
   newsletter at `newsletter/`.
