@@ -48,7 +48,7 @@
   </div>
   <nav class="nnav" aria-label="Newsroom sections">
     <div class="wrap">
-      <a href="index.html">Home</a><a href="#top" aria-current="page">Top stories</a><a href="#latest">Latest</a><a href="#world">World</a><a href="#business">Business</a><a href="#technology">Technology</a><a href="#football">Football</a><a href="#health">Health</a><a href="#music">Music</a><a href="#arts">Arts</a><a href="published.html">Published</a><a href="newsletter/">Newsletter</a><a href="write.html">Write for us</a><a href="advertise.html">Advertise</a><a href="work.html">Portfolio</a>
+      <a href="index.html">Home</a><a href="#top" aria-current="page">Top stories</a><a href="#latest">Latest</a><a href="#world">World</a><a href="#kenya-focus">Kenya</a><a href="#business">Business</a><a href="#technology">Technology</a><a href="#football">Football</a><a href="#health">Health</a><a href="#music">Music</a><a href="#arts">Arts</a><a href="published.html">Published</a><a href="newsletter/">Newsletter</a><a href="write.html">Write for us</a><a href="advertise.html">Advertise</a><a href="work.html">Portfolio</a>
     </div>
   </nav>
 </header>
@@ -116,6 +116,57 @@
     </div>
   </section>
 
+  <section class="panel" id="kenya-focus">
+    <div class="wrap">
+      <div class="section-foot">
+        <div>
+          <p class="role">Kenya · source-screened coverage</p>
+          <h2>Kenya in focus</h2>
+          <p class="sub">A dedicated stream of reporting on Kenya's people, ideas, enterprise, institutions, sport and achievements. Headlines link directly to named publishers; official figures below link to the agencies that published them.</p>
+        </div>
+        <a class="more-link" href="kenya.html">Explore the Kenya Desk →</a>
+      </div>
+      <h3>Kenya's progress and achievements</h3>
+      <p class="sub">Selected milestones and national benchmarks, with the reporting period and original public source shown.</p>
+      <div class="grid3" id="kenya-achievement-headlines"></div>
+      <h3>Latest from Kenya</h3>
+      <p class="sub" id="kenya-updated">Loading source-screened Kenya headlines…</p>
+      <div class="grid3" id="kenya-latest"></div>
+      <div class="cols" style="margin-top:1.5rem">
+        <article class="item">
+          <p class="kicker">KNBS · 2026 Economic Survey</p>
+          <h3>Kenya's economy grew by 4.6% in 2025</h3>
+          <p class="sum">The national statistics agency reported positive growth across all sectors, with construction, accommodation and food services among the stronger performers.</p>
+          <p class="meta">Reference period: 2025 · Published April 2026</p>
+          <a href="https://www.knbs.or.ke/reports/2026-economic-survey/" target="_blank" rel="noopener">Read the KNBS survey →</a>
+        </article>
+        <article class="item">
+          <p class="kicker">EPRA · Energy statistics</p>
+          <h3>Renewables accounted for 81.16% of installed electricity capacity</h3>
+          <p class="sum">EPRA's year-ended June 2026 report records 3,073.53 MW of installed renewable capacity, including geothermal, hydro, wind and solar.</p>
+          <p class="meta">Reference date: 30 June 2026 · Published September 2026</p>
+          <a href="https://epra.go.ke/sites/default/files/2026-09/Energy%20%26%20Petroleum%20Statistics%20Report%202026.pdf" target="_blank" rel="noopener">Read EPRA's 2026 report →</a>
+        </article>
+        <article class="item">
+          <p class="kicker">KNBS · Tourism</p>
+          <h3>Visitor arrivals exceeded two million in 2025</h3>
+          <p class="sum">KNBS reported more than two million visitors and nearly four million visits to national parks and game reserves during 2025.</p>
+          <p class="meta">Reference period: 2025 · Published April 2026</p>
+          <a href="https://www.knbs.or.ke/wp-content/uploads/2026/04/2026-Economic-Survey.pdf" target="_blank" rel="noopener">Read the Economic Survey →</a>
+        </article>
+        <article class="item">
+          <p class="kicker">ICT Ministry · Jamhuri Week 2026</p>
+          <h3>520 digital hubs and 2.3 million digital-skills beneficiaries reported</h3>
+          <p class="sum">The Ministry of ICT reported the national digital-hub and skills-training figures during its December 2026 digital-transformation showcase.</p>
+          <p class="meta">Reported 8 December 2026 · Government-reported programme figures</p>
+          <a href="https://ict.go.ke/node/1222" target="_blank" rel="noopener">Read the Ministry's announcement →</a>
+        </article>
+      </div>
+      <p class="meta" style="margin-top:1rem">Editorial note: publisher screening confirms the source and direct destination, not the truth of every claim. IronTeal distinguishes official statistics, attributed announcements, reported allegations, analysis and independently corroborated findings. We do not turn a press release into an established outcome.</p>
+      <p class="meta">Primary reference points: <a href="https://www.knbs.or.ke/" target="_blank" rel="noopener">KNBS</a> · <a href="https://www.centralbank.go.ke/" target="_blank" rel="noopener">Central Bank of Kenya</a> · <a href="https://www.epra.go.ke/" target="_blank" rel="noopener">EPRA</a> · <a href="https://www.ict.go.ke/" target="_blank" rel="noopener">Ministry of ICT</a> · <a href="https://www.kenyanews.go.ke/" target="_blank" rel="noopener">Kenya News Agency</a> · <a href="https://www.investkenya.go.ke/" target="_blank" rel="noopener">Invest Kenya</a>.</p>
+    </div>
+  </section>
+
   <section id="our-reporting" hidden>
     <div class="wrap">
       <h2>From our newsroom</h2>
@@ -130,6 +181,7 @@
       <h2>By topic</h2>
       <div class="cols">
         <div id="world"><h3 class="colhead">World</h3><div id="col-world"></div></div>
+        <div id="kenya"><h3 class="colhead">Kenya</h3><div id="col-kenya"></div></div>
         <div id="business"><h3 class="colhead">Business</h3><div id="col-business"></div></div>
         <div id="technology"><h3 class="colhead">Technology</h3><div id="col-technology"></div></div>
         <div id="football"><h3 class="colhead">Football</h3><div id="col-football"></div></div>
@@ -221,6 +273,7 @@
 })();
 </script>
 <script src="settings.js"></script>
+<script src="kenya-news.js" defer></script>
 <script src="newsroom.js" defer></script>
 <script src="consent.js" defer></script>
 <script src="analytics.js" defer></script>
