@@ -386,6 +386,7 @@ class PublishedStoryTests(unittest.TestCase):
 
     def test_current_december_30_unresolved_stories_have_distinct_subject_queries(self):
         cases = {
+            "Mombasa: A Coastal City Where Heritage, Wildlife and the Indian Ocean Meet": "Fort Jesus Mombasa",
             "Climate Disasters Expose Deep Response Limits as Global Costs and Human Toll Mount": "climate disaster relief workers",
             "Cross-Border Logistics and Infrastructure Gaps Threaten African Free Trade Ambitions": "African cargo port containers",
             "Vatican Welcomes Six-Month-Old Chow Chow Puppy Named Max to the Papal Household": "white chow chow puppy",
