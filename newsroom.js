@@ -1,7 +1,7 @@
 // Newsroom page: a front page built from the daily headlines, with instant search,
 // topic chips, outlet/time filters and sorting. It only reads news.json and stores nothing.
 (function () {
-  var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"];
+  var CATS = ["World", "Kenya", "Business", "Technology", "Football", "Health", "Music", "Arts"];
   var STOP = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
     "could would there which while before between against under onto still first other some most only back year years new news said make made take takes today week").split(" ");
   var items = [];
@@ -146,6 +146,30 @@
       track.appendChild(group);
     }
     box.hidden = false;
+  }
+
+  function renderKenya(feedData) {
+    var helper = window.IronTealKenyaNews;
+    var selection = helper ? helper.select(items) : { latest: [], achievements: [] };
+    var latest = selection.latest.map(function (x) {
+      return Object.assign({}, x, { kicker: "Kenya · " + (x.outlet || "Verified publisher") });
+    });
+    var achievements = selection.achievements.map(function (x) {
+      return Object.assign({}, x, { kicker: "Kenya progress · " + (x.outlet || "Verified publisher") });
+    });
+    fill($("kenya-achievement-headlines"), achievements, "", true,
+      "No recent achievement headlines from the approved publisher list yet. The official benchmarks below remain available.", false);
+    fill($("kenya-latest"), latest, "", true,
+      "No current Kenya headlines from the approved publisher list are available. Check again after the next scheduled headline refresh.", false);
+    var status = $("kenya-updated");
+    if (status) {
+      var updated = new Date(feedData && feedData.updated || "");
+      var count = latest.length;
+      status.textContent = (isNaN(updated.getTime())
+        ? "Source-screened headlines"
+        : "Headline feed refreshed " + updated.toLocaleString("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }) + " (Nairobi time)") +
+        " · " + count + " current Kenya stories from approved publisher domains.";
+    }
   }
 
   function renderFront() {
@@ -486,6 +510,7 @@
       $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (UTC).";
     }
     populateOutlets();
+    renderKenya(d);
     renderFront();
     render();
   }).catch(function () {
