@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var FEED_URL="news.json",REFRESH_MS=300000,MAX_ITEMS=240;
-var stories=[],selectedId=null,activeCategory="All",searchTerm="",globe=null,rotationPaused=false,locationGroups=[],tickerIndex=0,selectedFounderSpotlight=false;
+var stories=[],selectedId=null,activeCategory="All",searchTerm="",globe=null,rotationPaused=false,locationGroups=[],tickerIndex=0,selectedFounderSpotlight=false,founderMarkerLive=null;
 var list=document.getElementById("story-list"),detail=document.getElementById("story-detail"),search=document.getElementById("story-search");
 var locations=[
 {key:"gaza",label:"Gaza City, Palestine",precision:"City-level",lat:31.5017,lng:34.4668,aliases:["Gaza City","Gaza"]},
@@ -200,7 +200,7 @@ function buildMarkers(){
 locationGroups=groupLocations(stories);
 $("mapped-total").textContent=locationGroups.length;
 if(!globe)return;
-var now=Date.now(),founderLive=now>=Date.parse("2026-12-31T20:45:00Z")&&now<Date.parse("2027-01-01T21:00:00Z");
+var now=Date.now(),founderLive=now>=Date.parse("2026-12-31T20:45:00Z")&&now<Date.parse("2027-01-01T21:00:00Z");founderMarkerLive=founderLive;
 var founderSpotlight={key:"founder-birthday-2027",label:"Founder Birthday Spotlight · Nairobi, Kenya",precision:"Founder spotlight · City-level",lat:-1.2864,lng:36.8172,items:[],isFounder:true};
 var markers=founderLive?locationGroups.concat([founderSpotlight]):locationGroups;
 globe.pointsData(markers).ringsData(locationGroups);
@@ -232,7 +232,7 @@ globe=Globe()(el)
 .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
 .backgroundColor("rgba(0,0,0,0)")
 .showAtmosphere(true).atmosphereColor("#21bba8").atmosphereAltitude(.17)
-.pointsMerge(false).pointLat("lat").pointLng("lng").pointColor(function(d){return d.isFounder?"#f3ca73":"#72f4df";}).pointAltitude(function(d){return d.isFounder?.12:.075;}).pointRadius(function(d){return d.isFounder?.85:.48;}).pointResolution(16).pointLabel(function(d){return d.isFounder?"Founder Birthday Spotlight · Nairobi, Kenya":d.label+" · "+d.items.length+" reports";})
+.pointsMerge(false).pointLat("lat").pointLng("lng").pointColor(function(d){return d.isFounder?"#f3ca73":"#72f4df";}).pointAltitude(function(d){return d.isFounder ? 0.12 : 0.075;}).pointRadius(function(d){return d.isFounder ? 0.85 : 0.48;}).pointResolution(16).pointLabel(function(d){return d.isFounder?"Founder Birthday Spotlight · Nairobi, Kenya":d.label+" · "+d.items.length+" reports";})
 .onPointClick(function(d){activateLocation(d);})
 .ringsData([]).ringLat("lat").ringLng("lng").ringColor(function(){return function(t){return "rgba(32,198,177,"+(1-t)+")";};}).ringMaxRadius(2.1).ringPropagationSpeed(1.4).ringRepeatPeriod(1900)
 .htmlLat("lat").htmlLng("lng").htmlAltitude(.08).htmlElement(function(d){
@@ -249,6 +249,6 @@ window.addEventListener("resize",function(){globe.width(el.clientWidth).height(e
 }
 $("spin-toggle").addEventListener("click",function(){rotationPaused=!rotationPaused;globe.controls().autoRotate=!rotationPaused;this.textContent=rotationPaused?"Resume rotation":"Pause rotation";this.setAttribute("aria-pressed",String(rotationPaused));});
 search.addEventListener("input",function(){searchTerm=this.value.trim().toLowerCase();renderList();});
-initGlobe();loadFeed(true);window.setInterval(function(){if(!document.hidden)loadFeed(false);},REFRESH_MS);window.setInterval(function(){if(!document.hidden)updateTicker();},8000);
+initGlobe();loadFeed(true);window.setInterval(function(){if(!document.hidden)loadFeed(false);},REFRESH_MS);window.setInterval(function(){var now=Date.now(),active=now>=Date.parse("2026-12-31T20:45:00Z")&&now<Date.parse("2027-01-01T21:00:00Z");if(active!==founderMarkerLive&&stories.length)buildMarkers();},30000);window.setInterval(function(){if(!document.hidden)updateTicker();},8000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)loadFeed(false);});
 })();
