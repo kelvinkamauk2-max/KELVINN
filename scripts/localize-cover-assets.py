@@ -58,6 +58,18 @@ URL_OVERRIDES = {
     "story-972563ee-5465-45cc-b3ce-9e1f63f67f45": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Evening_in_Havana1.jpg",
     "story-c962a78f-2597-49ae-91cd-9812f19a0ec0": "https://upload.wikimedia.org/wikipedia/commons/0/0a/43461-African_Union_37th_Summit.jpg",
     "story-bddb8220-96db-469b-b83f-49d7c654fa19": commons_file_url("Barič explosion from 30km away.jpg", 1280),
+    "story-acc7bf2c-faec-4682-8bac-2fbed2e6cba2": commons_file_url(
+        "Savory & Moore Ltd, London; the interior of the pharmacy; wo Wellcome V0029731.jpg", 1280
+    ),
+    "story-777b3cc2-2cc2-47e0-a84c-5818488b8535": commons_file_url(
+        "Journalist at work... laptop, recorder.... 08.jpg", 1280
+    ),
+    "story-e8547baa-837b-4d92-9480-ae0bb4739f8e": commons_file_url(
+        "European Central Bank building.jpg", 1280
+    ),
+    "story-60286557-d626-42bd-8c80-1fe7a98dbb16": commons_file_url(
+        "Staff meeting.jpg", 1280
+    ),
 }
 
 ENTRY_OVERRIDES = {
@@ -126,6 +138,58 @@ ENTRY_OVERRIDES = {
         "width": 3024,
         "height": 4032,
         "fetched": "2026-12-29",
+    },
+    "story-acc7bf2c-faec-4682-8bac-2fbed2e6cba2": {
+        "title": "Global Specialty Pharmacy Market to Reach $1.01 Trillion as High Costs and Biosimilars Shape Care",
+        "creator": "Wellcome Library, London",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Savory_%26_Moore_Ltd,_London;_the_interior_of_the_pharmacy;_wo_Wellcome_V0029731.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "Historic pharmacy interior with wooden shelves of labelled medicine bottles and jars.",
+        "query": "Pharmacy interior and medicines, contextual file photograph",
+        "width": 3100,
+        "height": 2340,
+        "fetched": "2026-12-30",
+    },
+    "story-777b3cc2-2cc2-47e0-a84c-5818488b8535": {
+        "title": "Generative AI Search Tools Pose Significant Threat to Long-Term Traffic and News Monetization",
+        "creator": "Frederick Noronha",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Journalist_at_work..._laptop,_recorder...._08.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "Journalist working at a laptop with a recorder; illustrative newsroom file photograph.",
+        "query": "Journalist at work on laptop with recorder, newsroom file photograph",
+        "width": 4320,
+        "height": 2432,
+        "fetched": "2026-12-30",
+    },
+    "story-e8547baa-837b-4d92-9480-ae0bb4739f8e": {
+        "title": "Major Global Central Banks Signal Divergent Monetary Policy Paths and Further Rate Increases for 2027",
+        "creator": "Tobiasi0",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:European_Central_Bank_building.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "European Central Bank building in Frankfurt; illustrative central-bank file photograph.",
+        "query": "European Central Bank building, central banking file photograph",
+        "width": 3280,
+        "height": 2620,
+        "fetched": "2026-12-30",
+    },
+    "story-60286557-d626-42bd-8c80-1fe7a98dbb16": {
+        "title": "Enterprise Leaders Conceal AI Return on Investment Figures Amid Widespread Measurement Struggles",
+        "creator": "Robert Scoble",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Staff_meeting.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "People working in a conference room with laptops; illustrative enterprise-workplace file photograph.",
+        "query": "Business staff meeting with laptops, enterprise technology file photograph",
+        "width": 3168,
+        "height": 2112,
+        "fetched": "2026-12-30",
     },
 }
 
