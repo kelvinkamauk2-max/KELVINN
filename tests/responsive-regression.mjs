@@ -111,7 +111,7 @@ async function main() {
         if (await menu.count() !== 1) {
           failures.push("/: expected one compact site menu");
         } else {
-          await menu.locator("summary").click();
+          await menu.locator('summary[aria-label="Open site menu"]').click();
           if (!(await page.locator(".it-menu-panel").isVisible())) failures.push("/: compact menu did not open");
           if (await page.locator('.it-menu-panel a[href="newsroom.html"]').count() === 0) failures.push("/: menu is missing newsroom navigation");
         }
