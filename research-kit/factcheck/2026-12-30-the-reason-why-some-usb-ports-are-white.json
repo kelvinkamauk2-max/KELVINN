@@ -1,0 +1,230 @@
+{
+  "topic": "The reason why some USB ports are white",
+  "angle": "Reported by Engadget: Older USB hardware plays by different rules, and one clue on its connector reveals that. Learn to read the sign, where it misleads and how to confirm the rest. Explain the background, the numbers behind it, and what happens next for a global audience.",
+  "generated": "2026-12-30T03:45:03",
+  "claims": [
+    {
+      "claim": "Older USB hardware follows specific rules, and a single clue on its connector reveals its limitations, though readers must know where signs mislead and how to confirm the rest.",
+      "status": "supported",
+      "source": 1,
+      "note": "Supported by source 1 snippet."
+    },
+    {
+      "claim": "The Universal Standard Bus was created to establish a standardized, universal connector for powering and connecting electronic devices, though implementation is far from that [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Supported by source 2 snippet."
+    },
+    {
+      "claim": "For instance, USB-A spans several versions [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Supported by source 2 snippet."
+    },
+    {
+      "claim": "When users spot a white USB port, they are likely looking at an older piece of hardware [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "White USB ports traditionally mark USB 1.0 hardware running at 1.5 to 12 Mbps [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "The original version of the connection, USB 1.x, launched in 1996 [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "By modern standards, this is a legacy connection [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "While USB ports all serve the same purpose, there is a big difference in how efficient they are [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "A USB 1.0 or 1.1 port transfers data at speeds of 1.5 Mbps to 12 Mbps, which is many times slower than anything made today [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "Thanks to backward compatibility built into USB, those legacy ports still work perfectly fine most of the time, but it is worth noting their limitations [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "A storage device connected to a USB 1.0 port will have drastically slower transfers than users are used to, even if the device itself supports more recent standards, and charging speeds will be just as sluggish [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "Users finding themselves on a USB 1.0 port should try to limit it to connecting basic devices like standard mice and keyboards, which do not need to transfer data any faster than the ports are capable of [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "To make things a bit more complicated, just because a USB port is white does not mean it is using USB 1.0 [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "It is common industry practice to use different colors to mark a port's capabilities, but there is no governing body that actually enforces those conventions [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "Specifically, the USB-IF—the organization that maintains the USB standard—does not standardize the color-coding on USB ports; this has become more of an unspoken rule between manufacturers and vendors [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "Manufacturers are free to color their ports however they see fit, so a modern device can have ports in any shade solely for aesthetic reasons [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "A new white personal computer case might have white USB ports on the front, for instance, but no up-to-date piece of hardware is likely to be using USB 1.0 ports for any reason [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "While the color-coding is fairly consistent between companies, there are outliers, as Corsair and Razer are both notorious for using yellow and green, respectively, as part of their brand identity [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "Other colors carry distinct traditional meanings across the hardware landscape.",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "Black represents USB 2.0 Hi-Speed, which launched in 2000 with a speed of up to 480 Mbps, and these ports remain common [6, 7].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by sources 6 and 7."
+    },
+    {
+      "claim": "Blue represents USB 3.0 SuperSpeed introduced in 2008 and also covers USB 3.1 Gen 1 and USB 3.2 Gen 1, with a speed of up to 5 Gbps [6, 7].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by sources 6 and 7."
+    },
+    {
+      "claim": "Blue is the most common color, and the only exception where the USB-IF recommends a certain color, specifically Pantone 300C, to distinguish them from older ports [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "Teal has been used more as a manufacturer preference, traditionally indicating the original USB 3.1 Gen 2 before being folded into the 2019-era USB 3.2 Gen 2 SuperSpeed 10Gbps [6, 8].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by sources 6 and 8."
+    },
+    {
+      "claim": "Red is a common color representing USB 3.1 Gen 2 and USB 3.2, with speeds of 10 Gbps to 20 Gbps [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "Orange and yellow colors are less common and usually reserved for laptops, representing ports with passive power delivery for charging devices [6].",
+      "status": "supported",
+      "source": 6,
+      "note": "Supported by source 6."
+    },
+    {
+      "claim": "Because colors do not always tell the entire story and manufacturers can deviate from unspoken conventions, users need alternative verification methods.",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported generally by sources 4, 5, 7, 8."
+    },
+    {
+      "claim": "An easy way to tell ports apart, besides looking at the color, is to look at the icon or symbol near each port or connector [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "The trident symbol, a three-prong icon, signals classic USB, while the rest are iterations of that [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "By itself, the trident indicates the USB 2.0 standard for High Speed or Hi-Speed USB [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "Small symbol variations reveal additional capability details [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "A trident with an 'SS' is a SuperSpeed port, usually USB 3.0 or 3.1 [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "A trident inside a battery icon tells users the port supports Sleep-and-Charge or USB Power Delivery technology [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "A trident with numbers indicates a high-performance USB4 with listed data transfer speeds, such as 40 for up to 40Gbps transfer speeds, while a lightning bolt icon indicates fast-charging support [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source 4."
+    },
+    {
+      "claim": "For Windows personal computer users seeking absolute confirmation, it is easy to check whether a white USB port is actually limited to an ancient standard [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "Users can open Device Manager and check the Universal Serial Bus controllers section, then read the names of the controllers listed there, which should specify their generation [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "Alternatively, users can test USB speeds by connecting a storage device known to be USB 2.0 or above, transferring a file, and checking the write speed [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    },
+    {
+      "claim": "If the connection reaches speeds above what USB 1.0 is capable of, users know they are not actually stuck with an older port [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source 5."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"Older USB hardware follows specific rules, and a single clue on its connector reveals its limitations, though readers must know where signs mislead and how to confirm the rest.\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Supported by source 1 snippet.\"\n    },\n    {\n      \"claim\": \"The Universal Standard Bus was created to establish a standardized, universal connector for powering and connecting electronic devices, though implementation is far from that [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by source 2 snippet.\"\n    },\n    {\n      \"claim\": \"For instance, USB-A spans several versions [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by source 2 snippet.\"\n    },\n    {\n      \"claim\": \"When users spot a white USB port, they are likely looking at an older piece of hardware [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"White USB ports traditionally mark USB 1.0 hardware running at 1.5 to 12 Mbps [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"The original version of the connection, USB 1.x, launched in 1996 [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"By modern standards, this is a legacy connection [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"While USB ports all serve the same purpose, there is a big difference in how efficient they are [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"A USB 1.0 or 1.1 port transfers data at speeds of 1.5 Mbps to 12 Mbps, which is many times slower than anything made today [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"Thanks to backward compatibility built into USB, those legacy ports still work perfectly fine most of the time, but it is worth noting their limitations [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"A storage device connected to a USB 1.0 port will have drastically slower transfers than users are used to, even if the device itself supports more recent standards, and charging speeds will be just as sluggish [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"Users finding themselves on a USB 1.0 port should try to limit it to connecting basic devices like standard mice and keyboards, which do not need to transfer data any faster than the ports are capable of [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"To make things a bit more complicated, just because a USB port is white does not mean it is using USB 1.0 [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"It is common industry practice to use different colors to mark a port's capabilities, but there is no governing body that actually enforces those conventions [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"Specifically, the USB-IF—the organization that maintains the USB standard—does not standardize the color-coding on USB ports; this has become more of an unspoken rule between manufacturers and vendors [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"Manufacturers are free to color their ports however they see fit, so a modern device can have ports in any shade solely for aesthetic reasons [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"A new white personal computer case might have white USB ports on the front, for instance, but no up-to-date piece of hardware is likely to be using USB 1.0 ports for any reason [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"While the color-coding is fairly consistent between companies, there are outliers, as Corsair and Razer are both notorious for using yellow and green, respectively, as part of their brand identity [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"Other colors carry distinct traditional meanings across the hardware landscape.\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"Black represents USB 2.0 Hi-Speed, which launched in 2000 with a speed of up to 480 Mbps, and these ports remain common [6, 7].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by sources 6 and 7.\"\n    },\n    {\n      \"claim\": \"Blue represents USB 3.0 SuperSpeed introduced in 2008 and also covers USB 3.1 Gen 1 and USB 3.2 Gen 1, with a speed of up to 5 Gbps [6, 7].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by sources 6 and 7.\"\n    },\n    {\n      \"claim\": \"Blue is the most common color, and the only exception where the USB-IF recommends a certain color, specifically Pantone 300C, to distinguish them from older ports [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"Teal has been used more as a manufacturer preference, traditionally indicating the original USB 3.1 Gen 2 before being folded into the 2019-era USB 3.2 Gen 2 SuperSpeed 10Gbps [6, 8].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by sources 6 and 8.\"\n    },\n    {\n      \"claim\": \"Red is a common color representing USB 3.1 Gen 2 and USB 3.2, with speeds of 10 Gbps to 20 Gbps [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"Orange and yellow colors are less common and usually reserved for laptops, representing ports with passive power delivery for charging devices [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Supported by source 6.\"\n    },\n    {\n      \"claim\": \"Because colors do not always tell the entire story and manufacturers can deviate from unspoken conventions, users need alternative verification methods.\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported generally by sources 4, 5, 7, 8.\"\n    },\n    {\n      \"claim\": \"An easy way to tell ports apart, besides looking at the color, is to look at the icon or symbol near each port or connector [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"The trident symbol, a three-prong icon, signals classic USB, while the rest are iterations of that [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"By itself, the trident indicates the USB 2.0 standard for High Speed or Hi-Speed USB [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"Small symbol variations reveal additional capability details [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"A trident with an 'SS' is a SuperSpeed port, usually USB 3.0 or 3.1 [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"A trident inside a battery icon tells users the port supports Sleep-and-Charge or USB Power Delivery technology [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"A trident with numbers indicates a high-performance USB4 with listed data transfer speeds, such as 40 for up to 40Gbps transfer speeds, while a lightning bolt icon indicates fast-charging support [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source 4.\"\n    },\n    {\n      \"claim\": \"For Windows personal computer users seeking absolute confirmation, it is easy to check whether a white USB port is actually limited to an ancient standard [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"Users can open Device Manager and check the Universal Serial Bus controllers section, then read the names of the controllers listed there, which should specify their generation [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"Alternatively, users can test USB speeds by connecting a storage device known to be USB 2.0 or above, transferring a file, and checking the write speed [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    },\n    {\n      \"claim\": \"If the connection reaches speeds above what USB 1.0 is capable of, users know they are not actually stuck with an older port [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source 5.\"\n    }\n  ],\n  \"corrected_article\": \"# Understanding the Hidden Meanings Behind White and Colored USB Ports on Devices\\n\\n**Dek:** Older USB hardware follows specific rules, and a single clue on its connector reveals its limitations, though readers must know where signs mislead and how to confirm the rest.\\n\\n## Decoding Legacy Standards and Port Colors\\n\\nThe Universal Standard Bus was created to establish a standardized, universal connector for powering and connecting electronic devices, though implementation is far from that [2]. For instance, USB-A spans several versions [2]. When users spot a white USB port, they are likely looking at an older piece of hardware [5]. White USB ports traditionally mark USB 1.0 hardware running at 1.5 to 12 Mbps [5]. \\n\\nThe original version of the connection, USB 1.x, launched in 1996 [6]. By modern standards, this is a legacy connection [6]. While USB ports all serve the same purpose, there is a big difference in how efficient they are [5]. A USB 1.0 or 1.1 port transfers data at speeds of 1.5 Mbps to 12 Mbps, which is many times slower than anything made today [5]. \\n\\nThanks to backward compatibility built into USB, those legacy ports still work perfectly fine most of the time, but it is worth noting their limitations [5]. A storage device connected to a USB 1.0 port will have drastically slower transfers than users are used to, even if the device itself supports more recent standards, and charging speeds will be just as sluggish [5]. Users finding themselves on a USB 1.0 port should try to limit it to connecting basic devices like standard mice and keyboards, which do not need to transfer data any faster than the ports are capable of [5].\\n\\n## The Limitations of Color Coding Conventions\\n\\nTo make things a bit more complicated, just because a USB port is white does not mean it is using USB 1.0 [5]. It is common industry practice to use different colors to mark a port's capabilities, but there is no governing body that actually enforces those conventions [5]. Specifically, the USB-IF—the organization that maintains the USB standard—does not standardize the color-coding on USB ports; this has become more of an unspoken rule between manufacturers and vendors [6]. \\n\\nManufacturers are free to color their ports however they see fit, so a modern device can have ports in any shade solely for aesthetic reasons [5]. A new white personal computer case might have white USB ports on the front, for instance, but no up-to-date piece of hardware is likely to be using USB 1.0 ports for any reason [5]. While the color-coding is fairly consistent between companies, there are outliers, as Corsair and Razer are both notorious for using yellow and green, respectively, as part of their brand identity [6]. \\n\\nOther colors carry distinct traditional meanings across the hardware landscape. Black represents USB 2.0 Hi-Speed, which launched in 2000 with a speed of up to 480 Mbps, and these ports remain common [6, 7]. Blue represents USB 3.0 SuperSpeed introduced in 2008 and also covers USB 3.1 Gen 1 and USB 3.2 Gen 1, with a speed of up to 5 Gbps [6, 7]. Blue is the most common color, and the only exception where the USB-IF recommends a certain color, specifically Pantone 300C, to distinguish them from older ports [6]. Teal has been used more as a manufacturer preference, traditionally indicating the original USB 3.1 Gen 2 before being folded into the 2019-era USB 3.2 Gen 2 SuperSpeed 10Gbps [6, 8]. Red is a common color representing USB 3.1 Gen 2 and USB 3.2, with speeds of 10 Gbps to 20 Gbps [6]. Orange and yellow colors are less common and usually reserved for laptops, representing ports with passive power delivery for charging devices [6].\\n\\n## Verifying Port Capabilities and Symbols\\n\\nBecause colors do not always tell the entire story and manufacturers can deviate from unspoken conventions, users need alternative verification methods. An easy way to tell ports apart, besides looking at the color, is to look at the icon or symbol near each port or connector [4]. The trident symbol, a three-prong icon, signals classic USB, while the rest are iterations of that [4]. By itself, the trident indicates the USB 2.0 standard for High Speed or Hi-Speed USB [4]. \\n\\nSmall symbol variations reveal additional capability details [4]. A trident with an \\\"SS\\\" is a SuperSpeed port, usually USB 3.0 or 3.1 [4]. A trident inside a battery icon tells users the port supports Sleep-and-Charge or USB Power Delivery technology [4]. A trident with numbers indicates a high-performance USB4 with listed data transfer speeds, such as 40 for up to 40Gbps transfer speeds, while a lightning bolt icon indicates fast-charging support [4]. \\n\\nFor Windows personal computer users seeking absolute confirmation, it is easy to check whether a white USB port is actually limited to an ancient standard [5]. Users can open Device Manager and check the Universal Serial Bus controllers section, then read the names of the controllers listed there, which should specify their generation [5]. Alternatively, users can test USB speeds by connecting a storage device known to be USB 2.0 or above, transferring a file, and checking the write speed [5]. If the connection reaches speeds above what USB 1.0 is capable of, users know they are not actually stuck with an older port [5].\"\n}"
+}

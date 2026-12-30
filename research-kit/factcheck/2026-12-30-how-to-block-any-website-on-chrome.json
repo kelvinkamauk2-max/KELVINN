@@ -1,0 +1,104 @@
+{
+  "topic": "How to block any website on Chrome",
+  "angle": "Reported by Engadget: The internet can be dangerous, and sometimes the only way to keep the threat at bay is to block certain sites outright. Here's how to do that in Chrome. Explain the background, the numbers behind it, and what happens next for a global audience.",
+  "generated": "2026-12-30T03:58:32",
+  "claims": [
+    {
+      "claim": "The modern internet operates as a highway full of exits to spam and scams [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "Users face constant risks of encountering sketchy websites filled with dodgy pop-ups and fake CAPTCHA locks, as well as unwanted and not-safe-for-work content [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "While these elements may not be a problem for everyone, they can be especially hazardous for younger or less tech-savvy family members browsing on their own computers or shared devices [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "To address these concerns within Google Chrome, users have access to several built-in safety features, browser extensions, and system-level adjustments [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "Chrome's DNS settings and Google SafeSearch can limit access to specific categories of content, while extensions and operating system configurations provide more comprehensive blocking capabilities [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "The quickest method to restrict not-safe-for-work content in general is enabling SafeSearch, which filters explicit links, images, and text when individuals search the internet through Google [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "Users can reach this feature by typing SafeSearch into Google or by clicking their profile icon in the top-right corner and selecting SafeSearch from the drop-down menu [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "While SafeSearch does not completely block not-safe-for-work sites, it keeps much of that content at bay [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "For deeper restrictions, users can navigate to Chrome settings by going to Privacy and security, selecting Security, and locating the Use secure DNS toggle [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "Enabling this feature and changing the DNS to CleanBrowsing via the drop-down menu allows the browser to block known adult sites at a basic level [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "Because this feature does not read site content beyond the domain name, users may still encounter explicit material on otherwise safe sites, meaning it is not a complete solution on its own [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "However, combining CleanBrowsing with SafeSearch helps keep most explicit sites away, and a paid subscription to CleanBrowsing is available for users seeking added control over what they can block [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "When users require complete blocking of specific websites to improve online security or create a safer browsing environment, browser extensions serve as a primary option [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "Well-known extensions that allow users to block specific sites include StayFocusd, Blocksite, and LeechBlock NG, alongside numerous other alternatives available for Chrome [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "For users who want to implement restrictions system-wide outside of the browser, editing the Windows hosts file is an alternative approach that requires administrator access and some effort [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    },
+    {
+      "claim": "To perform this action, users must open Notepad or another text editor as an administrator and click on File and Open [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly supported by source 1 text."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"The modern internet operates as a highway full of exits to spam and scams [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"Users face constant risks of encountering sketchy websites filled with dodgy pop-ups and fake CAPTCHA locks, as well as unwanted and not-safe-for-work content [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"While these elements may not be a problem for everyone, they can be especially hazardous for younger or less tech-savvy family members browsing on their own computers or shared devices [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"To address these concerns within Google Chrome, users have access to several built-in safety features, browser extensions, and system-level adjustments [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"Chrome's DNS settings and Google SafeSearch can limit access to specific categories of content, while extensions and operating system configurations provide more comprehensive blocking capabilities [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"The quickest method to restrict not-safe-for-work content in general is enabling SafeSearch, which filters explicit links, images, and text when individuals search the internet through Google [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"Users can reach this feature by typing SafeSearch into Google or by clicking their profile icon in the top-right corner and selecting SafeSearch from the drop-down menu [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"While SafeSearch does not completely block not-safe-for-work sites, it keeps much of that content at bay [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"For deeper restrictions, users can navigate to Chrome settings by going to Privacy and security, selecting Security, and locating the Use secure DNS toggle [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"Enabling this feature and changing the DNS to CleanBrowsing via the drop-down menu allows the browser to block known adult sites at a basic level [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"Because this feature does not read site content beyond the domain name, users may still encounter explicit material on otherwise safe sites, meaning it is not a complete solution on its own [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"However, combining CleanBrowsing with SafeSearch helps keep most explicit sites away, and a paid subscription to CleanBrowsing is available for users seeking added control over what they can block [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"When users require complete blocking of specific websites to improve online security or create a safer browsing environment, browser extensions serve as a primary option [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"Well-known extensions that allow users to block specific sites include StayFocusd, Blocksite, and LeechBlock NG, alongside numerous other alternatives available for Chrome [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"For users who want to implement restrictions system-wide outside of the browser, editing the Windows hosts file is an alternative approach that requires administrator access and some effort [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    },\n    {\n      \"claim\": \"To perform this action, users must open Notepad or another text editor as an administrator and click on File and Open [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly supported by source 1 text.\"\n    }\n  ],\n  \"corrected_article\": \"# Managing Website Access and Blocking Unwanted Content in Google Chrome\\n\\n**Dek:** The internet presents various risks, and blocking certain sites outright is sometimes the only way to keep threats at bay.\\n\\nThe modern internet operates as a highway full of exits to spam and scams [1]. Users face constant risks of encountering sketchy websites filled with dodgy pop-ups and fake CAPTCHA locks, as well as unwanted and not-safe-for-work content [1]. While these elements may not be a problem for everyone, they can be especially hazardous for younger or less tech-savvy family members browsing on their own computers or shared devices [1]. \\n\\nTo address these concerns within Google Chrome, users have access to several built-in safety features, browser extensions, and system-level adjustments [1]. Chrome's DNS settings and Google SafeSearch can limit access to specific categories of content, while extensions and operating system configurations provide more comprehensive blocking capabilities [1]. \\n\\nThe quickest method to restrict not-safe-for-work content in general is enabling SafeSearch, which filters explicit links, images, and text when individuals search the internet through Google [1]. Users can reach this feature by typing SafeSearch into Google or by clicking their profile icon in the top-right corner and selecting SafeSearch from the drop-down menu [1]. While SafeSearch does not completely block not-safe-for-work sites, it keeps much of that content at bay [1].\\n\\nFor deeper restrictions, users can navigate to Chrome settings by going to Privacy and security, selecting Security, and locating the Use secure DNS toggle [1]. Enabling this feature and changing the DNS to CleanBrowsing via the drop-down menu allows the browser to block known adult sites at a basic level [1]. Because this feature does not read site content beyond the domain name, users may still encounter explicit material on otherwise safe sites, meaning it is not a complete solution on its own [1]. However, combining CleanBrowsing with SafeSearch helps keep most explicit sites away, and a paid subscription to CleanBrowsing is available for users seeking added control over what they can block [1].\\n\\nWhen users require complete blocking of specific websites to improve online security or create a safer browsing environment, browser extensions serve as a primary option [1]. Well-known extensions that allow users to block specific sites include StayFocusd, Blocksite, and LeechBlock NG, alongside numerous other alternatives available for Chrome [1]. \\n\\nFor users who want to implement restrictions system-wide outside of the browser, editing the Windows hosts file is an alternative approach that requires administrator access and some effort [1]. To perform this action, users must open Notepad or another text editor as an administrator and click on File and Open [1].\"\n}"
+}
