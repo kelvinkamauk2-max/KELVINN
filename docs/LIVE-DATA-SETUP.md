@@ -29,6 +29,52 @@ The vendor endpoint must return JSON directly or inside `data`: `{"source":"Lice
 ## Safeguards
 Provider keys never enter browser files. A module outage does not affect other modules or daily publishing. No fake sample values or standings are shown. RSS sources require HTTPS and exact hostname allowlisting; redirects and oversized responses are rejected. Feed cards link to the original publisher. External feeds never auto-publish Special Features. The public gateway also applies a best-effort per-IP limit of 20 requests per minute and short in-memory caching to reduce accidental provider-quota exhaustion; this is not a replacement for vendor-side quota controls.
 
+
+## Provider selection and completion plan
+
+| Module | Preferred source path | Current state | Go-live condition |
+|---|---|---|---|
+| NSE equities and indices | Direct NSE data-services licence or ICE NSE Level 1 distribution | Candidate identified; no contract or credentials | Written real-time public-display/redistribution rights, vendor API/stream specification, quote, SLA and credentials |
+| FX | CBK daily reference rates; optional licensed streaming FX provider for intraday pairs | Normalized adapter contract only | Confirm CBK source/attribution and date semantics; separately license streaming FX if marketed as live |
+| Football | football-data.org | Adapter implemented; token and entitlements not configured | Confirm competition coverage, request quota and permitted public display for each league/cup |
+| Music charts | Soundcharts API; SongBoost for East African radio/TV chart discovery | Research candidates only; no API contract | Obtain API documentation, country/genre coverage, attribution, chart methodology, historical access and public-display rights |
+| Fashion | Publisher RSS/Atom feeds and approved designer/brand newsroom feeds | Feed reader implemented; allowlist empty until approved | Approve each publisher, feed URL, attribution, image policy and reuse terms |
+| Technology and World | Official institutions, research publishers and established newsroom feeds | Feed reader implemented; allowlist empty until approved | Approve source list and exact hostnames; prioritize primary sources and clearly attribute secondary reporting |
+| Tourism | Tourism boards, parks, airlines and approved travel publishers | Feed reader implemented; allowlist empty until approved | Confirm source rights, price/date freshness and distinction between editorial guidance and bookable offers |
+| Jobs and careers | Employer career pages and structured vacancy feeds | Editorial feed only; no verified vacancy provider | Only label a record a vacancy if employer, location, deadline and original application URL are present |
+
+### NSE real-time request-for-quote checklist
+
+Send this checklist to both the Nairobi Securities Exchange data-services team and ICE Data Services; it is a preparation document, not an order or acceptance of commercial terms.
+
+1. Quote Level 1 real-time display data for NSE equities and indices, including the NSE 20 Share Index, NASI and other available official indices.
+2. State all one-time, monthly, per-user, per-device, per-display, exchange and redistribution charges in writing, including taxes and minimum contract terms.
+3. Confirm whether a website publisher may display quotes publicly to anonymous visitors, and whether mobile web, cached snapshots, charts, historical data, screenshots, derived values and API redistribution are covered.
+4. Supply the current instrument master/symbol list, field dictionary, units, corporate-action treatment, market phase/status codes, trading calendar and timestamp/time-zone specification.
+5. Provide the exact transport and integration specification (REST, WebSocket, FIX, multicast or file delivery), authentication, sandbox credentials, rate limits, reconnect/replay behavior and sample payloads.
+6. Confirm the actual latency definition, whether data is tick-by-tick or snapshot-based, permitted cache interval, uptime SLA, support escalation and maintenance windows.
+7. Confirm permitted attribution wording, branding requirements, audit/reporting duties, geographic restrictions and termination/data-retention requirements.
+
+**Do not connect a feed until the contract explicitly permits IronTeal's intended public website display and redistribution.** ICE's product page confirms NSE Level 1 streaming availability, but does not itself grant IronTeal a redistribution licence.
+
+### Music chart provider evaluation
+
+- **Soundcharts:** request an API trial and quote for Kenya/East Africa and global chart rankings, airplay, streaming and playlist data. Confirm exactly which charts and territories are included in the proposed plan.
+- **SongBoost:** request a publisher/API partnership discussion for its East African radio/TV chart and trending data. Confirm feed/API access and republication terms; a public chart page alone is not an integration licence.
+- Do not describe social-media trend signals or editorial release feeds as official music charts. Keep chart methodology, territory, period and source visible beside every ranking.
+
+### Go-live acceptance checklist
+
+- [ ] Written data licence covers public display and redistribution for the production website.
+- [ ] Provider sandbox and production credentials are stored only as Supabase Edge Function secrets.
+- [ ] Real provider payloads pass schema, timestamp, currency/unit and stale-data tests.
+- [ ] Live, delayed and end-of-day states are distinct and visible to readers.
+- [ ] Provider quota, cache, timeout and outage behavior are verified without coupling modules.
+- [ ] Every RSS hostname is reviewed and explicitly allowlisted.
+- [ ] Mobile and keyboard checks pass for every module and the Special Features destination.
+- [ ] Cloudflare preview smoke test passes.
+- [ ] Final PR review confirms no changes to the existing publishing schedule, newsroom, newsletter, subscribers, editorial queue or Supabase business data.
+
 ## External dependencies not yet procurable in code
 A genuinely real-time NSE service requires a vendor contract, API specification, public display/redistribution licence and credentials. Football coverage depends on provider plan. Fashion/music and other RSS publishers need approved URLs and terms review. Until those external prerequisites are supplied, modules correctly display “Provider setup required”; do not describe them as live.
 
