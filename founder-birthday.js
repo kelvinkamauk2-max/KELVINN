@@ -3,11 +3,12 @@
 var start=Date.parse("2026-12-31T20:45:00Z");
 var end=Date.parse("2027-01-01T21:00:00Z");
 var isProduction=location.hostname==="ironteal.pages.dev";
-var preview=!isProduction&&new URLSearchParams(location.search).get("campaignPreview")==="1";
+var preview=!isProduction&&location.hostname.endsWith(".pages.dev")&&new URLSearchParams(location.search).get("campaignPreview")==="1";
 var now=Date.now();
 var live=now>=start&&now<end;
 document.documentElement.dataset.founderBirthday=live||preview?"visible":"scheduled";
 var show=live||preview;
+var featurePage=document.querySelector(".founder-birthday-page main");if(featurePage)featurePage.hidden=!show;
 var home=document.getElementById("founder-birthday-campaign");if(home)home.hidden=!show;
 var globe=document.getElementById("founder-birthday-spotlight");if(globe)globe.hidden=!show;
 if(!live&&!preview){
