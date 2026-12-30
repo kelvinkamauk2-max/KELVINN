@@ -117,12 +117,16 @@ def main():
         elif new not in article:
             raise RuntimeError("Expected original or localized image path missing from article: " + old)
 
-    marker = "*Editorial status: Research-backed draft for review. Not submitted to the CMS and not approved for publication.*"
-    if marker not in article:
-        raise RuntimeError("Article metadata insertion point not found.")
+    markers = (
+        "*Editorial status: Research-backed draft for review. Not submitted to the CMS and not approved for publication.*",
+        "*Editorial status: Research-based*",
+    )
+    marker = next((candidate for candidate in markers if candidate in article), None)
+    if marker is None:
+        raise RuntimeError("Article metadata insertion point not found; expected a known editorial-status marker.")
     if "../assets/mombasa/lead-cover.jpg" not in article:
-        cover = "\n![View of the Indian Ocean framed by Fort Jesus](../assets/mombasa/lead-cover.jpg)\n\n*Lead photograph: View of Mombasa — Kensta87, CC BY-SA 4.0. [Image source and licence](https://commons.wikimedia.org/wiki/File:View_of_mombasa.jpg).*\n"
-        article = article.replace(marker, marker + "\n" + cover, 1)
+        cover = "\\n![View of the Indian Ocean framed by Fort Jesus](../assets/mombasa/lead-cover.jpg)\\n\\n*Lead photograph: View of Mombasa — Kensta87, CC BY-SA 4.0. [Image source and licence](https://commons.wikimedia.org/wiki/File:View_of_mombasa.jpg).*\\n"
+        article = article.replace(marker, marker + "\\n" + cover, 1)
     ARTICLE.write_text(article, encoding="utf-8")
 
     credits = CREDITS.read_text(encoding="utf-8")
