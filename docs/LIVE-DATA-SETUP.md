@@ -12,8 +12,8 @@ After reviewing and merging this PR, deploy only the new function: `supabase fun
 - `NSE_MARKET_DATA_URL`: HTTPS endpoint from the contracted licensed NSE provider.
 - `NSE_MARKET_DATA_API_KEY`: credential; adapter currently sends Bearer authorization.
 - `NSE_MARKET_DATA_PROVIDER`: provider name displayed to readers.
-- `CBK_FX_DATA_URL`: optional HTTPS JSON adapter/proxy that reads the official CBK daily rates and returns `{fx:[{pair,rate,change}]}` or `{rates:[...]}` with source, as-of date and reporting period. The current gateway expects normalized JSON; it does not scrape CBK HTML or call its undocumented WordPress AJAX interface directly.
-- `FOOTBALL_DATA_API_TOKEN`: football-data.org token; verify plan access for each competition.
+- `CBK_FX_DATA_URL`: optional HTTPS JSON adapter/proxy for official CBK daily KES rates. If absent, the gateway automatically uses the free, daily-updated fawazahmed0 Exchange API (no API key) for common KES and major-currency reference pairs. It is labelled daily/delayed, not real-time. Source: https://github.com/fawazahmed0/exchange-api.
+- `FOOTBALL_DATA_API_TOKEN`: free football-data.org account token; the initial integration must stay within the free-tier competition and request limits. No paid plan is required.
 - `LIVE_EDITORIAL_FEEDS_JSON`: JSON array of approved sources, e.g. `[{"module":"fashion","source":"Publisher","url":"https://publisher.example/rss"},{"module":"music","source":"Publisher","url":"https://publisher.example/feed.xml"}]`.
 - `LIVE_FEED_ALLOWED_HOSTS`: comma-separated exact hostnames for approved RSS publishers. Redirects are rejected.
 
@@ -37,7 +37,7 @@ Paid feeds are optional upgrades, not prerequisites for the platform. The first 
 | Module | Free-first source | What can be delivered without payment | Important limitation |
 |---|---|---|---|
 | NSE markets | Official NSE public market reports and downloadable daily statistics where available; public exchange/company disclosures for company news | End-of-day index/company snapshots, market summaries, historical context and company announcements when the source provides reusable data | Do not promise tick-by-tick/live quotes from a daily report. If official public files do not expose a reusable structured feed, link to the original NSE report rather than scraping or republishing a third party's protected data. |
-| FX | Central Bank of Kenya daily exchange rates and its published historical datasets | Daily KES reference rates against USD, GBP, EUR, JPY, UGX, TZS, RWF, ZAR and other published currencies | These are daily indicative/interbank reference rates, not a real-time retail quote from a forex bureau or bank. |
+| FX | CBK daily KES reference rates; automatic fallback to fawazahmed0 Exchange API | Daily KES and major-currency reference pairs without a paid key | The fallback is daily-updated, not live. CBK rates are indicative/interbank references, not retail dealer quotes. |
 | Sports | football-data.org free tier; openfootball datasets for supplementary historical/schedule context | League tables, fixtures, results and scorer data for competitions included in the free account | Free tier has limited competition access and delayed scores. Openfootball is volunteer-maintained and does not guarantee real-time results or a fixed update schedule. |
 | Music | Public Spotify Charts pages and public chart pages from music publishers; artist/label release feeds | Editorial chart roundups, weekly rankings where publicly accessible, new-release coverage and artist news with source links | Do not claim an official live chart API where none is available. Preserve chart territory, period, methodology and source; link/embed when republication rights are unclear. |
 | Fashion | Public RSS/Atom feeds from fashion publishers, designer newsrooms, fashion weeks and brand press rooms | New collections, runway coverage, trend reporting, designer profiles and style features | Use publisher-approved feeds and original links; avoid copying full articles or unlicensed images. |
@@ -47,9 +47,9 @@ Paid feeds are optional upgrades, not prerequisites for the platform. The first 
 
 ### Free source implementation rules
 
-- Start with free and official data. Do not create a paid subscription or require a paid vendor key for the first release.
+- Start with free and official/public data. Do not create a paid subscription or require a paid vendor key for the first release. For free public datasets that are not official exchange publications, display their provenance and terms clearly.
 - Use the free football-data.org token and stay within its documented competition and request limits. Cache standings, fixtures and scorers to avoid exhausting the quota.
-- Use CBK daily KES reference rates as a daily dataset. Label the source, as-of date and reporting period. Do not label them real-time.
+- Use CBK daily KES reference rates when a free normalized CBK source is available; otherwise use the free fawazahmed0 daily currency dataset. Label source, as-of date and reporting period. Do not label either as real-time.
 - For music charts, publish attributed editorial chart summaries or link/embed public chart pages. Do not imply that Spotify's public chart website is an unrestricted API.
 - For NSE, prefer official exchange reports and public datasets. A free-to-view third-party page is not automatically permission to scrape or redistribute its market feed. If no reusable structured official source is available, show the official report/link and provide end-of-day editorial market summaries from permissible public disclosures rather than inventing data.
 - For RSS feeds, use exact allowlisted hostnames, reject redirects, show source and publication date, link to the original item and avoid copying full article bodies or images without permission.
