@@ -7,6 +7,9 @@ var preview=!isProduction&&new URLSearchParams(location.search).get("campaignPre
 var now=Date.now();
 var live=now>=start&&now<end;
 document.documentElement.dataset.founderBirthday=live||preview?"visible":"scheduled";
+var show=live||preview;
+var home=document.getElementById("founder-birthday-campaign");if(home)home.hidden=!show;
+var globe=document.getElementById("founder-birthday-spotlight");if(globe)globe.hidden=!show;
 if(!live&&!preview){
   var main=document.querySelector(".fb-story");
   if(main){main.innerHTML='<div class="fb-story-head"><p class="fb-kicker">FOUNDER’S BIRTHDAY SPECIAL · SCHEDULED</p><h2>This birthday story is being prepared.</h2><p class="fb-deck">The celebration begins 31 December 2026 at 11:45 PM Nairobi time.</p></div>'; }
