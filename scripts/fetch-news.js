@@ -82,13 +82,18 @@ const FEEDS = [
   { category: "World", outlet: "UN News",         url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml" },
 
   // ---- Kenya and Africa (RSS from national outlets) ----
-  { category: "World", outlet: "Capital FM (Kenya)", url: "https://www.capitalfm.co.ke/news/feed/" },
-  { category: "World", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/headlines.php" },
-  { category: "World", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/kenya.php" },
-  { category: "World", outlet: "Kenya News Agency", url: "https://www.kenyanews.go.ke/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Akenyanews.go.ke&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
-  { category: "World", outlet: "Nation (Kenya)",   url: "https://nation.africa/kenya/rss.xml" },
-  { category: "World", outlet: "KBC (Kenya)",      url: "https://www.kbc.co.ke/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Akbc.co.ke&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
-  { category: "World", outlet: "K24 (Kenya)",      url: "https://k24.digital/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Ak24.digital&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
+  { category: "Kenya", outlet: "Capital FM (Kenya)", url: "https://capitalfm.africa/news/feed/" },
+  { category: "Kenya", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/headlines.php" },
+  { category: "Kenya", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/kenya.php" },
+  { category: "Kenya", outlet: "Kenya News Agency", url: "https://www.kenyanews.go.ke/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Akenyanews.go.ke&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
+  { category: "Kenya", outlet: "Nation (Kenya)",   url: "https://nation.africa/kenya/rss.xml" },
+  { category: "Kenya", outlet: "KBC (Kenya)",      url: "https://www.kbc.co.ke/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Akbc.co.ke&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
+  { category: "Kenya", outlet: "K24 (Kenya)",      url: "https://k24.digital/feed/", fallbackUrls: ["https://news.google.com/rss/search?q=when%3A7d+site%3Ak24.digital&hl=en-KE&gl=KE&ceid=KE%3Aen"] },
+  { category: "Kenya", outlet: "Business Daily Africa", url: "https://www.businessdailyafrica.com/rss" },
+  { category: "Kenya", outlet: "The Star (Kenya)", url: "https://www.the-star.co.ke/rss" },
+  { category: "Kenya", outlet: "Citizen Digital", url: "https://www.citizen.digital/rss" },
+  { category: "Kenya", outlet: "The East African", url: "https://www.theeastafrican.co.ke/rss" },
+  { category: "Kenya", outlet: "The Standard (Kenya)", url: "https://www.standardmedia.co.ke/rss/agriculture.php" },
   { category: "World", outlet: "BBC Africa",       url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml" },
 
   // ---- Business ----
