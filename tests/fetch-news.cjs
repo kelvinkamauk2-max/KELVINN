@@ -40,6 +40,15 @@ async function main() {
   const selectedKenya = KenyaNews.select([trustedKenya, trustedKenya]);
   assert.equal(selectedKenya.latest.length, 1, "Kenya stream should deduplicate direct publisher links");
   assert.equal(selectedKenya.achievements.length, 1, "achievement signals should be surfaced separately");
+  const falsePositive = {
+    headline: "Marsden Madoka, Kenya's first Kenyatta Aide-de-Camp, dies at 83",
+    link: "https://nation.africa/kenya/news/madoka-obituary",
+    outlet: "Nation (Kenya)",
+    summary: "A former public official has died."
+  };
+  const preciseSelection = KenyaNews.select([trustedKenya, falsePositive]);
+  assert.equal(preciseSelection.achievements.length, 1,
+    "a biographical use of 'first' in an obituary must not be mislabelled as an achievement");
 
   const newsroomHtml = fs.readFileSync(path.join(__dirname, "..", "newsroom.html"), "utf8");
   const newsroomJs = fs.readFileSync(path.join(__dirname, "..", "newsroom.js"), "utf8");
