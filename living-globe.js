@@ -157,9 +157,9 @@ document.querySelectorAll(".marker-button").forEach(function(marker){var active=
 function selectFounderSpotlight(){
 selectedFounderSpotlight=true;syncMarkerSelection();detail.replaceChildren();
 var kicker=document.createElement("div");kicker.className="detail-kicker";kicker.textContent="FOUNDER’S BIRTHDAY SPECIAL / NOT A NEWS INCIDENT";
-var h=document.createElement("h2");h.textContent="Happy Birthday, Kelvin Kamau";
+var h=document.createElement("h2");h.textContent="THE MAN. THE MILESTONE. THE VISION.";
 var meta=document.createElement("div");meta.className="detail-meta";meta.textContent="Founder & Publisher of IronTeal · 01 January 2027";
-var summary=document.createElement("p");summary.className="detail-summary";summary.textContent="The Man. The Milestone. The Vision. Still standing. Still believing. Still building. A New Year, A New Age, A Founder’s Birthday Special.";
+var summary=document.createElement("p");summary.className="detail-summary";summary.textContent="IronTeal Founder’s Birthday Special · Kelvin Kamau, Founder & Publisher · 01 January 2027. Still standing. Still believing. Still building.";
 var note=document.createElement("div");note.className="location-note";note.textContent="Founder spotlight · Nairobi, Kenya · City-level location only. This gold marker celebrates a birthday and does not represent a news event.";
 var source=document.createElement("div");source.className="source-row";var place=document.createElement("span");place.textContent="IronTeal Founder & Publisher";var a=document.createElement("a");a.className="source-link";a.href="founder-birthday.html";a.textContent="Open birthday feature";source.append(place,a);
 detail.append(kicker,h,meta,summary,note,source);focusLocation({lat:-1.2864,lng:36.8172});
