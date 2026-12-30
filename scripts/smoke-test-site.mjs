@@ -135,6 +135,26 @@ async function main() {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
       }
 
+      if (route === "/newsroom.html") {
+        if (await check.locator("#kenya-focus").count() !== 1 ||
+            await check.locator("#kenya-latest").count() !== 1 ||
+            await check.locator("#kenya-achievement-headlines").count() !== 1) {
+          throw new Error("Newsroom is missing the dedicated Kenya focus, latest-headlines or achievement stream.");
+        }
+        if (!(await check.evaluate(() => window.IronTealKenyaNews &&
+            typeof window.IronTealKenyaNews.select === "function"))) {
+          throw new Error("Kenya publisher-screening helper did not load on the newsroom.");
+        }
+        await check.waitForFunction(() => {
+          const status = document.querySelector("#kenya-updated");
+          const cards = document.querySelectorAll("#kenya-latest .item");
+          return status && !status.textContent.includes("Loading") && cards.length > 0;
+        }, null, { timeout: 30000 });
+        if (await check.locator("#kenya-focus .cols .item").count() !== 4) {
+          throw new Error("Kenya newsroom is missing one or more official, source-linked national benchmarks.");
+        }
+      }
+
       if (route === "/living-globe.html") {
         if (await check.locator("#globe").count() !== 1 ||
             await check.locator("#globe-discussions").count() !== 1 ||

@@ -16,7 +16,7 @@
     "aljazeera.com", "africanews.com", "france24.com", "theguardian.com"
   ];
   var KENYA_CONTEXT = /\b(kenya|kenyan|nairobi|mombasa|kisumu|nakuru|eldoret|kakamega|kisii|garissa|turkana|machakos|kiambu|kericho|nandi|narok|kajiado|murang'?a|laikipia|lamu|kwale|kilifi|nyeri|embu|meru|isiolo|marsabit|mandera|wajir|bungoma|busia|vihiga|homa bay|migori|siaya|trans nzoia|uasin gishu|baringo|samburu|west pokot|tharaka nithi|kirinyaga|nyandarua|makueni|kitui|tana river)\b/i;
-  var ACHIEVEMENT_SIGNAL = /\b(record|milestone|award|wins?|won|champion|medal|growth|investment|renewable|geothermal|exports?|tourism|innovation|patent|research|breakthrough|expansion|manufactur\w*|infrastructure|digital|capacity|production|recognition|rank(?:ed|ing)?|victory|first|largest|conservation|wildlife|athletics|qualification|development)\b/i;
+  var ACHIEVEMENT_SIGNAL = /\b(record(?:ed|s)?|milestone|award(?:ed)?|wins?|won|champion(?:ship)?|medals?|growth|investment|renewable|geothermal|exports?|tourism|innovation|patents?|research|breakthrough|expansion|manufactur(?:e|ing|ed)|infrastructure|capacity|production|recognition|rank(?:ed|ing)?|victory|largest|conservation|wildlife|athletics|qualification|development|commissioned|commercialis(?:e|ed|ation)|biofuel|ethanol|sugarcane|rolled out|new digital hub|digital skills|new facility|new plant|new factory|new route|new market|new service|new technology|profits? (?:rise|rose|growth)|bonus payments)\b/i;
 
   function hostAllowed(host) {
     return TRUSTED_DOMAINS.some(function (domain) {

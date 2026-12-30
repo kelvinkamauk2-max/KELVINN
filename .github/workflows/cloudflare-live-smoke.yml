@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - "published.html"
+      - "newsroom.html"
+      - "newsroom.js"
+      - "kenya-news.js"
+      - "kenya.html"
+      - "news.json"
+      - "scripts/fetch-news.js"
       - "stories/**"
       - "covers.json"
       - "index.html"
