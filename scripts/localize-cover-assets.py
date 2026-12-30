@@ -70,6 +70,7 @@ URL_OVERRIDES = {
     "story-60286557-d626-42bd-8c80-1fe7a98dbb16": commons_file_url(
         "Staff meeting.jpg", 1280
     ),
+    "story-9f1bd1c3-de2d-4353-9ef3-2ef657fc44a9": commons_file_url("Pharmaceutical Factory.jpg", 1280),
 }
 
 ENTRY_OVERRIDES = {
@@ -189,6 +190,19 @@ ENTRY_OVERRIDES = {
         "query": "Business staff meeting with laptops, enterprise technology file photograph",
         "width": 3168,
         "height": 2112,
+        "fetched": "2026-12-30",
+    },
+    "story-9f1bd1c3-de2d-4353-9ef3-2ef657fc44a9": {
+        "title": "Kenya and Nigeria Reach Regulatory Milestones as Africa Pursues Local Pharmaceutical Manufacturing",
+        "creator": "Habin Zhang",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "landing": "https://commons.wikimedia.org/wiki/File:Pharmaceutical_Factory.jpg",
+        "provider": "Wikimedia Commons",
+        "alt": "Pharmaceutical manufacturing facility interior with stainless-steel processing equipment behind cleanroom windows.",
+        "query": "Pharmaceutical manufacturing facility interior and stainless-steel production equipment",
+        "width": 3472,
+        "height": 3472,
         "fetched": "2026-12-30",
     },
 }
