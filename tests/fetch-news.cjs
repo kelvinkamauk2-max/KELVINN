@@ -6,10 +6,48 @@ const {
   parseFeed,
   fallbackSummary,
   saveArchive,
-  getGdelt
+  getGdelt,
+  FEEDS
 } = require("../scripts/fetch-news.js");
+const KenyaNews = require("../kenya-news.js");
 
 async function main() {
+  const kenyaFeedNames = FEEDS.filter((feed) => feed.category === "Kenya").map((feed) => feed.outlet);
+  for (const outlet of ["Kenya News Agency", "Nation (Kenya)", "The Standard (Kenya)", "KBC (Kenya)", "Business Daily Africa", "The Star (Kenya)", "Citizen Digital"]) {
+    assert.ok(kenyaFeedNames.includes(outlet), "dedicated Kenya category should include " + outlet);
+  }
+  assert.ok(!FEEDS.some((feed) => feed.outlet === "GDELT · Kenya" && feed.category === "Kenya"),
+    "broad GDELT discovery must not be treated as a verified Kenya publisher feed");
+
+  const trustedKenya = {
+    headline: "Kenya records a new innovation milestone",
+    link: "https://nation.africa/kenya/news/innovation-milestone",
+    outlet: "Nation (Kenya)",
+    summary: "Researchers in Nairobi reported a new breakthrough."
+  };
+  assert.equal(KenyaNews.isTrustedKenyaStory(trustedKenya), true,
+    "a Kenya-relevant story from a trusted publisher domain should be included");
+  assert.equal(KenyaNews.isTrustedKenyaStory({
+    ...trustedKenya, link: "https://kenyastar.com/news/innovation-milestone"
+  }), false, "unapproved lookalike domains must be excluded");
+  assert.equal(KenyaNews.isTrustedKenyaStory({
+    ...trustedKenya, link: "https://news.google.com/rss/articles/example"
+  }), false, "aggregator links must not be presented as verified publisher links");
+  assert.equal(KenyaNews.isTrustedKenyaStory({
+    ...trustedKenya, headline: "Global technology company announces new product",
+    summary: "The launch took place in London."
+  }), false, "stories without Kenya relevance must be excluded");
+  const selectedKenya = KenyaNews.select([trustedKenya, trustedKenya]);
+  assert.equal(selectedKenya.latest.length, 1, "Kenya stream should deduplicate direct publisher links");
+  assert.equal(selectedKenya.achievements.length, 1, "achievement signals should be surfaced separately");
+
+  const newsroomHtml = fs.readFileSync(path.join(__dirname, "..", "newsroom.html"), "utf8");
+  const newsroomJs = fs.readFileSync(path.join(__dirname, "..", "newsroom.js"), "utf8");
+  assert.ok(newsroomHtml.includes('id="kenya-focus"') && newsroomHtml.includes('id="kenya-latest"'),
+    "newsroom should contain a dedicated Kenya focus section and live headline container");
+  assert.ok(newsroomHtml.includes('src="kenya-news.js"') && newsroomJs.includes("renderKenya(d)"),
+    "newsroom should load and render the Kenya source-screening helper");
+
   const examples = [
     ["Root batting with England four wickets down vs South Africa LIVE!", "A live match update"],
     ["The Man Trying to Save AI Founders With Sword Fighting and a Real-Life ‘Truman Show’ - WSJ", "The profile examines"],
