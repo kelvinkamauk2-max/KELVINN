@@ -209,7 +209,7 @@ function coverEntry(coverUrl, covers) {
     if (c.url === coverUrl) return true;
     const base = c.url.split("?")[0].split("/").pop();
     if (base && coverUrl.split("?")[0].endsWith(base)) return true;
-    if (c.file && coverUrl.endsWith(c.file.replace(/^covers\//, ""))) return true;
+    if (c.file && coverUrl.split("?")[0].endsWith(c.file.replace(/^covers\//, ""))) return true;
     return false;
   }) || null;
 }
