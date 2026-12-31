@@ -2,12 +2,14 @@
 "use strict";
 var state=document.getElementById("release-state"),feature=document.getElementById("founder-feature"),portrait=document.querySelector("#founder-portrait img");
 var preview=new URLSearchParams(location.search).get("preview")==="1"&&location.hostname!=="ironteal.pages.dev"&&!/(^|\.)ironteal\.com$/i.test(location.hostname);
-var now=Date.now(),start=Date.parse("2027-01-01T05:00:00Z"),end=Date.parse("2027-01-01T21:00:00Z");
-var live=now>=start&&now<end;
+var start=Date.parse("2027-01-01T05:00:00Z"),end=Date.parse("2027-01-01T21:00:00Z");
 function message(value){if(state)state.textContent=value;}
 function showFeature(){if(feature)feature.hidden=false;if(state)state.hidden=true;}
 async function init(){
- if(!preview&&!live){message("This Founder’s Birthday Special is scheduled for 01 January 2027 at 08:00 EAT. It is not yet publicly available.");return;}
+ var now=Date.now(),live=now>=start&&now<end;
+ if(!preview&&now<start){message("This Founder’s Birthday Special is scheduled for 01 January 2027 at 08:00 EAT. It is not yet publicly available.");window.setTimeout(init,Math.max(1000,start-now+250));return;}
+ if(!preview&&now>=end){message("The Founder’s Birthday Special release window has ended.");return;}
+ if(!preview&&!live)return;
  var src=portrait&&portrait.getAttribute("data-src");
  if(!src){message("The approved founder portrait is not configured. Publication remains on hold.");return;}
  try{
