@@ -1,0 +1,40 @@
+name: Audit published story cover health (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-cover-health-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run offline audit regression tests
+        run: python -m unittest discover -s tests -p 'test_published_cover_audit.py' -v
+      - name: Audit published and approved story cover URLs (read-only)
+        env:
+          SUPABASE_SERVICE_KEY: \${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          python scripts/audit-published-covers.py \
+            --site-dir "$GITHUB_WORKSPACE" \
+            --site-base-url "$SITE_BASE_URL" \
+            --output "$RUNNER_TEMP/published-cover-health.csv"
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: published-cover-health-report
+          path: \${{ runner.temp }}/published-cover-health.csv
+          if-no-files-found: ignore
+          retention-days: 14
