@@ -432,6 +432,8 @@
         var entry = manifest && manifest["story-" + id];
         var line = document.getElementById("story-photo-credit");
         if (!entry || !line || !entry.provider) return;
+        var hero = host.querySelector("img.hero");
+        if (hero && entry.alt) hero.alt = entry.alt;
         function addLink(label, href) {
           if (!href || !/^https:\/\//i.test(href)) {
             line.appendChild(document.createTextNode(label));
