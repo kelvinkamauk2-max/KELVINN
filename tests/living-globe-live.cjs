@@ -17,6 +17,7 @@ assert(html.includes('id="founder-marker-legend"') && html.includes('id="founder
 assert(founderHtml.includes("THE FOUNDER’S STORY") && founderHtml.includes("STILL STANDING. STILL BUILDING."), "Founder feature must use the approved cover typography");
 assert(!founderHtml.includes("HAPPY BIRTHDAY, KELVIN KAMAU") && !founderHtml.includes("Image placement:"), "Outdated birthday cover wording and internal image notes must not appear in the public feature");
 assert(founderJs.includes("2026-12-31T20:45:00Z") && founderJs.includes("2027-01-01T21:00:00Z"), "The one-time release window must use the agreed Nairobi-time UTC instants");
+assert(founderHtml.includes('id="fb-placement-preview"') && founderHtml.includes("NEWSLETTER FEATURE · VISUAL PREVIEW"), "Preview mode must show homepage, article and newsletter placements without sending email");
 assert(js.includes('el.addEventListener("click"'), "Globe marker clicks must be captured reliably at the globe container");
 assert(js.includes('marker.dataset.locationKey'), "Globe marker clicks must resolve the selected location group");
 assert(js.includes("activateLocation(group)"), "Selecting a map marker must open its story and focus its location");
