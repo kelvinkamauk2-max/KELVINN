@@ -156,7 +156,7 @@ document.querySelectorAll(".marker-button").forEach(function(marker){var active=
 }
 function founderSpotlightPreview(){
 var preview=new URLSearchParams(location.search).get("preview")==="1";
-return preview&&location.hostname!=="ironteal.pages.dev"&&!/(^|\\.)ironteal\\.com$/i.test(location.hostname);
+return preview&&location.hostname!=="ironteal.pages.dev"&&!/(^|\.)ironteal\.com$/i.test(location.hostname);
 }
 function founderSpotlightIsLive(){
 var now=Date.now();
