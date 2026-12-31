@@ -56,6 +56,13 @@
       <p class="muted">The existing daily-news publishing schedule at 6:30 AM EAT is unchanged.</p>
     </section>
 
+    <section class="note" id="publish-time-panel" hidden aria-labelledby="publish-time-title">
+      <h2 id="publish-time-title">Set publish time</h2>
+      <p>Schedule an approved story to publish automatically. Times are East Africa Time (Africa/Nairobi). This uses the existing scheduled-publishing service; it does not change the daily 6:30 AM news run.</p>
+      <div id="publish-time-list" class="storylist"><p class="muted">Loading approved stories…</p></div>
+      <p id="publish-time-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
     <div id="writer-box" hidden>
       <h2 id="form-heading">New story</h2>
       <form id="story-form" class="form" novalidate>
@@ -122,6 +129,8 @@
   var previewEl = document.getElementById("cover-preview");
   var userId = null;
   var currentCover = "";
+  var publishTimeList = document.getElementById("publish-time-list");
+  var publishTimeStatus = document.getElementById("publish-time-status");
 
   function esc(s) { return RMS.esc(s); }
   function field(name) { return form.elements.namedItem(name); }
@@ -136,6 +145,103 @@
       status: status
     };
   }
+
+  function nairobiInputValue(iso) {
+    if (!iso) return "";
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date(iso));
+    var values = {};
+    parts.forEach(function (part) { values[part.type] = part.value; });
+    return values.year + "-" + values.month + "-" + values.day + "T" + values.hour + ":" + values.minute;
+  }
+
+  function nairobiLabel(iso) {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Nairobi", dateStyle: "full", timeStyle: "short"
+    }).format(new Date(iso)) + " EAT";
+  }
+
+  async function loadPublishTimeStories() {
+    publishTimeList.innerHTML = '<p class="muted">Loading approved stories…</p>';
+    var r = await sb.from("stories")
+      .select("id,title,category,scheduled_at,updated_at")
+      .eq("status", "approved")
+      .order("updated_at", { ascending: false });
+    if (r.error) {
+      publishTimeList.innerHTML = '<p class="muted">Could not load approved stories: ' + esc(r.error.message) + '</p>';
+      if (/scheduled_at|schema cache/i.test(r.error.message)) {
+        publishTimeStatus.textContent = "Scheduling needs the existing migration-10-scheduling-social.sql applied in Supabase. No database changes were made from this page.";
+      }
+      return;
+    }
+    if (!r.data || !r.data.length) {
+      publishTimeList.innerHTML = '<p class="muted">There are no approved stories waiting to be scheduled. Approve a story in the editorial board first.</p>';
+      return;
+    }
+    publishTimeList.innerHTML = r.data.map(function (story) {
+      var scheduled = story.scheduled_at
+        ? '<p class="status">Currently scheduled: ' + esc(nairobiLabel(story.scheduled_at)) + '</p>'
+        : '<p class="muted">Not scheduled yet.</p>';
+      return '<div class="storycard" data-publish-card="' + esc(story.id) + '">' +
+        '<span class="badge">approved</span> <span class="muted">' + esc(story.category || "Story") + '</span>' +
+        '<h3>' + esc(story.title) + '</h3>' + scheduled +
+        '<label>Publish date and time (Africa/Nairobi)' +
+        '<input type="datetime-local" data-publish-time="' + esc(story.id) + '" value="' + esc(nairobiInputValue(story.scheduled_at)) + '">' +
+        '</label>' +
+        '<p><button class="btn" type="button" data-set-publish-time="' + esc(story.id) + '">Set publish time</button> ' +
+        (story.scheduled_at ? '<button class="btn alt" type="button" data-clear-publish-time="' + esc(story.id) + '">Clear schedule</button>' : '') +
+        '</p></div>';
+    }).join("");
+  }
+
+  async function savePublishTime(id, clear) {
+    var input = publishTimeList.querySelector('[data-publish-time="' + id + '"]');
+    var value = input && input.value;
+    var patch;
+    var message;
+    if (clear) {
+      patch = { scheduled_at: null };
+      message = "Publication schedule cleared.";
+    } else {
+      if (!value) {
+        publishTimeStatus.textContent = "Choose a date and time first.";
+        return;
+      }
+      // datetime-local has no timezone; interpret it explicitly as Nairobi (UTC+03:00).
+      var when = new Date(value + ":00+03:00");
+      if (isNaN(when.getTime())) {
+        publishTimeStatus.textContent = "That date and time is not valid.";
+        return;
+      }
+      if (when.getTime() <= Date.now()) {
+        publishTimeStatus.textContent = "Choose a future time. The scheduled publisher checks for due stories every 15 minutes.";
+        return;
+      }
+      patch = { scheduled_at: when.toISOString() };
+      message = "Publication scheduled for " + nairobiLabel(when.toISOString()) + ".";
+    }
+    publishTimeStatus.textContent = clear ? "Clearing schedule…" : "Saving publication time…";
+    var result = await sb.from("stories").update(patch)
+      .eq("id", id).eq("status", "approved").select("id").maybeSingle();
+    if (result.error || !result.data) {
+      publishTimeStatus.textContent = "Could not save the schedule: " +
+        (result.error ? result.error.message : "This story is no longer approved.");
+      return;
+    }
+    publishTimeStatus.textContent = message;
+    await loadPublishTimeStories();
+    loadStories();
+  }
+
+  publishTimeList.addEventListener("click", function (event) {
+    var target = event.target;
+    var setId = target.getAttribute("data-set-publish-time");
+    var clearId = target.getAttribute("data-clear-publish-time");
+    if (setId) savePublishTime(setId, false);
+    if (clearId) savePublishTime(clearId, true);
+  });
 
   function showCover(url) {
     currentCover = url || "";
@@ -355,6 +461,8 @@
     document.getElementById("sub").textContent = "Signed in as " + s.user.email + ".";
     if (prof && (prof.role === "editor" || prof.role === "admin")) {
       document.getElementById("founder-publish-schedule").hidden = false;
+      document.getElementById("publish-time-panel").hidden = false;
+      loadPublishTimeStories();
       document.getElementById("board-link").hidden = false;
       document.getElementById("overview-link").hidden = false;
     }
