@@ -52,6 +52,7 @@ on:
 
 permissions:
   contents: read
+  checks: read
 
 concurrency:
   group: cloudflare-live-smoke
@@ -73,11 +74,25 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Select production or pull-request preview URL
         id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-            slug="$(printf '%s' "$GITHUB_HEAD_REF" | tr '/' '-' | cut -c1-28)"
-            echo "site_url=https://${slug}.ironteal.pages.dev" >> "$GITHUB_OUTPUT"
+            for attempt in {1..30}; do
+              summary="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" --jq '.check_runs[] | select(.name == "Cloudflare Pages" and .status == "completed" and .conclusion == "success") | .output.summary' | head -n 1 || true)"
+              preview="$(printf '%s' "$summary" | tr '\n' ' ' | sed -n "s/.*Branch Preview URL:<\/strong><\/td><td>[[:space:]]*<a href='\\([^']*\\)'.*/\\1/p")"
+              if [[ -n "$preview" ]]; then
+                echo "site_url=$preview" >> "$GITHUB_OUTPUT"
+                echo "Using Cloudflare's verified branch preview: $preview"
+                exit 0
+              fi
+              echo "Waiting for Cloudflare's successful branch-preview check (attempt $attempt/30)…"
+              sleep 10
+            done
+            echo "Cloudflare did not provide a successful branch-preview URL."
+            exit 1
           else
             echo "site_url=https://ironteal.pages.dev" >> "$GITHUB_OUTPUT"
           fi
