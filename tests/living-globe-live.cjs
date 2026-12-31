@@ -39,5 +39,6 @@ assert(founderJs.includes("2027-01-01T05:00:00Z") && founderJs.includes("window.
 assert(founderPageCss.includes(".fb-hero") && founderPageCss.includes(".fb-portrait"), "The birthday feature must have an isolated responsive visual system");
 assert(founderCss.includes(".founder-marker-button") && founderCss.includes(".founder-legend"), "The Living Globe must visually distinguish the founder marker and legend");
 assert(homeHtml.includes("id=\"founder-birthday-home\"") && homeHtml.includes("founder-birthday-home.js"), "The homepage must have an isolated Founder’s Special panel");
+assert(homeHtml.indexOf('id="founder-birthday-home"') > homeHtml.indexOf("</section>", homeHtml.indexOf('<section id="latest">')), "The homepage Founder’s Special panel must remain below the lead Top Story section");
 assert(homeJs.includes("2027-01-01T05:00:00Z") && homeJs.includes("assets/founder-kelvin-kamau.jpg"), "The homepage panel must respect the 8 AM EAT release time and wait for the approved portrait");
 console.log("IronTeal Living Globe live-feed and marker-interaction checks passed.");
