@@ -72,6 +72,10 @@
             <option>Football</option><option>Health</option><option>Music</option><option>Arts</option>
           </select>
         </label>
+        <label>Schedule publication <span class="muted">(optional · Africa/Nairobi time)</span>
+          <input type="datetime-local" name="scheduled_at">
+        </label>
+        <p class="muted">Choose when the story should go live. The time is saved with the story; it will publish automatically only after an editor approves it. Leave blank for the normal review and publishing process. Scheduled publishing is checked by the existing 15-minute job.</p>
         <label>Cover image <span class="muted">(optional, JPG or PNG under 3 MB)</span>
           <input type="file" name="cover" accept="image/*">
         </label>
@@ -133,8 +137,34 @@
       dek: String(fd.get("dek") || "").trim(),
       category: String(fd.get("category") || "World"),
       body: String(fd.get("body") || "").trim(),
+      scheduled_at: parseEATDateTime(String(fd.get("scheduled_at") || "")),
       status: status
     };
+  }
+
+  function parseEATDateTime(value) {
+    if (!value) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+    if (!m) return undefined;
+    var parts = m.slice(1).map(Number);
+    var check = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4]));
+    if (check.getUTCFullYear() !== parts[0] || check.getUTCMonth() !== parts[1] - 1 ||
+        check.getUTCDate() !== parts[2] || check.getUTCHours() !== parts[3] ||
+        check.getUTCMinutes() !== parts[4]) return undefined;
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3] - 3, parts[4])).toISOString();
+  }
+
+  function toEATDateTime(iso) {
+    if (!iso) return "";
+    var d = new Date(new Date(iso).getTime() + 3 * 60 * 60 * 1000);
+    return isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 16);
+  }
+
+  function eatDisplay(iso) {
+    if (!iso) return "";
+    return new Date(iso).toLocaleString("en-KE", {
+      timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short"
+    }) + " EAT";
   }
 
   function showCover(url) {
@@ -254,9 +284,9 @@
           : ' · <span class="fee-due">fee ' + usd(x.fee_cents || 0) + " due</span>";
       }
       var schedTag = "";
-      if (x.status === "approved" && x.scheduled_at) {
-        schedTag = ' · <span class="fee-ok">scheduled ' + RMS.todayLabel(x.scheduled_at) + " " +
-          new Date(x.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "</span>";
+      if (x.scheduled_at) {
+        var scheduleLabel = x.status === "approved" ? "scheduled" : "publish target";
+        schedTag = ' · <span class="fee-ok">' + scheduleLabel + " " + esc(eatDisplay(x.scheduled_at)) + "</span>";
       }
       var actions = "";
       if (x.status === "draft" || x.status === "returned") {
@@ -282,6 +312,14 @@
   async function save(status) {
     var data = payload(status);
     if (!data.title || !data.body) { statusEl.textContent = "Headline and story text are required."; return; }
+    if (field("scheduled_at").value && !data.scheduled_at) {
+      statusEl.textContent = "Choose a valid publication date and time.";
+      return;
+    }
+    if (data.scheduled_at && new Date(data.scheduled_at).getTime() <= Date.now()) {
+      statusEl.textContent = "Choose a future publication time (Africa/Nairobi).";
+      return;
+    }
     var id = field("id").value;
     try {
       statusEl.textContent = "Saving…";
@@ -317,13 +355,14 @@
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
     if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,category,body,cover_url").eq("id", editId).single();
+      var r = await sb.from("stories").select("id,title,dek,category,body,cover_url,scheduled_at").eq("id", editId).single();
       if (r.error) { statusEl.textContent = r.error.message; return; }
       field("id").value = r.data.id;
       field("title").value = r.data.title || "";
       field("dek").value = r.data.dek || "";
       field("category").value = r.data.category || "World";
       field("body").value = r.data.body || "";
+      field("scheduled_at").value = toEATDateTime(r.data.scheduled_at);
       showCover(r.data.cover_url || "");
       heading.textContent = "Editing story";
       window.scrollTo({ top: 0, behavior: "smooth" });
