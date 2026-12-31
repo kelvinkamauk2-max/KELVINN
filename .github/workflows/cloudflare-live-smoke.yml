@@ -9,6 +9,10 @@ on:
       - "newsroom.js"
       - "kenya-news.js"
       - "kenya.html"
+      - "live-data.html"
+      - "live-data.js"
+      - "live-data.css"
+      - "special-features.html"
       - "news.json"
       - "scripts/fetch-news.js"
       - "stories/**"
@@ -29,9 +33,18 @@ on:
     branches: [main]
     paths:
       - "scripts/smoke-test-site.mjs"
+      - "published.html"
+      - "story.html"
+      - "board.html"
+      - "covers.json"
+      - "stories/**"
       - "living-globe.html"
       - "living-globe-moderation.html"
       - "policies.html"
+      - "live-data.html"
+      - "live-data.js"
+      - "live-data.css"
+      - "special-features.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
   workflow_dispatch:
   schedule:
@@ -39,9 +52,10 @@ on:
 
 permissions:
   contents: read
+  checks: read
 
 concurrency:
-  group: cloudflare-live-smoke
+  group: cloudflare-live-smoke-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -60,11 +74,27 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Select production or pull-request preview URL
         id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-            slug="$(printf '%s' "$GITHUB_HEAD_REF" | tr '/' '-' | cut -c1-28)"
-            echo "site_url=https://${slug}.ironteal.pages.dev" >> "$GITHUB_OUTPUT"
+            for attempt in {1..30}; do
+              check_runs="$(curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" || true)"
+              summary="$(printf '%s' "$check_runs" | jq -r '[.check_runs[]? | select(.name == "Cloudflare Pages" and .status == "completed" and .conclusion == "success") | .output.summary][0] // empty' 2>/dev/null || true)"
+              preview="$(printf '%s' "$summary" | tr '\n' ' ' | sed -n "s/.*Branch Preview URL:<\/strong><\/td><td>[[:space:]]*<a href='\\([^']*\\)'.*/\\1/p")"
+              echo "Cloudflare check summary: ${#summary} characters; resolved preview URL: ${preview:-not-yet-available}"
+              if [[ -n "$preview" ]]; then
+                echo "site_url=$preview" >> "$GITHUB_OUTPUT"
+                echo "Using Cloudflare's verified branch preview: $preview"
+                exit 0
+              fi
+              echo "Waiting for Cloudflare's successful branch-preview check (attempt $attempt/30)…"
+              sleep 10
+            done
+            echo "Cloudflare did not provide a successful branch-preview URL."
+            exit 1
           else
             echo "site_url=https://ironteal.pages.dev" >> "$GITHUB_OUTPUT"
           fi
@@ -74,11 +104,12 @@ jobs:
         run: |
           for attempt in {1..30}; do
             code="$(curl -L -sS -o /dev/null -w '%{http_code}' "$SITE_URL/living-globe-moderation.html" || true)"
-            if [[ "$code" == "200" ]]; then
-              echo "Cloudflare Pages is serving the target build."
+            story_code="$(curl -L -sS -o /tmp/ironteal-story-smoke.html -w '%{http_code}' "$SITE_URL/stories/14d3b4bc-8940-4e21-8163-eaf8a3ef2dc8" || true)"
+            if [[ "$code" == "200" && "$story_code" == "200" ]] && grep -q "Connections Puzzle Solutions" /tmp/ironteal-story-smoke.html; then
+              echo "Cloudflare Pages is serving the current branch build, including the synced published story at its public clean URL."
               exit 0
             fi
-            echo "Waiting for Cloudflare Pages preview (HTTP $code, attempt $attempt/30)…"
+            echo "Waiting for current Cloudflare Pages preview (moderation HTTP $code, synced clean story URL HTTP $story_code, attempt $attempt/30)…"
             sleep 10
           done
           echo "Cloudflare Pages did not publish the target build in time."

@@ -225,6 +225,7 @@
         scheduleLine +
         "<p>" +
         '<button class="btn" data-approve="' + x.id + '">Approve</button> ' +
+        '<button class="btn alt" data-edit="' + x.id + '">Edit</button> ' +
         '<button class="btn alt" data-return="' + x.id + '">Return with note</button> ' +
         '<button class="btn alt" data-publish="' + x.id + '">Publish</button>' +
         "</p>" +
@@ -236,6 +237,97 @@
         (x.fee_paid ? "" : '<select data-fee-method="' + x.id + '" hidden><option>M-Pesa</option><option>PayPal</option><option>Bank transfer</option><option>Other</option></select>') + "</p>" +
         "</div>";
     }).join("");
+  }
+
+  async function openStoryEditor(id) {
+    var card = queueEl.querySelector('.storycard[data-id="' + id + '"]');
+    if (!card) return;
+    var existing = card.querySelector("[data-story-edit-form]");
+    if (existing) { existing.remove(); return; }
+    var loaded = await sb.from("stories")
+      .select("id,title,dek,category,body,cover_url,status")
+      .eq("id", id).in("status", ["submitted", "approved"]).maybeSingle();
+    if (loaded.error || !loaded.data) {
+      statusEl.textContent = "Could not open this story for editing: " +
+        (loaded.error ? loaded.error.message : "it is no longer in the review queue.");
+      return;
+    }
+    var story = loaded.data;
+    var form = document.createElement("form");
+    form.className = "form";
+    form.setAttribute("data-story-edit-form", id);
+    form.style.marginTop = "1rem";
+    function addField(labelText, name, value, type) {
+      var label = document.createElement("label");
+      label.appendChild(document.createTextNode(labelText));
+      var control = document.createElement(type === "textarea" ? "textarea" : "input");
+      control.name = name;
+      if (type !== "textarea") control.type = type || "text";
+      control.value = value || "";
+      control.required = name === "title" || name === "category" || name === "body";
+      if (name === "title") control.maxLength = 240;
+      if (name === "dek") control.maxLength = 500;
+      if (name === "category") control.maxLength = 80;
+      if (name === "cover_url") { control.type = "url"; control.placeholder = "https://…"; }
+      label.appendChild(control);
+      form.appendChild(label);
+    }
+    addField("Headline", "title", story.title);
+    addField("Standfirst / summary", "dek", story.dek);
+    addField("Category", "category", story.category);
+    addField("Full story", "body", story.body, "textarea");
+    addField("Cover image URL", "cover_url", story.cover_url, "url");
+    var actions = document.createElement("div");
+    actions.className = "row2";
+    var save = document.createElement("button");
+    save.className = "btn";
+    save.type = "submit";
+    save.textContent = "Save edits";
+    var cancel = document.createElement("button");
+    cancel.className = "btn alt";
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", function () { form.remove(); });
+    actions.appendChild(save);
+    actions.appendChild(cancel);
+    form.appendChild(actions);
+    var editStatus = document.createElement("p");
+    editStatus.className = "status";
+    editStatus.setAttribute("role", "status");
+    form.appendChild(editStatus);
+    card.appendChild(form);
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var values = new FormData(form);
+      var patch = {
+        title: String(values.get("title") || "").trim(),
+        dek: String(values.get("dek") || "").trim(),
+        category: String(values.get("category") || "").trim(),
+        body: String(values.get("body") || "").trim(),
+        cover_url: String(values.get("cover_url") || "").trim()
+      };
+      if (!patch.title || !patch.category || !patch.body) {
+        editStatus.textContent = "Headline, category and story text are required.";
+        return;
+      }
+      if (patch.cover_url && !/^https:\/\//i.test(patch.cover_url)) {
+        editStatus.textContent = "Cover image must use a secure https:// URL.";
+        return;
+      }
+      save.disabled = true;
+      editStatus.textContent = "Saving edits…";
+      var result = await sb.from("stories").update(patch)
+        .eq("id", id).in("status", ["submitted", "approved"])
+        .select("id").maybeSingle();
+      if (result.error || !result.data) {
+        save.disabled = false;
+        editStatus.textContent = "Could not save: " +
+          (result.error ? result.error.message : "the story has left the review queue.");
+        return;
+      }
+      statusEl.textContent = "Story edits saved. Its review status was preserved.";
+      loadQueue();
+    });
   }
 
   function safeHref(u) {
@@ -549,7 +641,9 @@
   document.body.addEventListener("click", async function (e) {
     var t = e.target;
     var approve = t.getAttribute("data-approve");
+    var edit = t.getAttribute("data-edit");
     var ret = t.getAttribute("data-return");
+    if (edit) { await openStoryEditor(edit); return; }
     var pub = t.getAttribute("data-publish");
     var unpub = t.getAttribute("data-unpublish");
     var role = t.getAttribute("data-role");

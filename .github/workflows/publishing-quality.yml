@@ -31,6 +31,8 @@ jobs:
         run: node tests/living-globe-moderation.cjs
       - name: Test About and Contact hub navigation
         run: node tests/about-contact-hub.cjs
+      - name: Test modular live-data desk and provider safeguards
+        run: node tests/live-data-desk.cjs
       - name: Test editorial and community experience
         run: node tests/editorial-community.cjs
       - name: Test screenshot-aligned homepage experience
@@ -48,6 +50,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check isolated live-data provider gateway
+        run: deno check supabase/functions/live-data/index.ts
       - name: Type-check server-side news automation worker
         run: deno check supabase/functions/news-automation/index.ts supabase/functions/benchmark-integration/index.ts
       - name: Check news automation JavaScript syntax

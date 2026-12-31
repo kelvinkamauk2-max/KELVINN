@@ -9,3 +9,6 @@ verify_jwt = false
 
 [functions.benchmark-integration]
 verify_jwt = true
+
+[functions.live-data]
+verify_jwt = false
