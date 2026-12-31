@@ -1,85 +1,44 @@
 # IronTeal News Automation — deployment guide
 
 ## Safety model
-
 - Only authenticated editors/admins can configure automation or review drafts.
-- API credentials are stored in Supabase Vault. The browser stores only a Vault secret name.
-- The Edge Function uses the service-role key server-side; it is never placed in a public file.
-- The worker creates private `pending_review` drafts only. It never inserts into or publishes `public.stories`.
-- An editor decision is audited. Approval still requires a separate action in the existing newsroom publishing workflow.
-- RSS excerpts are used as research inputs; the AI is instructed to write original attributed briefs and flag claims for independent verification. Do not republish source articles.
+- The scheduler uses a random 256-bit secret stored in Supabase Vault; it never sends the service-role key through pg_cron.
+- The Edge Function checks the private scheduler secret for cron calls and requires an editor/admin session for manual calls.
+- Provider credentials are stored in Supabase Vault; the browser stores only a Vault secret name.
+- The worker creates private pending_review drafts only. It never inserts into or publishes public.stories.
+- Approval remains separate from publication through the existing newsroom workflow.
 
-## 1. Add Vault secrets
+## Required AI provider credential
+The scheduler and RSS catalogue can run without a paid news API. Article drafting still requires a valid AI provider key.
+In Supabase Dashboard → Project → Vault → Secrets, add a secret named ironteal_openai_api_key containing a valid OpenAI API key. Never paste the key into chat, commit it to GitHub, or place it in browser configuration.
+Then open https://ironteal.pages.dev/news-bots.html as an editor/admin, add or enable the OpenAI integration using that Vault secret name, and test the connection. Do not mark an untested key as healthy.
 
-In Supabase Dashboard → Project → Vault → Secrets, add:
+## Database setup
+Apply migrations 36 and 37 first, then supabase/migration-50-news-automation-scheduler-and-sources.sql.
+Migration 50 corrects the stored Supabase API URL, installs a five-minute pg_cron worker trigger, authenticates scheduled calls with a private Vault secret, seeds verified Kenyan RSS feeds, and enables the two configured bot schedules without changing their intervals.
+The scheduler calls only news-automation; it does not touch the 6:30 AM daily-news workflow.
 
-| Name | Value |
-|---|---|
-| `ironteal_supabase_url` | Project URL, e.g. `https://YOUR_PROJECT.supabase.co` |
-| `ironteal_service_role_key` | Project service_role key |
-| `ironteal_openai_api_key` | OpenAI API key |
+## Edge Function authentication
+The news-automation function has gateway JWT verification disabled because it performs its own authentication: a private Vault cron secret for scheduled requests, or an authenticated editor/admin session for manual requests. Never remove these checks.
+Deploy from the repository root with:
 
-Never add any of these values to GitHub, `supabase-config.js`, or the browser.
+    supabase login
+    supabase link --project-ref cdfxfyfaienxromeokxw
+    supabase functions deploy news-automation
 
-## 2. Apply database migration
+## Configure and review
+Open https://ironteal.pages.dev/news-bots.html while signed in as an editor or admin.
+- All time news discovers leads from all enabled sources on its configured interval.
+- News just in checks only sources tagged breaking, urgent or alerts.
+- Add/enable a valid AI integration and test it before expecting article drafts.
+- Review every generated draft in the editorial queue. Approval is not publication.
 
-Run `supabase/migration-37-news-automation-worker.sql` in Supabase SQL Editor after Migration 36. If the two scheduler Vault secrets were present, the five-minute cron trigger is installed automatically.
+## Verify scheduled execution
+Run these checks in Supabase SQL Editor:
 
-If they were added after the migration, run:
+    select jobname, schedule, active from cron.job where jobname='ironteal-news-automation';
+    select status, count(*) from public.news_automation_jobs group by status;
+    select review_status, count(*) from public.news_automation_drafts group by review_status;
+    select name, last_success_at, last_error from public.news_automation_sources order by name;
 
-```sql
-do $
-declare has_url boolean; has_key boolean;
-begin
-  select exists(select 1 from vault.decrypted_secrets where name='ironteal_supabase_url') into has_url;
-  select exists(select 1 from vault.decrypted_secrets where name='ironteal_service_role_key') into has_key;
-  if not has_url or not has_key then
-    raise exception 'Add ironteal_supabase_url and ironteal_service_role_key to Vault first';
-  end if;
-  perform cron.unschedule(jobid) from cron.job where jobname='ironteal-news-automation';
-  perform cron.schedule('ironteal-news-automation', '*/5 * * * *', $job$
-    select net.http_post(
-      url := (select decrypted_secret from vault.decrypted_secrets where name='ironteal_supabase_url' limit 1) || '/functions/v1/news-automation',
-      headers := jsonb_build_object('Content-Type','application/json',
-        'Authorization','Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name='ironteal_service_role_key' limit 1)),
-      body := '{"action":"run_due"}'::jsonb
-    );
-  $job$);
-end $;
-```
-
-## 3. Deploy the Edge Function
-
-Install Supabase CLI, sign in, link the project, then deploy:
-
-```powershell
-supabase login
-supabase link --project-ref cdfxfyfaienxromeokxw
-supabase functions deploy news-automation
-```
-
-The function reads `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from the Supabase Edge Function runtime. Do not set or commit keys in source code.
-
-## 4. Configure the Admin Office
-
-Open `https://ironteal.pages.dev/news-bots.html` while signed in as an editor or admin.
-
-1. Add trusted HTTPS RSS/Atom sources.
-2. Add an OpenAI integration reference with Vault secret name `ironteal_openai_api_key`. Leave it disabled until the secret exists; then enable it.
-3. Add a schedule and enable it.
-4. Use Run due automation now to test the worker.
-5. Review each generated draft in the Editor review queue. Approval does not publish it.
-
-The worker supports RSS/Atom feeds plus NewsAPI, GNews, Mediastack and The Guardian search APIs, with OpenAI draft generation. Unsplash is registered for a later cover-image adapter; do not enable it expecting image ingestion yet. API provider source rows use the Feed URL or search phrase field as the search query when the selected provider is not RSS.
-
-## 5. Verify scheduled execution
-
-In Supabase SQL Editor:
-
-```sql
-select jobname, schedule, active from cron.job where jobname='ironteal-news-automation';
-select status, count(*) from public.news_automation_jobs group by status;
-select review_status, count(*) from public.news_automation_drafts group by review_status;
-```
-
-Check Edge Function logs and job error messages if a run fails. A failed run never publishes content.
+A successful HTTP 200 proves the scheduler reached the worker, not that drafts were generated. Check drafts_created and the editorial queue. Missing or invalid AI credentials remain a blocker. A failed run never publishes content.
