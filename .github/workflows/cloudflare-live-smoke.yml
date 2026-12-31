@@ -55,7 +55,7 @@ permissions:
   checks: read
 
 concurrency:
-  group: cloudflare-live-smoke
+  group: cloudflare-live-smoke-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
