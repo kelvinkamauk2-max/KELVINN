@@ -7,6 +7,8 @@ const founderHtml = fs.readFileSync("founder-birthday.html", "utf8");
 const founderJs = fs.readFileSync("founder-birthday.js", "utf8");
 const founderCss = fs.readFileSync("founder-birthday-globe.css", "utf8");
 const founderPageCss = fs.readFileSync("founder-birthday.css", "utf8");
+const homeHtml = fs.readFileSync("index.html", "utf8");
+const homeJs = fs.readFileSync("founder-birthday-home.js", "utf8");
 assert(html.includes('id="globe"'), "The interactive globe mount must exist");
 assert(html.includes('id="story-detail"'), "The live story detail panel must exist");
 assert(js.includes('fetch(FEED_URL'), "The globe must read the existing newsroom feed");
@@ -36,4 +38,6 @@ assert(founderHtml.includes("id=\"founder-portrait\""), "The authentic founder p
 assert(founderJs.includes("2027-01-01T05:00:00Z") && founderJs.includes("window.setTimeout(init") && founderHtml.includes("founder-kelvin-kamau.jpg"), "The birthday page must open at the approved 8 AM EAT release window and reserve an in-article slot for the supplied portrait");
 assert(founderPageCss.includes(".fb-hero") && founderPageCss.includes(".fb-portrait"), "The birthday feature must have an isolated responsive visual system");
 assert(founderCss.includes(".founder-marker-button") && founderCss.includes(".founder-legend"), "The Living Globe must visually distinguish the founder marker and legend");
+assert(homeHtml.includes("id=\"founder-birthday-home\"") && homeHtml.includes("founder-birthday-home.js"), "The homepage must have an isolated Founder’s Special panel");
+assert(homeJs.includes("2027-01-01T05:00:00Z") && homeJs.includes("assets/founder-kelvin-kamau.jpg"), "The homepage panel must respect the 8 AM EAT release time and wait for the approved portrait");
 console.log("IronTeal Living Globe live-feed and marker-interaction checks passed.");
