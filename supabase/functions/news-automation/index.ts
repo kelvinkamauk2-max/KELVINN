@@ -222,6 +222,7 @@ Deno.serve(async (req) => {
       isCron = false;
     }
   }
+  if (!token && !isCron) return json({ error: "Authentication required" }, 401);
   if (!isService && !isCron) {
     const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") || "", { global: { headers: { Authorization: "Bearer " + token } }, auth: { persistSession: false } });
     const { data: userData, error } = await userClient.auth.getUser(token);
