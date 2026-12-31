@@ -155,7 +155,7 @@ var selected=stories.find(function(s){return s.id===selectedId;}),activeKey=sele
 document.querySelectorAll(".marker-button").forEach(function(marker){var active=marker.hasAttribute("data-founder-spotlight")?selectedFounderSpotlight:(!selectedFounderSpotlight&&marker.getAttribute("data-location-key")===activeKey);marker.classList.toggle("is-active",active);marker.setAttribute("aria-pressed",String(active));});
 }
 function selectFounderSpotlight(){
-selectedFounderSpotlight=true;syncMarkerSelection();detail.replaceChildren();
+selectedFounderSpotlight=true;selectedId=null;syncMarkerSelection();detail.replaceChildren();
 var kicker=document.createElement("div");kicker.className="detail-kicker";kicker.textContent="FOUNDER’S BIRTHDAY SPECIAL / NOT A NEWS INCIDENT";
 var h=document.createElement("h2");h.textContent="THE FOUNDER’S STORY";
 var meta=document.createElement("div");meta.className="detail-meta";meta.textContent="Kelvin Kamau · Founder & Publisher of IronTeal · 01 January 2027";
@@ -181,7 +181,7 @@ var items=visibleStories();$("result-count").textContent=items.length+" REPORTS"
 if(!items.length){var empty=document.createElement("p");empty.className="empty-state";empty.textContent="No headlines match this filter. Try another topic or search.";list.append(empty);return;}
 items.forEach(function(s){var b=document.createElement("button");b.type="button";b.className="story-item";b.setAttribute("aria-current",String(selectedId===s.id));var dot=document.createElement("span");dot.className="story-dot";var body=document.createElement("span");var title=document.createElement("strong");title.textContent=s.headline;var meta=document.createElement("small");meta.textContent=[s.outlet,s.location?s.location.label:"Location not identified",ago(s.time)].filter(Boolean).join(" · ");body.append(title,meta);var time=document.createElement("time");time.textContent=s.category.toUpperCase();b.append(dot,body,time);b.addEventListener("click",function(){selectStory(s.id,true);});list.append(b);});
 }
-function showEmpty(message){detail.replaceChildren();var wrap=document.createElement("div");wrap.className="empty-detail";var icon=document.createElement("span");icon.textContent="◎";var h=document.createElement("h2");h.textContent="Follow a story";var p=document.createElement("p");p.textContent=message||"Select a marker on the globe or a headline to explore its reporting and open the original source.";wrap.append(icon,h,p);detail.append(wrap);}
+function showEmpty(message){selectedFounderSpotlight=false;detail.replaceChildren();var wrap=document.createElement("div");wrap.className="empty-detail";var icon=document.createElement("span");icon.textContent="◎";var h=document.createElement("h2");h.textContent="Follow a story";var p=document.createElement("p");p.textContent=message||"Select a marker on the globe or a headline to explore its reporting and open the original source.";wrap.append(icon,h,p);detail.append(wrap);}
 function focusLocation(loc){if(!globe||!loc)return;globe.pointOfView({lat:loc.lat,lng:loc.lng,altitude:1.65},900);}
 function selectStory(id,moveMap){
 var s=stories.find(function(x){return x.id===id;});if(!s)return;selectedFounderSpotlight=false;selectedId=id;renderList();syncMarkerSelection();detail.replaceChildren();
@@ -219,10 +219,10 @@ var status=$("feed-status"),updated=$("feed-updated");
 if(initial)status.textContent="Connecting to the newsroom…";
 fetch(FEED_URL+"?refresh="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("Feed returned "+r.status);return r.json();}).then(function(payload){
 var next=normalizeFeed(payload);if(!next.length)throw new Error("The newsroom feed has no readable headlines");
-var previous=selectedId;stories=next;tickerIndex=0;buildMarkers();renderCategories();renderList();updateStats();updateTicker();
+var previous=selectedId,previousFounder=selectedFounderSpotlight;stories=next;tickerIndex=0;buildMarkers();renderCategories();renderList();updateStats();updateTicker();
 var stamp=payload.updated?formatTime(payload.updated):"Timestamp unavailable";updated.textContent="Feed updated "+stamp+" · checking every 5 minutes";
 status.textContent="Newsroom connected";
-if(previous&&stories.some(function(s){return s.id===previous;}))selectStory(previous,false);else if(!selectedId)showEmpty();
+if(previousFounder)selectFounderSpotlight();else if(previous&&stories.some(function(s){return s.id===previous;}))selectStory(previous,false);else if(!selectedId)showEmpty();
 }).catch(function(err){status.textContent=stories.length?"Showing last loaded headlines":"Newsroom feed unavailable";updated.textContent=stories.length?"Could not refresh. Retrying shortly.":err.message+" · Try reloading the page.";});
 }
 function initGlobe(){
