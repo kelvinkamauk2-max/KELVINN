@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var state=document.getElementById("release-state"),feature=document.getElementById("founder-feature"),portrait=document.querySelector("#founder-portrait img");
-var preview=new URLSearchParams(location.search).get("preview")==="1"&&location.hostname!=="ironteal.pages.dev"&&!/(^|\\.)ironteal\\.com$/i.test(location.hostname);
+var preview=new URLSearchParams(location.search).get("preview")==="1"&&location.hostname!=="ironteal.pages.dev"&&!/(^|\.)ironteal\.com$/i.test(location.hostname);
 var now=Date.now(),start=Date.parse("2027-01-01T05:00:00Z"),end=Date.parse("2027-01-01T21:00:00Z");
 var live=now>=start&&now<end;
 function message(value){if(state)state.textContent=value;}
