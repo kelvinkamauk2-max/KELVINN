@@ -234,7 +234,7 @@ globe=Globe()(el)
 .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
 .backgroundColor("rgba(0,0,0,0)")
 .showAtmosphere(true).atmosphereColor("#21bba8").atmosphereAltitude(.17)
-.pointsMerge(false).pointLat("lat").pointLng("lng").pointColor(function(d){return d.isFounder?"#f3ca73":"#72f4df";}).pointAltitude(function(d){return d.isFounder?.12:.075;}).pointRadius(function(d){return d.isFounder?.85:.48;}).pointResolution(16).pointLabel(function(d){return d.isFounder?"Founder Birthday Spotlight · Nairobi, Kenya":d.label+" · "+d.items.length+" reports";})
+.pointsMerge(false).pointLat("lat").pointLng("lng").pointColor(function(d){return d.isFounder?"#f3ca73":"#72f4df";}).pointAltitude(function(d){return d.isFounder ? 0.12 : 0.075;}).pointRadius(function(d){return d.isFounder ? 0.85 : 0.48;}).pointResolution(16).pointLabel(function(d){return d.isFounder?"Founder Birthday Spotlight · Nairobi, Kenya":d.label+" · "+d.items.length+" reports";})
 .onPointClick(function(d){activateLocation(d);})
 .ringsData([]).ringLat("lat").ringLng("lng").ringColor(function(){return function(t){return "rgba(32,198,177,"+(1-t)+")";};}).ringMaxRadius(2.1).ringPropagationSpeed(1.4).ringRepeatPeriod(1900)
 .htmlLat("lat").htmlLng("lng").htmlAltitude(.08).htmlElement(function(d){
