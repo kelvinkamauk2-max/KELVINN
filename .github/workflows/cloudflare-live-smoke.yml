@@ -82,11 +82,12 @@ jobs:
         run: |
           for attempt in {1..30}; do
             code="$(curl -L -sS -o /dev/null -w '%{http_code}' "$SITE_URL/living-globe-moderation.html" || true)"
-            if [[ "$code" == "200" ]]; then
-              echo "Cloudflare Pages is serving the target build."
+            story_code="$(curl -L -sS -o /tmp/ironteal-story-smoke.html -w '%{http_code}' "$SITE_URL/stories/14d3b4bc-8940-4e21-8163-eaf8a3ef2dc8.html" || true)"
+            if [[ "$code" == "200" && "$story_code" == "200" ]] && grep -q "Connections Puzzle Solutions" /tmp/ironteal-story-smoke.html; then
+              echo "Cloudflare Pages is serving the current branch build, including the synced published story."
               exit 0
             fi
-            echo "Waiting for Cloudflare Pages preview (HTTP $code, attempt $attempt/30)…"
+            echo "Waiting for current Cloudflare Pages preview (moderation HTTP $code, synced story HTTP $story_code, attempt $attempt/30)…"
             sleep 10
           done
           echo "Cloudflare Pages did not publish the target build in time."
