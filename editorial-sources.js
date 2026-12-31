@@ -2,7 +2,7 @@
   "use strict";
   var sb = window.RMS && window.RMS.init();
   var el = function (id) { return document.getElementById(id); };
-  var state = { user: null, stories: [], selected: null, sources: [], readOnly: false };
+  var state = { user: null, stories: [], selected: null, sources: [], readOnly: false, targetStoryId: new URLSearchParams(location.search).get("story") || "" };
   var SOURCE_TYPES = {
     internal_reporting: "Internal reporting",
     background_research: "Background research",
@@ -242,8 +242,20 @@
     state.stories.forEach(function (story) { story._sourceCount = sourceCounts[story.id] || 0; });
     renderMetrics();
     renderStoryList();
-    if (state.stories.length) await selectStory(state.stories[0].id);
-    else {
+    if (state.targetStoryId) {
+      var target = state.stories.find(function (story) { return story.id === state.targetStoryId; });
+      if (target) {
+        await selectStory(target.id);
+      } else {
+        el("empty-selection").hidden = false;
+        el("selected-story").hidden = true;
+        el("empty-selection").querySelector("h2").textContent = "Story not in the editorial queue";
+        el("empty-selection").querySelector("p").textContent = "Save the story and submit it for editorial review from My Desk first. This register only lists submitted, returned, approved and published stories.";
+        status("The requested story is not yet available in the editorial source register.");
+      }
+    } else if (state.stories.length) {
+      await selectStory(state.stories[0].id);
+    } else {
       el("empty-selection").hidden = false;
       el("empty-selection").querySelector("h2").textContent = "No newsroom stories found";
       el("empty-selection").querySelector("p").textContent = "Stories will appear here when they are submitted, approved or published.";
