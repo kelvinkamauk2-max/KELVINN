@@ -62,6 +62,11 @@ try {
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
   assert.ok(widths.document <= widths.viewport + 1, "The globe must not cause horizontal overflow on mobile");
 
+  await page.goto(base + "/index.html?preview=1", { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.locator("#founder-birthday-home").waitFor({ state: "visible", timeout: 10000 });
+  assert.match((await page.locator("#founder-birthday-home").textContent()) || "", /THE FOUNDER’S STORY[\s\S]*STILL STANDING\. STILL BUILDING\./);
+  assert.match(await page.locator("#founder-birthday-home a").getAttribute("href") || "", /founder-birthday\.html\?preview=1/);
+
   await page.goto(base + "/living-globe.html?preview=1", { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.getByText("Newsroom connected", { exact: true }).waitFor({ timeout: 30000 });
   await page.locator(".founder-marker-button").waitFor({ timeout: 10000 });
