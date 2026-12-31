@@ -71,7 +71,8 @@ try {
   await page.getByText("Newsroom connected", { exact: true }).waitFor({ timeout: 30000 });
   await page.locator(".founder-marker-button").waitFor({ timeout: 10000 });
   assert.equal(await page.locator(".marker-button").count(), 3, "Preview mode must add a separate founder marker without changing story-location counts");
-  await page.locator(".founder-marker-button").click({ force: true });
+  await page.locator(".founder-marker-button").focus();
+  await page.keyboard.press("Enter");
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /FOUNDER’S STORY/);
   assert.match((await page.locator("#story-detail").textContent()) || "", /NOT A NEWS INCIDENT/);
   assert.match(await page.locator("#story-detail a.source-link").getAttribute("href") || "", /founder-birthday\.html/);
