@@ -93,6 +93,19 @@
         <p id="form-status" class="status" role="status"></p>
       </form>
 
+        <section class="note story-final-preview" id="story-final-preview" aria-labelledby="story-final-preview-title">
+          <h2 id="story-final-preview-title">Final publication preview</h2>
+          <p class="muted">Live preview of the current form values. Nothing is saved, approved, scheduled, published or emailed by previewing.</p>
+          <div class="preview-tabs" role="tablist" aria-label="Publication preview" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0">
+            <button type="button" class="btn" data-preview-tab="home" aria-selected="true">Homepage</button>
+            <button type="button" class="btn alt" data-preview-tab="article" aria-selected="false">Article page</button>
+            <button type="button" class="btn alt" data-preview-tab="newsletter" aria-selected="false">Newsletter</button>
+          </div>
+          <p class="muted" id="preview-status" role="status">Edit the story to refresh all three previews.</p>
+          <iframe id="story-preview-frame" title="Homepage story preview" class="story-preview-frame" loading="lazy" sandbox="allow-same-origin" referrerpolicy="no-referrer" style="display:block;width:100%;min-height:680px;border:1px solid var(--rule);background:#fff;border-radius:.35rem"></iframe>
+          <ul id="preview-checks" class="preview-checks" aria-live="polite" style="margin-top:1rem"></ul>
+        </section>
+
       <div id="fees" class="earnings" hidden>
         <div class="earn-grid">
           <div><strong>USD 25</strong><span>publishing fee per story</span></div>
@@ -188,6 +201,7 @@
     showCover("");
     heading.textContent = "New story";
     statusEl.textContent = "";
+    if (previewFrame) renderStoryPreview();
   }
 
   async function uploadCover() {
@@ -313,6 +327,97 @@
     }).join("");
   }
 
+
+  var previewFrame = document.getElementById("story-preview-frame");
+  var previewStatus = document.getElementById("preview-status");
+  var previewChecks = document.getElementById("preview-checks");
+  var previewTab = "home";
+  var previewObjectUrl = "";
+  var previewCssNewsletter = "\n  :root{--ink:#111;--muted:#5a5a5a;--bg:#fff;--rule:#e3e3e3;--accent:#0D9488;--accent-text:#0F766E;--panel:#f6f8f7}\n  @media (prefers-color-scheme:dark){:root{--ink:#f1f1f1;--muted:#a8a8a8;--bg:#0e1211;--rule:#23312e;--accent:#14B8A6;--accent-text:#5EEAD4;--panel:#131a18}}\n  *{box-sizing:border-box}\n  body{margin:0;background:var(--bg);color:var(--ink);font-family:\"Public Sans\",-apple-system,\"Segoe UI\",Arial,sans-serif;line-height:1.55}\n  .skip{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}\n  .skip:focus{position:fixed;left:1rem;top:1rem;width:auto;height:auto;overflow:visible;z-index:1000;padding:.7rem 1rem;background:var(--bg);color:var(--ink);border:2px solid var(--accent);border-radius:.35rem}\n  .mast{max-width:44rem;margin:0 auto;padding:2.2rem 1.5rem 1.2rem;border-bottom:3px solid var(--ink)}\n  .brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink);font-family:Georgia,\"Source Serif 4\",serif;font-weight:700;font-size:1.9rem;letter-spacing:-.01em}\n  .brand img{width:2.2rem;height:2.2rem;border-radius:50%}\n  .brand em{font-style:normal;color:var(--accent);font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;font-family:inherit;font-weight:800;margin-left:.1rem;align-self:flex-end;padding-bottom:.35rem}\n  .date{margin:.6rem 0 0;color:var(--muted);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}\n  main{max-width:44rem;margin:0 auto;padding:1.6rem 1.5rem 3rem}\n  .brief{font-size:1.08rem;border-left:.22rem solid var(--accent);padding:.15rem 0 .15rem 1rem;color:var(--ink)}\n  h2{font-family:Georgia,\"Source Serif 4\",serif;font-size:1.15rem;letter-spacing:.02em;border-bottom:1px solid var(--rule);padding-bottom:.35rem;margin:2.1rem 0 .9rem;text-transform:capitalize}\n  article{margin:0 0 1.25rem}\n  .story-cover{display:block;width:100%;max-height:15rem;aspect-ratio:16/9;object-fit:cover;border-radius:.55rem;margin:0 0 .7rem;background:var(--panel)}\n  h3{margin:0 0 .25rem;font-family:Georgia,\"Source Serif 4\",serif;font-size:1.22rem;line-height:1.3;font-weight:700}\n  h3 a{color:var(--ink);text-decoration:none}\n  h3 a:hover{color:var(--accent-text);text-decoration:underline;text-underline-offset:.15em}\n  article p{margin:.2rem 0;color:var(--muted);font-size:.95rem}\n  .by{margin-top:.3rem;font-size:.74rem!important;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--accent-text)!important}\n  .slabel{display:inline-block;margin:0 0 .3rem;padding:.12rem .45rem;border:1px solid var(--rule);border-radius:.3rem;color:var(--accent-text);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}\n  .foot{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}\n  .foot a{color:var(--accent-text)}\n  .past ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}\n  .past a{display:inline-block;padding:.3rem .7rem;border:1px solid var(--rule);border-radius:999px;color:var(--accent-text);text-decoration:none;font-size:.85rem}\n  .past a:hover{border-color:var(--accent-text)}\n  .sub{margin-top:2.4rem;padding:1.3rem 1.4rem;background:var(--panel);border-left:.22rem solid var(--accent)}\n  .sub h2{border:none;margin:0 0 .5rem;padding:0;font-size:1.05rem;text-transform:none}\n  .sub form{display:flex;gap:.5rem;flex-wrap:wrap;margin:0}\n  .sub input{flex:1 1 14rem;padding:.6rem .8rem;border:1px solid var(--rule);border-radius:.45rem;background:var(--bg);color:var(--ink);font:inherit}\n  .sub button{padding:.6rem 1.1rem;border:0;border-radius:.45rem;background:var(--accent);color:#04211e;font:inherit;font-weight:700;cursor:pointer}\n  .sub button:hover{background:var(--accent-text);color:var(--bg)}\n  .substatus{margin:.55rem 0 0;font-size:.85rem;color:var(--muted)}\n  .ad{margin:1.5rem 0 0;padding:1rem 1.1rem;border:1px solid var(--rule);border-left:.22rem solid var(--accent);background:var(--panel)}\n  .ad p{margin:.2rem 0}\n  .ad a{color:var(--accent-text)}\n";
+  var previewCssArticle = "/* IronTeal editorial and community experience — additive, page-scoped styles. */\n.story-reading-layout{\n  max-width:50rem;\n  padding-top:clamp(1.5rem,4vw,3.25rem);\n  padding-bottom:3rem;\n}\n.story-reading-layout>.hero{\n  width:100%;\n  max-height:36rem;\n  aspect-ratio:16/9;\n  object-fit:cover;\n  border-radius:1rem;\n  margin:0 0 1.8rem;\n  box-shadow:0 18px 44px rgba(4,28,25,.12);\n}\n.story-reading-layout>.kicker{\n  display:inline-flex;\n  align-items:center;\n  gap:.5rem;\n  margin:.2rem 0 .65rem;\n  color:var(--accent-text);\n  font-size:.72rem;\n  font-weight:800;\n  letter-spacing:.13em;\n  text-transform:uppercase;\n}\n.story-reading-layout>h1{\n  max-width:17ch;\n  font-size:clamp(2.35rem,6vw,4.15rem);\n  letter-spacing:-.035em;\n  line-height:1.04;\n  margin:.2rem 0 1rem;\n  text-wrap:balance;\n}\n.story-reading-layout>.dek{\n  max-width:42rem;\n  font-size:clamp(1.15rem,2.5vw,1.42rem);\n  line-height:1.55;\n}\n.story-reading-layout>.byline{\n  display:flex;\n  flex-wrap:wrap;\n  align-items:center;\n  gap:.35rem .65rem;\n  padding:.85rem 0;\n  margin:1.35rem 0 1.15rem;\n  font-size:.74rem;\n  letter-spacing:.075em;\n}\n.story-reading-layout>.byline a{\n  color:var(--accent-text);\n  text-decoration:none;\n}\n.story-reading-layout>.share-row{\n  display:flex;\n  flex-wrap:wrap;\n  align-items:center;\n  gap:.5rem .7rem;\n  padding:.75rem 0 1.05rem;\n  border-bottom:1px solid var(--rule);\n  letter-spacing:.025em;\n  text-transform:none;\n}\n.story-reading-layout>.share-row strong{\n  color:var(--ink);\n  font-size:.78rem;\n}\n.story-reading-layout>.share-row a,\n.story-reading-layout>.share-row button{\n  display:inline-flex;\n  align-items:center;\n  min-height:2rem;\n  padding:.15rem .25rem;\n  border-radius:.25rem;\n}\n.story-reading-layout>.storybody{\n  max-width:68ch;\n  margin:1.6rem auto 0;\n  font-size:clamp(1.08rem,1.4vw,1.2rem);\n  line-height:1.86;\n  overflow-wrap:anywhere;\n}\n.story-reading-layout>.storybody p{margin:0 0 1.35em}\n.story-reading-layout>.storybody h2{\n  margin:2.1em 0 .65em;\n  font-size:clamp(1.5rem,3vw,2rem);\n  letter-spacing:-.02em;\n  text-wrap:balance;\n}\n.story-reading-layout>.storybody a{\n  color:var(--accent-text);\n  text-decoration-thickness:1px;\n  text-underline-offset:.18em;\n}\n.story-reading-layout>.storybody p:first-child::first-letter{\n  float:left;\n  color:var(--accent-text);\n  font-family:var(--serif);\n  font-size:3.6em;\n  font-weight:700;\n  line-height:.82;\n  padding:.08em .12em 0 0;\n}\n.story-reading-layout .corrections{\n  margin:2rem 0;\n  padding:1rem 1.2rem;\n  border-left:3px solid var(--mark);\n  border-radius:.35rem;\n  background:var(--panel);\n}\n.story-reading-layout #extras{\n  margin-top:2.5rem;\n  padding-top:1.2rem;\n  border-top:1px solid var(--rule);\n}\n.story-reading-layout .author-card{\n  border-radius:.8rem;\n  border-left:3px solid var(--mark);\n  padding:1.25rem;\n}\n.story-reading-layout .related-grid .storycard{\n  overflow:hidden;\n  border-radius:.8rem;\n  padding:0 0 1rem;\n  transition:transform .18s ease,box-shadow .18s ease;\n}\n.story-reading-layout .related-grid .storycard:hover{\n  transform:translateY(-3px);\n  box-shadow:0 12px 28px rgba(4,28,25,.1);\n}\n.story-reading-layout .related-grid .storycard .thumb{\n  display:block;\n  width:100%;\n  aspect-ratio:16/9;\n  object-fit:cover;\n  margin:0 0 .9rem;\n}\n.story-reading-layout .related-grid .storycard .kicker,\n.story-reading-layout .related-grid .storycard h3,\n.story-reading-layout .related-grid .storycard>p:not(.kicker){\n  margin-left:1rem;\n  margin-right:1rem;\n}\n.community-page .community-hero{\n  position:relative;\n  overflow:hidden;\n  padding:clamp(2.4rem,6vw,4.5rem) 0 2.2rem;\n  border-bottom:1px solid var(--rule);\n}\n.community-page .community-hero::after{\n  content:\"\";\n  position:absolute;\n  width:22rem;\n  height:22rem;\n  right:-9rem;\n  top:-11rem;\n  border:1px solid rgba(20,184,166,.2);\n  border-radius:50%;\n  box-shadow:0 0 0 2.5rem rgba(20,184,166,.035),0 0 0 5rem rgba(20,184,166,.025);\n  pointer-events:none;\n}\n.community-page .community-hero .role{\n  color:var(--accent-text);\n  font-size:.72rem;\n  font-weight:800;\n  letter-spacing:.14em;\n}\n.community-page .community-hero h1{\n  max-width:15ch;\n  font-size:clamp(2.5rem,6vw,4.1rem);\n  line-height:1.04;\n  letter-spacing:-.035em;\n  text-wrap:balance;\n}\n.community-page .community-hero p:last-child{\n  max-width:43rem;\n  font-size:1.04rem;\n}\n.community-main{padding:1.2rem 0 3.5rem}\n.community-page .community-toolbar{\n  display:flex;\n  gap:.7rem;\n  align-items:center;\n  max-width:48rem;\n  margin:1.25rem 0 1rem;\n}\n.community-page .community-toolbar input{\n  min-height:3.15rem;\n  border-radius:.65rem;\n  padding:.8rem 1rem;\n  box-shadow:0 4px 16px rgba(4,28,25,.045);\n}\n.community-page .community-toolbar input:focus-visible{\n  outline:3px solid var(--mark);\n  outline-offset:2px;\n}\n.community-page .community-count{\n  display:inline-flex;\n  min-height:2rem;\n  align-items:center;\n  margin:.35rem 0 1rem;\n  padding:.25rem .75rem;\n  border:1px solid var(--rule);\n  border-radius:999px;\n  background:var(--panel);\n  font-weight:700;\n}\n.community-page .member-grid{\n  display:grid;\n  grid-template-columns:repeat(3,minmax(0,1fr));\n  gap:1rem;\n}\n.community-page .member-card{\n  min-width:0;\n  min-height:8.5rem;\n  padding:1.2rem;\n  gap:1rem;\n  border:1px solid var(--rule);\n  border-radius:.85rem;\n  background:var(--panel);\n  box-shadow:0 5px 18px rgba(4,28,25,.035);\n  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;\n}\n.community-page .member-card:hover{\n  transform:translateY(-3px);\n  border-color:var(--mark);\n  box-shadow:0 14px 30px rgba(4,28,25,.09);\n}\n.community-page .member-avatar,\n.community-page .member-avatar-fallback{\n  width:3.8rem;\n  height:3.8rem;\n  border:2px solid var(--mark);\n  box-shadow:0 0 0 4px rgba(20,184,166,.08);\n}\n.community-page .member-info h2{\n  font-family:var(--serif);\n  font-size:1.12rem;\n  line-height:1.2;\n}\n.community-page .member-info h2 a:hover{\n  color:var(--accent-text);\n  text-decoration-thickness:2px;\n  text-underline-offset:.15em;\n}\n.community-page .member-bio{\n  line-height:1.6;\n  color:var(--muted);\n}\n.community-page .member-role{\n  padding:.22rem .55rem;\n  border:1px solid rgba(20,184,166,.25);\n  border-radius:999px;\n  background:rgba(20,184,166,.08);\n  font-size:.64rem;\n  letter-spacing:.08em;\n}\n.community-page .community-empty{\n  max-width:48rem;\n  padding:2.5rem 1.25rem;\n  border-radius:.8rem;\n  background:var(--panel);\n}\n@media(max-width:58rem){\n  .community-page .member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media(max-width:40rem){\n  .story-reading-layout{padding-top:1.2rem}\n  .story-reading-layout>.hero{border-radius:.65rem;margin-bottom:1.25rem}\n  .story-reading-layout>.byline{font-size:.68rem;letter-spacing:.04em}\n  .story-reading-layout>.share-row{gap:.35rem .5rem}\n  .story-reading-layout>.storybody{font-size:1.08rem;line-height:1.8}\n  .story-reading-layout>.storybody p:first-child::first-letter{font-size:3.1em}\n  .community-page .community-hero{padding:2.2rem 0 1.7rem}\n  .community-page .community-toolbar{align-items:stretch}\n  .community-page .community-toolbar input{min-width:0;width:100%}\n  .community-page .member-grid{grid-template-columns:1fr;gap:.75rem}\n  .community-page .member-card{min-height:0;padding:1rem}\n}\n@media(prefers-reduced-motion:reduce){\n  .story-reading-layout .related-grid .storycard,\n  .community-page .member-card{transition:none}\n}\n\n\n/* Homepage experience — scoped to the real homepage, with no script or data changes. */\n.home-page .masthead .brand{\n  padding-top:clamp(3.25rem,7vw,5.5rem);\n  padding-bottom:clamp(2.7rem,5.5vw,4.25rem);\n}\n.home-page .masthead .lead{\n  max-width:39rem;\n  font-size:clamp(1.05rem,1.7vw,1.22rem);\n  line-height:1.75;\n}\n.home-page .masthead .btns{gap:.7rem}\n.home-page .masthead .btn{\n  min-height:2.9rem;\n  display:inline-flex;\n  align-items:center;\n  justify-content:center;\n  border-radius:.45rem;\n}\n.home-page nav.mainnav .wrap{\n  gap:0 .95rem;\n  scroll-snap-type:x proximity;\n  overscroll-behavior-inline:contain;\n  -webkit-overflow-scrolling:touch;\n}\n.home-page nav.mainnav a{\n  display:inline-flex;\n  min-height:3rem;\n  align-items:center;\n  flex:none;\n  padding:.55rem .12rem .45rem;\n  scroll-snap-align:start;\n  border-bottom-width:3px;\n}\n.home-page nav.mainnav a[aria-current=\"page\"]{\n  color:#5EEAD4;\n  border-bottom-color:#2DD4BF;\n}\n.home-page #latest .section-foot{\n  align-items:flex-end;\n  margin-bottom:1.2rem;\n}\n.home-page #latest .section-foot h2,\n.home-page #headlines .section-foot h2{\n  font-size:clamp(1.12rem,2vw,1.35rem);\n  letter-spacing:.075em;\n}\n.home-page #latest .front{\n  grid-template-columns:minmax(0,1.7fr) minmax(17rem,1fr);\n  align-items:start;\n  gap:clamp(1.2rem,3vw,2.2rem);\n}\n.home-page .lead-story{\n  min-width:0;\n  padding:clamp(.9rem,2vw,1.4rem);\n  border:1px solid var(--rule);\n  border-radius:.9rem;\n  background:var(--panel);\n}\n.home-page .lead-story .thumb{\n  display:block;\n  width:calc(100% + 2 * clamp(.9rem,2vw,1.4rem));\n  max-width:none;\n  margin:calc(-1 * clamp(.9rem,2vw,1.4rem)) calc(-1 * clamp(.9rem,2vw,1.4rem)) 1.2rem;\n  aspect-ratio:16/9;\n  object-fit:cover;\n  border-radius:.9rem .9rem 0 0;\n}\n.home-page .lead-story h3{\n  max-width:22ch;\n  font-size:clamp(1.85rem,3.8vw,2.8rem);\n  line-height:1.08;\n  text-wrap:balance;\n}\n.home-page .lead-story>p.muted{\n  line-height:1.65;\n}\n.home-page #top-side{\n  min-width:0;\n}\n.home-page .side-story{\n  padding:1rem 0 1.05rem;\n}\n.home-page .side-story h3{\n  font-size:clamp(1.08rem,1.7vw,1.3rem);\n  text-wrap:balance;\n}\n.home-page .home-grid .storycard{\n  min-width:0;\n  padding:0 0 1.1rem;\n  overflow:hidden;\n  border:1px solid var(--rule);\n  border-radius:.8rem;\n  background:var(--panel);\n  transition:transform .18s ease,box-shadow .18s ease;\n}\n.home-page .home-grid .storycard:hover{\n  transform:translateY(-3px);\n  box-shadow:0 12px 28px rgba(4,28,25,.09);\n}\n.home-page .home-grid .storycard .thumb{\n  display:block;\n  width:100%;\n  aspect-ratio:16/9;\n  object-fit:cover;\n  margin:0 0 .9rem;\n}\n.home-page .home-grid .storycard .kicker,\n.home-page .home-grid .storycard h3,\n.home-page .home-grid .storycard>p:not(.kicker){\n  margin-left:1rem;\n  margin-right:1rem;\n}\n.home-page .home-grid .storycard h3{\n  font-family:var(--serif);\n  font-size:1.18rem;\n  line-height:1.24;\n  text-wrap:balance;\n}\n.home-page #headlines .headlinelist li{\n  padding:1rem 0;\n}\n.home-page #headlines .headlinelist a{\n  font-size:clamp(1.02rem,1.5vw,1.15rem);\n}\n.home-page #subscribe .searchbar input{\n  min-height:3.15rem;\n  border-radius:.45rem;\n}\n@media(max-width:60rem){\n  .home-page #latest .front{grid-template-columns:1fr}\n  .home-page #top-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem}\n  .home-page .side-story:nth-child(2){border-top:0;padding-top:0}\n}\n@media(max-width:40rem){\n  .home-page .masthead .brand{padding-top:2.6rem;padding-bottom:2.3rem}\n  .home-page .masthead .btns .btn{flex:1 1 calc(50% - .7rem);padding:.7rem .8rem;text-align:center}\n  .home-page nav.mainnav .wrap{gap:0 .85rem;padding-inline:1rem}\n  .home-page #top-side{display:block}\n  .home-page .side-story:nth-child(2){border-top:1px solid var(--rule);padding-top:1rem}\n  .home-page #latest .section-foot{align-items:flex-start}\n}\n@media(prefers-reduced-motion:reduce){\n  .home-page .home-grid .storycard{transition:none}\n}\n";
+  function previewText(value) { return esc(String(value || "")); }
+  function previewBody(value) {
+    return String(value || "").split(/\n{2,}/).map(function (p) {
+      var part = previewText(p).replace(/\n/g, "<br>");
+      return part.indexOf("## ") === 0 ? "<h2>" + part.slice(3) + "</h2>" : "<p>" + part + "</p>";
+    }).join("");
+  }
+  function previewImage(url, alt, cls) {
+    return url ? '<img class="' + cls + '" src="' + previewText(url) + '" alt="' + previewText(alt || "") + '">' : "";
+  }
+  function previewDocument(title, cssLinks, body) {
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="./"><title>' +
+      previewText(title) + ' · IronTeal preview</title>' + cssLinks + '</head><body' + (previewTab === "home" ? ' class="home-page"' : '') + '>' + body + '</body></html>';
+  }
+  function previewHomepage(s) {
+    var body = '<main><section id="latest"><div class="wrap home-main-layout"><div class="home-main-content">' +
+      '<div class="section-foot"><div><h2>Top story</h2><p class="sub">Original reporting from the IronTeal newsroom.</p></div></div>' +
+      '<div class="front"><div id="lead-story" class="lead-story">' +
+      previewImage(s.cover_url, s.title, "thumb") + '<p class="kicker">' + previewText(s.category || "News") + '</p>' +
+      '<h3>' + previewText(s.title || "Your headline will appear here") + '</h3>' +
+      (s.dek ? '<p class="muted">' + previewText(s.dek) + '</p>' : '') +
+      '<p class="muted">By ' + previewText(s.author_name || "IronTeal") + ' · Preview date</p></div></div></div></div></section></main>';
+    return previewDocument(s.title, '<link rel="stylesheet" href="style.css">', body);
+  }
+  function previewArticle(s) {
+    var body = '<div class="wrap"><div class="bar"><span class="barbrand">IronTeal · Newsroom</span><nav>Home · Newsroom · Published</nav></div></div>' +
+      '<main><article class="wrap article story-reading-layout">' +
+      previewImage(s.cover_url, s.title, "hero") +
+      '<p class="kicker">' + previewText(s.category || "News") + '</p>' +
+      '<h1>' + previewText(s.title || "Your headline will appear here") + '</h1>' +
+      (s.dek ? '<p class="dek">' + previewText(s.dek) + '</p>' : '') +
+      '<p class="byline">By ' + previewText(s.author_name || "IronTeal") + ' · Preview date · <span class="read-time">' +
+      Math.max(1, Math.round((s.body || "").trim().split(/\\s+/).filter(Boolean).length / 220)) + ' min read</span></p>' +
+      '<div class="storybody">' + previewBody(s.body) + '</div></article></main>';
+    return previewDocument(s.title, '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="editorial-community.css">', body);
+  }
+  function previewNewsletter(s) {
+    var body = '<header class="mast"><a class="brand" href="../index.html"><img src="../logo.svg" alt="">IronTeal<em>Daily</em></a><p class="date">Preview edition · World edition</p></header>' +
+      '<main><p class="brief">A preview of this newsroom story in the IronTeal Daily.</p><section><h2>From our newsroom</h2><article>' +
+      previewImage(s.cover_url, s.title, "story-cover") + '<h3>' + previewText(s.title || "Your headline will appear here") +
+      '</h3>' + (s.dek ? '<p>' + previewText(s.dek) + '</p>' : '') +
+      '<p class="by">By ' + previewText(s.author_name || "IronTeal") + ' · ' + previewText(s.category || "News") +
+      '</p></article></section><section class="sub"><h2>Get this digest by email</h2><p>Subscription form appears in the sent edition.</p></section>' +
+      '<p class="foot">You are reading an unpublished preview of the IronTeal daily digest.</p></main>';
+    return previewDocument(s.title, '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet"><style>' + previewCssNewsletter + '</style>', body);
+  }
+  function renderStoryPreview() {
+    var s = payload("draft");
+    var file = field("cover").files && field("cover").files[0];
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = ""; }
+    if (file) {
+      previewObjectUrl = URL.createObjectURL(file);
+      s.cover_url = previewObjectUrl;
+    } else {
+      s.cover_url = currentCover;
+    }
+    var docs = { home: previewHomepage(s), article: previewArticle(s), newsletter: previewNewsletter(s) };
+    var labels = { home: "Homepage story preview", article: "Article page preview", newsletter: "Newsletter story preview" };
+    previewFrame.title = labels[previewTab];
+    previewFrame.srcdoc = docs[previewTab];
+    var checks = [];
+    if (!s.title) checks.push("Add a headline.");
+    if (!s.dek) checks.push("No summary/dek: homepage and newsletter cards will show without a summary.");
+    if (!s.author_name) checks.push("Add a byline.");
+    if (!s.body) checks.push("Add the article body.");
+    if (!s.cover_url) checks.push("No cover image: the live layouts may use a fallback or omit the image.");
+    previewChecks.innerHTML = checks.length ? checks.map(function (x) { return "<li>" + previewText(x) + "</li>"; }).join("") : "<li>Required preview fields are present. Check image rights and final copy before submitting.</li>";
+    previewStatus.textContent = "Showing " + labels[previewTab] + ". Preview uses the latest values in this form.";
+  }
+  document.querySelectorAll("[data-preview-tab]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      previewTab = button.getAttribute("data-preview-tab");
+      document.querySelectorAll("[data-preview-tab]").forEach(function (b) {
+        var active = b === button;
+        b.setAttribute("aria-selected", active ? "true" : "false");
+        b.classList.toggle("alt", !active);
+      });
+      renderStoryPreview();
+    });
+  });
+  form.addEventListener("input", renderStoryPreview);
+  form.addEventListener("change", renderStoryPreview);
+
   async function save(status) {
     var data = payload(status);
     if (!data.title || !data.body) { statusEl.textContent = "Headline and story text are required."; return; }
@@ -369,6 +474,7 @@
       field("body").value = r.data.body || "";
       field("scheduled_at").value = toEATDateTime(r.data.scheduled_at);
       showCover(r.data.cover_url || "");
+      renderStoryPreview();
       heading.textContent = "Editing story";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -390,6 +496,7 @@
   });
 
   (async function () {
+    renderStoryPreview();
     var s = await RMS.requireUser();
     if (!s) return;
     userId = s.user.id;
