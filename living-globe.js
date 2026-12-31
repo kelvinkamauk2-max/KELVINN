@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var FEED_URL="news.json",REFRESH_MS=300000,MAX_ITEMS=240;
-var stories=[],selectedId=null,activeCategory="All",searchTerm="",globe=null,rotationPaused=false,locationGroups=[],tickerIndex=0;
+var stories=[],selectedId=null,activeCategory="All",searchTerm="",globe=null,rotationPaused=false,locationGroups=[],markerGroups=[],tickerIndex=0,selectedFounderSpotlight=false;
 var list=document.getElementById("story-list"),detail=document.getElementById("story-detail"),search=document.getElementById("story-search");
 var locations=[
 {key:"gaza",label:"Gaza City, Palestine",precision:"City-level",lat:31.5017,lng:34.4668,aliases:["Gaza City","Gaza"]},
@@ -152,9 +152,20 @@ return Object.keys(map).map(function(k){return map[k];});
 }
 function syncMarkerSelection(){
 var selected=stories.find(function(s){return s.id===selectedId;}),activeKey=selected&&selected.location?selected.location.key:"";
-document.querySelectorAll(".marker-button").forEach(function(marker){var active=marker.getAttribute("data-location-key")===activeKey;marker.classList.toggle("is-active",active);marker.setAttribute("aria-pressed",String(active));});
+document.querySelectorAll(".marker-button").forEach(function(marker){var active=marker.hasAttribute("data-founder-spotlight")?selectedFounderSpotlight:(!selectedFounderSpotlight&&marker.getAttribute("data-location-key")===activeKey);marker.classList.toggle("is-active",active);marker.setAttribute("aria-pressed",String(active));});
 }
-function activateLocation(group){if(!group||!group.items||!group.items.length)return;selectStory(group.items[0].id,true);}
+function selectFounderSpotlight(){
+selectedFounderSpotlight=true;syncMarkerSelection();detail.replaceChildren();
+var kicker=document.createElement("div");kicker.className="detail-kicker";kicker.textContent="FOUNDER’S BIRTHDAY SPECIAL / NOT A NEWS INCIDENT";
+var h=document.createElement("h2");h.textContent="THE FOUNDER’S STORY";
+var meta=document.createElement("div");meta.className="detail-meta";meta.textContent="Kelvin Kamau · Founder & Publisher of IronTeal · 01 January 2027";
+var summary=document.createElement("p");summary.className="detail-summary";summary.textContent="A New Year. A New Age. A Founder’s Story. Still standing. Still building.";
+var note=document.createElement("div");note.className="location-note";note.textContent="Founder spotlight · Nairobi, Kenya · City-level location only. This gold marker celebrates a birthday and does not represent a news event.";
+var source=document.createElement("div");source.className="source-row";var place=document.createElement("span");place.textContent="IronTeal Founder & Publisher";var a=document.createElement("a");a.className="source-link";a.href="founder-birthday.html";a.textContent="Open the Founder’s Story";source.append(place,a);
+detail.append(kicker,h,meta,summary,note,source);focusLocation({lat:-1.2864,lng:36.8172});
+if(window.innerWidth<950)detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function activateLocation(group){if(!group)return;if(group.isFounder){selectFounderSpotlight();return;}if(!group.items||!group.items.length)return;selectStory(group.items[0].id,true);}
 function updateTicker(){
 var button=$("ticker-story");if(!button||!stories.length)return;
 var story=stories[tickerIndex%stories.length];button.textContent=story.headline;button.setAttribute("aria-label","Open latest report: "+story.headline);button.onclick=function(){selectStory(story.id,true);};
@@ -173,7 +184,7 @@ items.forEach(function(s){var b=document.createElement("button");b.type="button"
 function showEmpty(message){detail.replaceChildren();var wrap=document.createElement("div");wrap.className="empty-detail";var icon=document.createElement("span");icon.textContent="◎";var h=document.createElement("h2");h.textContent="Follow a story";var p=document.createElement("p");p.textContent=message||"Select a marker on the globe or a headline to explore its reporting and open the original source.";wrap.append(icon,h,p);detail.append(wrap);}
 function focusLocation(loc){if(!globe||!loc)return;globe.pointOfView({lat:loc.lat,lng:loc.lng,altitude:1.65},900);}
 function selectStory(id,moveMap){
-var s=stories.find(function(x){return x.id===id;});if(!s)return;selectedId=id;renderList();syncMarkerSelection();detail.replaceChildren();
+var s=stories.find(function(x){return x.id===id;});if(!s)return;selectedFounderSpotlight=false;selectedId=id;renderList();syncMarkerSelection();detail.replaceChildren();
 var kicker=document.createElement("div");kicker.className="detail-kicker";kicker.textContent=s.category.toUpperCase()+" / ORIGINAL REPORTING";
 var h=document.createElement("h2");h.textContent=s.headline;
 var meta=document.createElement("div");meta.className="detail-meta";meta.textContent=[s.outlet,formatTime(s.time)||s.date].filter(Boolean).join(" · ");
@@ -189,11 +200,15 @@ function buildMarkers(){
 locationGroups=groupLocations(stories);
 $("mapped-total").textContent=locationGroups.length;
 if(!globe)return;
-globe.pointsData(locationGroups).ringsData(locationGroups);
-globe.htmlElementsData(locationGroups);
+markerGroups=locationGroups.slice();
+var spotlight=document.getElementById("founder-birthday-spotlight");
+if(spotlight&&!spotlight.hidden)markerGroups.push({key:"founder-spotlight",label:"Nairobi, Kenya · Founder Spotlight",precision:"Founder spotlight · not a news incident",lat:-1.2864,lng:36.8172,items:[],isFounder:true});
+globe.pointsData(markerGroups).ringsData(markerGroups);
+globe.htmlElementsData(markerGroups);
 syncMarkerSelection();
-$("map-caption").textContent=locationGroups.length+" APPROXIMATE LOCATIONS";
+$("map-caption").textContent=locationGroups.length+" APPROXIMATE LOCATIONS"+(markerGroups.length>locationGroups.length?" · FOUNDER SPOTLIGHT":"");
 }
+document.addEventListener("founder-birthday-visibility",function(){buildMarkers();});
 function updateStats(){
 $("headline-total").textContent=stories.length;
 $("source-total").textContent=new Set(stories.map(function(s){return s.outlet;})).size;
@@ -222,13 +237,13 @@ globe=Globe()(el)
 .onPointClick(function(d){activateLocation(d);})
 .ringsData([]).ringLat("lat").ringLng("lng").ringColor(function(){return function(t){return "rgba(32,198,177,"+(1-t)+")";};}).ringMaxRadius(2.1).ringPropagationSpeed(1.4).ringRepeatPeriod(1900)
 .htmlLat("lat").htmlLng("lng").htmlAltitude(.08).htmlElement(function(d){
-var b=document.createElement("button");b.type="button";b.className="marker-button";b.dataset.locationKey=d.key;b.setAttribute("aria-label","Open "+d.items.length+" reports from "+d.label);b.setAttribute("aria-controls","story-detail");b.setAttribute("aria-pressed","false");b.title=d.label+" · "+d.items.length+" reports";b.textContent="•";
-if(d.items.length>1){var n=document.createElement("span");n.className="marker-count";n.textContent=d.items.length;b.append(n);}
+var b=document.createElement("button");b.type="button";b.className="marker-button"+(d.isFounder?" founder-marker-button":"");if(d.isFounder){b.dataset.founderSpotlight="true";b.setAttribute("aria-label","Open IronTeal Founder’s Birthday Spotlight in Nairobi");b.title="Founder Spotlight · Nairobi, Kenya";b.textContent="★";}else{b.dataset.locationKey=d.key;b.setAttribute("aria-label","Open "+d.items.length+" reports from "+d.label);b.title=d.label+" · "+d.items.length+" reports";b.textContent="•";}b.setAttribute("aria-controls","story-detail");b.setAttribute("aria-pressed","false");
+if(!d.isFounder&&d.items.length>1){var n=document.createElement("span");n.className="marker-count";n.textContent=d.items.length;b.append(n);}
 return b;
 }).htmlElementVisibilityModifier(function(elem,isVisible){elem.style.opacity=isVisible?"1":"0";elem.style.pointerEvents=isVisible?"auto":"none";})
 .width(el.clientWidth).height(el.clientHeight);
 el.addEventListener("pointerdown",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(marker)e.stopPropagation();},true);
-el.addEventListener("click",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(!marker)return;e.preventDefault();e.stopPropagation();var group=locationGroups.find(function(g){return g.key===marker.dataset.locationKey;});activateLocation(group);},true);
+el.addEventListener("click",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(!marker)return;e.preventDefault();e.stopPropagation();var group=marker.hasAttribute("data-founder-spotlight")?markerGroups.find(function(g){return g.isFounder;}):locationGroups.find(function(g){return g.key===marker.dataset.locationKey;});activateLocation(group);},true);
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=.28;globe.controls().enableDamping=true;globe.controls().dampingFactor=.075;
 globe.pointOfView({lat:12,lng:18,altitude:2.15},0);
 window.addEventListener("resize",function(){globe.width(el.clientWidth).height(el.clientHeight);});
