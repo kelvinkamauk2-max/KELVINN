@@ -34,7 +34,7 @@ assert(js.includes("founderSpotlightIsLive") && js.includes("data-founder-spotli
 assert(js.includes("NOT A NEWS INCIDENT") || js.includes("not represent a news event"), "The founder marker must be distinguished from news incidents");
 assert(founderHtml.includes("THE FOUNDER’S STORY") && founderHtml.includes("STILL STANDING. STILL BUILDING."), "The birthday page must use the approved restrained typographic cover");
 assert(!founderHtml.includes("HAPPY BIRTHDAY, KELVIN KAMAU"), "The rejected birthday cover wording must not return");
-assert(founderHtml.includes("id=\"founder-portrait\""), "The authentic founder portrait slot must appear inside the article");
+assert(founderHtml.includes("id=\"founder-portrait\"") && founderHtml.includes("data-portrait-path=\"assets/founder-kelvin-kamau.jpg\""), "The authentic founder portrait slot must appear inside the article without creating a broken image reference");
 assert(founderJs.includes("2027-01-01T05:00:00Z") && founderJs.includes("window.setTimeout(init") && founderHtml.includes("founder-kelvin-kamau.jpg"), "The birthday page must open at the approved 8 AM EAT release window and reserve an in-article slot for the supplied portrait");
 assert(founderPageCss.includes(".fb-hero") && founderPageCss.includes(".fb-portrait"), "The birthday feature must have an isolated responsive visual system");
 assert(founderCss.includes(".founder-marker-button") && founderCss.includes(".founder-legend"), "The Living Globe must visually distinguish the founder marker and legend");
