@@ -1,0 +1,61 @@
+name: Cover integrity audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cover-integrity-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Audit published story cover URLs without changing production
+        env:
+          SITE_BASE_URL: https://ironteal.pages.dev
+        run: |
+          python scripts/fetch-covers.py \
+            --site-dir "$GITHUB_WORKSPACE" \
+            --max 5000 \
+            --budget 300 \
+            --repair-existing \
+            --dry-run \
+            --report "$RUNNER_TEMP/cover-integrity-report.json"
+      - name: Add audit summary
+        run: |
+          python - "$RUNNER_TEMP/cover-integrity-report.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          lines = [
+              "## IronTeal cover integrity audit",
+              "",
+              "- Mode: **read-only dry run**",
+              f"- Stories checked: **{report['stories_checked']}**",
+              f"- Covers available: **{report['covers_assigned_or_available']}**",
+              f"- Unresolved covers: **{report['unresolved_count']}**",
+              f"- Broken existing URLs: **{report['broken_existing_cover_count']}**",
+              f"- Duplicate assignments: **{report['duplicate_story_cover_count']}**",
+              "",
+              "No story rows, cover assets, publishing schedules, newsletters, or deployments were changed."
+          ]
+          for item in report["unresolved"]:
+              lines.append(f"- **Needs review:** {item['title']} — {item['reason']}")
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("\n".join(lines) + "\n")
+          PY
+      - name: Upload machine-readable audit report
+        uses: actions/upload-artifact@v6
+        with:
+          name: ironteal-cover-integrity-report
+          path: ${{ runner.temp }}/cover-integrity-report.json
+          if-no-files-found: error
+          retention-days: 14

@@ -201,6 +201,27 @@
     }
   }
 
+  function coverImageLoads(url) {
+    return new Promise(function (resolve) {
+      if (!url) { resolve(false); return; }
+      var image = new Image();
+      var settled = false;
+      var timeout = setTimeout(function () { finish(false); }, 12000);
+      function finish(ok) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        image.onload = null;
+        image.onerror = null;
+        resolve(!!ok && image.naturalWidth > 0 && image.naturalHeight > 0);
+      }
+      image.onload = function () { finish(true); };
+      image.onerror = function () { finish(false); };
+      image.src = url;
+      if (image.complete) finish(image.naturalWidth > 0);
+    });
+  }
+
   function resetForm() {
     form.reset();
     field("id").value = "";
@@ -325,7 +346,7 @@
       var note = x.editor_note && x.status !== "published"
         ? '<p class="note"><strong>Editor note:</strong> ' + esc(x.editor_note) + "</p>" : "";
       return '<div class="storycard">' +
-        (x.cover_url ? '<img class="thumb" src="' + esc(x.cover_url) + '" alt="">' : "") +
+        (x.cover_url ? '<img class="thumb" data-story-cover src="' + esc(x.cover_url) + '" alt="">' : '<p class="note cover-missing">No cover photo saved — edit this story to add one.</p>') +
         '<span class="badge">' + esc(x.status) + "</span> <span class=\"muted\">" + esc(x.category) + " · " + RMS.todayLabel(x.updated_at) + feeTag + schedTag + "</span>" +
         "<h3>" + esc(x.title) + "</h3>" +
         (x.dek ? "<p class=\"muted\">" + esc(x.dek) + "</p>" : "") +
@@ -440,6 +461,18 @@
     try {
       statusEl.textContent = "Saving…";
       data.cover_url = await uploadCover();
+      if (status === "submitted") {
+        if (!data.cover_url) {
+          statusEl.textContent = "Add a cover photo before submitting this story. Drafts can still be saved without one.";
+          return;
+        }
+        statusEl.textContent = "Checking cover photo…";
+        var coverOk = await coverImageLoads(data.cover_url);
+        if (!coverOk) {
+          statusEl.textContent = "This cover photo could not be loaded. Upload a working replacement before submitting.";
+          return;
+        }
+      }
       var r;
       if (id) {
         r = await sb.from("stories").update(data).eq("id", id).select("id").single();
@@ -473,6 +506,15 @@
   });
   document.getElementById("submit-review").addEventListener("click", function () { save("submitted"); });
 
+  listEl.addEventListener("error", function (e) {
+    var image = e.target;
+    if (!image || !image.matches || !image.matches("img[data-story-cover]")) return;
+    var note = document.createElement("p");
+    note.className = "note cover-missing";
+    note.textContent = "Cover photo unavailable — edit this story and upload a working replacement.";
+    image.replaceWith(note);
+  }, true);
+
   listEl.addEventListener("click", async function (e) {
     var t = e.target;
     var editId = t.getAttribute("data-edit");
@@ -501,8 +543,24 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     if (sendId) {
+      statusEl.textContent = "Checking cover photo…";
+      var coverRecord = await sb.from("stories").select("cover_url").eq("id", sendId).single();
+      if (coverRecord.error) {
+        statusEl.textContent = "Could not check this story's cover: " + coverRecord.error.message;
+        return;
+      }
+      if (!coverRecord.data || !coverRecord.data.cover_url) {
+        statusEl.textContent = "This story has no cover photo. Edit it and add a cover before submitting.";
+        return;
+      }
+      var sendCoverOk = await coverImageLoads(coverRecord.data.cover_url);
+      if (!sendCoverOk) {
+        statusEl.textContent = "This story's cover photo could not be loaded. Replace it before submitting.";
+        return;
+      }
       var r2 = await sb.from("stories").update({ status: "submitted" }).eq("id", sendId).select("id").single();
       if (r2.error) { statusEl.textContent = "Could not submit: " + r2.error.message; return; }
+      statusEl.textContent = "Submitted to the editorial board.";
       loadStories();
     }
     if (delId && confirm("Delete this draft?")) {

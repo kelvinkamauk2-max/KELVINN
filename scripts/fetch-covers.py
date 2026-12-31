@@ -1553,7 +1553,7 @@ def main():
         "database_patch_deferred": bool(args.defer_db_patch),
     }
     report_path = args.report.strip()
-    if report_path and not args.dry_run:
+    if report_path:
         os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
         with open(report_path, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2, ensure_ascii=False)
