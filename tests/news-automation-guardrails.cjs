@@ -4,6 +4,7 @@ const page = fs.readFileSync("news-bots.html", "utf8");
 const ui = fs.readFileSync("news-bots.js", "utf8");
 const worker = fs.readFileSync("supabase/functions/news-automation/index.ts", "utf8");
 const migration = fs.readFileSync("supabase/migration-37-news-automation-worker.sql", "utf8");
+const scheduler = fs.readFileSync("supabase/migration-50-news-automation-scheduler-and-sources.sql", "utf8");
 const schema = fs.readFileSync("supabase/migration-36-news-automation-editorial-queue.sql", "utf8");
 assert(page.includes('data-roles="editor,admin"'), "Control centre must be editor/admin gated");
 assert(page.includes("pending review"), "UI must disclose mandatory editorial review");
@@ -30,4 +31,10 @@ assert(migration.includes("grant execute on function public.claim_news_automatio
 assert(migration.includes("grant execute on function public.get_news_automation_secret(text) to service_role"), "Only service role may read Vault secrets");
 assert(schema.includes("Only an authenticated editor can review automated drafts"), "Editorial decision RPC must enforce editor role");
 assert(migration.includes("Authorization','Bearer ' || (select decrypted_secret"), "Cron must resolve its bearer credential from Vault at runtime");
+assert(worker.includes("x-ironteal-cron-secret") && worker.includes("ironteal_news_automation_cron"), "Scheduled calls must authenticate with a Vault-held private secret");
+assert(worker.includes("if (!token && !isCron)"), "Unauthenticated callers must be rejected unless the private cron secret is valid");
+assert(worker.includes('job.bot_key === "breaking_news_monitor"') && worker.includes('["breaking", "urgent", "alerts"]'), "Breaking-news bot must use explicitly tagged feeds");
+assert(scheduler.includes("ironteal-news-automation") && scheduler.includes("*/5 * * * *"), "Automation worker must have a five-minute scheduler");
+assert(scheduler.includes("ironteal_news_automation_cron") && scheduler.includes("x-ironteal-cron-secret"), "Scheduler must use the private Vault cron credential");
+assert(scheduler.includes("The Standard — Headlines") && scheduler.includes("Citizen Digital"), "Scheduler migration must seed verified Kenyan news sources");
 console.log("News automation guardrails passed.");
