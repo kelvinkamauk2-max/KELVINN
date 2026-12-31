@@ -1,5 +1,5 @@
 [functions.news-automation]
-verify_jwt = true
+verify_jwt = false
 
 [functions.newsletter-delivery]
 verify_jwt = true
