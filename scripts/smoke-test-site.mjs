@@ -119,7 +119,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html"];
+    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html", "/live-data.html", "/special-features.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
@@ -133,6 +133,20 @@ async function main() {
       }
       if (!routeTitle || /error|access denied|just a moment/i.test(routeTitle)) {
         throw new Error("Unexpected error page at " + route + " (title: " + routeTitle + ").");
+      }
+
+      if (route === "/live-data.html") {
+        await check.setViewportSize({ width: 390, height: 844 });
+        const mobileOverflow = await check.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        if (mobileOverflow) throw new Error("Live Data Desk overflows horizontally at a 390px mobile viewport.");
+        for (const selector of ["#markets", "#sports", "#fashion", "#music", "#technology", "#world", "#tourism", "#jobs", "#sports-competition", "#market-history"]) {
+          if (await check.locator(selector).count() !== 1) throw new Error("Live Data Desk is missing mobile module/control " + selector + ".");
+        }
+      }
+      if (route === "/special-features.html") {
+        await check.setViewportSize({ width: 390, height: 844 });
+        const mobileOverflow = await check.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        if (mobileOverflow) throw new Error("Special Features overflows horizontally at a 390px mobile viewport.");
       }
 
       if (route === "/newsroom.html") {
