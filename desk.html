@@ -96,14 +96,14 @@
         <section class="note story-final-preview" id="story-final-preview" aria-labelledby="story-final-preview-title">
           <h2 id="story-final-preview-title">Final publication preview</h2>
           <p class="muted">Live preview of the current form values. Nothing is saved, approved, scheduled, published or emailed by previewing.</p>
-          <div class="preview-tabs" role="tablist" aria-label="Publication preview">
+          <div class="preview-tabs" role="tablist" aria-label="Publication preview" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0">
             <button type="button" class="btn" data-preview-tab="home" aria-selected="true">Homepage</button>
             <button type="button" class="btn alt" data-preview-tab="article" aria-selected="false">Article page</button>
             <button type="button" class="btn alt" data-preview-tab="newsletter" aria-selected="false">Newsletter</button>
           </div>
           <p class="muted" id="preview-status" role="status">Edit the story to refresh all three previews.</p>
-          <iframe id="story-preview-frame" title="Homepage story preview" class="story-preview-frame" loading="lazy" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
-          <ul id="preview-checks" class="preview-checks" aria-live="polite"></ul>
+          <iframe id="story-preview-frame" title="Homepage story preview" class="story-preview-frame" loading="lazy" sandbox="allow-same-origin" referrerpolicy="no-referrer" style="display:block;width:100%;min-height:680px;border:1px solid var(--rule);background:#fff;border-radius:.35rem"></iframe>
+          <ul id="preview-checks" class="preview-checks" aria-live="polite" style="margin-top:1rem"></ul>
         </section>
 
       <div id="fees" class="earnings" hidden>
@@ -201,6 +201,7 @@
     showCover("");
     heading.textContent = "New story";
     statusEl.textContent = "";
+    if (previewFrame) renderStoryPreview();
   }
 
   async function uploadCover() {
