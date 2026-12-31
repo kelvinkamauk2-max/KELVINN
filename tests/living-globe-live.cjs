@@ -6,6 +6,7 @@ const css = fs.readFileSync("living-globe.css", "utf8");
 const founderHtml = fs.readFileSync("founder-birthday.html", "utf8");
 const founderJs = fs.readFileSync("founder-birthday.js", "utf8");
 const founderCss = fs.readFileSync("founder-birthday-globe.css", "utf8");
+const founderPageCss = fs.readFileSync("founder-birthday.css", "utf8");
 assert(html.includes('id="globe"'), "The interactive globe mount must exist");
 assert(html.includes('id="story-detail"'), "The live story detail panel must exist");
 assert(js.includes('fetch(FEED_URL'), "The globe must read the existing newsroom feed");
@@ -33,5 +34,6 @@ assert(founderHtml.includes("THE FOUNDER’S STORY") && founderHtml.includes("ST
 assert(!founderHtml.includes("HAPPY BIRTHDAY, KELVIN KAMAU"), "The rejected birthday cover wording must not return");
 assert(founderHtml.includes("id=\"founder-portrait\""), "The authentic founder portrait slot must appear inside the article");
 assert(founderJs.includes("2027-01-01T05:00:00Z") && founderJs.includes("founder-kelvin-kamau.jpg"), "The birthday page must use the approved 8 AM EAT release window and require the supplied portrait");
-assert(founderCss.includes(".fb-hero") && founderCss.includes(".fb-portrait"), "The birthday feature must have an isolated responsive visual system");
+assert(founderPageCss.includes(".fb-hero") && founderPageCss.includes(".fb-portrait"), "The birthday feature must have an isolated responsive visual system");
+assert(founderCss.includes(".founder-marker-button") && founderCss.includes(".founder-legend"), "The Living Globe must visually distinguish the founder marker and legend");
 console.log("IronTeal Living Globe live-feed and marker-interaction checks passed.");
