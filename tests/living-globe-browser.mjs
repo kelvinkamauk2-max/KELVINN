@@ -61,7 +61,26 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
   assert.ok(widths.document <= widths.viewport + 1, "The globe must not cause horizontal overflow on mobile");
-  console.log("Living Globe browser marker and story-selection checks passed.");
+
+  await page.goto(base + "/living-globe.html?preview=1", { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.getByText("Newsroom connected", { exact: true }).waitFor({ timeout: 30000 });
+  await page.locator(".founder-marker-button").waitFor({ timeout: 10000 });
+  assert.equal(await page.locator(".marker-button").count(), 3, "Preview mode must add a separate founder marker without changing story-location counts");
+  await page.locator(".founder-marker-button").click({ force: true });
+  assert.match((await page.locator("#story-detail h2").textContent()) || "", /FOUNDER’S STORY/);
+  assert.match((await page.locator("#story-detail").textContent()) || "", /NOT A NEWS INCIDENT/);
+  assert.match(await page.locator("#story-detail a.source-link").getAttribute("href") || "", /founder-birthday\.html/);
+
+  await page.goto(base + "/founder-birthday.html?preview=1", { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.locator("#founder-feature").waitFor({ state: "visible", timeout: 10000 });
+  await page.locator(".fb-portrait-pending").waitFor({ timeout: 10000 });
+  assert.match((await page.locator(".fb-hero").textContent()) || "", /THE FOUNDER’S STORY[\s\S]*STILL STANDING\. STILL BUILDING\./);
+  assert.match((await page.locator(".fb-copy").textContent()) || "", /The Rastaman is still standing/i);
+  assert.doesNotMatch((await page.locator(".fb-hero").textContent()) || "", /HAPPY BIRTHDAY, KELVIN KAMAU/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const featureWidths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+  assert.ok(featureWidths.document <= featureWidths.viewport + 1, "The birthday feature must not cause horizontal overflow on mobile");
+  console.log("Living Globe and Founder’s Birthday Special browser checks passed.");
 } finally {
   await browser.close();
 }
