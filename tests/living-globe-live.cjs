@@ -33,7 +33,7 @@ assert(js.includes("NOT A NEWS INCIDENT") || js.includes("not represent a news e
 assert(founderHtml.includes("THE FOUNDER’S STORY") && founderHtml.includes("STILL STANDING. STILL BUILDING."), "The birthday page must use the approved restrained typographic cover");
 assert(!founderHtml.includes("HAPPY BIRTHDAY, KELVIN KAMAU"), "The rejected birthday cover wording must not return");
 assert(founderHtml.includes("id=\"founder-portrait\""), "The authentic founder portrait slot must appear inside the article");
-assert(founderJs.includes("2027-01-01T05:00:00Z") && founderJs.includes("founder-kelvin-kamau.jpg"), "The birthday page must use the approved 8 AM EAT release window and require the supplied portrait");
+assert(founderJs.includes("2027-01-01T05:00:00Z") && founderHtml.includes("founder-kelvin-kamau.jpg"), "The birthday page must use the approved 8 AM EAT release window and reserve an in-article slot for the supplied portrait");
 assert(founderPageCss.includes(".fb-hero") && founderPageCss.includes(".fb-portrait"), "The birthday feature must have an isolated responsive visual system");
 assert(founderCss.includes(".founder-marker-button") && founderCss.includes(".founder-legend"), "The Living Globe must visually distinguish the founder marker and legend");
 console.log("IronTeal Living Globe live-feed and marker-interaction checks passed.");
