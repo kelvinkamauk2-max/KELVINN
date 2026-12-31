@@ -10,7 +10,7 @@ async function init(){
  if(!preview&&now<start){message("This Founder’s Birthday Special is scheduled for 01 January 2027 at 08:00 EAT. It is not yet publicly available.");window.setTimeout(init,Math.max(1000,start-now+250));return;}
  if(!preview&&now>=end){message("The Founder’s Birthday Special release window has ended.");return;}
  if(!preview&&!live)return;
- var src=portrait&&portrait.getAttribute("data-src");
+ var src=portrait&&portrait.getAttribute("data-portrait-path");
  if(!src){message("The approved founder portrait is not configured. Publication remains on hold.");return;}
  try{
   var response=await fetch(src,{method:"HEAD",cache:"no-store"});
