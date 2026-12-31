@@ -66,6 +66,9 @@
         <label>Dek <span class="muted">(one sentence that sells the story)</span>
           <input type="text" name="dek" maxlength="240">
         </label>
+        <label>Byline <span class="muted">(displayed beneath the headline)</span>
+          <input type="text" name="author_name" maxlength="120" value="Kelvin Kamau — Founder &amp; Publisher, IronTeal" placeholder="Author name and designation">
+        </label>
         <label>Section
           <select name="category">
             <option>World</option><option>Business</option><option>Technology</option>
@@ -135,6 +138,7 @@
     return {
       title: String(fd.get("title") || "").trim(),
       dek: String(fd.get("dek") || "").trim(),
+      author_name: String(fd.get("author_name") || "").trim(),
       category: String(fd.get("category") || "World"),
       body: String(fd.get("body") || "").trim(),
       scheduled_at: parseEATDateTime(String(fd.get("scheduled_at") || "")),
@@ -355,11 +359,12 @@
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
     if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,category,body,cover_url,scheduled_at").eq("id", editId).single();
+      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,scheduled_at").eq("id", editId).single();
       if (r.error) { statusEl.textContent = r.error.message; return; }
       field("id").value = r.data.id;
       field("title").value = r.data.title || "";
       field("dek").value = r.data.dek || "";
+      field("author_name").value = r.data.author_name || "Kelvin Kamau — Founder & Publisher, IronTeal";
       field("category").value = r.data.category || "World";
       field("body").value = r.data.body || "";
       field("scheduled_at").value = toEATDateTime(r.data.scheduled_at);
