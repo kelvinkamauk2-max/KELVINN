@@ -1,0 +1,98 @@
+{
+  "topic": "AI agents in business workflows",
+  "angle": "latest statistics and hard data",
+  "generated": "2026-12-31T23:31:34",
+  "claims": [
+    {
+      "claim": "The global artificial intelligence market stands at USD 900 billion in 2026, according to data released by Precedence Research [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Explicitly stated in source [1]."
+    },
+    {
+      "claim": "The market is projected to reach USD 4,216.29 billion by 2035, expanding at an 18.73% CAGR as AI agents transition into everyday work [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Explicitly stated in source [1]."
+    },
+    {
+      "claim": "In the United States specifically, the AI market reached USD 201.01 billion in 2026 and is projected to grow to about USD 976.23 billion by 2035 at an 18.85% CAGR [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Explicitly stated in source [1]."
+    },
+    {
+      "claim": "The broader agentic AI tools market is experiencing rapid expansion, growing from USD 10.38 billion in 2025 to USD 15.27 billion in 2026, representing an annual growth rate of 47.2% [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "This segment is forecast to reach USD 65.92 billion by 2030 at a 44.1% CAGR, driven by enterprise demand for autonomous workflows and multi-agent systems [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "According to McKinsey’s 2026 State of AI report, 40% of respondents from large enterprises reported scaling AI agents in at least one business function during 2026, up from 27% the previous year [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Explicitly stated in source [2]."
+    },
+    {
+      "claim": "Concurrently, IT leaders are dedicating significant financial resources to these initiatives, with organizations planning to spend 19% of their IT budgets on AI agents [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "Anthropic reported USD 33.2 billion of revenue in the first nine months of 2026, while OpenAI reached an annualized run-rate of about USD 50 billion in the third quarter of 2026 [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Explicitly stated in source [1]."
+    },
+    {
+      "claim": "To support this operational scaling, the largest cloud companies are spending more than USD 700 billion in a single year on AI infrastructure capacity [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Explicitly stated in source [1]."
+    },
+    {
+      "claim": "According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, which surveyed 1,050 IT leaders globally, the average enterprise manages 957 applications [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "Organizations that are furthest along in their agentic AI journey manage an average of 1,057 applications, compared to 669 applications used by companies still in the planning stages [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "The average enterprise connects only 27% of its applications, though companies that have achieved full agentic transformation demonstrate a higher connection rate of nearly one-third, or 32% [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "Furthermore, 82% of respondents cited data integration as a major AI challenge, while 71% reported that their systems are overly interdependent, creating hurdles that hinder adoption [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Explicitly stated in source [7]."
+    },
+    {
+      "claim": "In the insurance industry, Vertafore’s 2026 Agency Trends Report found that 39% of agency professionals expected to spend 2026 exploring AI capabilities, while 29% waited to see proven results [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    },
+    {
+      "claim": "Additionally, the Big “I” Agents Council for Technology’s 2026 Tech Trends Report noted that 68% of agencies planned to adopt AI over the course of the year [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Explicitly stated in source [5]."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"The global artificial intelligence market stands at USD 900 billion in 2026, according to data released by Precedence Research [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"The market is projected to reach USD 4,216.29 billion by 2035, expanding at an 18.73% CAGR as AI agents transition into everyday work [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"In the United States specifically, the AI market reached USD 201.01 billion in 2026 and is projected to grow to about USD 976.23 billion by 2035 at an 18.85% CAGR [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"The broader agentic AI tools market is experiencing rapid expansion, growing from USD 10.38 billion in 2025 to USD 15.27 billion in 2026, representing an annual growth rate of 47.2% [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"This segment is forecast to reach USD 65.92 billion by 2030 at a 44.1% CAGR, driven by enterprise demand for autonomous workflows and multi-agent systems [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"According to McKinsey’s 2026 State of AI report, 40% of respondents from large enterprises reported scaling AI agents in at least one business function during 2026, up from 27% the previous year [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source [2].\"\n    },\n    {\n      \"claim\": \"Concurrently, IT leaders are dedicating significant financial resources to these initiatives, with organizations planning to spend 19% of their IT budgets on AI agents [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Anthropic reported USD 33.2 billion of revenue in the first nine months of 2026, while OpenAI reached an annualized run-rate of about USD 50 billion in the third quarter of 2026 [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"To support this operational scaling, the largest cloud companies are spending more than USD 700 billion in a single year on AI infrastructure capacity [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, which surveyed 1,050 IT leaders globally, the average enterprise manages 957 applications [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Organizations that are furthest along in their agentic AI journey manage an average of 1,057 applications, compared to 669 applications used by companies still in the planning stages [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"The average enterprise connects only 27% of its applications, though companies that have achieved full agentic transformation demonstrate a higher connection rate of nearly one-third, or 32% [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"Furthermore, 82% of respondents cited data integration as a major AI challenge, while 71% reported that their systems are overly interdependent, creating hurdles that hinder adoption [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"In the insurance industry, Vertafore’s 2026 Agency Trends Report found that 39% of agency professionals expected to spend 2026 exploring AI capabilities, while 29% waited to see proven results [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"Additionally, the Big “I” Agents Council for Technology’s 2026 Tech Trends Report noted that 68% of agencies planned to adopt AI over the course of the year [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    }\n  ],\n  \"corrected_article\": \"# Global Artificial Intelligence Market Reaches USD 900 Billion as Enterprise Adoption of Autonomous Agents Accelerates\\n\\n**Dek:** Hard data from recent industry reports reveals rapid growth in agentic AI spending, market valuations, and enterprise workflow integration.\\n\\nBy IronTeal\\n\\nThe global artificial intelligence market stands at USD 900 billion in 2026, according to data released by Precedence Research [1]. The market is projected to reach USD 4,216.29 billion by 2035, expanding at an 18.73% CAGR as AI agents transition into everyday work [1]. In the United States specifically, the AI market reached USD 201.01 billion in 2026 and is projected to grow to about USD 976.23 billion by 2035 at an 18.85% CAGR [1]. \\n\\nThe broader agentic AI tools market is experiencing rapid expansion, growing from USD 10.38 billion in 2025 to USD 15.27 billion in 2026, representing an annual growth rate of 47.2% [8]. This segment is forecast to reach USD 65.92 billion by 2030 at a 44.1% CAGR, driven by enterprise demand for autonomous workflows and multi-agent systems [8].\\n\\nEnterprise adoption metrics highlight a widespread shift in how organizations deploy technology. According to McKinsey’s 2026 State of AI report, 40% of respondents from large enterprises reported scaling AI agents in at least one business function during 2026, up from 27% the previous year [2]. Concurrently, IT leaders are dedicating significant financial resources to these initiatives, with organizations planning to spend 19% of their IT budgets on AI agents [7]. \\n\\nVendor financial disclosures reflect this surge in enterprise demand. Anthropic reported USD 33.2 billion of revenue in the first nine months of 2026, while OpenAI reached an annualized run-rate of about USD 50 billion in the third quarter of 2026 [1]. To support this operational scaling, the largest cloud companies are spending more than USD 700 billion in a single year on AI infrastructure capacity [1].\\n\\nDespite growing investments, infrastructure and integration challenges persist across the corporate landscape. According to the 2026 Connectivity Benchmark Report from Salesforce, MuleSoft, and Deloitte Digital, which surveyed 1,050 IT leaders globally, the average enterprise manages 957 applications [7]. Organizations that are furthest along in their agentic AI journey manage an average of 1,057 applications, compared to 669 applications used by companies still in the planning stages [7]. \\n\\nHowever, overall application connectivity remains low. The average enterprise connects only 27% of its applications, though companies that have achieved full agentic transformation demonstrate a higher connection rate of nearly one-third, or 32% [7]. Furthermore, 82% of respondents cited data integration as a major AI challenge, while 71% reported that their systems are overly interdependent, creating hurdles that hinder adoption [7]. \\n\\nOperational integration varies by sector. In the insurance industry, Vertafore’s 2026 Agency Trends Report found that 39% of agency professionals expected to spend 2026 exploring AI capabilities, while 29% waited to see proven results [5]. Additionally, the Big “I” Agents Council for Technology’s 2026 Tech Trends Report noted that 68% of agencies planned to adopt AI over the course of the year [5].\"\n}"
+}
