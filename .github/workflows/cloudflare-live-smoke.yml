@@ -33,6 +33,11 @@ on:
     branches: [main]
     paths:
       - "scripts/smoke-test-site.mjs"
+      - "published.html"
+      - "story.html"
+      - "board.html"
+      - "covers.json"
+      - "stories/**"
       - "living-globe.html"
       - "living-globe-moderation.html"
       - "policies.html"
