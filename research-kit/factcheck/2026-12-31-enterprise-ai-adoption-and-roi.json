@@ -1,0 +1,125 @@
+{
+  "topic": "enterprise AI adoption and ROI",
+  "angle": "criticisms, limits and what is not working",
+  "generated": "2026-12-31T10:00:15",
+  "claims": [
+    {
+      "claim": "Worldwide artificial intelligence spending is heading toward a record year, with research firm Gartner expecting worldwide spending to reach USD 2.67 trillion in 2026, up 49.5% from USD 1.79 trillion in 2025 [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Directly matches source [11]."
+    },
+    {
+      "claim": "Total global spending on artificial intelligence is projected to reach $4.05 trillion in 2027, up 47.5% from $2.75 trillion in 2026 [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Directly matches source [12]."
+    },
+    {
+      "claim": "Uber reportedly exhausted its annual artificial intelligence budget just four months into 2026, according to the Financial Times, while an internal Amazon project ran 860% over budget for five months before the overspend was detected [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "At the same time, enterprise artificial intelligence bills have tripled, even as the cost of individual tokens has fallen sharply [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "Infrastructure remains the primary driver of these expenses, with Gartner expecting artificial intelligence infrastructure spending to reach USD 1.48 trillion in 2026, up from USD 981.92 billion in 2025, before climbing further to $2.397 trillion in 2027 [11, 12].",
+      "status": "supported",
+      "source": [
+        11,
+        12
+      ],
+      "note": "Matches source [11] for 2025/2026 and source [12] for 2027."
+    },
+    {
+      "claim": "Gartner also pointed to rising prices of artificial intelligence-optimized servers, partly reflecting memory component inflation [12].",
+      "status": "supported",
+      "source": 12,
+      "note": "Directly matches source [12]."
+    },
+    {
+      "claim": "According to Turin-based company Nebuly, which recently raised $21m in a Series A funding round, many businesses still measure artificial intelligence adoption primarily through the number of users, prompts, and responses generated [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "According to co-founder and CEO Francesco Signorato, this approach is known as \"tokenmaxxing,\" where usage becomes a measure of success in itself, regardless of its actual effect on the business [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "Signorato stated, according to Nebuly, that every enterprise is about to face the same question from its board regarding what the technology is actually worth [9].",
+      "status": "supported",
+      "source": 9,
+      "note": "Directly matches source [9]."
+    },
+    {
+      "claim": "While a 2026 Zapier survey found that 90% of enterprise leaders were certain or likely to increase their investment in artificial intelligence agents over the next year, concerns about accuracy, privacy, and oversight costs continue to slow wider adoption [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Directly matches source [2]."
+    },
+    {
+      "claim": "The share of enterprise leaders reporting that their organizations had agents in production rose from 40% in 2025 to 71% in 2026 [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Directly matches source [2]."
+    },
+    {
+      "claim": "However, software marketplace G2 found in a survey of more than 1,000 business-to-business decision-makers that 45% of respondents reported that oversight and rework consumed more than a quarter of their expected productivity gains [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Directly matches source [2]."
+    },
+    {
+      "claim": "Unlike a traditional chatbot that answers a question, an artificial intelligence agent can use software tools to carry out a series of tasks, such as reviewing an incoming customer request, retrieving account information, and preparing a response for an employee to approve [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Directly matches source [2]."
+    },
+    {
+      "claim": "The time employees spend checking artificial intelligence-generated work directly determines whether companies realize the productivity gains they expect [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Directly matches source [2]."
+    },
+    {
+      "claim": "DataCamp's 2026 Platform Report, which analyzed course starts, search activity, and enterprise preferences across more than 21 million learners including 80% of the Fortune 1000, showed that OpenAI lost its near-monopoly in enterprise training during 2026 [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Directly matches source [4]."
+    },
+    {
+      "claim": "Where OpenAI accounted for 88 percent of course starts in 2025, that figure fell to 36 percent in 2026, driven by a massive surge in interest for Claude and strong, consistent adoption of Microsoft Copilot, which secured the largest enterprise footprint [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Directly matches source [4]."
+    },
+    {
+      "claim": "According to MITSUMI Distribution's Rajveer Shah, scaling artificial intelligence beyond pilot projects requires a much stronger technology foundation, noting that organizations need to invest in the right combination of compute, storage, high-performance networking, and cybersecurity infrastructure [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "Shah stated that data readiness, governance, integration with legacy systems, and the availability of skilled professionals remain significant challenges [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    },
+    {
+      "claim": "Furthermore, Shah noted that the biggest challenge will be moving from adoption to maturity, requiring organizations to manage infrastructure costs, ensure responsible data usage, strengthen security frameworks, and establish clear parameters to measure return on investment [1].",
+      "status": "supported",
+      "source": 1,
+      "note": "Directly matches source [1]."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"Worldwide artificial intelligence spending is heading toward a record year, with research firm Gartner expecting worldwide spending to reach USD 2.67 trillion in 2026, up 49.5% from USD 1.79 trillion in 2025 [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Directly matches source [11].\"\n    },\n    {\n      \"claim\": \"Total global spending on artificial intelligence is projected to reach $4.05 trillion in 2027, up 47.5% from $2.75 trillion in 2026 [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Directly matches source [12].\"\n    },\n    {\n      \"claim\": \"Uber reportedly exhausted its annual artificial intelligence budget just four months into 2026, according to the Financial Times, while an internal Amazon project ran 860% over budget for five months before the overspend was detected [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"At the same time, enterprise artificial intelligence bills have tripled, even as the cost of individual tokens has fallen sharply [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"Infrastructure remains the primary driver of these expenses, with Gartner expecting artificial intelligence infrastructure spending to reach USD 1.48 trillion in 2026, up from USD 981.92 billion in 2025, before climbing further to $2.397 trillion in 2027 [11, 12].\",\n      \"status\": \"supported\",\n      \"source\": [11, 12],\n      \"note\": \"Matches source [11] for 2025/2026 and source [12] for 2027.\"\n    },\n    {\n      \"claim\": \"Gartner also pointed to rising prices of artificial intelligence-optimized servers, partly reflecting memory component inflation [12].\",\n      \"status\": \"supported\",\n      \"source\": 12,\n      \"note\": \"Directly matches source [12].\"\n    },\n    {\n      \"claim\": \"According to Turin-based company Nebuly, which recently raised $21m in a Series A funding round, many businesses still measure artificial intelligence adoption primarily through the number of users, prompts, and responses generated [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"According to co-founder and CEO Francesco Signorato, this approach is known as \\\"tokenmaxxing,\\\" where usage becomes a measure of success in itself, regardless of its actual effect on the business [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"Signorato stated, according to Nebuly, that every enterprise is about to face the same question from its board regarding what the technology is actually worth [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Directly matches source [9].\"\n    },\n    {\n      \"claim\": \"While a 2026 Zapier survey found that 90% of enterprise leaders were certain or likely to increase their investment in artificial intelligence agents over the next year, concerns about accuracy, privacy, and oversight costs continue to slow wider adoption [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Directly matches source [2].\"\n    },\n    {\n      \"claim\": \"The share of enterprise leaders reporting that their organizations had agents in production rose from 40% in 2025 to 71% in 2026 [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Directly matches source [2].\"\n    },\n    {\n      \"claim\": \"However, software marketplace G2 found in a survey of more than 1,000 business-to-business decision-makers that 45% of respondents reported that oversight and rework consumed more than a quarter of their expected productivity gains [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Directly matches source [2].\"\n    },\n    {\n      \"claim\": \"Unlike a traditional chatbot that answers a question, an artificial intelligence agent can use software tools to carry out a series of tasks, such as reviewing an incoming customer request, retrieving account information, and preparing a response for an employee to approve [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Directly matches source [2].\"\n    },\n    {\n      \"claim\": \"The time employees spend checking artificial intelligence-generated work directly determines whether companies realize the productivity gains they expect [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Directly matches source [2].\"\n    },\n    {\n      \"claim\": \"DataCamp's 2026 Platform Report, which analyzed course starts, search activity, and enterprise preferences across more than 21 million learners including 80% of the Fortune 1000, showed that OpenAI lost its near-monopoly in enterprise training during 2026 [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Directly matches source [4].\"\n    },\n    {\n      \"claim\": \"Where OpenAI accounted for 88 percent of course starts in 2025, that figure fell to 36 percent in 2026, driven by a massive surge in interest for Claude and strong, consistent adoption of Microsoft Copilot, which secured the largest enterprise footprint [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Directly matches source [4].\"\n    },\n    {\n      \"claim\": \"According to MITSUMI Distribution's Rajveer Shah, scaling artificial intelligence beyond pilot projects requires a much stronger technology foundation, noting that organizations need to invest in the right combination of compute, storage, high-performance networking, and cybersecurity infrastructure [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"Shah stated that data readiness, governance, integration with legacy systems, and the availability of skilled professionals remain significant challenges [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    },\n    {\n      \"claim\": \"Furthermore, Shah noted that the biggest challenge will be moving from adoption to maturity, requiring organizations to manage infrastructure costs, ensure responsible data usage, strengthen security frameworks, and establish clear parameters to measure return on investment [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Directly matches source [1].\"\n    }\n  ],\n  \"corrected_article\": \"# Enterprise AI Spending Surges as Companies Face Hidden Costs and Measurement Gaps\\n\\n**Dek:** While worldwide artificial intelligence spending accelerates toward multi-trillion-dollar figures, organizations grapple with surging infrastructure bills, heavy human oversight demands, and widespread challenges in calculating true financial returns.\\n\\nAs businesses worldwide pour trillions of dollars into artificial intelligence, a growing gap between soaring capital investments and measurable financial returns is exposing critical limitations in enterprise adoption. Worldwide artificial intelligence spending is heading toward a record year, with research firm Gartner expecting worldwide spending to reach USD 2.67 trillion in 2026, up 49.5% from USD 1.79 trillion in 2025 [11]. Total global spending on artificial intelligence is projected to reach $4.05 trillion in 2027, up 47.5% from $2.75 trillion in 2026 [12]. Yet behind these massive figures, enterprises are confronting substantial hurdles involving runaway budgets, unexpected labor costs, and difficulties in proving return on investment to corporate boards.\\n\\nThe financial strain of the artificial intelligence boom has already surfaced inside major corporations. Uber reportedly exhausted its annual artificial intelligence budget just four months into 2026, according to the Financial Times, while an internal Amazon project ran 860% over budget for five months before the overspend was detected [9]. At the same time, enterprise artificial intelligence bills have tripled, even as the cost of individual tokens has fallen sharply [9]. Infrastructure remains the primary driver of these expenses, with Gartner expecting artificial intelligence infrastructure spending to reach USD 1.48 trillion in 2026, up from USD 981.92 billion in 2025, before climbing further to $2.397 trillion in 2027 [11, 12]. Gartner also pointed to rising prices of artificial intelligence-optimized servers, partly reflecting memory component inflation [12].\\n\\nDespite massive capital outlays, many organizations struggle to determine what financial value they are actually receiving. According to Turin-based company Nebuly, which recently raised $21m in a Series A funding round, many businesses still measure artificial intelligence adoption primarily through the number of users, prompts, and responses generated [9]. According to co-founder and CEO Francesco Signorato, this approach is known as \\\"tokenmaxxing,\\\" where usage becomes a measure of success in itself, regardless of its actual effect on the business [9]. Signorato stated, according to Nebuly, that every enterprise is about to face the same question from its board regarding what the technology is actually worth [9]. \\n\\nThe practical limitations extend deeply into day-to-day operations and workflow execution. While a 2026 Zapier survey found that 90% of enterprise leaders were certain or likely to increase their investment in artificial intelligence agents over the next year, concerns about accuracy, privacy, and oversight costs continue to slow wider adoption [2]. The share of enterprise leaders reporting that their organizations had agents in production rose from 40% in 2025 to 71% in 2026 [2]. However, software marketplace G2 found in a survey of more than 1,000 business-to-business decision-makers that 45% of respondents reported that oversight and rework consumed more than a quarter of their expected productivity gains [2]. \\n\\nThese productivity losses stem from the intensive labor required to verify automated output. Unlike a traditional chatbot that answers a question, an artificial intelligence agent can use software tools to carry out a series of tasks, such as reviewing an incoming customer request, retrieving account information, and preparing a response for an employee to approve [2]. The time employees spend checking artificial intelligence-generated work directly determines whether companies realize the productivity gains they expect [2]. \\n\\nThe landscape of vendor adoption has simultaneously experienced significant shifts. DataCamp's 2026 Platform Report, which analyzed course starts, search activity, and enterprise preferences across more than 21 million learners including 80% of the Fortune 1000, showed that OpenAI lost its near-monopoly in enterprise training during 2026 [4]. Where OpenAI accounted for 88 percent of course starts in 2025, that figure fell to 36 percent in 2026, driven by a massive surge in interest for Claude and strong, consistent adoption of Microsoft Copilot, which secured the largest enterprise footprint [4]. \\n\\nAs organizations look toward 2027, experts emphasize that moving beyond experimentation requires addressing fundamental architectural and governance constraints. According to MITSUMI Distribution's Rajveer Shah, scaling artificial intelligence beyond pilot projects requires a much stronger technology foundation, noting that organizations need to invest in the right combination of compute, storage, high-performance networking, and cybersecurity infrastructure [1]. Shah stated that data readiness, governance, integration with legacy systems, and the availability of skilled professionals remain significant challenges [1]. Furthermore, Shah noted that the biggest challenge will be moving from adoption to maturity, requiring organizations to manage infrastructure costs, ensure responsible data usage, strengthen security frameworks, and establish clear parameters to measure return on investment [1].\"\n}"
+}
