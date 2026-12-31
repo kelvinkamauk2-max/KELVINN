@@ -49,6 +49,13 @@
       </div>
     </div>
 
+    <section class="note" id="founder-publish-schedule" hidden aria-labelledby="founder-publish-schedule-title">
+      <h2 id="founder-publish-schedule-title">Founder’s Birthday Special — publication schedule</h2>
+      <p><strong>Friday, 1 January 2027 · 8:00 AM EAT (Africa/Nairobi)</strong></p>
+      <p>This is the editorial target time for the founder-approved feature. It is a desk reminder, not an automated publishing job. Production release remains subject to the final preview and checks, followed by a manual release.</p>
+      <p class="muted">The existing daily-news publishing schedule at 6:30 AM EAT is unchanged.</p>
+    </section>
+
     <div id="writer-box" hidden>
       <h2 id="form-heading">New story</h2>
       <form id="story-form" class="form" novalidate>
@@ -347,6 +354,7 @@
     document.getElementById("who").textContent = name + " · " + ((prof && prof.role) || "account");
     document.getElementById("sub").textContent = "Signed in as " + s.user.email + ".";
     if (prof && (prof.role === "editor" || prof.role === "admin")) {
+      document.getElementById("founder-publish-schedule").hidden = false;
       document.getElementById("board-link").hidden = false;
       document.getElementById("overview-link").hidden = false;
     }
