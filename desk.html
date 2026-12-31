@@ -90,6 +90,11 @@
           <button class="btn" type="submit" value="draft" id="save-draft">Save draft</button>
           <button class="btn alt" type="button" id="submit-review">Submit for review</button>
         </div>
+        <div id="source-register-action" class="note" hidden>
+          <strong>Editorial sources and verification</strong>
+          <p class="muted">Add private research URLs, verification notes and approved image-credit wording in the restricted editorial register. Source URLs and verification notes are never shown to readers.</p>
+          <a id="source-register-link" class="btn alt" href="editorial-sources.html">Open source register for this story</a>
+        </div>
         <p id="form-status" class="status" role="status"></p>
       </form>
 
@@ -142,6 +147,7 @@
   var previewEl = document.getElementById("cover-preview");
   var userId = null;
   var currentCover = "";
+  var editorAccess = false;
 
   function esc(s) { return RMS.esc(s); }
   function field(name) { return form.elements.namedItem(name); }
@@ -199,6 +205,7 @@
     form.reset();
     field("id").value = "";
     showCover("");
+    document.getElementById("source-register-action").hidden = true;
     heading.textContent = "New story";
     statusEl.textContent = "";
     if (previewFrame) renderStoryPreview();
@@ -445,9 +452,17 @@
       statusEl.textContent = "Could not save: " + (err.message || err);
       return;
     }
+    var savedStoryId = (r.data && r.data.id) || id;
     var message = status === "submitted" ? "Submitted to the editorial board." : "Draft saved.";
     resetForm();
     statusEl.textContent = message;
+    if (editorAccess && savedStoryId && status !== "draft") {
+      document.getElementById("source-register-link").href =
+        "editorial-sources.html?story=" + encodeURIComponent(savedStoryId);
+      document.getElementById("source-register-action").hidden = false;
+    } else if (editorAccess && status === "draft") {
+      statusEl.textContent += " Submit it for review to add private sources and verification records.";
+    }
     loadStories();
     loadFees();
   }
@@ -464,7 +479,7 @@
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
     if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,scheduled_at").eq("id", editId).single();
+      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,scheduled_at,status").eq("id", editId).single();
       if (r.error) { statusEl.textContent = r.error.message; return; }
       field("id").value = r.data.id;
       field("title").value = r.data.title || "";
@@ -474,6 +489,13 @@
       field("body").value = r.data.body || "";
       field("scheduled_at").value = toEATDateTime(r.data.scheduled_at);
       showCover(r.data.cover_url || "");
+      if (editorAccess && r.data.status !== "draft") {
+        document.getElementById("source-register-link").href =
+          "editorial-sources.html?story=" + encodeURIComponent(r.data.id);
+        document.getElementById("source-register-action").hidden = false;
+      } else {
+        document.getElementById("source-register-action").hidden = true;
+      }
       renderStoryPreview();
       heading.textContent = "Editing story";
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -504,7 +526,8 @@
     var name = (prof && prof.full_name) || s.user.email;
     document.getElementById("who").textContent = name + " · " + ((prof && prof.role) || "account");
     document.getElementById("sub").textContent = "Signed in as " + s.user.email + ".";
-    if (prof && (prof.role === "editor" || prof.role === "admin")) {
+    editorAccess = !!(prof && (prof.role === "editor" || prof.role === "admin"));
+    if (editorAccess) {
       document.getElementById("founder-publish-schedule").hidden = false;
       document.getElementById("board-link").hidden = false;
       document.getElementById("overview-link").hidden = false;
