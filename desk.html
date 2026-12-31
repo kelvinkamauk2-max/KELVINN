@@ -543,8 +543,24 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     if (sendId) {
+      statusEl.textContent = "Checking cover photo…";
+      var coverRecord = await sb.from("stories").select("cover_url").eq("id", sendId).single();
+      if (coverRecord.error) {
+        statusEl.textContent = "Could not check this story's cover: " + coverRecord.error.message;
+        return;
+      }
+      if (!coverRecord.data || !coverRecord.data.cover_url) {
+        statusEl.textContent = "This story has no cover photo. Edit it and add a cover before submitting.";
+        return;
+      }
+      var sendCoverOk = await coverImageLoads(coverRecord.data.cover_url);
+      if (!sendCoverOk) {
+        statusEl.textContent = "This story's cover photo could not be loaded. Replace it before submitting.";
+        return;
+      }
       var r2 = await sb.from("stories").update({ status: "submitted" }).eq("id", sendId).select("id").single();
       if (r2.error) { statusEl.textContent = "Could not submit: " + r2.error.message; return; }
+      statusEl.textContent = "Submitted to the editorial board.";
       loadStories();
     }
     if (delId && confirm("Delete this draft?")) {
