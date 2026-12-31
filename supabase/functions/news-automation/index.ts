@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const cors = { "Access-Control-Allow-Origin": "https://ironteal.pages.dev", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
+const cors = { "Access-Control-Allow-Origin": "https://ironteal.pages.dev", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-ironteal-cron-secret", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -153,12 +153,18 @@ async function runWorker() {
     try {
       const { data: sources, error: sourceError } = await admin.from("news_automation_sources").select("*").eq("is_enabled", true).order("last_checked_at", { ascending: true, nullsFirst: true }).limit(12);
       if (sourceError) throw sourceError;
+      const selectedSources = job.bot_key === "breaking_news_monitor"
+        ? (sources || []).filter((source: any) => (source.topic_tags || []).some((tag: string) => ["breaking", "urgent", "alerts"].includes(String(tag).toLowerCase())))
+        : (sources || []);
+      if (!selectedSources.length) throw new Error(job.bot_key === "breaking_news_monitor"
+        ? "No enabled breaking-news sources are configured. Tag at least one verified source with breaking."
+        : "No enabled news sources are configured.");
       const { data: integrations, error: integrationError } = await admin.from("news_automation_integrations").select("*").eq("is_enabled", true);
       if (integrationError) throw integrationError;
       const ai = (integrations || []).find((x: any) => x.provider_key === "openai");
       if (!ai?.secret_name) throw new Error("Enable an OpenAI integration with a valid Vault secret before running draft generation");
       let seen = 0, made = 0, failures: string[] = [];
-      for (const source of sources || []) {
+      for (const source of selectedSources) {
         if (seen >= 20) break;
         try {
           const provider = (integrations || []).find((x: any) => x.provider_key === source.provider);
@@ -183,7 +189,7 @@ async function runWorker() {
           await admin.from("news_automation_sources").update({ last_checked_at: new Date().toISOString(), last_error: message.slice(0, 500) }).eq("id", source.id);
         }
       }
-      await admin.from("news_automation_jobs").update({ status: "succeeded", finished_at: new Date().toISOString(), result_summary: { sources_checked: sources?.length || 0, articles_seen: seen, drafts_created: made, warnings: failures.slice(0, 10) }, updated_at: new Date().toISOString() }).eq("id", job.id);
+      await admin.from("news_automation_jobs").update({ status: "succeeded", finished_at: new Date().toISOString(), result_summary: { bot_key: job.bot_key, sources_checked: selectedSources.length, articles_seen: seen, drafts_created: made, warnings: failures.slice(0, 10) }, updated_at: new Date().toISOString() }).eq("id", job.id);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       const { data: jobState } = await admin.from("news_automation_jobs").select("attempt_count,max_attempts").eq("id", job.id).maybeSingle();
@@ -206,7 +212,17 @@ Deno.serve(async (req) => {
   const token = auth.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "Authentication required" }, 401);
   let isService = token === serviceKey;
-  if (!isService) {
+  let isCron = false;
+  const cronSecret = req.headers.get("x-ironteal-cron-secret") || "";
+  if (!isService && cronSecret) {
+    try {
+      const expected = await secret("ironteal_news_automation_cron");
+      isCron = Boolean(expected) && cronSecret === expected;
+    } catch (_) {
+      isCron = false;
+    }
+  }
+  if (!isService && !isCron) {
     const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") || "", { global: { headers: { Authorization: "Bearer " + token } }, auth: { persistSession: false } });
     const { data: userData, error } = await userClient.auth.getUser(token);
     if (error || !userData.user) return json({ error: "Invalid session" }, 401);
