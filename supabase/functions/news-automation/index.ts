@@ -210,7 +210,6 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const auth = req.headers.get("Authorization") || "";
   const token = auth.replace(/^Bearer\s+/i, "");
-  if (!token) return json({ error: "Authentication required" }, 401);
   let isService = token === serviceKey;
   let isCron = false;
   const cronSecret = req.headers.get("x-ironteal-cron-secret") || "";
