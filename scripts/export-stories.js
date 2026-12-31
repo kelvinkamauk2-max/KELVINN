@@ -528,6 +528,8 @@ async function main() {
     { p: "", priority: "1.0" },
     { p: "newsroom", priority: "0.9" },
     { p: "published", priority: "0.9" },
+    { p: "live-data.html", priority: "0.7" },
+    { p: "special-features.html", priority: "0.7" },
     { p: "work", priority: "0.7" },
     { p: "advertise", priority: "0.7" },
     { p: "write", priority: "0.6" },
