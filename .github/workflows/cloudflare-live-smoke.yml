@@ -118,6 +118,10 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/living-globe-browser.mjs
+      - name: Verify homepage language selector calls the deployed translation Worker
+        env:
+          SITE_URL: ${{ steps.target.outputs.site_url }}
+        run: node tests/translation-preview-browser.mjs
       - name: Verify live Cloudflare homepage, archive, story links and images
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
