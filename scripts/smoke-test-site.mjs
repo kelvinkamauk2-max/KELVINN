@@ -334,14 +334,19 @@ async function main() {
     const healthPage = await browser.newPage();
     captureHttpFailures(healthPage, "repaired health story", httpFailures);
     const healthResponse = await healthPage.goto(
-      base + "/stories/" + healthStoryId + ".html?smoke=" + Date.now(),
+      base + "/story.html?id=" + healthStoryId + "&smoke=" + Date.now(),
       { waitUntil: "domcontentloaded", timeout: 45000 }
     );
     if (!healthResponse?.ok()) {
       throw new Error("Repaired health story did not open (HTTP " + (healthResponse?.status() || "no response") + ").");
     }
+    await healthPage.waitForFunction(() => {
+      const headline = document.querySelector("#story h1");
+      const status = document.querySelector("#story-status");
+      return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+    }, null, { timeout: 45000 });
     const healthCanonical = await healthPage.locator('link[rel="canonical"]').getAttribute("href");
-    if (healthCanonical !== canonicalBase + "/stories/" + healthStoryId) {
+    if (healthCanonical !== canonicalBase + "/story.html?id=" + healthStoryId) {
       throw new Error("Repaired health story has an inconsistent canonical URL: " + healthCanonical);
     }
     const healthHero = healthPage.locator("article img.hero");
@@ -454,13 +459,18 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "curated cover " + target.id, httpFailures);
       const coverResponse = await coverPage.goto(
-        base + "/stories/" + target.id + ".html?smoke=cover-" + Date.now(),
+        base + "/story.html?id=" + target.id + "&smoke=cover-" + Date.now(),
         { waitUntil: "domcontentloaded", timeout: 45000 }
       );
       if (!coverResponse?.ok()) {
         throw new Error("Curated cover story did not open for " + target.id + " (HTTP " + (coverResponse?.status() || "no response") + ").");
       }
-      const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
+      await coverPage.waitForFunction(() => {
+        const headline = document.querySelector("#story h1");
+        const status = document.querySelector("#story-status");
+        return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+      }, null, { timeout: 45000 });
+      const renderedTitle = (await coverPage.locator("#story h1").first().textContent().catch(() => "") || "").replace(/\s+/g, " ").trim();
       if (!renderedTitle.includes(target.title)) {
         throw new Error("Curated cover story title mismatch for " + target.id + ": " + renderedTitle);
       }
@@ -555,14 +565,19 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
-        const response = await coverPage.goto(base + "/stories/" + card.id + "?cover-audit=" + Date.now(), {
+        const response = await coverPage.goto(card.href + (card.href.includes("?") ? "&" : "?") + "cover-audit=" + Date.now(), {
           waitUntil: "domcontentloaded", timeout: 45000
         });
         if (!response?.ok()) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story page did not open.", status: response?.status() || null });
           return;
         }
-        const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
+        await coverPage.waitForFunction(() => {
+          const headline = document.querySelector("#story h1");
+          const status = document.querySelector("#story-status");
+          return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+        }, null, { timeout: 45000 });
+        const renderedTitle = (await coverPage.locator("#story h1").first().textContent().catch(() => "") || "").replace(/\s+/g, " ").trim();
         if (renderedTitle !== card.title) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story title differs from archive title.", renderedTitle });
           return;
@@ -603,7 +618,7 @@ async function main() {
         await coverPage.close();
       }
     }
-    const coverAuditWorkers = Array.from({ length: Math.min(6, allPublishedCards.length) }, async () => {
+    const coverAuditWorkers = Array.from({ length: Math.min(2, allPublishedCards.length) }, async () => {
       while (nextCoverAudit < allPublishedCards.length) {
         const card = allPublishedCards[nextCoverAudit++];
         await auditPublishedCard(card);
