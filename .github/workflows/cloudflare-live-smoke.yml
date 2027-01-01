@@ -81,7 +81,7 @@ jobs:
         run: |
           if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
             for attempt in {1..30}; do
-              check_runs="$(curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" || true)"
+              check_runs="$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" || true)"
               summary="$(printf '%s' "$check_runs" | jq -r '[.check_runs[]? | select(.name == "Cloudflare Pages" and .status == "completed" and .conclusion == "success") | .output.summary][0] // empty' 2>/dev/null || true)"
               preview="$(printf '%s' "$summary" | tr '\n' ' ' | sed -n "s/.*Branch Preview URL:<\/strong><\/td><td>[[:space:]]*<a href='\\([^']*\\)'.*/\\1/p")"
               echo "Cloudflare check summary: ${#summary} characters; resolved preview URL: ${preview:-not-yet-available}"

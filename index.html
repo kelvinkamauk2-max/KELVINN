@@ -436,6 +436,68 @@
     return [birthday].concat(list).slice(0, 12);
   }
 
+  function renderEditorialTopStory(story) {
+    var old = document.getElementById("editorial-managed-top-story");
+    if (old) old.remove();
+    var fallback = document.getElementById("founder-birthday-top-story");
+    if (fallback) fallback.hidden = true;
+    var section = document.createElement("section");
+    section.id = "editorial-managed-top-story";
+    section.className = "founder-top-story";
+    section.setAttribute("aria-label", "Top Story");
+    var inner = document.createElement("div"); inner.className = "founder-top-story-inner";
+    var copy = document.createElement("div"); copy.className = "founder-top-story-copy";
+    var label = document.createElement("p"); label.className = "founder-top-story-label"; label.textContent = "TOP STORY";
+    var kicker = document.createElement("p"); kicker.className = "founder-top-story-kicker"; kicker.textContent = (story.sponsored ? "Sponsored · " : "") + (story.category || "News");
+    var title = document.createElement("h2"); title.textContent = story.title || "Top story";
+    var dek = document.createElement("p"); dek.className = "founder-top-story-dek"; dek.textContent = story.dek || "";
+    var byline = document.createElement("p"); byline.className = "founder-top-story-byline"; byline.textContent = "By " + (story.author_name || "IronTeal newsroom");
+    var link = document.createElement("a"); link.className = "founder-top-story-link"; link.href = storyUrl(story.id); link.textContent = "Read the story";
+    copy.append(label,kicker,title,dek,byline,link);
+    var art = document.createElement("a"); art.className = "founder-top-story-art"; art.href = storyUrl(story.id); art.setAttribute("aria-label","Read "+(story.title||"Top story"));
+    if (story.cover_url) { var img=document.createElement("img"); img.src=story.cover_url; img.alt=story.title||"Story cover"; img.loading="eager"; img.fetchPriority="high"; art.appendChild(img); }
+    inner.append(copy,art); section.appendChild(inner);
+    var anchor = fallback || document.getElementById("latest");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(section,anchor);
+  }
+
+  function renderEditorialHeadline(story) {
+    var old=document.getElementById("editorial-managed-headline"); if(old)old.remove();
+    var section=document.getElementById("latest"); if(!section||!story)return;
+    var bar=document.createElement("div");bar.id="editorial-managed-headline";
+    bar.style.cssText="width:min(1200px,92%);margin:1rem auto;padding:.8rem 1rem;border-left:4px solid #b99355;background:var(--panel);display:flex;gap:.8rem;align-items:center;flex-wrap:wrap";
+    var label=document.createElement("strong");label.textContent="HEADLINE";
+    var link=document.createElement("a");link.href=storyUrl(story.id);link.textContent=story.title||"Latest headline";link.style.fontWeight="800";
+    bar.append(label,link);section.parentNode.insertBefore(bar,section);
+  }
+
+  async function applyEditorialPlacements(rows) {
+    if (!sb) return rows;
+    try {
+      var result=await sb.from("editorial_story_placements")
+        .select("story_id,placement_key,sort_order,layout_variant,starts_at,ends_at,is_active")
+        .eq("is_active",true).order("sort_order",{ascending:true});
+      if(result.error||!Array.isArray(result.data)){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;return rows;}
+      var now=Date.now();
+      var active=result.data.filter(function(p){return (!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now);});
+      if(!active.length){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;var managed=document.getElementById("editorial-managed-top-story");if(managed)managed.remove();var headline=document.getElementById("editorial-managed-headline");if(headline)headline.remove();return rows;}
+      var ids=Array.from(new Set(active.map(function(p){return p.story_id;})));
+      var records=await sb.from("published_briefs").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").in("id",ids);
+      if(records.error)records=await sb.from("stories").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").eq("status","published").in("id",ids);
+      if(records.error||!Array.isArray(records.data))return rows;
+      var byId={};records.data.forEach(function(s){byId[s.id]=s;});
+      function first(key){var p=active.filter(function(x){return x.placement_key===key;})[0];return p&&byId[p.story_id]||null;}
+      var top=first("top_story"),headline=first("headline");
+      if(top)renderEditorialTopStory(top);
+      if(headline)renderEditorialHeadline(headline);
+      var ordered=active.filter(function(p){return p.placement_key==="latest_reporting"&&byId[p.story_id];})
+        .map(function(p){return byId[p.story_id];});
+      var seen={};ordered.forEach(function(s){if(s&&s.id)seen[s.id]=true;});rows.forEach(function(s){if(s&&s.id&&!seen[s.id]){seen[s.id]=true;ordered.push(s);}});
+      if(top&&!seen[top.id])ordered.unshift(top);
+      return ordered.slice(0,12);
+    } catch(e) { return rows; }
+  }
+
   async function loadStaticStories() {
     try {
       await loadCoverCredits();
