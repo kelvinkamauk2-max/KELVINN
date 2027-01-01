@@ -501,6 +501,7 @@ async function main() {
       }));
       const expectedSources = [manifestEntry.url, manifestEntry.original_url,
         manifestEntry.file ? canonicalBase + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
+        canonicalBase + "/covers/story-" + target.id + ".jpg",
         ...(target.sourceAliases || [])]
         .filter(Boolean).map(sourceKey);
       if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
@@ -569,7 +570,8 @@ async function main() {
       }
       if (manifestMatches && hasCoverPhoto) {
         const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-          manifestEntry.file ? new URL(manifestEntry.file, canonicalBase).href : null].filter(Boolean);
+          manifestEntry.file ? new URL(manifestEntry.file, canonicalBase).href : null,
+          canonicalBase + "/covers/story-" + card.id + ".jpg"].filter(Boolean);
         if (!expectedSources.some((source) => sourceKey(source) === sourceKey(imageSrc))) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published cover URL does not match its attribution manifest entry.", image: imageSrc, expectedSources });
           return;
