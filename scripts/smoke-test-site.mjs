@@ -7,6 +7,17 @@ const canonicalBase = new URL(base).hostname === "ironteal.pages.dev"
   : "https://ironteal.pages.dev";
 const expectedMarker = "og/newsroom-card.png";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function decodeWithin(promise, label, timeoutMs = 10000) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(label + " did not decode within " + timeoutMs + "ms.")), timeoutMs);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function safeDiagnosticUrl(rawUrl) {
   try {
@@ -308,7 +319,7 @@ async function main() {
     }
     const birthdayHero = birthdayPage.locator("#story img.hero");
     if (await birthdayHero.count() !== 1) throw new Error("The Founder’s Birthday story is missing its hero portrait.");
-    await birthdayHero.evaluate((img) => img.decode().catch(() => {}));
+    await decodeWithin(birthdayHero.evaluate((img) => img.decode().catch(() => {})), "Founder birthday hero");
     const birthdayImage = await birthdayHero.evaluate((img) => ({ src: img.currentSrc || img.src, complete: img.complete, width: img.naturalWidth, height: img.naturalHeight }));
     if (!birthdayImage.complete || birthdayImage.width < 1 || birthdayImage.height < 1) {
       throw new Error("The Founder’s Birthday portrait failed to decode: " + JSON.stringify(birthdayImage));
@@ -407,7 +418,7 @@ async function main() {
     }
     const healthHero = healthPage.locator("article img.hero");
     if (await healthHero.count() !== 1) throw new Error("Repaired health story is missing its hero cover.");
-    await healthHero.evaluate((img) => img.decode().catch(() => {}));
+    await decodeWithin(healthHero.evaluate((img) => img.decode().catch(() => {})), "Health story hero");
     const healthHeroState = await healthHero.evaluate((img) => ({
       src: img.currentSrc || img.src,
       complete: img.complete,
@@ -569,7 +580,7 @@ async function main() {
         const img = card.querySelector("img.thumb");
         if (!link || !img) return { id: null, title: "", href: "", image: null };
         img.loading = "eager";
-        try { await img.decode(); } catch {}
+        await Promise.race([img.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 8000))]);
         const url = new URL(link.href);
         return {
           id: url.searchParams.get("id"),
@@ -660,7 +671,7 @@ async function main() {
         }
         let heroState = null;
         if (heroCount === 1) {
-          await hero.evaluate((img) => img.decode().catch(() => {}));
+          await decodeWithin(hero.evaluate((img) => img.decode().catch(() => {})), "Published article hero");
           heroState = await hero.evaluate((img) => ({
             src: img.currentSrc || img.src,
             complete: img.complete,
@@ -727,7 +738,7 @@ async function main() {
     }
     const newsletterImages = newsletterPage.locator("article img.story-cover");
     const newsletterCoverCount = await newsletterImages.count();
-    await newsletterImages.evaluateAll((images) => Promise.all(images.map((img) => img.decode().catch(() => {}))));
+    await decodeWithin(newsletterImages.evaluateAll((images) => Promise.all(images.map((img) => Promise.race([img.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 8000))])))), "Newsletter cover images");
     const newsletterCoverFailures = await newsletterImages.evaluateAll((images) => images
       .map((img) => ({ src: img.currentSrc || img.src, complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight }))
       .filter((img) => !img.complete || img.naturalWidth < 1 || img.naturalHeight < 1));
@@ -745,7 +756,7 @@ async function main() {
     for (let i = 0; i < Math.min(imageCount, 5); i += 1) {
       const img = images.nth(i);
       await img.scrollIntoViewIfNeeded();
-      await img.evaluate((el) => el.decode().catch(() => {}));
+      await decodeWithin(img.evaluate((el) => el.decode().catch(() => {})), "Homepage or archive cover image");
       const ok = await img.evaluate((el) => el.complete && el.naturalWidth > 0);
       if (ok) loadedImages += 1;
     }
