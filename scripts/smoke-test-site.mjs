@@ -561,6 +561,7 @@ async function main() {
     // Audit every published archive card against its own generated story page.
     // This is broader than the curated regression list above: all published covers
     // must load, and each story hero must use the same image as its archive card.
+    let allStoryCoverSummary = { skipped: true, archiveStories: 0, storyPagesChecked: 0, storiesWithCoverPhotos: 0, brandedOrLegacyFallbacks: 0, failures: [], attributionWarnings: [] };
     if (base === canonicalBase) {
     const allPublishedCards = await archive.locator(".storycard").evaluateAll(async (cards) => {
       return await Promise.all(cards.map(async (card) => {
