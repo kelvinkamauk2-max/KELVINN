@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="editorial-community.css">
 <script src="theme.js"></script>
-</head>
+<link rel="stylesheet" href="editorial-layouts.css">\n</head>
 <body>
 <a class="skip" href="#main-content">Skip to main content</a>
 <div class="read-progress" aria-hidden="true"><span id="read-bar"></span></div>
@@ -356,6 +356,14 @@
     if (!u.error && u.data) updates = u.data;
     function kindLabel(k) {
       return k === "update" ? "Update" : k === "clarification" ? "Clarification" : "Correction";
+    }
+    var layoutResult = await sb.from("editorial_story_placements")
+      .select("layout_variant,placement_key,sort_order")
+      .eq("story_id", id).eq("is_active", true)
+      .in("placement_key", ["top_story","headline","latest_reporting"])
+      .order("sort_order", { ascending: true }).limit(1).maybeSingle();
+    if (!layoutResult.error && layoutResult.data && ["classic","magazine","longform"].includes(layoutResult.data.layout_variant)) {
+      document.body.classList.add("story-layout-" + layoutResult.data.layout_variant);
     }
     var pageUrl = "https://ironteal.pages.dev/story.html?id=" + encodeURIComponent(id);
     document.getElementById("canonical").href = pageUrl;
