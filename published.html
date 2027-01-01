@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071A18">
 <title>Published stories | IronTeal</title>
-<meta name="description" content="Reporting published by the IronTeal newsroom — reviewed, edited and written by approved contributors.">
+<meta name="description" content="Published IronTeal reporting, profiles and interviews across world affairs, business, technology, sport, culture and people.">
 <link rel="canonical" href="https://ironteal.pages.dev/published">
 <link rel="alternate" type="application/rss+xml" title="IronTeal published stories" href="feed.xml">
 <meta property="og:site_name" content="IronTeal">
@@ -32,6 +32,7 @@
     <nav aria-label="Newsroom">
       <a href="index.html">Home</a>
       <a href="newsroom.html">← Newsroom</a>
+      <a href="people.html">People &amp; Personalities</a>
       <a href="community.html">Community</a>
       <a href="saved.html">Saved</a>
       <a href="notifications.html">Notifications</a>
@@ -46,7 +47,7 @@
 <main id="main-content">
 <section>
   <div class="wrap">
-    <p class="sub">Explore original IronTeal reporting across world affairs, business, technology, football, health, music and the arts. Search by headline, filter by topic or author, and open each article for its full text, byline and any published corrections or updates.</p>
+    <p class="sub">Explore original IronTeal reporting, profiles and interviews across every section. Search by headline, filter by topic or author, and open each article for its full text, byline and any published corrections or updates.</p>
     <p class="sub">Use the topic and author filters to explore coverage, or search by headline, subject or contributor. Newest stories appear first; each article page includes its byline and any corrections or updates.</p>
     <p id="cfg-note" class="note" hidden></p>
     <div class="toolbar" id="toolbar" hidden>
@@ -100,7 +101,7 @@
     note.hidden = false;
   }
 
-  var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"];
+  var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts", "People & Personalities"];
   var state = { q: "", cat: "All", author: "", sort: "newest" };
   var chipEls = {};
   var all = [];
@@ -214,8 +215,10 @@
   }
 
   function cardHtml(s) {
-    var hasCover = !!s.cover_url;
-    var img = hasCover ? s.cover_url : "og/newsroom-card.png";
+    var manifestEntry = coverCredits["story-" + s.id] || {};
+    var coverUrl = s.cover_url || manifestEntry.file || manifestEntry.url || "";
+    var hasCover = !!coverUrl;
+    var img = hasCover ? coverUrl : "og/newsroom-card.png";
     var onerror = hasCover
       ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'og/newsroom-card.png\'}else{this.remove()}"'
       : ' onerror="this.remove()"';

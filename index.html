@@ -106,7 +106,7 @@
 <a href="kenya.html#history">Kenya history and national holidays</a>
 <a href="kenya.html#published-kenya">IronTeal's published Kenya stories</a>
 </div>
-</details><a href="live-data.html#fashion">Fashion &amp; Lifestyle</a><a href="newsroom.html?cat=People%20%26%20Personalities">People &amp; Personalities</a><a href="live-data.html#tourism">Tourism</a><a href="community.html">Community</a><a href="following.html">Following</a><a href="mind-games.html">Mind Games</a><a href="live-data.html#jobs">Jobs &amp; Careers</a><a href="special-features.html">Special Features</a><a href="live-data.html">Live Data Desk</a><a href="about.html">About &amp; Contact</a></nav></details></div></div>
+</details><a href="live-data.html#fashion">Fashion &amp; Lifestyle</a><a href="people.html">People &amp; Personalities</a><a href="live-data.html#tourism">Tourism</a><a href="community.html">Community</a><a href="following.html">Following</a><a href="mind-games.html">Mind Games</a><a href="live-data.html#jobs">Jobs &amp; Careers</a><a href="special-features.html">Special Features</a><a href="live-data.html">Live Data Desk</a><a href="about.html">About &amp; Contact</a></nav></details></div></div>
 <div class="ticker it-ticker" id="hero-ticker" hidden aria-label="Breaking news"><span class="tick-label"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 13h6l-1 9 9-12h-6l1-8Z"/></svg> Breaking News</span><div class="tick-window" aria-live="polite"><div class="tick-track" id="tick-track"></div></div><a class="it-ticker-all" href="newsroom.html">View all →</a></div></header>
 
 <main>
@@ -262,7 +262,7 @@
     </div>
     <div>
       <strong>Read</strong>
-      <p><a href="index.html">Home</a> · <a href="published.html">Published stories</a> · <a href="newsroom.html">Headlines</a> · <a href="newsletter.html">Newsletter</a> · <a href="feed.xml">RSS</a></p>
+      <p><a href="index.html">Home</a> · <a href="people.html">People &amp; Personalities</a> · <a href="published.html">Published stories</a> · <a href="newsroom.html">Headlines</a> · <a href="newsletter.html">Newsletter</a> · <a href="feed.xml">RSS</a></p>
     </div>
     <div>
       <strong>Work with us</strong>
@@ -304,7 +304,7 @@
   }
   function image(s, cls, priority) {
     var hasCover = !!s.cover_url;
-    var fallback = "thumbs/" + s.id + ".png";
+    var fallback = "og/newsroom-card.png";
     var src = hasCover ? s.cover_url : fallback;
     var loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
     var onerror = hasCover
@@ -428,7 +428,13 @@
           .eq("status", "published").order("published_at", { ascending: false }).limit(12);
       }
       if (r.error || !(r.data && r.data.length)) { await loadStaticStories(); return; }
-      var rows = r.data;
+      var rows = (r.data || []).map(function (story) {
+        if (!story.cover_url) {
+          var manifestEntry = coverCredits["story-" + story.id];
+          if (manifestEntry) story.cover_url = manifestEntry.file || manifestEntry.url || "";
+        }
+        return story;
+      });
       statusEl.hidden = true;
       frontEl.hidden = false;
       leadEl.innerHTML = leadHtml(rows[0]);

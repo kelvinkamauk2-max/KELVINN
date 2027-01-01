@@ -135,14 +135,14 @@ const BAR =
   '<header><div class="wrap"><div class="bar">' +
   '<span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal</span>' +
   '<nav aria-label="Site"><a href="../">Home</a><a href="../newsroom">Newsroom</a>' +
-  ' <a href="../published">Published</a><a href="../community">Community</a><a href="../saved">Saved</a><a href="../notifications">Notifications</a><a href="../write">Write for us</a>' +
+  ' <a href="../people">People &amp; Personalities</a> <a href="../published">Published</a><a href="../community">Community</a><a href="../saved">Saved</a><a href="../notifications">Notifications</a><a href="../write">Write for us</a>' +
   '<a href="../advertise">Advertise</a></nav>' +
   "</div></div></header>\n";
 
 const FOOTER =
   '<footer class="site-footer"><div class="wrap foot">' +
   '<div><strong>IronTeal</strong><p>Independent journalism and media services, worldwide. © 2026 IronTeal.</p></div>' +
-  '<div><strong>Read</strong><p><a href="../">Home</a> · <a href="../published">Published stories</a> · ' +
+  '<div><strong>Read</strong><p><a href="../">Home</a> · <a href="../people">People &amp; Personalities</a> · <a href="../published">Published stories</a> · ' +
   '<a href="../newsroom">Newsroom</a> · <a href="../newsletter">Newsletter</a></p></div>' +
   '<div><strong>Work with us</strong><p><a href="../write">Write for us</a> · <a href="../advertise">Advertise</a> · ' +
   '<a href="../work.html">Portfolio</a></p></div>' +
@@ -226,6 +226,21 @@ function coverCredit(coverUrl, covers) {
   const who = hit.creator || hit.provider || "";
   const lic = hit.license || "";
   if (!who && !lic) return "";
+  function link(label, href) {
+    if (!href || !/^https:\/\//i.test(href)) return esc(label);
+    return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+  }
+  if (hit.provider === "Wikimedia Commons") {
+    return '<p class="credit">Photo: ' + link(who, hit.creator_url) +
+      " · " + link("Wikimedia Commons", hit.landing) +
+      (lic ? " · " + link(lic, hit.license_url) : "") +
+      (hit.modification ? " · " + esc(hit.modification) : "") + "</p>\n";
+  }
+  if (hit.provider === "Unsplash") {
+    return '<p class="credit">Photo: ' + link(who, hit.creator_url) +
+      " · " + link("Unsplash", hit.landing) +
+      (lic ? " · " + link(lic, hit.license_url) : "") + "</p>\n";
+  }
   const via = hit.provider && hit.provider !== who ? " via " + hit.provider : "";
   return '<p class="credit">Photo: ' + esc(who) + (lic ? " / " + esc(lic) : "") + esc(via) + "</p>\n";
 }
@@ -334,7 +349,7 @@ async function main() {
     const description = metaDescription(s.dek, s.title);
     if (!s.cover_url) {
       const known = covers.find(function (c) { return c && c.file === "covers/story-" + s.id + ".jpg"; });
-      if (known) s.cover_url = SITE + "/" + known.file;
+      if (known) s.cover_url = known.file ? SITE + "/" + known.file : (known.url || "");
     }
     const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
     const brandedHeroSrc = "../og/newsroom-card.png";
@@ -528,6 +543,7 @@ async function main() {
     { p: "", priority: "1.0" },
     { p: "newsroom", priority: "0.9" },
     { p: "published", priority: "0.9" },
+    { p: "people", priority: "0.7" },
     { p: "live-data.html", priority: "0.7" },
     { p: "special-features.html", priority: "0.7" },
     { p: "work", priority: "0.7" },
