@@ -6,7 +6,7 @@ const routes = [
   "/special-features.html", "/community.html", "/following.html", "/living-globe.html",
   "/about.html", "/policies.html", "/mind-games.html", "/search.html",
   "/story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167", "/help.html",
-  "/media-kit.html", "/advertise.html"
+  "/media-kit.html", "/advertise.html", "/board.html", "/dashboard.html", "/desk.html", "/editorial-studio.html", "/news-bots.html", "/revenue.html", "/members-admin.html", "/research-copilot.html", "/newsletter-campaigns.html", "/newsletter.html", "/messages.html", "/notifications.html", "/profile.html", "/reader.html", "/saved.html", "/login.html", "/members.html", "/account.html"
 ];
 const browser = await chromium.launch({ headless: true });
 const failures = [];
@@ -37,7 +37,7 @@ try {
       document.querySelectorAll("img").forEach(img => {
         if (!img.hasAttribute("alt")) out.push("image missing alt: " + (img.getAttribute("src") || ""));
       });
-      return { issues, links: Array.from(document.querySelectorAll("a[href]")).map(a => a.getAttribute("href")) };
+      return { issues: out, links: Array.from(document.querySelectorAll("a[href]")).map(a => a.getAttribute("href")) };
     });
     issues.issues.forEach(x => failures.push(route + ": " + x));
     for (const href of issues.links) {
@@ -55,15 +55,12 @@ try {
   }
 
   const checks = Array.from(targets.values());
+  const requestContext = await browser.newContext();
   for (let i = 0; i < checks.length; i += 8) {
     const batch = checks.slice(i, i + 8);
     const results = await Promise.all(batch.map(async item => {
       try {
-        const response = await browser.request.newContext().then(async context => {
-          const r = await context.get(item.url, { timeout: 30000, maxRedirects: 5 });
-          await context.dispose();
-          return r;
-        });
+        const response = await requestContext.request.get(item.url, { timeout: 30000, maxRedirects: 5 });
         return { item, status: response.status() };
       } catch (error) {
         return { item, error: String(error) };
@@ -77,6 +74,7 @@ try {
       }
     }
   }
+  await requestContext.close();
 } catch (error) {
   failures.push(String(error));
 }
