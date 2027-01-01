@@ -465,6 +465,11 @@ async function main() {
     const recentCoverChecks = [];
     const sourceKey = (value) => {
       const parsed = new URL(value, base);
+      // Static story pages retain the production canonical host in previews.
+      // Match a local story-cover asset by its path, ignoring host and cache-bust query.
+      if (/^\\/covers\\/story-[^/]+\\.(?:jpe?g|png|webp)$/i.test(parsed.pathname)) {
+        return parsed.pathname;
+      }
       return parsed.origin + parsed.pathname;
     };
     for (const target of recentCoverTargets) {
@@ -564,7 +569,7 @@ async function main() {
       }
       if (manifestMatches && hasCoverPhoto) {
         const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-          manifestEntry.file ? new URL(manifestEntry.file, base).href : null].filter(Boolean);
+          manifestEntry.file ? new URL(manifestEntry.file, canonicalBase).href : null].filter(Boolean);
         if (!expectedSources.some((source) => sourceKey(source) === sourceKey(imageSrc))) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published cover URL does not match its attribution manifest entry.", image: imageSrc, expectedSources });
           return;
