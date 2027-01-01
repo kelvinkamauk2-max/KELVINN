@@ -47,6 +47,8 @@ try {
   assert.equal(await page.locator('.marker-button[data-founder-spotlight]').count(), 1, "The Founder Spotlight must have its own distinct marker");
   assert.equal(await page.locator("#founder-marker-legend").isVisible(), true, "The Founder Spotlight legend must be visible during the campaign");
   assert.equal(await page.locator("#founder-birthday-spotlight").isVisible(), true, "The Founder Spotlight card must be visible during the campaign");
+  await page.locator("#spin-toggle").click();
+  assert.equal(await page.locator("#spin-toggle").getAttribute("aria-pressed"), "true", "Pause the rotating globe so marker hit-testing is deterministic");
   const storyMarker = page.locator('.marker-button[data-location-key]').first();
   await storyMarker.click({ force: true });
   await page.waitForFunction(() => {
