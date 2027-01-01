@@ -467,7 +467,7 @@ async function main() {
       const parsed = new URL(value, base);
       // Static story pages retain the production canonical host in previews.
       // Match a local story-cover asset by its path, ignoring host and cache-bust query.
-      if (/^\\/covers\\/story-[^/]+\\.(?:jpe?g|png|webp)$/i.test(parsed.pathname)) {
+      if (parsed.pathname.startsWith("/covers/story-")) {
         return parsed.pathname;
       }
       return parsed.origin + parsed.pathname;
