@@ -602,6 +602,17 @@ async function main() {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story title differs from archive title.", renderedTitle });
           return;
         }
+        const requiredCredit = {
+          "545fe2eb-dcd9-4a33-b02d-9e2a71d71720": { creator: "Delgoff", license: "CC BY 2.0" },
+          "b86537ff-faea-4318-937b-cd84ce98ea8f": { creator: "Brendertogo", license: "CC BY-SA 4.0" }
+        }[card.id];
+        if (requiredCredit) {
+          await coverPage.waitForFunction((expected) => {
+            const credit = document.querySelector(".credit, #story-photo-credit");
+            return credit && credit.textContent.includes(expected.creator) &&
+              credit.textContent.includes(expected.license);
+          }, requiredCredit, { timeout: 15000 });
+        }
         const hero = coverPage.locator("article img.hero");
         const heroCount = await hero.count();
         if (hasCoverPhoto && heroCount !== 1) {
