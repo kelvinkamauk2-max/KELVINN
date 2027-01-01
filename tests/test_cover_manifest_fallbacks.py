@@ -79,6 +79,10 @@ class CoverManifestFallbackTests(unittest.TestCase):
         self.assertIn("if (storyHero) {", reader)
         self.assertIn('base + "og/newsroom-card.png"', reader)
 
+    def test_preview_cover_audit_uses_preview_origin_for_local_assets(self):
+        smoke = (ROOT / "scripts" / "smoke-test-site.mjs").read_text(encoding="utf-8")
+        self.assertIn("new URL(manifestEntry.file, base).href", smoke)
+
     def test_newsletter_uses_manifest_cover_and_attribution_metadata(self):
         newsletter = (ROOT / "scripts/build-newsletter.py").read_text(encoding="utf-8")
         template = (ROOT / "scripts/newsletter-template.html").read_text(encoding="utf-8")
