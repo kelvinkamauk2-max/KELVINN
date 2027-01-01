@@ -3,7 +3,7 @@
 var start=Date.parse("2026-12-31T20:45:00Z");
 var end=Date.parse("2027-01-01T21:00:00Z");
 var isProduction=location.hostname==="ironteal.pages.dev";
-var preview=!isProduction&&location.hostname.endsWith(".pages.dev")&&new URLSearchParams(location.search).get("campaignPreview")==="1";
+var preview=!isProduction&&location.hostname.endsWith(".pages.dev");
 function refreshVisibility(){
 var show=Date.now()>=start&&Date.now()<end||preview;
 document.documentElement.dataset.founderBirthday=show?"visible":"scheduled";
