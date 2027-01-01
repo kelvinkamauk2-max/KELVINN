@@ -385,6 +385,7 @@
         ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
         : provider);
     var licenseName = esc(entry.license || "Licence details");
+    var attribution = esc(entry.attribution || "");
     var licenseHtml = licenseUrl
       ? '<a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + licenseName + '</a>'
       : licenseName;
@@ -398,7 +399,7 @@
         '" target="_blank" rel="noopener noreferrer">Unsplash</a> · IronTeal</p>';
     }
     return '<p class="muted photo-credit">Photo: ' + creatorHtml + ' · ' +
-      sourceHtml + ' · ' + licenseHtml + ' · IronTeal</p>';
+      sourceHtml + ' · ' + licenseHtml + (attribution ? ' · ' + attribution : '') + ' · IronTeal</p>';
   }
 
   function leadHtml(s) {
