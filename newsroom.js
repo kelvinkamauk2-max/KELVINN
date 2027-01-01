@@ -1,7 +1,7 @@
 // Newsroom page: a front page built from the daily headlines, with instant search,
 // topic chips, outlet/time filters and sorting. It only reads news.json and stores nothing.
 (function () {
-  var CATS = ["World", "Kenya", "Business", "Technology", "Football", "Health", "Music", "Arts"];
+  var CATS = ["World", "Kenya", "Business", "Technology", "Football", "Health", "Music", "Arts", "People & Personalities"];
   var STOP = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
     "could would there which while before between against under onto still first other some most only back year years new news said make made take takes today week").split(" ");
   var items = [];
