@@ -153,7 +153,7 @@ jobs:
 
       - name: Verify Live Data Desk published CMS fallback and story links
         env:
-          SITE_URL: \${{ steps.target.outputs.site_url }}
+          SITE_URL: ${{ steps.target.outputs.site_url }}
         run: |
           node tests/live-data-desk.cjs
           node tests/live-data-desk-browser.mjs
