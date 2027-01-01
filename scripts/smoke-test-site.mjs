@@ -309,9 +309,17 @@ async function main() {
     const birthdayHero = birthdayPage.locator("#story img.hero");
     if (await birthdayHero.count() !== 1) throw new Error("The Founder’s Birthday story is missing its hero portrait.");
     await birthdayHero.evaluate((img) => img.decode().catch(() => {}));
-    const birthdayImage = await birthdayHero.evaluate((img) => ({ complete: img.complete, width: img.naturalWidth, height: img.naturalHeight }));
+    const birthdayImage = await birthdayHero.evaluate((img) => ({ src: img.currentSrc || img.src, complete: img.complete, width: img.naturalWidth, height: img.naturalHeight }));
     if (!birthdayImage.complete || birthdayImage.width < 1 || birthdayImage.height < 1) {
       throw new Error("The Founder’s Birthday portrait failed to decode: " + JSON.stringify(birthdayImage));
+    }
+    const expectedBirthdayCover = await birthdayPage.evaluate(async () => {
+      const response = await fetch("covers.json", { cache: "no-store" });
+      const manifest = await response.json();
+      return manifest["story-8f31bb0b-510f-4397-a33e-fd342d488167"]?.url || "";
+    });
+    if (!expectedBirthdayCover || birthdayImage.src !== expectedBirthdayCover || /newsroom-card\\.png/i.test(birthdayImage.src)) {
+      throw new Error("The Founder’s Birthday story did not render its exact author-supplied portrait: " + JSON.stringify({ actual: birthdayImage.src, expected: expectedBirthdayCover }));
     }
     await birthdayPage.waitForFunction(() =>
       (document.querySelector("#story-photo-credit")?.textContent || "").includes("Author-supplied portrait"),
