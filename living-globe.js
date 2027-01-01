@@ -225,6 +225,7 @@ if(previous&&stories.some(function(s){return s.id===previous;}))selectStory(prev
 }).catch(function(err){status.textContent=stories.length?"Showing last loaded headlines":"Newsroom feed unavailable";updated.textContent=stories.length?"Could not refresh. Retrying shortly.":err.message+" · Try reloading the page.";});
 }
 function initGlobe(){
+document.addEventListener("click",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(!marker)return;e.preventDefault();e.stopPropagation();if(marker.hasAttribute("data-founder-spotlight")){selectFounderSpotlight();return;}var group=locationGroups.find(function(g){return g.key===marker.dataset.locationKey;});activateLocation(group);},true);
 if(typeof Globe!=="function"){$("globe").textContent="The 3D globe could not load. Check your connection and reload.";return;}
 var el=$("globe");
 globe=Globe()(el)
