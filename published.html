@@ -217,7 +217,7 @@
 
   function cardHtml(s) {
     var entry = coverCredits["story-" + s.id] || {};
-    var cover = s.cover_url || entry.url || entry.file || "";
+    var cover = entry.file || entry.url || s.cover_url || "";
     var hasCover = !!cover;
     var img = hasCover ? cover : "og/newsroom-card.png";
     var onerror = hasCover
