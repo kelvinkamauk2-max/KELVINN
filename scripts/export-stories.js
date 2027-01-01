@@ -226,6 +226,16 @@ function coverCredit(coverUrl, covers) {
   const who = hit.creator || hit.provider || "";
   const lic = hit.license || "";
   if (!who && !lic) return "";
+  if (hit.provider === "Wikimedia Commons") {
+    function link(label, href) {
+      if (!href || !/^https:\/\//i.test(href)) return esc(label);
+      return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+    }
+    return '<p class="credit">Photo: ' + link(who, hit.creator_url) +
+      " · " + link("Wikimedia Commons", hit.landing) +
+      (lic ? " · " + link(lic, hit.license_url) : "") +
+      (hit.modification ? " · " + esc(hit.modification) : "") + "</p>\n";
+  }
   const via = hit.provider && hit.provider !== who ? " via " + hit.provider : "";
   return '<p class="credit">Photo: ' + esc(who) + (lic ? " / " + esc(lic) : "") + esc(via) + "</p>\n";
 }
