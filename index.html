@@ -376,9 +376,11 @@
     var creatorHtml = profile
       ? '<a href="' + esc(profile) + '" target="_blank" rel="noopener noreferrer">' + creator + '</a>'
       : creator;
-    var sourceHtml = landing
-      ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
-      : provider;
+    var sourceHtml = entry.author_supplied
+      ? provider
+      : (landing
+        ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
+        : provider);
     var licenseName = esc(entry.license || "Licence details");
     var licenseHtml = licenseUrl
       ? '<a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + licenseName + '</a>'
