@@ -20,7 +20,8 @@
     <nav aria-label="Desk">
       <a href="newsroom.html">← Newsroom</a>
       <a href="dashboard.html" id="overview-link" hidden>Overview</a>
-      <a href="board.html" id="board-link" hidden>Editorial board</a>\n      <a href="editorial-studio.html" id="editorial-studio-link" hidden>Editorial studio</a>
+      <a href="board.html" id="board-link" hidden>Editorial board</a>
+      <a href="editorial-studio.html" id="editorial-studio-link" hidden>Editorial studio</a>
       <a href="#" id="logout">Log out</a>
     </nav>
   </div>
@@ -82,6 +83,34 @@
         <label>Cover image <span class="muted">(optional, JPG or PNG under 3 MB)</span>
           <input type="file" name="cover" accept="image/*">
         </label>
+        <details class="note cover-metadata-fields">
+          <summary>Cover photo details and attribution</summary>
+          <p class="muted">The uploaded image URL is saved automatically. Add accurate details so the image has accessible alt text and its creator, licence and source can be credited. Do not guess missing rights information.</p>
+          <label>Alternative text <span class="muted">(describe what is visibly shown)</span>
+            <input type="text" name="cover_alt_text" maxlength="240" placeholder="A concise description of the image">
+          </label>
+          <label>Photographer / creator
+            <input type="text" name="cover_creator" maxlength="160" placeholder="Name of photographer or creator">
+          </label>
+          <label>Creator profile URL <span class="muted">(optional)</span>
+            <input type="url" name="cover_creator_url" maxlength="500" placeholder="https://…">
+          </label>
+          <label>Image licence
+            <input type="text" name="cover_license" maxlength="160" placeholder="e.g. CC BY 4.0, Unsplash License, author permission">
+          </label>
+          <label>Licence URL <span class="muted">(optional)</span>
+            <input type="url" name="cover_license_url" maxlength="500" placeholder="https://…">
+          </label>
+          <label>Original image / source page URL <span class="muted">(optional)</span>
+            <input type="url" name="cover_source_url" maxlength="500" placeholder="https://…">
+          </label>
+          <label>Public attribution wording <span class="muted">(optional · shown with the cover)</span>
+            <input type="text" name="cover_attribution" maxlength="500" placeholder="Exact credit wording approved for publication">
+          </label>
+          <label>Image provider <span class="muted">(optional)</span>
+            <input type="text" name="cover_provider" maxlength="120" placeholder="e.g. Wikimedia Commons, Unsplash, author supplied">
+          </label>
+        </details>
         <div id="cover-preview" class="cover-preview" hidden></div>
         <label>Story <span class="muted">(blank line between paragraphs; ## for subheads)</span>
           <textarea name="body" required placeholder="Write your story here."></textarea>
@@ -159,6 +188,14 @@
       dek: String(fd.get("dek") || "").trim(),
       author_name: String(fd.get("author_name") || "").trim(),
       category: String(fd.get("category") || "World"),
+      cover_alt_text: String(fd.get("cover_alt_text") || "").trim(),
+      cover_creator: String(fd.get("cover_creator") || "").trim(),
+      cover_creator_url: String(fd.get("cover_creator_url") || "").trim(),
+      cover_license: String(fd.get("cover_license") || "").trim(),
+      cover_license_url: String(fd.get("cover_license_url") || "").trim(),
+      cover_source_url: String(fd.get("cover_source_url") || "").trim(),
+      cover_attribution: String(fd.get("cover_attribution") || "").trim(),
+      cover_provider: String(fd.get("cover_provider") || "").trim(),
       body: String(fd.get("body") || "").trim(),
       scheduled_at: parseEATDateTime(String(fd.get("scheduled_at") || "")),
       status: status
@@ -521,7 +558,7 @@
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
     if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,scheduled_at,status").eq("id", editId).single();
+      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,cover_alt_text,cover_creator,cover_creator_url,cover_license,cover_license_url,cover_source_url,cover_attribution,cover_provider,scheduled_at,status").eq("id", editId).single();
       if (r.error) { statusEl.textContent = r.error.message; return; }
       field("id").value = r.data.id;
       field("title").value = r.data.title || "";
@@ -530,6 +567,14 @@
       field("category").value = r.data.category || "World";
       field("body").value = r.data.body || "";
       field("scheduled_at").value = toEATDateTime(r.data.scheduled_at);
+      field("cover_alt_text").value = r.data.cover_alt_text || "";
+      field("cover_creator").value = r.data.cover_creator || "";
+      field("cover_creator_url").value = r.data.cover_creator_url || "";
+      field("cover_license").value = r.data.cover_license || "";
+      field("cover_license_url").value = r.data.cover_license_url || "";
+      field("cover_source_url").value = r.data.cover_source_url || "";
+      field("cover_attribution").value = r.data.cover_attribution || "";
+      field("cover_provider").value = r.data.cover_provider || "";
       showCover(r.data.cover_url || "");
       if (editorAccess && r.data.status !== "draft") {
         document.getElementById("source-register-link").href =
@@ -587,7 +632,8 @@
     editorAccess = !!(prof && (prof.role === "editor" || prof.role === "admin"));
     if (editorAccess) {
       document.getElementById("founder-publish-schedule").hidden = false;
-      document.getElementById("board-link").hidden = false;\n      document.getElementById("editorial-studio-link").hidden = false;
+      document.getElementById("board-link").hidden = false;
+      document.getElementById("editorial-studio-link").hidden = false;
       document.getElementById("overview-link").hidden = false;
     }
     if (prof && (prof.role === "journalist" || prof.role === "editor" || prof.role === "admin")) {
