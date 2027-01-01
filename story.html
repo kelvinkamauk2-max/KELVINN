@@ -401,7 +401,7 @@
     var shareText = encodeURIComponent(s.title + " — IronTeal");
     var shareUrl = encodeURIComponent(base + "story.html?id=" + id);
     host.insertAdjacentHTML("beforeend",
-      '<img class="hero" src="' + esc(s.cover_url || (base + "og/newsroom-card.png")) + '" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '">' +
+      '<img class="hero" src="' + esc(s.cover_url || "og/newsroom-card.png") + '" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'og/newsroom-card.png\'}">' +
       (s.cover_url ? '<p class="muted photo-credit" id="story-photo-credit" aria-live="polite"></p>' : "") +
       (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>" : "") +
       '<p class="kicker">' + esc(s.category) + "</p>" +
