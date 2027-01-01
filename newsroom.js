@@ -138,7 +138,8 @@
     var a = el("article", "item" + (cls ? " " + cls : ""));
     if (x.cms && x.cover_url) {
       var cover = el("img", "item-cover");
-      var credit = coverCredits["story-" + x.id];\n      cover.src = x.cover_url; cover.alt = (credit && credit.alt) || (x.headline + " — story cover"); cover.loading = "lazy";
+      var credit = coverCredits["story-" + x.id];
+      cover.src = x.cover_url; cover.alt = (credit && credit.alt) || (x.headline + " — story cover"); cover.loading = "lazy";
       cover.onerror = function () { cover.onerror = null; cover.src = "og/newsroom-card.png"; };
       a.appendChild(cover);
       appendCoverCredit(a, x.id);
