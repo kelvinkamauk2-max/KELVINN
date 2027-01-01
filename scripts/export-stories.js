@@ -161,7 +161,7 @@ const SCRIPTS =
   '<script src="../analytics.js" defer></script>\n';
 
 function readerInviteHtml(storyId) {
-  const next = encodeURIComponent("/stories/" + storyId);
+  const next = encodeURIComponent("/story.html?id=" + storyId);
   return '<section class="reader-invite" data-reader-invite aria-labelledby="reader-invite-title">' +
     '<div class="reader-invite-copy">' +
     '<p class="reader-invite-eyebrow">Stay connected</p>' +
@@ -253,7 +253,7 @@ function storyCard(s) {
   }
   return '<div class="storycard">' + img + sponsorLabel(s) +
     '<p class="kicker">' + esc(s.category) + "</p>" +
-    '<h3><a href="../stories/' + s.id + '">' + esc(s.title) + "</a></h3>" +
+    '<h3><a href="../story.html?id=' + encodeURIComponent(s.id) + '">' + esc(s.title) + "</a></h3>" +
     (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
     '<p class="muted">' + dateLabel(s.published_at) + "</p></div>";
 }
@@ -335,7 +335,7 @@ async function main() {
     const file = s.id + ".html";
     keep.add(file);
     storyRows.push(s);
-    const canonical = SITE + "/stories/" + s.id;
+    const canonical = SITE + "/story.html?id=" + encodeURIComponent(s.id);
     const person = people[s.author_id];
     const authorName = s.author_name || (person && person.full_name) || "IronTeal";
     const authorHref = contribIds.has(s.author_id)
@@ -424,7 +424,7 @@ async function main() {
         '<p class="muted">' + esc(roleLine) + "</p>" +
         (person && person.about ? "<p>" + esc(person.about) + "</p>" : "") +
         (mine.length ? '<p class="muted">More by ' + esc(authorName) + ": " + mine.map(function (x) {
-          return '<a href="../stories/' + x.id + '">' + esc(x.title) + "</a>";
+          return '<a href="../story.html?id=' + encodeURIComponent(x.id) + '">' + esc(x.title) + "</a>";
         }).join(" · ") + "</p>" : "") +
         "</div></aside>\n";
     }
@@ -558,7 +558,7 @@ async function main() {
   });
   storyRows.forEach(function (s) {
     urls.push({
-      loc: SITE + "/stories/" + s.id,
+      loc: SITE + "/story.html?id=" + encodeURIComponent(s.id),
       lastmod: (s.published_at || today).slice(0, 10),
       priority: "0.8"
     });
@@ -590,7 +590,7 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
   const rssItem = function (s) {
-    const link = SITE + "/stories/" + s.id;
+    const link = SITE + "/story.html?id=" + encodeURIComponent(s.id);
     const pub = s.published_at && !isNaN(new Date(s.published_at))
       ? new Date(s.published_at).toUTCString() : new Date().toUTCString();
     return "    <item>\n" +
