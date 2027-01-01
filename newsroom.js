@@ -47,6 +47,7 @@
       if (entry.creator || entry.provider) line.appendChild(document.createTextNode(" · "));
       add(entry.license, entry.license_url || "");
     }
+    if (entry.attribution) line.appendChild(document.createTextNode(" · " + entry.attribution));
     card.appendChild(line);
   }
 
