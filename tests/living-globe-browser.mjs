@@ -46,6 +46,7 @@ try {
   assert.equal(await markers.count(), 3, "Two newsroom locations and the separate Founder Spotlight should be mapped");
   assert.equal(await page.locator('.marker-button[data-founder-spotlight]').count(), 1, "The Founder Spotlight must have its own distinct marker");
   assert.equal(await page.locator("#founder-marker-legend").isVisible(), true, "The Founder Spotlight legend must be visible during the campaign");
+  assert.equal(await page.locator("#founder-birthday-spotlight").isVisible(), true, "The Founder Spotlight card must be visible during the campaign");
   const storyMarker = page.locator('.marker-button[data-location-key]').first();
   await storyMarker.click({ force: true });
   await page.locator("#story-detail h2").waitFor({ timeout: 5000 });
@@ -67,6 +68,7 @@ try {
   assert.equal(founderHit.hitIsMarker, true, "The Founder Spotlight marker must be the actual topmost clickable target, not obscured by the Nairobi newsroom marker");
   await founderMarker.click();
   await page.locator("#story-detail h2").filter({ hasText: "THE FOUNDER’S STORY" }).waitFor({ timeout: 5000 });
+  assert.equal(await page.locator("#story-detail a.source-link").getAttribute("href"), "story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167", "The Founder Spotlight detail must open the existing published story reader");
   await page.waitForFunction(() => document.querySelector('.marker-button[data-founder-spotlight]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
   assert.equal(await page.locator('.marker-button[data-founder-spotlight]').getAttribute("aria-pressed"), "true", "The Founder Spotlight marker must expose its active state");
   await page.setViewportSize({ width: 390, height: 844 });
