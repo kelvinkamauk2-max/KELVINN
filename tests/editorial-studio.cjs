@@ -11,7 +11,10 @@ assert(migration.includes("newsletter_lead") && migration.includes("newsletter_s
 assert(studio.includes("Top Story") && studio.includes("Headline spotlight") && studio.includes("First in Latest reporting"), "Desk must expose homepage placement choices");
 assert(studio.includes("Magazine Feature") && studio.includes("Long-form Visual"), "Desk must expose article design variants");
 assert(studio.includes("Newsletter composition") && studio.includes("Preview"), "Newsletter composition must remain preview-only");
-assert(js.includes("upsert(row") && js.includes("editorial_story_placements"), "Editor placement changes must persist to the isolated table");\nassert(fs.readFileSync("story.html", "utf8").includes("story-layout-"), "Story reader must apply editor-selected layouts");\nassert(fs.readFileSync("editorial-layouts.css", "utf8").includes("story-layout-magazine"), "Magazine layout CSS must be present");\nassert(fs.readFileSync("index.html", "utf8").includes("applyEditorialPlacements"), "Homepage must read editorial placement records");
+assert(js.includes("upsert(row") && js.includes("editorial_story_placements"), "Editor placement changes must persist to the isolated table" );
+assert(fs.readFileSync("story.html", "utf8").includes("story-layout-"), "Story reader must apply editor-selected layouts" );
+assert(fs.readFileSync("editorial-layouts.css", "utf8").includes("story-layout-magazine"), "Magazine layout CSS must be present" );
+assert(fs.readFileSync("index.html", "utf8").includes("applyEditorialPlacements"), "Homepage must read editorial placement records");
 assert(js.includes("RMS.profile") && js.includes("profile.role"), "Studio must enforce editor/admin access in the client");
 assert(desk.includes("editorial-studio.html"), "My Desk must link to Editorial Studio");
 console.log("IronTeal editorial studio and placement schema checks passed.");
