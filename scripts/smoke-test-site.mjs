@@ -558,7 +558,7 @@ async function main() {
           return;
         }
       }
-      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || !manifestEntry.landing)) {
+      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || (!manifestEntry.author_supplied && !manifestEntry.landing))) {
         allStoryAttributionWarnings.push({ id: card.id, title: card.title, creator: manifestEntry.creator || null, license: manifestEntry.license || null, landing: manifestEntry.landing || null });
       }
 
