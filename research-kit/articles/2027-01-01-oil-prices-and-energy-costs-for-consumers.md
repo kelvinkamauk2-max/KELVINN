@@ -1,0 +1,54 @@
+# Global Energy Vulnerabilities Highlighted as Geopolitical Conflicts Drive Up Costs and Strains Consumers
+
+**Dek:** Geopolitical conflicts and shipping disruptions exposed deep vulnerabilities in global energy markets, driving up consumer costs and inflation despite government and industry efforts to manage supplies.
+
+*By IronTeal · January 2027*
+
+Global energy markets faced severe disruptions as geopolitical conflicts and trade route blockages drove up commodity costs, increased household burdens, and tested the limits of international supply chains. The global economy proved more vulnerable to future supply shocks as global oil stocks were depleted during the war in the Middle East [5]. According to the World Bank, global oil supply was expected to drop 5.2% in 2026, marking the biggest drop in four decades outside the 2020 global recession [5]. 
+
+The disruptions were compounded by military conflicts and regional tensions. The Iran war triggered a historic supply shock that sent oil and diesel prices higher [9]. For the first two months of 2026, a gallon of gasoline cost less than $3 on average, but that changed after the U.S. and Israeli attacks on Iran in late February and the subsequent disruption of oil shipments through the Strait of Hormuz [11]. The conflict and resulting security threats caused widespread difficulties, with attacks on oil tankers continuing around the Middle East and, more recently, in the Black Sea, stemming from the conflict between Russia and Ukraine [2]. 
+
+These incidents further disrupted global oil flows and reduced the availability of global oil tankers, causing tanker rates to rise sharply [2]. Tanker giants raked in $27 billion as the Hormuz crisis sent rates soaring [9]. Additional pressures arose as oil prices jumped 5.7% as new strikes were weighed [9]. Escalating tanker attacks raised concerns about energy export disruptions, helping crude futures rise after three consecutive losing sessions [3]. 
+
+The successive shocks pushed prices higher across the board for consumers and businesses alike. The Brent crude oil spot price increased to an average of $124 per barrel in October, which was $10 per barrel higher than in September and represented the highest price since July 2022 when prices averaged $127 per barrel, adjusted for inflation [2]. Prices increased for a third consecutive month as global oil inventories continued to fall [2]. The World Bank projected that global commodity prices would rise 23% in 2026, driven by higher energy costs, supply disruptions, and geopolitical conflicts [5]. Energy prices were expected to surge 32%, with Brent crude averaging $92 per barrel [5]. U.S. diesel prices set a record in 2026, averaging approximately $5.19 per gallon [10]. 
+
+The broader economic fallout directly impacted household budgets. Annual inflation rose from 2.4% in January to 4.2% in May before settling at 3.7% in November, per the U.S. Inflation Calculator [11]. The CPI rose 3.7% year over year in November, reinforcing the inflation pressures that prompted the Federal Reserve's September and December rate hikes [7]. By November, gasoline prices were 22.2% higher than a year earlier, according to the Bureau of Labor Statistics, despite a substantial decline that month [11]. Homes that relied on heating oil faced an even steeper increase of 51.9% over the same period [11]. 
+
+The energy shock also extended to monthly utility bills, although those increases were comparatively modest [11]. Electricity prices rose 3.7% year over year, while natural gas service became 3.5% more expensive [11]. 
+
+Forecasting agencies have continuously revised their expectations upward as instability persisted. The U.S. Energy Information Administration raised its 2026 and 2027 Brent oil spot price forecasts yet again in its latest short-term energy outlook [2]. According to this outlook, the EIA saw the commodity averaging $97.44 per barrel this year and $85.78 per barrel next year [2]. In its previous short-term energy outlook released in October, the EIA projected that the Brent oil spot price would average $96.32 per barrel in 2026 and $83.74 per barrel in 2027 [2]. In its September outlook, the EIA saw the commodity coming in at $91.01 per barrel in 2026 and $73.74 per barrel in 2027 [2]. In its August outlook, the EIA projected that the commodity would average $86.81 per barrel this year and $69.39 per barrel next year [2]. In its July outlook, the EIA saw the commodity averaging $81.91 per barrel in 2026 and $64.76 per barrel in 2027 [2]. 
+
+A quarterly breakdown included in the EIA’s latest short-term energy outlook revealed that the agency saw the Brent spot price coming in at $109.13 per barrel in the fourth quarter of this year, $94.90 per barrel in the first quarter of 2027, $89.00 per barrel in the second quarter, $83.03 per barrel in the third quarter, and $76.94 per barrel in the fourth quarter [2]. The commodity averaged $81.11 per barrel in the first quarter of this year, $102.93 per barrel in the second quarter of this year, $95.95 per barrel in the third quarter, and $69.04 per barrel overall in 2025, the November report showed [2]. 
+
+Efforts to bypass bottlenecks offered only limited relief. Although oil prices increased, ship tracking data from Vortexa indicated that oil exports from the Middle East increased slightly in October following the restart of the Saudi Arabian East-West Pipeline [2]. Continued flows through the Strait of Hormuz using ship-to-ship transfers along Oman’s coast added to supply, which was reflected in prices during late October and early November, with the Brent spot price falling [2]. Furthermore, global liquid fuels consumption declined by 2.3 million barrels per day this year, while the EIA forecasted demand to increase by 1.9 million barrels per day in 2027 [3]. The EIA also lowered its projection for domestic retail gasoline prices in 2027 to an average of $3.52 per gallon, down from $3.73 per gallon forecast the previous month, citing declining crude oil prices, while expecting Brent crude to trade at an average of $85 per barrel in 2027 [3].
+
+---
+
+### Sources
+
+1. [What will happen to global oil prices in 2028? Forecasts from leading banks and energy agencies](https://news.az/news/what-will-happen-to-global-oil-prices-in-2028-forecasts-from-leading-banks-and-energy-agencies) — _fetch issue: HTTP Error 403: Forbidden_
+2. [EIA Raises 2026, 2027 Oil Price Forecasts Yet Again](https://www.rigzone.com/news/eia_raises_2026_2027_oil_price_forecasts_yet_again-12-nov-2026-185067-article/) — The U.S. Energy Information Administration raised its 2026 and 2027 Brent oil spot price forecasts yet again in its latest short term energy outlook. The U.S. Energy Information Administration (EIA) ...
+3. [EIA sees global oil stocks rising, lowers forecast for 2027 U.S. retail gasoline prices](https://seekingalpha.com/news/4680581-eia-sees-global-oil-stocks-rising-lowers-forecast-for-2027-u-s-retail-gasoline-prices) — The Energy Information Administration lowered its projection for US retail gasoline prices in 2027 to an average of $3.52/gal, while expecting Brent crude to average of $85/bbl in 2027.
+4. [Oil prices seen easing in 2027 as supply set to grow](https://www.reuters.com/business/energy/oil-prices-seen-easing-2027-supply-set-grow-2026-12-31/) — _fetch issue: HTTP Error 401: HTTP Forbidden_
+5. [World Bank warns commodity prices to surge 23% in 2026](https://finance-commerce.com/2026/10/world-bank-commodity-prices-surge-2026-outlook/) — World Bank projects commodity prices will jump 23% in 2026. Energy prices expected to surge 32%, with Brent crude averaging $92 per barrel. Metals prices forecast to rise 25%; gold and other precious ...
+6. [Here's Where Energy Costs Are Headed in 2026](https://www.investopedia.com/where-energy-costs-are-headed-in-2026-11862925) — _fetch issue: HTTP Error 403: Forbidden_
+7. [Inflation climbed in 2026 as Iran war energy shock pushed gas prices higher](https://www.msn.com/en-us/news/other/inflation-climbed-in-2026-as-iran-war-energy-shock-pushed-gas-prices-higher/ar-AA2kG40z) — _fetch issue: little readable text_
+8. [Gas prices stabilize as 2026 draws to a close](https://www.consumeraffairs.com/news/gas-prices-stabilize-as-2026-draws-to-a-close-122926.html) — _fetch issue: HTTP Error 403: Forbidden_
+9. [The 10 Biggest Energy Stories of 2026](https://oilprice.com/Energy/Energy-General/The-10-Biggest-Energy-Stories-of-2026.html) — The Iran war, record U.S. oil production, soaring AI electricity demand, and shifting clean energy trends made 2026 a defining year for global energy security.
+10. [U.S. Diesel Prices Set An All-Time Record In 2026](https://www.forbes.com/sites/rrapier/2026/12/26/us-diesel-prices-set-an-all-time-record-in-2026/) — _fetch issue: HTTP Error 403: Forbidden_
+11. [5 Inflation Trends That Defined 2026: From Energy and Groceries to Wage Growth](https://finance.yahoo.com/economy/articles/5-inflation-trends-defined-2026-170042434.html) — Americans entered 2026 with reason to believe that the worst of the post-pandemic inflation crisis was behind them. Here's what actually happened.
+12. [Gas Prices Are Falling, But Your Electric Bill Is Going Up](https://www.forbes.com/sites/rrapier/2026/12/13/gas-prices-are-falling-but-your-electric-bill-is-going-up/) — _fetch issue: HTTP Error 403: Forbidden_
+13. [2026 was a roller-coaster year for fuel prices. What's next for 2027?](https://www.wwno.org/npr-news/2026-12-30/2026-was-a-roller-coaster-year-for-fuel-prices-whats-next-for-2027) — The whipsawing of oil and fuel prices was one of the biggest stories of 2026. Oil — which refiners turn into gasoline, diesel, and jet fuel — became scarce after the U.S. and Israel attacked Iran, and ...
+14. [Map shows states where electricity prices are rising fastest](https://www.msn.com/en-us/news/other/map-shows-states-where-electricity-prices-are-rising-fastest/ar-AA2kxpp0) — _fetch issue: little readable text_
+15. [OPEC’s Influence on Global Oil Prices](https://www.investopedia.com/ask/answers/060415/how-much-influence-does-opec-have-global-price-oil.asp) — _fetch issue: HTTP Error 403: Forbidden_
+16. [Where Could Oil Price Go Without OPEC+?](https://www.rigzone.com/news/where_could_oil_price_go_without_opec-22-dec-2026-185372-article/) — Where could the oil price go if there was no OPEC or OPEC? And what would this scenario mean for gasoline and diesel prices?
+
+---
+
+*Drafting notes for IronTeal (delete before publishing):*
+
+- Topic beat: oil prices and energy costs for consumers
+- Angle: criticisms, limits and what is not working
+- Research queries: global oil price forecasts 2026 | energy costs consumers outlook 2026 | petrol and electricity price trends 2026 | OPEC production impact on consumer prices 2026
+- Automated fact-check: 32 supported, 0 flagged
+- Full check log: factcheck/2027-01-01-oil-prices-and-energy-costs-for-consumers.json

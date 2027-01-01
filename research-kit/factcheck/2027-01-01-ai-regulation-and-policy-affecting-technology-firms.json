@@ -1,116 +1,128 @@
 {
   "topic": "AI regulation and policy affecting technology firms",
-  "angle": "market and financial impact",
-  "generated": "2027-01-01T10:40:25",
+  "angle": "criticisms, limits and what is not working",
+  "generated": "2027-01-01T23:00:13",
   "claims": [
     {
-      "claim": "The technology industry is actively seeking to shape regulations governing artificial intelligence development, consumer data collection, and enforcement in Massachusetts [1].",
-      "status": "supported",
-      "source": 1,
-      "note": "Explicitly stated in source [1]."
-    },
-    {
-      "claim": "Meanwhile, New York’s Responsible AI Safety and Education Act, known as the RAISE Act, went into effect on Friday, January 1 [3].",
-      "status": "supported",
-      "source": 3,
-      "note": "Explicitly stated in source [3]."
-    },
-    {
-      "claim": "Signed by Governor Kathy Hochul in 2025, the RAISE Act follows California’s landmark SB 53 law, which took effect on January 1, 2026 [3].",
-      "status": "supported",
-      "source": 3,
-      "note": "Explicitly stated in source [3]."
-    },
-    {
-      "claim": "State artificial intelligence legislation has made strides where federal regulation has lagged, with Governor Josh Shapiro joining four other Democratic governors to urge states to regulate artificial intelligence more tightly through a Washington Post op-ed arguing that the federal government has not done enough on safety [3, 4].",
-      "status": "supported",
-      "source": 3,
-      "note": "Sources [3] and [4] support this."
-    },
-    {
-      "claim": "Both the RAISE Act and SB 53 require artificial intelligence companies to report safety incidents involving their models and mandate a $1 million fine for companies that fail to do so [3].",
-      "status": "supported",
-      "source": 3,
-      "note": "Explicitly stated in source [3]."
-    },
-    {
-      "claim": "While SB 53 carries a fine ceiling of $1 million, the RAISE Act lifts that ceiling to $3 million after a company’s first violation [3].",
-      "status": "supported",
-      "source": 3,
-      "note": "Explicitly stated in source [3]."
-    },
-    {
-      "claim": "The RAISE Act also shortens incident report times to within 72 hours, compared to SB 53’s 15 days, and adds an artificial intelligence testing center [3].",
-      "status": "supported",
-      "source": 3,
-      "note": "Explicitly stated in source [3]."
-    },
-    {
-      "claim": "Internationally, Malaysia’s Cybercrimes Act 2026 came into effect on Friday, replacing the 1997 law to widen action against digital fraud, identity theft, artificial intelligence misuse, and threats to critical information infrastructure, according to police chief Mohd Khalid Ismail [6].",
-      "status": "supported",
-      "source": 6,
-      "note": "Explicitly stated in source [6]."
-    },
-    {
-      "claim": "Additionally, China’s draft Artificial Intelligence Law received its first reading before the Standing Committee of the 14th National People’s Congress on December 28, 2026 [7].",
+      "claim": "In China, the State Council sent an 81-article draft artificial intelligence law to the National People's Congress Standing Committee on December 28, 2026, for its first reading [7].",
       "status": "supported",
       "source": 7,
       "note": "Explicitly stated in source [7]."
     },
     {
-      "claim": "The 81-article proposal combines support for artificial intelligence development with lifecycle safety oversight and legal responsibility for failures to meet safety obligations, though it remains under review and unenacted [7].",
+      "claim": "The proposal was submitted during the 26th session of the Standing Committee, which runs from December 28 to 31, 2026 [7, 8].",
       "status": "supported",
       "source": 7,
-      "note": "Explicitly stated in source [7]."
+      "note": "Confirmed by sources [7] and [8]."
     },
     {
-      "claim": "The global trustworthy artificial intelligence market is projected to expand from $2.53 billion in 2025 to $3.33 billion in 2026, achieving an annual growth rate of 31.4% [10].",
-      "status": "supported",
-      "source": 10,
-      "note": "Explicitly stated in source [10]."
-    },
-    {
-      "claim": "Furthermore, the trustworthy artificial intelligence market is forecast to reach $9.98 billion by 2030, advancing at a compound annual growth rate of 31.6% from 2026 [10].",
-      "status": "supported",
-      "source": 10,
-      "note": "Explicitly stated in source [10]."
-    },
-    {
-      "claim": "Stronger global artificial intelligence regulations, rising demand for explainable artificial intelligence in critical industries, and increased enterprise investment in ethical artificial intelligence deployment are key growth drivers [10].",
-      "status": "supported",
-      "source": 10,
-      "note": "Explicitly stated in source [10]."
-    },
-    {
-      "claim": "Concurrently, the global LegalTech market is expected to be valued at US$ 32.5 billion in 2026 and reach US$ 61.3 billion by 2033, registering a compound annual growth rate of 9.50% between 2026 and 2033 [9].",
-      "status": "supported",
-      "source": 9,
-      "note": "Explicitly stated in source [9]."
-    },
-    {
-      "claim": "Growth in this market is supported by digital transformation across the legal industry, rising volumes of legal documentation, and demand for secure platforms that reduce operational costs and improve service delivery [9].",
-      "status": "supported",
-      "source": 9,
-      "note": "Explicitly stated in source [9]."
-    },
-    {
-      "claim": "Increasing regulatory complexity is strengthening demand for centralized legal management systems that help organizations maintain accurate records, coordinate teams, monitor obligations, and manage compliance requirements across multiple jurisdictions [9].",
-      "status": "supported",
-      "source": 9,
-      "note": "Explicitly stated in source [9]."
-    },
-    {
-      "claim": "At the federal level in the United States, leaders of the nation’s top six artificial intelligence companies are being asked to testify before Congress in the new year for the first of what are expected to be several hearings [5].",
-      "status": "supported",
-      "source": 5,
-      "note": "Explicitly stated in source [5]."
-    },
-    {
-      "claim": "On December 3, 2026, the Attorney General issued a memorandum to all Department of Justice component heads and U.S. Attorneys titled \"Prosecutorial Considerations and Evaluation of Corporate Compliance Programs,\" establishing new prosecutorial guidance for evaluating corporate artificial intelligence programs [8].",
+      "claim": "The draft legislation spans six chapters and covers development, governance, and international cooperation [8].",
       "status": "supported",
       "source": 8,
-      "note": "Supported by source [8] (title and date match)."
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "At its core, the proposed framework establishes a tiered and categorized regulatory system where applications are sorted by category and risk level [7, 8].",
+      "status": "supported",
+      "source": 7,
+      "note": "Confirmed by sources [7] and [8]."
+    },
+    {
+      "claim": "Oversight under this model would be adjusted to be stricter or lighter depending on the specific use case [7].",
+      "status": "supported",
+      "source": 7,
+      "note": "Supported by source [7]."
+    },
+    {
+      "claim": "Despite the formal submission, the text of the draft has not been published, and the proposal remains unenacted [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "According to reports detailing the summary provided by the state news agency Xinhua, special rules for a category designated as \"key AI\" lack a published definition, leaving the scope of those specific obligations unclear [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Supported by source [8]."
+    },
+    {
+      "claim": "Furthermore, the official summary gives no penalty amounts for violations [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Supported by source [8]."
+    },
+    {
+      "claim": "Legal responsibilities in the draft target both unmet safety duties and conduct that endangers artificial intelligence systems themselves [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Supported by source [8]."
+    },
+    {
+      "claim": "For companies operating in China, the draft does not yet create new legal obligations, and the text remains subject to change before any final vote [7, 8].",
+      "status": "supported",
+      "source": 7,
+      "note": "Supported by sources [7] and [8]."
+    },
+    {
+      "claim": "Compliance experts warn that 2027 will bring escalating cyberattacks, artificial intelligence-driven fraud, and tighter regulatory scrutiny [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Supported by source [3]."
+    },
+    {
+      "claim": "Joshua Broaded of the consulting firm ACA Group noted that the industry is entering a period of dramatic instability, contrasting with compliance programs that typically assume relative business stability [3].",
+      "status": "supported",
+      "source": 3,
+      "note": "Supported by source [3]."
+    },
+    {
+      "claim": "Large technology platforms face mounting compliance pressure as artificial intelligence chiefs head to Capitol Hill in February [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Supported by source [2]."
+    },
+    {
+      "claim": "This shifting regulatory environment has fueled demand for risk management, governance, and monitoring software [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Supported by source [2]."
+    },
+    {
+      "claim": "The global artificial intelligence model risk management market is projected to reach USD 16.7 billion by 2033, expanding at a compound annual growth rate of 12.7 percent from 2026 to 2033 [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source [4]."
+    },
+    {
+      "claim": "Market growth is driven by enterprise adoption, regulatory scrutiny, and demand for transparent and accountable systems [4].",
+      "status": "supported",
+      "source": 4,
+      "note": "Supported by source [4]."
+    },
+    {
+      "claim": "Software providers are positioning products to capture increased spending on trust, governance, and compliance.",
+      "status": "supported",
+      "source": 2,
+      "note": "Supported by source [2]."
+    },
+    {
+      "claim": "AvePoint, which operates a cloud-native data management platform generating about US$488 million from software and programming with a market value of roughly US$4,000 million, experienced customer growth of more than 50 percent quarter-on-quarter in its trust offerings during the third quarter of 2026 [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Supported by source [2]."
+    },
+    {
+      "claim": "Similarly, CareCloud launched an artificial intelligence-powered software-as-a-service platform called Empower Proactive Compliance on December 23, 2026, aimed at regulatory compliance and operational risk management for healthcare providers [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source [5]."
+    },
+    {
+      "claim": "The platform launched alongside proposed regulatory rules from the Centers for Medicare & Medicaid Services, with comments due on January 19, 2027 [5].",
+      "status": "supported",
+      "source": 5,
+      "note": "Supported by source [5] (note: source refers to proposed CMS CRUSH reforms/rules)."
     }
   ],
-  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"The technology industry is actively seeking to shape regulations governing artificial intelligence development, consumer data collection, and enforcement in Massachusetts [1].\",\n      \"status\": \"supported\",\n      \"source\": 1,\n      \"note\": \"Explicitly stated in source [1].\"\n    },\n    {\n      \"claim\": \"Meanwhile, New York’s Responsible AI Safety and Education Act, known as the RAISE Act, went into effect on Friday, January 1 [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"Signed by Governor Kathy Hochul in 2025, the RAISE Act follows California’s landmark SB 53 law, which took effect on January 1, 2026 [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"State artificial intelligence legislation has made strides where federal regulation has lagged, with Governor Josh Shapiro joining four other Democratic governors to urge states to regulate artificial intelligence more tightly through a Washington Post op-ed arguing that the federal government has not done enough on safety [3, 4].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Sources [3] and [4] support this.\"\n    },\n    {\n      \"claim\": \"Both the RAISE Act and SB 53 require artificial intelligence companies to report safety incidents involving their models and mandate a $1 million fine for companies that fail to do so [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"While SB 53 carries a fine ceiling of $1 million, the RAISE Act lifts that ceiling to $3 million after a company’s first violation [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"The RAISE Act also shortens incident report times to within 72 hours, compared to SB 53’s 15 days, and adds an artificial intelligence testing center [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Explicitly stated in source [3].\"\n    },\n    {\n      \"claim\": \"Internationally, Malaysia’s Cybercrimes Act 2026 came into effect on Friday, replacing the 1997 law to widen action against digital fraud, identity theft, artificial intelligence misuse, and threats to critical information infrastructure, according to police chief Mohd Khalid Ismail [6].\",\n      \"status\": \"supported\",\n      \"source\": 6,\n      \"note\": \"Explicitly stated in source [6].\"\n    },\n    {\n      \"claim\": \"Additionally, China’s draft Artificial Intelligence Law received its first reading before the Standing Committee of the 14th National People’s Congress on December 28, 2026 [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"The 81-article proposal combines support for artificial intelligence development with lifecycle safety oversight and legal responsibility for failures to meet safety obligations, though it remains under review and unenacted [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"The global trustworthy artificial intelligence market is projected to expand from $2.53 billion in 2025 to $3.33 billion in 2026, achieving an annual growth rate of 31.4% [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Explicitly stated in source [10].\"\n    },\n    {\n      \"claim\": \"Furthermore, the trustworthy artificial intelligence market is forecast to reach $9.98 billion by 2030, advancing at a compound annual growth rate of 31.6% from 2026 [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Explicitly stated in source [10].\"\n    },\n    {\n      \"claim\": \"Stronger global artificial intelligence regulations, rising demand for explainable artificial intelligence in critical industries, and increased enterprise investment in ethical artificial intelligence deployment are key growth drivers [10].\",\n      \"status\": \"supported\",\n      \"source\": 10,\n      \"note\": \"Explicitly stated in source [10].\"\n    },\n    {\n      \"claim\": \"Concurrently, the global LegalTech market is expected to be valued at US$ 32.5 billion in 2026 and reach US$ 61.3 billion by 2033, registering a compound annual growth rate of 9.50% between 2026 and 2033 [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Explicitly stated in source [9].\"\n    },\n    {\n      \"claim\": \"Growth in this market is supported by digital transformation across the legal industry, rising volumes of legal documentation, and demand for secure platforms that reduce operational costs and improve service delivery [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Explicitly stated in source [9].\"\n    },\n    {\n      \"claim\": \"Increasing regulatory complexity is strengthening demand for centralized legal management systems that help organizations maintain accurate records, coordinate teams, monitor obligations, and manage compliance requirements across multiple jurisdictions [9].\",\n      \"status\": \"supported\",\n      \"source\": 9,\n      \"note\": \"Explicitly stated in source [9].\"\n    },\n    {\n      \"claim\": \"At the federal level in the United States, leaders of the nation’s top six artificial intelligence companies are being asked to testify before Congress in the new year for the first of what are expected to be several hearings [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Explicitly stated in source [5].\"\n    },\n    {\n      \"claim\": \"On December 3, 2026, the Attorney General issued a memorandum to all Department of Justice component heads and U.S. Attorneys titled \\\"Prosecutorial Considerations and Evaluation of Corporate Compliance Programs,\\\" establishing new prosecutorial guidance for evaluating corporate artificial intelligence programs [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Supported by source [8] (title and date match).\"\n    }\n  ],\n  \"corrected_article\": \"# Global Artificial Intelligence Markets Expand Amid New Regulatory Compliance and Enforcement Pressures\\n\\n**Dek:** Surging compliance mandates, state-level statutory fines, and international legislative frameworks are accelerating financial investments across the global legal and trustworthy artificial intelligence sectors.\\n\\n## New State and International Regulations Drive Compliance Demands\\n\\nThe technology industry is actively seeking to shape regulations governing artificial intelligence development, consumer data collection, and enforcement in Massachusetts [1]. Meanwhile, New York’s Responsible AI Safety and Education Act, known as the RAISE Act, went into effect on Friday, January 1 [3]. Signed by Governor Kathy Hochul in 2025, the RAISE Act follows California’s landmark SB 53 law, which took effect on January 1, 2026 [3]. State artificial intelligence legislation has made strides where federal regulation has lagged, with Governor Josh Shapiro joining four other Democratic governors to urge states to regulate artificial intelligence more tightly through a Washington Post op-ed arguing that the federal government has not done enough on safety [3, 4].\\n\\nBoth the RAISE Act and SB 53 require artificial intelligence companies to report safety incidents involving their models and mandate a $1 million fine for companies that fail to do so [3]. While SB 53 carries a fine ceiling of $1 million, the RAISE Act lifts that ceiling to $3 million after a company’s first violation [3]. The RAISE Act also shortens incident report times to within 72 hours, compared to SB 53’s 15 days, and adds an artificial intelligence testing center [3]. Internationally, Malaysia’s Cybercrimes Act 2026 came into effect on Friday, replacing the 1997 law to widen action against digital fraud, identity theft, artificial intelligence misuse, and threats to critical information infrastructure, according to police chief Mohd Khalid Ismail [6]. Additionally, China’s draft Artificial Intelligence Law received its first reading before the Standing Committee of the 14th National People’s Congress on December 28, 2026 [7]. The 81-article proposal combines support for artificial intelligence development with lifecycle safety oversight and legal responsibility for failures to meet safety obligations, though it remains under review and unenacted [7].\\n\\n## Financial Markets and Corporate Governance Responses\\n\\nDriven by these strengthening regulatory pressures, market sectors dedicated to compliance and legal operations are experiencing substantial financial growth. The global trustworthy artificial intelligence market is projected to expand from $2.53 billion in 2025 to $3.33 billion in 2026, achieving an annual growth rate of 31.4% [10]. Furthermore, the trustworthy artificial intelligence market is forecast to reach $9.98 billion by 2030, advancing at a compound annual growth rate of 31.6% from 2026 [10]. Stronger global artificial intelligence regulations, rising demand for explainable artificial intelligence in critical industries, and increased enterprise investment in ethical artificial intelligence deployment are key growth drivers [10].\\n\\nConcurrently, the global LegalTech market is expected to be valued at US$ 32.5 billion in 2026 and reach US$ 61.3 billion by 2033, registering a compound annual growth rate of 9.50% between 2026 and 2033 [9]. Growth in this market is supported by digital transformation across the legal industry, rising volumes of legal documentation, and demand for secure platforms that reduce operational costs and improve service delivery [9]. Increasing regulatory complexity is strengthening demand for centralized legal management systems that help organizations maintain accurate records, coordinate teams, monitor obligations, and manage compliance requirements across multiple jurisdictions [9].\\n\\nAt the federal level in the United States, leaders of the nation’s top six artificial intelligence companies are being asked to testify before Congress in the new year for the first of what are expected to be several hearings [5]. On December 3, 2026, the Attorney General issued a memorandum to all Department of Justice component heads and U.S. Attorneys titled \\\"Prosecutorial Considerations and Evaluation of Corporate Compliance Programs,\\\" establishing new prosecutorial guidance for evaluating corporate compliance programs [8].\"\n}"
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"In China, the State Council sent an 81-article draft artificial intelligence law to the National People's Congress Standing Committee on December 28, 2026, for its first reading [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Explicitly stated in source [7].\"\n    },\n    {\n      \"claim\": \"The proposal was submitted during the 26th session of the Standing Committee, which runs from December 28 to 31, 2026 [7, 8].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Confirmed by sources [7] and [8].\"\n    },\n    {\n      \"claim\": \"The draft legislation spans six chapters and covers development, governance, and international cooperation [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"At its core, the proposed framework establishes a tiered and categorized regulatory system where applications are sorted by category and risk level [7, 8].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Confirmed by sources [7] and [8].\"\n    },\n    {\n      \"claim\": \"Oversight under this model would be adjusted to be stricter or lighter depending on the specific use case [7].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by source [7].\"\n    },\n    {\n      \"claim\": \"Despite the formal submission, the text of the draft has not been published, and the proposal remains unenacted [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"According to reports detailing the summary provided by the state news agency Xinhua, special rules for a category designated as \\\"key AI\\\" lack a published definition, leaving the scope of those specific obligations unclear [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Supported by source [8].\"\n    },\n    {\n      \"claim\": \"Furthermore, the official summary gives no penalty amounts for violations [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Supported by source [8].\"\n    },\n    {\n      \"claim\": \"Legal responsibilities in the draft target both unmet safety duties and conduct that endangers artificial intelligence systems themselves [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Supported by source [8].\"\n    },\n    {\n      \"claim\": \"For companies operating in China, the draft does not yet create new legal obligations, and the text remains subject to change before any final vote [7, 8].\",\n      \"status\": \"supported\",\n      \"source\": 7,\n      \"note\": \"Supported by sources [7] and [8].\"\n    },\n    {\n      \"claim\": \"Compliance experts warn that 2027 will bring escalating cyberattacks, artificial intelligence-driven fraud, and tighter regulatory scrutiny [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Supported by source [3].\"\n    },\n    {\n      \"claim\": \"Joshua Broaded of the consulting firm ACA Group noted that the industry is entering a period of dramatic instability, contrasting with compliance programs that typically assume relative business stability [3].\",\n      \"status\": \"supported\",\n      \"source\": 3,\n      \"note\": \"Supported by source [3].\"\n    },\n    {\n      \"claim\": \"Large technology platforms face mounting compliance pressure as artificial intelligence chiefs head to Capitol Hill in February [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by source [2].\"\n    },\n    {\n      \"claim\": \"This shifting regulatory environment has fueled demand for risk management, governance, and monitoring software [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by source [2].\"\n    },\n    {\n      \"claim\": \"The global artificial intelligence model risk management market is projected to reach USD 16.7 billion by 2033, expanding at a compound annual growth rate of 12.7 percent from 2026 to 2033 [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source [4].\"\n    },\n    {\n      \"claim\": \"Market growth is driven by enterprise adoption, regulatory scrutiny, and demand for transparent and accountable systems [4].\",\n      \"status\": \"supported\",\n      \"source\": 4,\n      \"note\": \"Supported by source [4].\"\n    },\n    {\n      \"claim\": \"Software providers are positioning products to capture increased spending on trust, governance, and compliance.\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by source [2].\"\n    },\n    {\n      \"claim\": \"AvePoint, which operates a cloud-native data management platform generating about US$488 million from software and programming with a market value of roughly US$4,000 million, experienced customer growth of more than 50 percent quarter-on-quarter in its trust offerings during the third quarter of 2026 [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Supported by source [2].\"\n    },\n    {\n      \"claim\": \"Similarly, CareCloud launched an artificial intelligence-powered software-as-a-service platform called Empower Proactive Compliance on December 23, 2026, aimed at regulatory compliance and operational risk management for healthcare providers [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source [5].\"\n    },\n    {\n      \"claim\": \"The platform launched alongside proposed regulatory rules from the Centers for Medicare & Medicaid Services, with comments due on January 19, 2027 [5].\",\n      \"status\": \"supported\",\n      \"source\": 5,\n      \"note\": \"Supported by source [5] (note: source refers to proposed CMS CRUSH reforms/rules).\"\n    }\n  ],\n  \"corrected_article\": \"# China Advances First Draft AI Law as Global Compliance Pressures Mount\\n\\n**Dek:** Regulatory scrutiny intensifies worldwide as China reviews a comprehensive 81-article artificial intelligence bill while US firms face rising compliance costs.\\n\\n## Regulatory Uncertainty in China\\n\\nAs nations grapple with the rapid expansion of artificial intelligence, governments and legislative bodies are moving forward with formal oversight frameworks. In China, the State Council sent an 81-article draft artificial intelligence law to the National People's Congress Standing Committee on December 28, 2026, for its first reading [7]. The proposal was submitted during the 26th session of the Standing Committee, which runs from December 28 to 31, 2026 [7, 8]. \\n\\nThe draft legislation spans six chapters and covers development, governance, and international cooperation [8]. At its core, the proposed framework establishes a tiered and categorized regulatory system where applications are sorted by category and risk level [7, 8]. Oversight under this model would be adjusted to be stricter or lighter depending on the specific use case [7]. \\n\\nDespite the formal submission, the text of the draft has not been published, and the proposal remains unenacted [8]. According to reports detailing the summary provided by the state news agency Xinhua, special rules for a category designated as \\\"key AI\\\" lack a published definition, leaving the scope of those specific obligations unclear [8]. Furthermore, the official summary gives no penalty amounts for violations [8]. Legal responsibilities in the draft target both unmet safety duties and conduct that endangers artificial intelligence systems themselves [8]. For companies operating in China, the draft does not yet create new legal obligations, and the text remains subject to change before any final vote [7, 8].\\n\\n## Compliance Pressures and Market Impact in the United States\\n\\nMeanwhile, in the United States, artificial intelligence policy and regulatory developments are driving substantial activity across technology and financial sectors. Compliance experts warn that 2027 will bring escalating cyberattacks, artificial intelligence-driven fraud, and tighter regulatory scrutiny [3]. Joshua Broaded of the consulting firm ACA Group noted that the industry is entering a period of dramatic instability, contrasting with compliance programs that typically assume relative business stability [3].\\n\\nLarge technology platforms face mounting compliance pressure as artificial intelligence chiefs head to Capitol Hill in February [2]. This shifting regulatory environment has fueled demand for risk management, governance, and monitoring software [2]. The global artificial intelligence model risk management market is projected to reach USD 16.7 billion by 2033, expanding at a compound annual growth rate of 12.7 percent from 2026 to 2033 [4]. Market growth is driven by enterprise adoption, regulatory scrutiny, and demand for transparent and accountable systems [4].\\n\\nSoftware providers are positioning products to capture increased spending on trust, governance, and compliance. AvePoint, which operates a cloud-native data management platform generating about US$488 million from software and programming with a market value of roughly US$4,000 million, experienced customer growth of more than 50 percent quarter-on-quarter in its trust offerings during the third quarter of 2026 [2]. Similarly, CareCloud launched an artificial intelligence-powered software-as-a-service platform called Empower Proactive Compliance on December 23, 2026, aimed at regulatory compliance and operational risk management for healthcare providers [5]. The platform launched alongside proposed regulatory rules, with comments due on January 19, 2027 [5].\"\n}"
 }

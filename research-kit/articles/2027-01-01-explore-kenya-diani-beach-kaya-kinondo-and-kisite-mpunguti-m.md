@@ -2,7 +2,7 @@
 
 *By IronTeal · January 2027*
 
-The provided sources do not contain any information about Diani Beach, Kaya Kinondo, or Kisite-Mpunguti Marine Park. Because every factual claim in the guide must be directly supported by a numbered source, it is not possible to write an accurate or source-grounded destination guide for this topic using the supplied text. 
+The provided sources do not contain any information about Diani Beach, Kaya Kinondo, or Kisite-Mpunguti Marine Park. Because every factual claim in this series must be directly supported by a numbered citation from the provided text, it is not possible to write the requested destination guide. 
 
 ### Support Kenyan travel reporting
 Readers can support independent reporting at https://ironteal.pages.dev/#support. Kenyan tour operators, accommodation providers, guides, restaurants and transport businesses can enquire about clearly labelled sponsored features at https://ironteal.pages.dev/advertise. Paid placements do not influence editorial coverage.
@@ -11,25 +11,24 @@ Readers can support independent reporting at https://ironteal.pages.dev/#support
 
 ### Sources
 
-1. [Fox News Pulls The Plug As Trump’s Media Ban Takes Unexpected …](https://www.dailywire.com/news/fox-news-pulls-the-plug-as-trumps-media-ban-takes-unexpected-turn) — Sep 21, 2026 · President Trump is losing the lights and cameras as his Left-wing media ban took an unexpected turn Monday.Five …
-2. [Fox Business Star ‘Permanently Disfigured’ After Vicious Dog Attack ...](https://www.dailywire.com/news/fox-business-star-permanently-disfigured-after-vicious-dog-attack-youll-never-guess-the-breed) — Sep 5, 2026 · Fox Business anchor Jackie DeAngelis says she was left permanently disfigured after a pit bull mauled her inside a …
-3. [It Happened in Crawford County: Businessman Jeff Skinner gives back](https://www.bucyrustelegraphforum.com/story/news/2022/02/19/happened-crawford-county-businessman-jeff-skinner-gives-back/6786814001/) — _fetch issue: HTTP Error 402: Payment Required_
-4. [THE 10 BEST Seattle Museums](https://www.tripadvisor.com/Attractions-g60878-Activities-c49-Seattle_Washington.html) — _fetch issue: HTTP Error 403: Forbidden_
-5. [11 Best Museums in Seattle - Time Out](https://www.timeout.com/seattle/things-to-do/best-museums-in-seattle) — Dec 30, 2021 · From amazing art and music to the city's history and influences, the best museums in Seattle entertain and educate.
-6. [Museums - Visit Seattle](https://visitseattle.org/things-to-do/arts-culture/museums/) — History buffs will appreciate the Museum of History and Industry (MOHAI) and the Klondike Gold Rush Museum. Many of these …
-7. [THE 10 BEST Seattle Museums](https://www.tripadvisor.com/Attractions-g60878-Activities-c49-oa30-Seattle_Washington.html) — _fetch issue: HTTP Error 403: Forbidden_
-8. [The 8 best museums in Seattle for a rainy day - Lonely Planet](https://www.lonelyplanet.com/articles/best-museums-in-seattle) — Here’s our guide to the eight best museums in Seattle. Located on Seattle’s beautiful waterfront, the free-to-visit Olympic Sculpture …
-9. [Duderstadt: Aktuelle Nachrichten, Hintergründe & Interviews](https://www.goettinger-tageblatt.de/lokales/goettingen-lk/duderstadt/) — _fetch issue: HTTP Error 403: Forbidden_
-10. [Abo kündigen (GT/ET)](https://abo.goettinger-tageblatt.de/abo-kuendigen) — Wenn Sie Ihr Abonnement des Göttinger Tageblatts/Eichsfelder Tageblatts kündigen wollen, klicken Sie einfach auf einen der beiden …
-11. [Noch Fragen? – Tickets GT/ET](https://tickets.goettinger-tageblatt.de/kontakt/) — Noch Fragen? Online-Bestellungen über unseren Vertriebspartner Eventim Einen Überblick über die häufigsten Eventim …
-12. [Ernest Hemingway - Wikipedia](https://en.wikipedia.org/wiki/Ernest_Hemingway) — Known for an economical, understated style that influenced later 20th-century writers, he has been romanticized for his adventurous …
+1. [B.B . King - The Thrill Is Gone - YouTube](https://www.youtube.com/watch?v=CzUgX-HB9tA) — _fetch issue: little readable text_
+2. [B.B . King - The Thrill Is Gone (Live at Blues Summit ) - YouTube](https://www.youtube.com/watch?v=BrR_IvLI17o) — _fetch issue: little readable text_
+3. [Microsoft - Official Home Page](https://www.microsoft.com/en-us/?msockid=231691a0c337633b221989e1c2d66275) — At Microsoft our mission and values are to help people and businesses throughout the world realize their full potential.
+4. [Install Office 2010 - Microsoft Support](https://support.microsoft.com/en-us/office/install-office-2010-1b8f3c9b-bdd2-4a4f-8c88-aa756546529d)
+5. [How much does out-of-warranty service cost for your device or …](https://support.microsoft.com/en-us/surface/hardware-warranty/how-much-does-out-of-warranty-service-cost-for-your-device-or-accessory) — Microsoft has a range of parts available for purchase, which can be used for self-repair, benefiting you when devices are out of …
+6. [Addressing NemesIIS (CVE-2026-142748): upgrade guidance and …](https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359) — Dec 8, 2026 · For further details, refer to Microsoft's official security advisory. Azure Web Application Firewall (WAF) has developed …
+7. [Azure | Microsoft Community Hub](https://techcommunity.microsoft.com/category/Azure) — Your community for best practices and the latest news on Azure. For product support, visit <a...
+8. [2027 BTCC schedule announced](https://btcc.net/2027-btcc-schedule-announced/) — _fetch issue: HTTP Error 429: Too Many Requests_
+9. [2026 Kwik Fit BTCC Calendar, Tickets and Timetables All Available Now](https://btcc.net/2026-kwik-fit-btcc-calendar-tickets-and-timetables-now-available/) — _fetch issue: HTTP Error 429: Too Many Requests_
+10. [Coastal and Marine Ecosystems of the Bijagós Archipelago – Omatí Minhô](https://whc.unesco.org/en/list/1431) — The property includes a continuous series of coastal and marine ecosystems, corresponding to the marine and intertidal environments of the best-preserved areas of the Bijagós Archipelago in ...
+11. [Yellowstone National Park](https://whc.unesco.org/en/list/28) — The vast natural forest of Yellowstone National Park covers nearly 9,000 km 2; 96% of the park lies in Wyoming, 3% in Montana and 1% in Idaho. Yellowstone contains half of all the world's known ...
 
 ---
 
 *Drafting notes for IronTeal (delete before publishing):*
 
 - Topic beat: Explore Kenya: Diani Beach, Kaya Kinondo and Kisite-Mpunguti Marine Park
-- Angle: criticisms, limits and what is not working
+- Angle: expert analysis and industry commentary
 - Research queries: site:kws.go.ke Diani Beach, Kaya Kinondo and Kisite-Mpunguti Marine Park visitor information Kenya | site:tourkenya.go.ke Diani Beach, Kaya Kinondo and Kisite-Mpunguti Marine Park tourism attractions | site:visitkenya.com Diani Beach, Kaya Kinondo and Kisite-Mpunguti Marine Park travel guide | site:whc.unesco.org Diani Beach, Kaya Kinondo and Kisite-Mpunguti Marine Park Kenya heritage
-- Automated fact-check: 2 supported, 0 flagged
+- Automated fact-check: 2 supported, 3 flagged
 - Full check log: factcheck/2027-01-01-explore-kenya-diani-beach-kaya-kinondo-and-kisite-mpunguti-m.json
