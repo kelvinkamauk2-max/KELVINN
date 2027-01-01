@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<title>People &amp; Personalities | IronTeal</title>
+<meta name="description" content="Profiles, interviews and stories about the people shaping public life, culture, business and communities around the world.">
+<link rel="canonical" href="https://ironteal.pages.dev/people">
+<meta property="og:site_name" content="IronTeal">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ironteal.pages.dev/people">
+<meta property="og:title" content="People &amp; Personalities | IronTeal">
+<meta property="og:description" content="Profiles, interviews and stories about people shaping public life, culture, business and communities.">
+<meta property="og:image" content="https://ironteal.pages.dev/og/newsroom-card.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CollectionPage","name":"People & Personalities","description":"Profiles, interviews and stories about the people shaping public life, culture, business and communities around the world.","url":"https://ironteal.pages.dev/people","isPartOf":{"@type":"WebSite","name":"IronTeal","url":"https://ironteal.pages.dev"},"publisher":{"@type":"Organization","name":"IronTeal","url":"https://ironteal.pages.dev"}}
+</script>
+</head>
+<body class="published-archive">
+<a class="skip" href="#main-content">Skip to main content</a>
+<div class="wrap">
+  <div class="bar">
+    <span class="barbrand"><img class="logo-sm" src="logo.svg" alt=""> IronTeal · People</span>
+    <nav aria-label="People and personalities">
+      <a href="index.html">Home</a>
+      <a href="newsroom.html">Newsroom</a>
+      <a href="published.html">Published</a>
+      <a href="write.html">Write for us</a>
+    </nav>
+  </div>
+  <p class="role">IronTeal · Profiles, interviews and people-led reporting</p>
+  <h1 class="page-title">People &amp; Personalities</h1>
+  <p class="sub">Profiles, interviews, milestones and first-person perspectives on the people shaping public life, culture, enterprise and communities. Every story is published through the newsroom's editorial review process.</p>
+</div>
+
+<main id="main-content">
+<section id="people-stories">
+  <div class="wrap">
+    <div class="section-foot">
+      <div>
+        <p class="role">The latest profiles</p>
+        <h2>People in focus</h2>
+        <p class="sub">Published features in the People &amp; Personalities category.</p>
+      </div>
+      <a class="more-link" href="published.html?cat=People%20%26%20Personalities">Browse all published stories →</a>
+    </div>
+    <p id="people-story-status" class="status" role="status">Loading published profiles…</p>
+    <div id="people-story-list" class="grid3"></div>
+  </div>
+</section>
+
+<section class="panel" id="people-contributors">
+  <div class="wrap">
+    <p class="role">The newsroom</p>
+    <h2>Meet the contributors</h2>
+    <p class="sub">Get to know the journalists and editorial contributors behind IronTeal's reporting.</p>
+    <p id="people-contributor-status" class="status" role="status">Loading contributor profiles…</p>
+    <div id="people-contributor-list" class="grid3"></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2027 IronTeal · <a href="index.html">Home</a> · <a href="published.html">Published stories</a> · <a href="masthead.html">Masthead</a> · <a href="policies.html">Policies</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="rms.js"></script>
+<script src="ads.js" defer></script>
+<script>
+(function () {
+  var sb = RMS.init();
+  var storyStatus = document.getElementById("people-story-status");
+  var contributorStatus = document.getElementById("people-contributor-status");
+  var storyList = document.getElementById("people-story-list");
+  var contributorList = document.getElementById("people-contributor-list");
+
+  function esc(value) { return RMS.esc(value); }
+  function initials(name) {
+    return String(name || "IronTeal").split(/\s+/).slice(0, 2)
+      .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "IT";
+  }
+  function storyCard(s) {
+    var cover = s.cover_url || "og/newsroom-card.png";
+    var image = '<img class="thumb" loading="lazy" src="' + esc(cover) + '" alt="' + esc(s.title) + '"' +
+      ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'og/newsroom-card.png\'}else{this.remove()}">';
+    var sponsored = s.sponsored
+      ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>"
+      : "";
+    return '<article class="storycard">' + image + sponsored +
+      '<p class="kicker">' + esc(s.category) + "</p>" +
+      '<h3><a href="story.html?id=' + encodeURIComponent(s.id) + '">' + esc(s.title) + "</a></h3>" +
+      (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
+      '<p class="muted">By ' + esc(s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at) + "</p>" +
+      "</article>";
+  }
+  function contributorCard(p) {
+    var name = p.full_name || "IronTeal contributor";
+    var role = p.role === "journalist" ? "Journalist" : "Editorial board";
+    var beat = p.beat ? " · " + p.beat + " beat" : "";
+    return '<article class="storycard">' +
+      '<div class="avatar" aria-hidden="true">' + esc(initials(name)) + "</div>" +
+      '<p class="kicker">' + esc(role + beat) + "</p>" +
+      '<h3><a href="contributor.html?id=' + encodeURIComponent(p.id) + '">' + esc(name) + "</a></h3>" +
+      (p.about ? '<p class="muted">' + esc(p.about) + "</p>" : '<p class="muted">Contributor at IronTeal.</p>') +
+      '<p><a class="more-link" href="contributor.html?id=' + encodeURIComponent(p.id) + '">View profile →</a></p>' +
+      "</article>";
+  }
+  async function loadStories() {
+    var columns = "id,title,dek,category,author_id,author_name,published_at,cover_url,sponsored,sponsor_name";
+    var result = await sb.from("published_briefs").select(columns)
+      .eq("category", "People & Personalities").order("published_at", { ascending: false });
+    if (result.error && /sponsored/i.test(result.error.message || "")) {
+      result = await sb.from("published_briefs").select(
+        "id,title,dek,category,author_id,author_name,published_at,cover_url"
+      ).eq("category", "People & Personalities").order("published_at", { ascending: false });
+    }
+    if (result.error) {
+      storyStatus.textContent = "Published profiles are temporarily unavailable. Please try again shortly.";
+      return;
+    }
+    var rows = result.data || [];
+    if (!rows.length) {
+      storyStatus.textContent = "No People & Personalities stories have been published yet. New profiles and interviews will appear here after editorial approval.";
+      return;
+    }
+    storyStatus.textContent = rows.length + (rows.length === 1 ? " published profile." : " published profiles.");
+    storyList.innerHTML = rows.map(storyCard).join("");
+  }
+  async function loadContributors() {
+    var result = await sb.from("public_contributors")
+      .select("id,full_name,role,beat,about").order("full_name", { ascending: true });
+    if (result.error) {
+      contributorStatus.textContent = "Contributor profiles are temporarily unavailable.";
+      return;
+    }
+    var rows = result.data || [];
+    if (!rows.length) {
+      contributorStatus.textContent = "Contributor profiles will appear here when the newsroom publishes its first public profiles.";
+      return;
+    }
+    contributorStatus.textContent = rows.length + (rows.length === 1 ? " contributor profile." : " contributor profiles.");
+    contributorList.innerHTML = rows.map(contributorCard).join("");
+  }
+
+  if (!sb) {
+    storyStatus.textContent = "The published profile service is temporarily unavailable.";
+    contributorStatus.textContent = "The contributor directory is temporarily unavailable.";
+    return;
+  }
+  Promise.all([loadStories(), loadContributors()]).catch(function () {
+    storyStatus.textContent = "People & Personalities is temporarily unavailable. Please try again shortly.";
+    contributorStatus.textContent = "The contributor directory is temporarily unavailable.";
+  });
+})();
+</script>
+<script src="consent.js" defer></script>
+<script src="analytics.js" defer></script>
+</body>
+</html>
