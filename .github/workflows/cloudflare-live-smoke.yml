@@ -49,6 +49,7 @@ on:
       - "tests/translation-preview-browser.mjs"
       - "tests/living-globe-browser.mjs"
       - "tests/people-live-feed-browser.mjs"
+      - "tests/site-navigation-link-audit.mjs"
       - "translation-client.js"
       - "translation-config.js"
       - "workers/translation/**"
@@ -124,6 +125,11 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/people-live-feed-browser.mjs
+
+      - name: Audit key site pages, labels and internal navigation destinations
+        env:
+          SITE_URL: ${{ steps.target.outputs.site_url }}
+        run: node tests/site-navigation-link-audit.mjs
 
       - name: Verify homepage-to-Living-Globe click-through in the actual branch preview
         env:
