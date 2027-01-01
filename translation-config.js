@@ -1,2 +1,4 @@
-/* Optional isolated Cloudflare Worker endpoint. Leave blank until the Worker is provisioned and deployed. */
-window.IT_TRANSLATION_ENDPOINT = "";
+/* Enable the deployed Worker only on this PR's branch preview; production remains English-only until a separate activation decision. */
+window.IT_TRANSLATION_ENDPOINT = location.hostname === "feature-free-translation-liv.ironteal.pages.dev"
+  ? "https://ironteal-translation.kelvinkamauk2.workers.dev/"
+  : "";
