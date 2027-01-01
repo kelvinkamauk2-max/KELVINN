@@ -62,6 +62,8 @@ try {
   await page.keyboard.press("Enter");
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi|Gaza/, "Keyboard activation must open marker story details");
   const founderMarker = page.locator('.marker-button[data-founder-spotlight]');
+  const founderHit = await founderMarker.evaluate(el => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { rect: { x: r.x, y: r.y, width: r.width, height: r.height }, hitTag: hit?.tagName || null, hitClass: hit?.className?.baseVal || hit?.className || null, hitIsMarker: hit === el || el.contains(hit) }; });
+  console.log("Founder marker hit-test:", JSON.stringify(founderHit));
   await founderMarker.click({ force: true });
   await page.locator("#story-detail h2").filter({ hasText: "THE FOUNDER’S STORY" }).waitFor({ timeout: 5000 });
   await page.waitForFunction(() => document.querySelector('.marker-button[data-founder-spotlight]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
