@@ -568,7 +568,7 @@
   });
 
   var url = typeof NEWS_URL !== "undefined" ? NEWS_URL : "news.json";
-  getJSON(url).catch(function () { return getJSON("news.json"); }).then(function (d) {
+  getJSON(url).catch(function () { return getJSON("news.json"); }).catch(function () { return { items: [], updated: null }; }).then(function (d) {
     items = (d && Array.isArray(d.items) ? d.items : []).map(function (x, i) {
       return { headline: String((x && x.headline) || ""), link: safeUrl(x && x.link), outlet: String((x && x.outlet) || ""),
                category: String((x && x.category) || "News"), date: String((x && x.date) || ""), time: String((x && x.time) || ""),
