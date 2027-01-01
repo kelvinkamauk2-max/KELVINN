@@ -26,11 +26,16 @@ class CoverManifestFallbackTests(unittest.TestCase):
         for key in REQUIRED_COVER_KEYS:
             with self.subTest(story=key):
                 entry = self.manifest[key]
-                for field in ("title", "url", "alt", "provider", "creator", "license", "license_url", "landing"):
+                for field in ("title", "url", "alt", "creator", "license", "landing"):
                     self.assertTrue(entry.get(field), f"{key} missing {field}")
                 self.assertTrue(entry["url"].startswith("https://"))
-                self.assertTrue(entry["license_url"].startswith("https://"))
                 self.assertTrue(entry["landing"].startswith("https://"))
+                if entry.get("author_supplied"):
+                    self.assertFalse(entry.get("license_url"), "author-supplied cover should retain its permission-based attribution")
+                else:
+                    self.assertTrue(entry.get("provider"), f"{key} missing provider")
+                    self.assertTrue(entry.get("license_url"), f"{key} missing license_url")
+                    self.assertTrue(entry["license_url"].startswith("https://"))
         self.assertTrue(self.manifest["story-8f31bb0b-510f-4397-a33e-fd342d488167"]["author_supplied"])
 
     def test_homepage_and_published_archive_resolve_manifest_covers(self):
