@@ -324,6 +324,10 @@
       statusEl.textContent = "This story is not published, or it no longer exists.";
       return;
     }
+    if (!s.cover_url) {
+      var coverBrief = await sb.from("published_briefs").select("cover_url").eq("id", id).maybeSingle();
+      if (!coverBrief.error && coverBrief.data && coverBrief.data.cover_url) s.cover_url = coverBrief.data.cover_url;
+    }
     document.title = s.title + " | IronTeal";
     var updates = [];
     var u = await sb.from("story_updates").select("kind,note,created_at").eq("story_id", id).order("created_at", { ascending: true });
