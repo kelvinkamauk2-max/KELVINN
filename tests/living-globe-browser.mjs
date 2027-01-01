@@ -63,8 +63,9 @@ try {
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi|Gaza/, "Keyboard activation must open marker story details");
   const founderMarker = page.locator('.marker-button[data-founder-spotlight]');
   await founderMarker.click({ force: true });
-  assert.equal(await founderMarker.getAttribute("aria-pressed"), "true", "The Founder Spotlight marker must expose its active state");
-  assert.match((await page.locator("#story-detail h2").textContent()) || "", /FOUNDER’S STORY/, "The Founder Spotlight must open its dedicated birthday feature");
+  await page.locator("#story-detail h2").filter({ hasText: "THE FOUNDER’S STORY" }).waitFor({ timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('.marker-button[data-founder-spotlight]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
+  assert.equal(await page.locator('.marker-button[data-founder-spotlight]').getAttribute("aria-pressed"), "true", "The Founder Spotlight marker must expose its active state");
   await page.setViewportSize({ width: 390, height: 844 });
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
   assert.ok(widths.document <= widths.viewport + 1, "The globe must not cause horizontal overflow on mobile");
