@@ -324,10 +324,19 @@
       statusEl.textContent = "This story is not published, or it no longer exists.";
       return;
     }
+    var coverManifest = {};
+    try {
+      var coverManifestResponse = await fetch("covers.json", { cache: "no-store" });
+      if (coverManifestResponse.ok) coverManifest = await coverManifestResponse.json();
+    } catch (e) {
+      // Missing attribution metadata must never block the published story.
+    }
+    var coverEntry = coverManifest["story-" + id] || {};
     if (!s.cover_url) {
       var coverBrief = await sb.from("published_briefs").select("cover_url").eq("id", id).maybeSingle();
       if (!coverBrief.error && coverBrief.data && coverBrief.data.cover_url) s.cover_url = coverBrief.data.cover_url;
     }
+    if (!s.cover_url) s.cover_url = coverEntry.url || coverEntry.file || "";
     document.title = s.title + " | IronTeal";
     var updates = [];
     var u = await sb.from("story_updates").select("kind,note,created_at").eq("story_id", id).order("created_at", { ascending: true });
@@ -356,8 +365,7 @@
       }
       m.content = content;
     }
-    var thumbUrl = base + "thumbs/" + id + ".png";
-    var shareImage = s.cover_url || thumbUrl;
+    var shareImage = s.cover_url || (base + "og/newsroom-card.png");
     setMeta("og:title", s.title);
     setMeta("og:type", "article");
     setMeta("og:url", pageUrl);
@@ -430,12 +438,9 @@
       '<div id="sponsor-note"></div>' +
       '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
     if (s.cover_url) {
-      fetch("covers.json", { cache: "no-cache" }).then(function (response) {
-        return response.ok ? response.json() : null;
-      }).then(function (manifest) {
-        var entry = manifest && manifest["story-" + id];
-        var line = document.getElementById("story-photo-credit");
-        if (!entry || !line || !entry.provider) return;
+      var entry = coverEntry;
+      var line = document.getElementById("story-photo-credit");
+      if (entry && line && entry.provider) {
         var hero = host.querySelector("img.hero");
         if (hero && entry.alt) hero.alt = entry.alt;
         function addLink(label, href) {
@@ -458,7 +463,7 @@
           addLink(entry.license, entry.license_url);
         }
         if (entry.alt) line.appendChild(document.createTextNode(". " + entry.alt));
-      }).catch(function () {});
+      }
     }
     setupProgress();
     setupCopy();

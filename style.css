@@ -737,3 +737,6 @@ nav.mainnav a:focus-visible {
     scroll-snap-align: start;
   }
 }
+/* Licensed cover attribution on the newsroom feed */
+.cover-credit{font-size:.75rem;line-height:1.4;opacity:.78;margin:.35rem 0 .7rem;overflow-wrap:anywhere}
+.cover-credit a{text-decoration:underline;text-underline-offset:2px}

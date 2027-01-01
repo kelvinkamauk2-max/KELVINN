@@ -24,6 +24,7 @@
   h2{font-family:Georgia,"Source Serif 4",serif;font-size:1.15rem;letter-spacing:.02em;border-bottom:1px solid var(--rule);padding-bottom:.35rem;margin:2.1rem 0 .9rem;text-transform:capitalize}
   article{margin:0 0 1.25rem}
   .story-cover{display:block;width:100%;max-height:15rem;aspect-ratio:16/9;object-fit:cover;border-radius:.55rem;margin:0 0 .7rem;background:var(--panel)}
+  .cover-credit{font-size:.72rem!important;line-height:1.4;margin:-.35rem 0 .7rem!important;overflow-wrap:anywhere}.cover-credit a{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px}
   h3{margin:0 0 .25rem;font-family:Georgia,"Source Serif 4",serif;font-size:1.22rem;line-height:1.3;font-weight:700}
   h3 a{color:var(--ink);text-decoration:none}
   h3 a:hover{color:var(--accent-text);text-decoration:underline;text-underline-offset:.15em}
@@ -71,6 +72,13 @@
     <article>
       {% if s.sponsored %}<p class="slabel">Sponsored{% if s.sponsor_name %} · {{ s.sponsor_name }}{% endif %}</p>{% endif %}
       {% if s.cover_url %}<a href="{{ s.url }}"><img class="story-cover" src="{{ s.cover_url }}" alt="{{ s.cover_alt }}" loading="lazy" decoding="async"></a>{% endif %}
+      {% if s.cover_provider and s.cover_creator %}
+      <p class="cover-credit">Photo:
+        {% if s.cover_creator_url %}<a href="{{ s.cover_creator_url }}" target="_blank" rel="noopener noreferrer">{{ s.cover_creator }}</a>{% else %}{{ s.cover_creator }}{% endif %}
+        · {% if s.cover_author_supplied %}{{ s.cover_provider }}{% elif s.cover_landing %}<a href="{{ s.cover_landing }}" target="_blank" rel="noopener noreferrer">{{ s.cover_provider }}</a>{% else %}{{ s.cover_provider }}{% endif %}
+        {% if s.cover_license %} · {% if s.cover_license_url %}<a href="{{ s.cover_license_url }}" target="_blank" rel="noopener noreferrer">{{ s.cover_license }}</a>{% else %}{{ s.cover_license }}{% endif %}{% endif %}
+      </p>
+      {% endif %}
       <h3><a href="{{ s.url }}">{{ s.title }}</a></h3>
       {% if s.dek %}<p>{{ s.dek }}</p>{% endif %}
       <p class="by">By {{ s.author_name }} · {{ s.category }}</p>

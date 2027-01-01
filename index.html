@@ -337,31 +337,18 @@
       '<p class="kicker">' + esc(s.category || "News") + "</p>";
   }
   function image(s, cls, priority) {
+    var entry = coverCredits["story-" + s.id] || {};
+    if (!s.cover_url) s.cover_url = entry.url || entry.file || "";
     var hasCover = !!s.cover_url;
     var fallback = "thumbs/" + s.id + ".png";
+    var brandFallback = "og/newsroom-card.png";
     var src = hasCover ? s.cover_url : fallback;
     var loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
     var onerror = hasCover
-      ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fallback) + '\'}else{this.remove()}"'
-      : ' onerror="this.remove()"';
+      ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fallback) + '\'}else if(this.dataset.fallback===\'thumb\'){this.dataset.fallback=\'brand\';this.src=\'' + esc(brandFallback) + '\'}else{this.remove()}"'
+      : ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'' + esc(brandFallback) + '\'}else{this.remove()}"';
     return '<img class="' + cls + '" ' + loading + ' decoding="async" src="' + esc(src) + '" alt=""' + onerror + '>';
   }
-  function byline(s) {
-    return '<p class="muted">By ' + esc(s.author_name || "IronTeal") + " · " + RMS.todayLabel(s.published_at) + "</p>";
-  }
-  var coverCredits = {};
-
-  async function loadCoverCredits() {
-    try {
-      var response = await fetch("covers.json?cb=" + Date.now(), { cache: "no-store" });
-      if (!response.ok) return;
-      var data = await response.json();
-      if (data && typeof data === "object" && !Array.isArray(data)) coverCredits = data;
-    } catch (e) {
-      // Credits failing to load must never block story rendering.
-    }
-  }
-
   function coverCreditHtml(s) {
     var entry = coverCredits["story-" + s.id];
     if (!entry || !entry.provider) return "";
@@ -373,9 +360,11 @@
     var creatorHtml = profile
       ? '<a href="' + esc(profile) + '" target="_blank" rel="noopener noreferrer">' + creator + '</a>'
       : creator;
-    var sourceHtml = landing
-      ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
-      : provider;
+    var sourceHtml = entry.author_supplied
+      ? provider
+      : (landing
+        ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
+        : provider);
     var licenseName = esc(entry.license || "Licence details");
     var licenseHtml = licenseUrl
       ? '<a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + licenseName + '</a>'
