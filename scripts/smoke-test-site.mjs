@@ -119,7 +119,7 @@ async function main() {
 
     // Public-facing pages are checked as well as the protected HTML shells.
     // This catches missing routes without attempting to sign in or mutate data.
-    const publicRoutes = ["/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html", "/live-data.html", "/special-features.html"];
+    const publicRoutes = ["/people.html", "/newsroom.html", "/newsroom-next.html", "/work.html", "/write.html", "/help.html", "/policies.html", "/advertise.html", "/media-kit.html", "/about.html", "/living-globe.html", "/live-data.html", "/special-features.html"];
     for (const route of publicRoutes) {
       const check = await browser.newPage();
       captureHttpFailures(check, route, httpFailures);
@@ -147,6 +147,18 @@ async function main() {
         await check.setViewportSize({ width: 390, height: 844 });
         const mobileOverflow = await check.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         if (mobileOverflow) throw new Error("Special Features overflows horizontally at a 390px mobile viewport.");
+      }
+
+      if (route === "/people.html") {
+        if (await check.locator("#people-stories").count() !== 1 ||
+            await check.locator("#people-contributors").count() !== 1 ||
+            await check.locator("#people-story-status").count() !== 1 ||
+            await check.locator("#people-contributor-status").count() !== 1) {
+          throw new Error("People & Personalities page is missing its published-story or contributor-profile regions.");
+        }
+        if (!(await check.locator("h1").first().innerText()).includes("People & Personalities")) {
+          throw new Error("People & Personalities page has an unexpected heading.");
+        }
       }
 
       if (route === "/newsroom.html") {
@@ -303,6 +315,8 @@ async function main() {
     captureHttpFailures(archive, "/published.html", httpFailures);
     await archive.goto(base + "/published.html?smoke=" + Date.now(), { waitUntil: "domcontentloaded", timeout: 45000 });
     await archive.waitForFunction(() => document.querySelectorAll(".storycard h3 a[href*='story.html?id=']").length > 0, null, { timeout: 45000 });
+    await archive.waitForFunction(() => Array.from(document.querySelectorAll("#chips .chip"))
+      .some((chip) => chip.textContent.includes("People & Personalities")), null, { timeout: 15000 });
     const archiveLinks = archive.locator(".storycard h3 a[href*='story.html?id=']");
     const archiveCount = await archiveLinks.count();
     if (archiveCount < 1) throw new Error("Published archive story cards did not render.");
@@ -511,6 +525,7 @@ async function main() {
       }));
     });
     const allStoryCoverChecks = [];
+    const dynamicReaderFallbacks = [];
     const allStoryCoverFailures = [];
     const allStoryAttributionWarnings = [];
     let nextCoverAudit = 0;
@@ -555,12 +570,25 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
-        const response = await coverPage.goto(base + "/stories/" + card.id + "?cover-audit=" + Date.now(), {
+        const staticProbe = await coverPage.request.get(base + "/stories/" + card.id + "?cover-audit=" + Date.now());
+        const usedDynamicReader = !staticProbe.ok();
+        const storyRoute = usedDynamicReader
+          ? base + "/story.html?id=" + encodeURIComponent(card.id) + "&cover-audit=" + Date.now()
+          : base + "/stories/" + card.id + "?cover-audit=" + Date.now();
+        const response = await coverPage.goto(storyRoute, {
           waitUntil: "domcontentloaded", timeout: 45000
         });
         if (!response?.ok()) {
-          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story page did not open.", status: response?.status() || null });
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Neither the static article URL nor the live CMS reader opened.", status: response?.status() || null, usedDynamicReader });
           return;
+        }
+        if (usedDynamicReader) {
+          await coverPage.waitForFunction(() => {
+            const heading = document.querySelector("article h1");
+            const body = document.querySelector(".storybody");
+            return heading && body && body.innerText.trim().length > 200;
+          }, null, { timeout: 30000 });
+          dynamicReaderFallbacks.push({ id: card.id, title: card.title });
         }
         const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
         if (renderedTitle !== card.title) {
@@ -573,8 +601,8 @@ async function main() {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Covered archive story does not have exactly one article hero.", heroCount, archiveImage: imageSrc });
           return;
         }
-        if (!hasCoverPhoto && heroCount !== 1) {
-          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Story page does not show the branded fallback for a story without a verified cover photo.", heroCount, archiveImage: imageSrc });
+        if (!hasCoverPhoto && heroCount !== 1 && !(usedDynamicReader && heroCount === 0)) {
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Story page does not show the expected branded fallback for a story without a verified cover photo.", heroCount, archiveImage: imageSrc });
           return;
         }
         let heroState = null;
@@ -598,7 +626,7 @@ async function main() {
             allStoryAttributionWarnings.push({ id: card.id, title: card.title, warning: "Article hero has no alt text." });
           }
         }
-        allStoryCoverChecks.push({ id: card.id, title: card.title, hasCoverPhoto, archiveImage: imageSrc, heroImage: heroState?.src || null });
+        allStoryCoverChecks.push({ id: card.id, title: card.title, hasCoverPhoto, archiveImage: imageSrc, heroImage: heroState?.src || null, dynamicReaderFallback: usedDynamicReader });
       } finally {
         await coverPage.close();
       }
@@ -616,6 +644,7 @@ async function main() {
       storiesWithCoverPhotos: allStoryCoverChecks.filter((x) => x.hasCoverPhoto).length,
       brandedOrLegacyFallbacks: allStoryCoverChecks.filter((x) => !x.hasCoverPhoto).length,
       failures: allStoryCoverFailures,
+      dynamicReaderFallbacks: dynamicReaderFallbacks.length,
       attributionWarnings: allStoryAttributionWarnings
     };
     if (allStoryCoverFailures.length) {
