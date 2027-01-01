@@ -358,8 +358,11 @@
       if (!r.error) break;
     }
     if (r.error) { listEl.innerHTML = '<p class="muted">Could not load stories: ' + esc(r.error.message) + "</p>"; return; }
-    if (!r.data.length) { listEl.innerHTML = '<p class="muted">Nothing yet. Your drafts and submissions appear here.</p>'; return; }
-    listEl.innerHTML = r.data.map(function (x) {
+    var visibleStories = r.data.filter(function (x) {
+      return x.id !== "8f31bb0b-510f-4397-a33e-fd342d488167";
+    });
+    if (!visibleStories.length) { listEl.innerHTML = '<p class="muted">Nothing yet. Your drafts and submissions appear here.</p>'; return; }
+    listEl.innerHTML = visibleStories.map(function (x) {
       var feeTag = "";
       if (x.fee_paid !== undefined && (x.status === "approved" || x.status === "published")) {
         feeTag = x.fee_paid
@@ -373,6 +376,7 @@
       }
       var actions = "";
       if (x.status === "draft" || x.status === "returned") {
+        actions += ' <button class="btn" data-view="' + x.id + '">View draft</button>';
         actions += ' <button class="btn alt" data-edit="' + x.id + '">Edit</button>';
         actions += ' <button class="btn" data-send="' + x.id + '">Submit</button>';
         actions += ' <button class="btn alt" data-del="' + x.id + '">Delete</button>';
@@ -555,10 +559,12 @@
   listEl.addEventListener("click", async function (e) {
     var t = e.target;
     var editId = t.getAttribute("data-edit");
+    var viewId = t.getAttribute("data-view");
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
-    if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,cover_alt_text,cover_creator,cover_creator_url,cover_license,cover_license_url,cover_source_url,cover_attribution,cover_provider,scheduled_at,status").eq("id", editId).single();
+    if (editId || viewId) {
+      var openId = editId || viewId;
+      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,cover_alt_text,cover_creator,cover_creator_url,cover_license,cover_license_url,cover_source_url,cover_attribution,cover_provider,scheduled_at,status").eq("id", openId).eq("author_id", userId).single();
       if (r.error) { statusEl.textContent = r.error.message; return; }
       field("id").value = r.data.id;
       field("title").value = r.data.title || "";
@@ -583,9 +589,18 @@
       } else {
         document.getElementById("source-register-action").hidden = true;
       }
-      renderStoryPreview();
-      heading.textContent = "Editing story";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewId) {
+        previewTab = "article";
+        var articleTab = document.querySelector('[data-preview-tab="article"]');
+        if (articleTab) articleTab.click();
+        heading.textContent = "Viewing story preview";
+        document.getElementById("story-final-preview").scrollIntoView({ behavior: "smooth", block: "start" });
+        statusEl.textContent = "Read-only preview loaded. Nothing has been saved or submitted.";
+      } else {
+        renderStoryPreview();
+        heading.textContent = "Editing story";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
     if (sendId) {
       statusEl.textContent = "Checking cover photo…";
