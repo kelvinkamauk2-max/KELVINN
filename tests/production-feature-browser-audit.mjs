@@ -102,9 +102,9 @@ try {
       const { context, page } = await pageAt("/following.html", viewport, true);
       const guide = page.locator("#following-guide-title");
       if (await guide.count() !== 1) throw new Error("Following guide missing from served page");
-      const text = await page.locator(".following-guide").innerText();
+      const text = (await page.locator(".following-guide").innerText()).replace(/\s+/g, " ").trim();
       if (!/private to your signed-in account/i.test(text) || !/remove a follow at any time/i.test(text)) {
-        throw new Error("Following privacy and control guidance is incomplete");
+        throw new Error("Following privacy and control guidance is incomplete: " + JSON.stringify(text));
       }
       note("private Following guidance (" + label + ")", "privacy and unfollow-control explanation present; no account mutation invoked");
       await context.close();
