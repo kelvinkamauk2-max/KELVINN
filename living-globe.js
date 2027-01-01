@@ -250,6 +250,6 @@ window.addEventListener("resize",function(){globe.width(el.clientWidth).height(e
 }
 $("spin-toggle").addEventListener("click",function(){rotationPaused=!rotationPaused;globe.controls().autoRotate=!rotationPaused;this.textContent=rotationPaused?"Resume rotation":"Pause rotation";this.setAttribute("aria-pressed",String(rotationPaused));});
 search.addEventListener("input",function(){searchTerm=this.value.trim().toLowerCase();renderList();});
-initGlobe();loadFeed(true);window.setInterval(function(){if(!document.hidden)loadFeed(false);},REFRESH_MS);window.setInterval(function(){var now=Date.now(),active=(now>=Date.parse("2026-12-31T20:45:00Z")&&now<Date.parse("2027-01-01T21:00:00Z"))||location.hostname.endsWith(".pages.dev");if(active!==founderMarkerLive&&stories.length)buildMarkers();},30000);window.setInterval(function(){if(!document.hidden)updateTicker();},8000);
+initGlobe();loadFeed(true);window.setInterval(function(){if(!document.hidden)loadFeed(false);},REFRESH_MS);window.setInterval(function(){var now=Date.now(),isPreview=location.hostname.endsWith(".pages.dev")&&location.hostname!=="ironteal.pages.dev",active=(now>=Date.parse("2026-12-31T20:45:00Z")&&now<Date.parse("2027-01-01T21:00:00Z"))||isPreview;if(active!==founderMarkerLive&&stories.length)buildMarkers();},30000);window.setInterval(function(){if(!document.hidden)updateTicker();},8000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)loadFeed(false);});
 })();
