@@ -24,6 +24,8 @@ assert.equal(calls,1);
 const cached=await worker.fetch(req({targetLang:"sw",segments:[{id:"b",text:"Hello world"}]}),env);
 assert.equal(cached.status,200);
 assert.equal(calls,1,"Cache hit must not invoke AI");
+const preflight = await worker.fetch(new Request("https://translation.test/", { method: "OPTIONS", headers: { Origin: "https://ironteal.pages.dev" } }), env);
+assert.equal(preflight.status, 200, "CORS preflight must return a valid response");
 assert.equal((await worker.fetch(req({targetLang:"xx",segments:[{id:"a",text:"Hello"}]}),env)).status,400);
 assert.equal((await worker.fetch(req({targetLang:"fr",segments:[{id:"a",text:"Hello"}]},"https://evil.example"),env)).status,403);
 console.log("IronTeal translation Worker unit checks passed.");
