@@ -141,6 +141,7 @@
       var credit = coverCredits["story-" + x.id];\n      cover.src = x.cover_url; cover.alt = (credit && credit.alt) || (x.headline + " — story cover"); cover.loading = "lazy";
       cover.onerror = function () { cover.onerror = null; cover.src = "og/newsroom-card.png"; };
       a.appendChild(cover);
+      appendCoverCredit(a, x.id);
     }
     if (x.cms && x.sponsored) a.appendChild(el("p", "sponsor-label", "Sponsored" + (x.sponsor_name ? " · " + x.sponsor_name : "")));
     a.appendChild(el("p", "kicker", x.kicker || x.category));
