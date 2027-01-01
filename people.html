@@ -81,6 +81,7 @@
   var storyList = document.getElementById("people-story-list");
   var contributorList = document.getElementById("people-contributor-list");
   var coverCredits = {};
+  var publishedAuthorIds = {};
 
   async function loadCoverManifest() {
     try {
@@ -137,6 +138,7 @@
       return;
     }
     var rows = result.data || [];
+    rows.forEach(function (story) { if (story.author_id) publishedAuthorIds[story.author_id] = true; });
     if (!rows.length) {
       storyStatus.textContent = "No People & Personalities stories have been published yet. New profiles and interviews will appear here after editorial approval.";
       return;
@@ -151,9 +153,9 @@
       contributorStatus.textContent = "Contributor profiles are temporarily unavailable.";
       return;
     }
-    var rows = result.data || [];
+    var rows = (result.data || []).filter(function (profile) { return !!publishedAuthorIds[profile.id]; });
     if (!rows.length) {
-      contributorStatus.textContent = "Contributor profiles will appear here when the newsroom publishes its first public profiles.";
+      contributorStatus.textContent = "Contributor profiles will appear here alongside their first published People & Personalities feature.";
       return;
     }
     contributorStatus.textContent = rows.length + (rows.length === 1 ? " contributor profile." : " contributor profiles.");
