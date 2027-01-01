@@ -32,8 +32,10 @@ async function allowIp(cache, ip, now) {
 }
 async function handle(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = env.ALLOWED_ORIGIN || "https://ironteal.pages.dev";
-  if (origin && origin !== allowed) return new Response("Origin not allowed", { status: 403 });
+  const allowedOrigins = String(env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || "https://ironteal.pages.dev")
+    .split(",").map(value => value.trim()).filter(Boolean);
+  const allowed = allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
+  if (origin && !allowedOrigins.includes(origin)) return new Response("Origin not allowed", { status: 403 });
   if (request.method === "OPTIONS") return json({ ok: true }, 200, allowed);
   if (request.method === "GET") return json({ ok: true, service: "IronTeal public translation", languages: ["en","sw","fr","ar"], mode: "optional" }, 200, allowed);
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, allowed);
