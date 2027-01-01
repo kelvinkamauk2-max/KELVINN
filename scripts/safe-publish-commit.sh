@@ -32,7 +32,7 @@ stash_residual_worktree() {
     git stash push --include-untracked -m "safe-publish-commit residual output"
     after="$(git rev-parse -q --verify refs/stash 2>/dev/null || true)"
     if [ -n "$after" ] && [ "$after" != "$before" ]; then
-      worktree_stash="$after"
+      worktree_stash="stash@{0}"
       echo "Temporarily isolated residual generated output while rebasing the publishing commit."
     fi
   fi
