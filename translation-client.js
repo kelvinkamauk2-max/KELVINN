@@ -5,7 +5,7 @@
   var endpoint = window.IT_TRANSLATION_ENDPOINT || "";
   var status = document.getElementById("it-translation-status");
   var originals = [], busy = false, current = "en";
-  var excluded = "script,style,noscript,textarea,input,select,option,svg,code,pre,kbd,samp,template,[contenteditable],[data-no-translate],.it-translation-status";
+  var excluded = "script,style,noscript,textarea,input,select,option,svg,code,pre,kbd,samp,template,[contenteditable],[data-no-translate],[data-private],#account-links,#globe-discussions,.it-translation-status";
   function say(message) { if (status) status.textContent = message || ""; }
   function eligible(node) {
     if (!node.nodeValue || !node.nodeValue.trim() || node.nodeValue.trim().length < 2) return false;
@@ -39,6 +39,7 @@
     if (busy) return;
     if (target === "en") { restore(); return; }
     if (!endpoint) { say("Translation is not yet configured. Showing English."); select.value = "en"; return; }
+    if (current !== "en") restore();
     busy = true; select.disabled = true; say("Translating public page text…");
     try {
       var nodes = collect(); originals = nodes.map(function (x) { return { node: x.node, text: x.text }; });
