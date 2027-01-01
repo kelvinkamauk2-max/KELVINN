@@ -30,6 +30,7 @@ on:
       - "living-globe-moderation.js"
       - "living-globe-moderation.css"
       - "scripts/smoke-test-site.mjs"
+      - "scripts/export-stories.js"
   pull_request:
     branches: [main]
     paths:
