@@ -15,7 +15,8 @@ try {
   run(seed, ["config", "user.email", "test@example.invalid"]);
   fs.writeFileSync(path.join(seed, "base.txt"), "base\n");
   run(seed, ["add", "base.txt"]); run(seed, ["commit", "-m", "base"]);
-  run(seed, ["branch", "-M", "main"]); run(seed, ["remote", "add", "origin", bare]); run(seed, ["push", "-u", "origin", "main"]);\n  run(bare, ["symbolic-ref", "HEAD", "refs/heads/main"]);
+  run(seed, ["branch", "-M", "main"]); run(seed, ["remote", "add", "origin", bare]); run(seed, ["push", "-u", "origin", "main"]);
+  run(bare, ["symbolic-ref", "HEAD", "refs/heads/main"]);
   run(root, ["clone", bare, local]);
   run(local, ["config", "user.name", "test"]); run(local, ["config", "user.email", "test@example.invalid"]);
   fs.writeFileSync(path.join(local, "published.txt"), "published output\n");
