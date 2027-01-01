@@ -492,7 +492,7 @@
       if(headline)renderEditorialHeadline(headline);
       var ordered=active.filter(function(p){return p.placement_key==="latest_reporting"&&byId[p.story_id];})
         .map(function(p){return byId[p.story_id];});
-      var seen={};ordered.concat(rows).forEach(function(s){if(s&&s.id&&!seen[s.id]){seen[s.id]=true;ordered.push(s);}});
+      var seen={};ordered.forEach(function(s){if(s&&s.id)seen[s.id]=true;});rows.forEach(function(s){if(s&&s.id&&!seen[s.id]){seen[s.id]=true;ordered.push(s);}});
       if(top&&!seen[top.id])ordered.unshift(top);
       return ordered.slice(0,12);
     } catch(e) { return rows; }
