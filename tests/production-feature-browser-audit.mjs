@@ -73,6 +73,7 @@ try {
   {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
+      javaScriptEnabled: !!stateB64,
       ...(stateB64 ? { storageState: JSON.parse(Buffer.from(stateB64, "base64").toString("utf8")) } : {})
     });
     const page = await context.newPage();
@@ -80,7 +81,7 @@ try {
     const response = await page.goto(base + "/dashboard.html", { waitUntil: "domcontentloaded", timeout: 45000 });
     if (!response || !response.ok()) throw new Error("Dashboard route returned " + (response && response.status()));
     if (!stateB64) {
-      await page.locator("#gate, #dash").first().waitFor({ state: "attached", timeout: 10000 });
+      if (await page.locator("#gate").count() !== 1 || await page.locator("#dash").count() !== 1) throw new Error("Dashboard gate shell is missing");
       note("dashboard access gate", "route serves; authenticated KPI click-through requires an authorized storage state");
       console.log("SKIP dashboard KPI click-through: PLAYWRIGHT_STORAGE_STATE_B64 is not configured.");
     } else {
