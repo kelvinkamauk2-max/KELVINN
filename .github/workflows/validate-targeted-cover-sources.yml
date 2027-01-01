@@ -1,0 +1,56 @@
+name: Validate targeted cover sources
+
+on:
+  pull_request:
+    paths:
+      - "covers.json"
+      - "ops/cover-repair-request-2026-12-28.txt"
+      - "scripts/localize-cover-assets.py"
+      - "scripts/fetch-covers.py"
+      - "tests/test_cover_backfill_manifest.py"
+      - "tests/test_fetch_covers.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-cover-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image validation dependency
+        run: python -m pip install Pillow
+      - name: Validate the target list and attribution metadata
+        run: |
+          python -m unittest tests.test_cover_backfill_manifest tests.test_fetch_covers
+      - name: Download and localize every proposed cover without production writes
+        shell: bash
+        run: |
+          KEYS="$(sed -n 's/^story_keys=//p' ops/cover-repair-request-2026-12-28.txt)"
+          test "$(head -n 1 ops/cover-repair-request-2026-12-28.txt)" = "ACTIVATE"
+          test "$(grep -c '^scope=targeted-story-covers$' ops/cover-repair-request-2026-12-28.txt)" -eq 1
+          python scripts/localize-cover-assets.py --only "$KEYS"
+      - name: Confirm every requested image was downloaded and validated
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path(".")
+          manifest = json.loads((root / "covers.json").read_text(encoding="utf-8"))
+          line = next(x for x in (root / "ops/cover-repair-request-2026-12-28.txt").read_text(encoding="utf-8").splitlines() if x.startswith("story_keys="))
+          keys = line.split("=", 1)[1].split(",")
+          assert len(keys) == 29 and len(set(keys)) == 29
+          for key in keys:
+              entry = manifest[key]
+              path = entry.get("file")
+              assert path, f"{key}: localizer did not create a file path"
+              assert (root / path).is_file(), f"{key}: localized image file missing"
+              assert entry.get("source_width", 0) >= 320, f"{key}: source width too small"
+              assert entry.get("source_height", 0) >= 240, f"{key}: source height too small"
+          print(f"PASS: {len(keys)} licensed cover sources downloaded, localized and dimension-checked.")
+          PY
