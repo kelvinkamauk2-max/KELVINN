@@ -27,5 +27,16 @@ assert.equal(calls,1,"Cache hit must not invoke AI");
 const preflight = await worker.fetch(new Request("https://translation.test/", { method: "OPTIONS", headers: { Origin: "https://ironteal.pages.dev" } }), env);
 assert.equal(preflight.status, 200, "CORS preflight must return a valid response");
 assert.equal((await worker.fetch(req({targetLang:"xx",segments:[{id:"a",text:"Hello"}]}),env)).status,400);
+for (const [lang,label] of [["fr","french"],["ar","arabic"]]) {
+  const response = await worker.fetch(req({targetLang:lang,segments:[{id:"x-"+lang,text:"A distinct phrase "+lang}]}),env);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).translations[0].text,"["+label+"] A distinct phrase "+lang);
+}
+usage.count = 60;
+const exhausted = await worker.fetch(req({targetLang:"fr",segments:[{id:"limit",text:"A never cached phrase"}]}),env);
+assert.equal(exhausted.status,429,"Daily service cap must stop new inference work");
+const failingEnv = { ...env, AI: { async run(){ throw new Error("provider quota"); } }, USAGE: { prepare(){ return { bind(){ return { async all(){ return {results:[{request_count:1}]}; } }; } }; } } };
+const failedInference = await worker.fetch(req({targetLang:"ar",segments:[{id:"fail",text:"A failure-path phrase"}]}),failingEnv);
+assert.equal(failedInference.status,503,"Provider quota failures must return a graceful service error");
 assert.equal((await worker.fetch(req({targetLang:"fr",segments:[{id:"a",text:"Hello"}]},"https://evil.example"),env)).status,403);
 console.log("IronTeal translation Worker unit checks passed.");
