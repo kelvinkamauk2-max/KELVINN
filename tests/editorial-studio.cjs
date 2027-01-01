@@ -1,6 +1,8 @@
 const fs = require("fs");
 const assert = require("assert");
 const migration = fs.readFileSync("supabase/migration-52-editorial-story-placements.sql", "utf8");
+const coverMigration = fs.readFileSync("supabase/migration-53-cover-image-metadata.sql", "utf8");
+const smokeWorkflow = fs.readFileSync(".github/workflows/cloudflare-live-smoke.yml", "utf8");
 const studio = fs.readFileSync("editorial-studio.html", "utf8");
 const js = fs.readFileSync("editorial-studio.js", "utf8");
 const desk = fs.readFileSync("desk.html", "utf8");
@@ -17,4 +19,14 @@ assert(fs.readFileSync("editorial-layouts.css", "utf8").includes("story-layout-m
 assert(fs.readFileSync("index.html", "utf8").includes("applyEditorialPlacements"), "Homepage must read editorial placement records");
 assert(js.includes("RMS.profile") && js.includes("profile.role"), "Studio must enforce editor/admin access in the client");
 assert(desk.includes("editorial-studio.html"), "My Desk must link to Editorial Studio");
-console.log("IronTeal editorial studio and placement schema checks passed.");
+for (const field of ["cover_alt_text","cover_creator","cover_creator_url","cover_license","cover_license_url","cover_source_url","cover_attribution","cover_provider"]) {
+  assert(desk.includes('name="' + field + '"') && desk.includes(field + ":"), "My Desk must capture and save " + field);
+  assert(coverMigration.includes("add column if not exists " + field), "Additive migration must provide " + field);
+}
+assert(desk.includes("cover_url = await uploadCover()"), "My Desk must continue storing the actual uploaded image URL");
+assert(!desk.includes('</a>\\n      <a href="editorial-studio.html"'), "My Desk navigation must not contain a literal escaped newline");
+assert(!desk.includes('hidden = false;\\n      document.getElementById("editorial-studio-link")'), "Editor access script must not contain a literal escaped newline");
+const storyReader = fs.readFileSync("story.html", "utf8");
+assert(storyReader.includes("s.cover_alt_text") && storyReader.includes("s.cover_creator") && storyReader.includes("s.cover_license"), "Published story reader must render cover alt text and photo credits");
+assert(smokeWorkflow.includes('Authorization: Bearer ${GH_TOKEN}'), "Cloudflare preview lookup must authenticate GitHub check-run API requests");
+console.log("IronTeal cover metadata, editorial studio and preview workflow checks passed.");
