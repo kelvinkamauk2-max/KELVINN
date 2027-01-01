@@ -522,7 +522,13 @@ async function main() {
       }
       const hero = coverPage.locator("article img.hero");
       if (await hero.count() !== 1) throw new Error("Curated cover story is missing its single hero image: " + target.id);
-      await hero.evaluate((img) => img.decode().catch(() => {}));
+      // Wait for the reader's ordered fallback chain to settle before
+      // asserting the final source. decode() alone can reject on the first
+      // failed URL while the error handler is still switching to a backup.
+      await coverPage.waitForFunction(() => {
+        const img = document.querySelector("article img.hero");
+        return !img || (img.complete && (img.naturalWidth > 0 || img.dataset.brandUsed === "1"));
+      }, null, { timeout: 15000 });
       const imageState = await hero.evaluate((img) => ({
         src: img.currentSrc || img.src,
         complete: img.complete,
