@@ -404,7 +404,7 @@ async function main() {
       if (coverSrc) onerr = ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'../og/newsroom-card.png\'}else{this.remove()}"';
       else onerr = ' onerror="this.remove()"';
       const heroAlt = coverSrc ? coverAlt(s.cover_url, covers, s.title) : "IronTeal newsroom artwork";
-      heroHtml = '<img class="hero" src="' + esc(heroSrc) + '" alt="' + esc(heroAlt) + '"' + onerr + ">\n";
+      heroHtml = '<img class="hero' + (isFounderBirthday ? " founder-portrait" : "") + '" src="' + esc(heroSrc) + '" alt="' + esc(heroAlt) + '"' + onerr + ">\n";
     }
 
     const creditHtml = coverCredit(s.cover_url, covers);
