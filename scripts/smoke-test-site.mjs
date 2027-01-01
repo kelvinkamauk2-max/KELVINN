@@ -699,7 +699,7 @@ async function main() {
       }
     });
     await Promise.all(coverAuditWorkers);
-    const allStoryCoverSummary = {
+    allStoryCoverSummary = {
       archiveStories: allPublishedCards.length,
       storyPagesChecked: allStoryCoverChecks.length,
       storiesWithCoverPhotos: allStoryCoverChecks.filter((x) => x.hasCoverPhoto).length,
