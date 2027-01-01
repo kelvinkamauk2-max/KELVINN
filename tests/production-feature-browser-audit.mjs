@@ -1,6 +1,4 @@
 import { chromium } from "playwright";
-import fs from "node:fs";
-
 const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/$/, "");
 const stateB64 = process.env.PLAYWRIGHT_STORAGE_STATE_B64 || "";
 const browser = await chromium.launch({ headless: true });
@@ -9,8 +7,8 @@ const results = [];
 const note = (name, detail = "") => { results.push({ name, status: "PASS", detail }); console.log("PASS " + name + (detail ? " — " + detail : "")); };
 const fail = (name, error) => { failures.push({ name, error: String(error) }); console.error("FAIL " + name + " — " + error); };
 
-async function pageAt(path, viewport) {
-  const context = await browser.newContext({ viewport, ...(stateB64 ? { storageState: JSON.parse(Buffer.from(stateB64, "base64").toString("utf8")) } : {}) });
+async function pageAt(path, viewport, disableJavaScript = false) {
+  const context = await browser.newContext({ viewport, javaScriptEnabled: !disableJavaScript, ...(stateB64 ? { storageState: JSON.parse(Buffer.from(stateB64, "base64").toString("utf8")) } : {}) });
   const page = await context.newPage();
   page.on("pageerror", e => failures.push({ name: path + " page error", error: e.message }));
   const response = await page.goto(base + path, { waitUntil: "domcontentloaded", timeout: 45000 });
@@ -58,7 +56,7 @@ try {
 
     // Following: verify private-network guidance without invoking unfollow or follow mutations.
     {
-      const { context, page } = await pageAt("/following.html", viewport);
+      const { context, page } = await pageAt("/following.html", viewport, true);
       const guide = page.locator("#following-guide-title");
       if (await guide.count() !== 1) throw new Error("Following guide missing from served page");
       const text = await page.locator(".following-guide").innerText();
