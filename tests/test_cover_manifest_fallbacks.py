@@ -42,10 +42,10 @@ class CoverManifestFallbackTests(unittest.TestCase):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")
         archive = (ROOT / "published.html").read_text(encoding="utf-8")
         self.assertIn('coverCredits["story-" + s.id]', homepage)
-        self.assertIn('entry.url || entry.file || ""', homepage)
+        self.assertIn('entry.file || entry.url || s.cover_url || ""', homepage)
         self.assertIn('entry.author_supplied', homepage)
         self.assertIn('coverCredits["story-" + s.id]', archive)
-        self.assertIn('entry.url || entry.file || ""', archive)
+        self.assertIn('entry.file || entry.url || s.cover_url || ""', archive)
         self.assertIn('entry.author_supplied', archive)
 
     def test_newsroom_uses_manifest_cover_and_branded_image_fallback(self):
@@ -54,6 +54,13 @@ class CoverManifestFallbackTests(unittest.TestCase):
         self.assertIn('fetch("covers.json"', newsroom)
         self.assertIn('img.src="og/newsroom-card.png"', newsroom)
         self.assertIn('function coverCredit(item)', newsroom)
+        self.assertIn('entry.file||entry.url||row.cover_url||"og/newsroom-card.png"', newsroom)
+
+    def test_story_reader_uses_same_manifest_asset_and_always_has_brand_fallback(self):
+        reader = (ROOT / "story.html").read_text(encoding="utf-8")
+        self.assertIn("manifestCover.file || manifestCover.url", reader)
+        self.assertIn("if (storyHero) {", reader)
+        self.assertIn('base + "og/newsroom-card.png"', reader)
 
     def test_newsletter_uses_manifest_cover_and_attribution_metadata(self):
         newsletter = (ROOT / "scripts/build-newsletter.py").read_text(encoding="utf-8")
