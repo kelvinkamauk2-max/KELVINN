@@ -26,7 +26,7 @@ async function reserveDaily(db, day, count, chars) {
 async function allowIp(cache, ip, now) {
   const key = "rate:" + await digest(ip) + ":" + Math.floor(now / 60000);
   const current = Number(await cache.get(key) || 0);
-  if (current >= 3) return false;
+  if (current >= 12) return false;
   await cache.put(key, String(current + 1), { expirationTtl: 120 });
   return true;
 }
@@ -34,10 +34,14 @@ async function handle(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = env.ALLOWED_ORIGIN || "https://ironteal.pages.dev";
   if (origin && origin !== allowed) return new Response("Origin not allowed", { status: 403 });
-  if (request.method === "OPTIONS") return json({ ok: true }, 204, allowed);
+  if (request.method === "OPTIONS") return json({ ok: true }, 200, allowed);
   if (request.method === "GET") return json({ ok: true, service: "IronTeal public translation", languages: ["en","sw","fr","ar"], mode: "optional" }, 200, allowed);
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, allowed);
   if (!env.AI || !env.CACHE || !env.USAGE) return json({ error: "Translation service is not configured" }, 503, allowed);
+  const contentType = request.headers.get("Content-Type") || "";
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (!contentType.toLowerCase().includes("application/json")) return json({ error: "JSON content type required" }, 415, allowed);
+  if (contentLength > 64000) return json({ error: "Request body too large" }, 413, allowed);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, allowed); }
   const target = String(body?.targetLang || ""), segments = body?.segments;
