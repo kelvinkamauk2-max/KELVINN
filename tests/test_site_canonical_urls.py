@@ -117,7 +117,7 @@ class CleanCanonicalUrlTests(unittest.TestCase):
         self.assertIn('const canonical = SITE + "/contributors/" + p.id;', exporter)
         self.assertIn('loc: SITE + "/stories/" + s.id,', exporter)
         self.assertIn('const link = SITE + "/stories/" + s.id;', exporter)
-        self.assertIn('var pageUrl = "https://ironteal.pages.dev/stories/" + id;', story_page)
+        self.assertIn('var pageUrl = "https://ironteal.pages.dev/story.html?id=" + encodeURIComponent(id);', story_page)
         self.assertIn('https://ironteal.pages.dev/contributors/" + id;', contributor_page)
         self.assertNotIn('"/stories/" + id + ".html"', story_page)
         self.assertNotIn('"/contributors/" + id + ".html"', contributor_page)
