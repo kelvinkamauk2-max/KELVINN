@@ -12,6 +12,7 @@
 <style>
 .following-page{max-width:66rem}.following-hero{padding:2rem 0 1rem}.following-hero h1{font-family:var(--serif);margin:0 0 .4rem}.following-toolbar{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0}.following-toolbar input{flex:1;min-width:15rem;padding:.8rem;border:1px solid var(--rule);border-radius:.35rem;background:var(--panel);color:var(--ink);font:inherit}.following-count{color:var(--muted);font-size:.88rem}.following-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.following-card{display:flex;gap:.85rem;align-items:center;min-width:0;padding:1rem;border:1px solid var(--rule);border-radius:.45rem;background:var(--panel)}.following-avatar{width:3.5rem;height:3.5rem;flex:none;border-radius:50%;object-fit:cover;background:#0b2926;border:2px solid var(--mark)}.following-info{min-width:0;flex:1}.following-info h2{font-size:1rem;margin:0 0 .2rem;overflow-wrap:anywhere}.following-info a{color:var(--ink);text-decoration:none}.following-info a:hover{text-decoration:underline}.following-handle,.following-location{font-size:.8rem;color:var(--muted);margin:.15rem 0}.following-actions{display:flex;gap:.4rem;flex-wrap:wrap}.following-actions button{font:inherit;font-size:.78rem;padding:.45rem .6rem}.following-empty{padding:2rem;text-align:center;border:1px dashed var(--rule);border-radius:.45rem;color:var(--muted)}@media(max-width:620px){.following-grid{grid-template-columns:1fr}.following-card{align-items:flex-start}}
 </style>
+<style>.following-guide{margin:1.6rem 0;padding:1.2rem;border:1px solid var(--rule);border-radius:.6rem;background:var(--panel)}.following-guide h2{font-family:var(--serif);margin:.1rem 0 .5rem}.following-guide p{max-width:850px}</style>
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to main content</a>
@@ -22,7 +23,7 @@
 <div class="following-toolbar"><input id="following-search" type="search" autocomplete="off" placeholder="Search people you follow…" aria-label="Search people you follow"><span id="following-count" class="following-count"></span></div>
 <div id="following-grid" class="following-grid"></div>
 <div id="following-empty" class="following-empty" hidden>You are not following anyone yet. Visit the community directory to discover members.</div>
-<p><a href="community.html">Explore the IronTeal community →</a></p>
+<section class="following-guide" aria-labelledby="following-guide-title"><h2 id="following-guide-title">Build a useful reading network</h2><p>Your following list is private to your signed-in account. Follow members whose published work or public interests you want to keep up with; you can remove a follow at any time.</p><p>Following someone does not endorse every view they express, and it does not grant access to private account information.</p><p><a href="community.html">Discover members in the community directory →</a> · <a href="published.html">Browse published reporting →</a></p></section>
 </div></section></main>
 <footer class="site-footer"><div class="wrap">© 2026 IronTeal · <a href="policies.html">Policies</a> · <a href="help.html">Help</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
