@@ -193,9 +193,11 @@
     var attribution = profile
       ? '<a href="' + esc(profile) + '" target="_blank" rel="noopener noreferrer">' + creator + '</a>'
       : creator;
-    var source = landing
-      ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
-      : provider;
+    var source = entry.author_supplied
+      ? provider
+      : (landing
+        ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
+        : provider);
     var licenseName = esc(entry.license || "Licence details");
     var license = licenseUrl
       ? ' · <a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + licenseName + '</a>'
@@ -214,8 +216,10 @@
   }
 
   function cardHtml(s) {
-    var hasCover = !!s.cover_url;
-    var img = hasCover ? s.cover_url : "og/newsroom-card.png";
+    var entry = coverCredits["story-" + s.id] || {};
+    var cover = entry.file || entry.url || s.cover_url || "";
+    var hasCover = !!cover;
+    var img = hasCover ? cover : "og/newsroom-card.png";
     var onerror = hasCover
       ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'og/newsroom-card.png\'}else{this.remove()}"'
       : ' onerror="this.remove()"';

@@ -522,7 +522,13 @@ async function main() {
       }
       const hero = coverPage.locator("article img.hero");
       if (await hero.count() !== 1) throw new Error("Curated cover story is missing its single hero image: " + target.id);
-      await hero.evaluate((img) => img.decode().catch(() => {}));
+      // Wait for the reader's ordered fallback chain to settle before
+      // asserting the final source. decode() alone can reject on the first
+      // failed URL while the error handler is still switching to a backup.
+      await coverPage.waitForFunction(() => {
+        const img = document.querySelector("article img.hero");
+        return !img || (img.complete && (img.naturalWidth > 0 || img.dataset.brandUsed === "1"));
+      }, null, { timeout: 15000 });
       const imageState = await hero.evaluate((img) => ({
         src: img.currentSrc || img.src,
         complete: img.complete,
@@ -530,7 +536,7 @@ async function main() {
         naturalHeight: img.naturalHeight
       }));
       const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-        manifestEntry.file ? canonicalBase + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
+        manifestEntry.file ? base + "/" + manifestEntry.file.replace(/^\/+/, "") : null,
         ...(target.sourceAliases || [])]
         .filter(Boolean).map(sourceKey);
       if (!imageState.complete || imageState.naturalWidth < 1 || imageState.naturalHeight < 1 ||
@@ -598,7 +604,7 @@ async function main() {
       }
       if (manifestMatches && hasCoverPhoto) {
         const expectedSources = [manifestEntry.url, manifestEntry.original_url,
-          manifestEntry.file ? new URL(manifestEntry.file, canonicalBase).href : null].filter(Boolean);
+          manifestEntry.file ? new URL(manifestEntry.file, base).href : null].filter(Boolean);
         if (!expectedSources.some((source) => sourceKey(source) === sourceKey(imageSrc))) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published cover URL does not match its attribution manifest entry.", image: imageSrc, expectedSources });
           return;
@@ -609,6 +615,8 @@ async function main() {
       }
 
       const coverPage = await browser.newPage();
+      const storyPageErrors = [];
+      coverPage.on("pageerror", (error) => storyPageErrors.push(error.message));
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
         const response = await coverPage.goto(card.href + (card.href.includes("?") ? "&" : "?") + "cover-audit=" + Date.now(), {
@@ -660,6 +668,14 @@ async function main() {
           }
         }
         allStoryCoverChecks.push({ id: card.id, title: card.title, hasCoverPhoto, archiveImage: imageSrc, heroImage: heroState?.src || null });
+      } catch (error) {
+        allStoryCoverFailures.push({
+          id: card.id,
+          title: card.title,
+          reason: "Story page did not complete the cover audit.",
+          error: error.message,
+          pageErrors: storyPageErrors
+        });
       } finally {
         await coverPage.close();
       }
