@@ -299,6 +299,7 @@ footer{padding:1.75rem 0 3rem;border-top:1px solid var(--rule);color:var(--muted
 .article{max-width:46rem}
 .article h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.4rem 0 .9rem}
 .article .dek{font-family:var(--serif);font-size:1.2rem;color:var(--muted);margin:0 0 1rem}
+.article .subtitle{font-family:var(--serif);font-size:1.12rem;font-weight:700;color:var(--accent-text);margin:0 0 .65rem}
 .article .byline{font-size:.85rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.6rem 0;margin:0 0 1.75rem}
 .article .storybody{font-family:var(--serif);font-size:1.1rem;line-height:1.7}
 
