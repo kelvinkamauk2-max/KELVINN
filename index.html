@@ -304,7 +304,7 @@
   }
   function image(s, cls, priority) {
     var hasCover = !!s.cover_url;
-    var fallback = "thumbs/" + s.id + ".png";
+    var fallback = "og/newsroom-card.png";
     var src = hasCover ? s.cover_url : fallback;
     var loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
     var onerror = hasCover
@@ -428,7 +428,13 @@
           .eq("status", "published").order("published_at", { ascending: false }).limit(12);
       }
       if (r.error || !(r.data && r.data.length)) { await loadStaticStories(); return; }
-      var rows = r.data;
+      var rows = (r.data || []).map(function (story) {
+        if (!story.cover_url) {
+          var manifestEntry = coverCredits["story-" + story.id];
+          if (manifestEntry) story.cover_url = manifestEntry.file || manifestEntry.url || "";
+        }
+        return story;
+      });
       statusEl.hidden = true;
       frontEl.hidden = false;
       leadEl.innerHTML = leadHtml(rows[0]);
