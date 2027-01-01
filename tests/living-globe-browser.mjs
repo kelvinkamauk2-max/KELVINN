@@ -64,7 +64,8 @@ try {
   const founderMarker = page.locator('.marker-button[data-founder-spotlight]');
   const founderHit = await founderMarker.evaluate(el => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { rect: { x: r.x, y: r.y, width: r.width, height: r.height }, hitTag: hit?.tagName || null, hitClass: hit?.className?.baseVal || hit?.className || null, hitIsMarker: hit === el || el.contains(hit) }; });
   console.log("Founder marker hit-test:", JSON.stringify(founderHit));
-  await founderMarker.click({ force: true });
+  assert.equal(founderHit.hitIsMarker, true, "The Founder Spotlight marker must be the actual topmost clickable target, not obscured by the Nairobi newsroom marker");
+  await founderMarker.click();
   await page.locator("#story-detail h2").filter({ hasText: "THE FOUNDER’S STORY" }).waitFor({ timeout: 5000 });
   await page.waitForFunction(() => document.querySelector('.marker-button[data-founder-spotlight]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
   assert.equal(await page.locator('.marker-button[data-founder-spotlight]').getAttribute("aria-pressed"), "true", "The Founder Spotlight marker must expose its active state");
