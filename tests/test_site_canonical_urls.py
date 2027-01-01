@@ -46,10 +46,10 @@ class CanonicalHostTests(unittest.TestCase):
 
     def test_generated_story_and_contributor_urls_use_clean_paths(self):
         content = (ROOT / "scripts/export-stories.js").read_text(encoding="utf-8")
-        self.assertIn('const canonical = SITE + "/stories/" + s.id;', content)
+        self.assertIn('const canonical = SITE + "/story.html?id=" + encodeURIComponent(s.id);', content)
         self.assertIn('const canonical = SITE + "/contributors/" + p.id;', content)
-        self.assertIn('loc: SITE + "/stories/" + s.id,', content)
-        self.assertIn('const link = SITE + "/stories/" + s.id;', content)
+        self.assertIn('loc: SITE + "/story.html?id=" + encodeURIComponent(s.id),', content)
+        self.assertIn('const link = SITE + "/story.html?id=" + encodeURIComponent(s.id);', content)
         self.assertNotIn('SITE + "/stories/" + s.id + ".html"', content)
 
     def test_homepage_accent_text_uses_accessible_foreground(self):
@@ -113,10 +113,10 @@ class CleanCanonicalUrlTests(unittest.TestCase):
         exporter = (ROOT / "scripts/export-stories.js").read_text(encoding="utf-8")
         story_page = (ROOT / "story.html").read_text(encoding="utf-8")
         contributor_page = (ROOT / "contributor.html").read_text(encoding="utf-8")
-        self.assertIn('const canonical = SITE + "/stories/" + s.id;', exporter)
+        self.assertIn('const canonical = SITE + "/story.html?id=" + encodeURIComponent(s.id);', exporter)
         self.assertIn('const canonical = SITE + "/contributors/" + p.id;', exporter)
-        self.assertIn('loc: SITE + "/stories/" + s.id,', exporter)
-        self.assertIn('const link = SITE + "/stories/" + s.id;', exporter)
+        self.assertIn('loc: SITE + "/story.html?id=" + encodeURIComponent(s.id),', exporter)
+        self.assertIn('const link = SITE + "/story.html?id=" + encodeURIComponent(s.id);', exporter)
         self.assertIn('var pageUrl = "https://ironteal.pages.dev/story.html?id=" + encodeURIComponent(id);', story_page)
         self.assertIn('https://ironteal.pages.dev/contributors/" + id;', contributor_page)
         self.assertNotIn('"/stories/" + id + ".html"', story_page)
