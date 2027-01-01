@@ -97,7 +97,7 @@ def load_cover_manifest(site):
 
 
 def story_cover(site, story, manifest=None):
-    """Resolve a story's own verified local cover before any remote URL."""
+    """Resolve CMS covers first, then verified story-keyed manifest records."""
     manifest = manifest if manifest is not None else load_cover_manifest(site)
     title = str(story.get("title") or "Story cover")
     entry = manifest.get("story-" + str(story.get("id") or ""), {})
@@ -109,15 +109,16 @@ def story_cover(site, story, manifest=None):
         relative = Path(file_name)
         if not relative.is_absolute() and ".." not in relative.parts and relative.parts[:1] == ("covers",):
             if (Path(site) / relative).is_file():
-                return BASE_URL + "/" + relative.as_posix(), alt
+                return BASE_URL + "/" + relative.as_posix(), alt, entry
     cover_url = str(story.get("cover_url") or "").strip()
     if cover_url.startswith(("https://", "http://")):
-        return cover_url, alt
+        return cover_url, alt, entry
     if cover_url and ".." not in Path(cover_url).parts:
-        return BASE_URL + "/" + cover_url.lstrip("/"), alt
-    # Keep newsroom entries visually complete without inventing a story-specific image.
-    # This neutral branded fallback is also used by the public story reader.
-    return BASE_URL + "/og/newsroom-card.png", "IronTeal newsroom cover"
+        return BASE_URL + "/" + cover_url.lstrip("/"), alt, entry
+    manifest_url = str(entry.get("url") or "").strip()
+    if manifest_url.startswith(("https://", "http://")):
+        return manifest_url, alt, entry
+    return BASE_URL + "/og/newsroom-card.png", "IronTeal newsroom cover", entry
 
 
 def fetch_sponsor(url, key):
@@ -281,7 +282,7 @@ def main():
     manifest = load_cover_manifest(site)
     stories = []
     for s in published:
-        cover_url, cover_alt = story_cover(site, s, manifest)
+        cover_url, cover_alt, cover_entry = story_cover(site, s, manifest)
         stories.append({
             "title": s.get("title") or "Untitled",
             "dek": s.get("dek") or "",
@@ -291,6 +292,13 @@ def main():
             "sponsor_name": (s.get("sponsor_name") or "").strip(),
             "cover_url": cover_url,
             "cover_alt": cover_alt,
+            "cover_creator": cover_entry.get("creator") or "",
+            "cover_creator_url": cover_entry.get("creator_url") or "",
+            "cover_provider": cover_entry.get("provider") or "",
+            "cover_landing": cover_entry.get("landing") or "",
+            "cover_license": cover_entry.get("license") or "",
+            "cover_license_url": cover_entry.get("license_url") or "",
+            "cover_author_supplied": bool(cover_entry.get("author_supplied")),
             "url": f"{BASE_URL}/stories/{s.get('id')}.html",
         })
 
