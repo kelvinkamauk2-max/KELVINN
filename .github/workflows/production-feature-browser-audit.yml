@@ -31,6 +31,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run read-only production feature audit
         env:
-          SITE_URL: \${{ inputs.target_url }}
-          PLAYWRIGHT_STORAGE_STATE_B64: \${{ secrets.PLAYWRIGHT_STORAGE_STATE_B64 }}
+          SITE_URL: ${{ inputs.target_url }}
+          PLAYWRIGHT_STORAGE_STATE_B64: ${{ secrets.PLAYWRIGHT_STORAGE_STATE_B64 }}
         run: node tests/production-feature-browser-audit.mjs
