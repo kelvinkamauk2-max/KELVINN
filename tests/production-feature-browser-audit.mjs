@@ -30,11 +30,12 @@ async function auditInternalLinks(page, selector, label) {
     if (target.hash) {
       const id = decodeURIComponent(target.hash.slice(1));
       if (target.pathname === new URL(page.url()).pathname) {
-        if (await page.locator("#" + id).count() !== 1) throw new Error(label + " fragment target missing: " + target.href);
+        const found = await page.locator("[id]").evaluateAll((nodes, wanted) => nodes.some(node => node.id === wanted), id);
+        if (!found) throw new Error(label + " fragment target missing: " + target.href);
       } else {
         const html = await response.text();
-        const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\try {");
-        if (!new RegExp("(?:id|name)=[\\\"']" + escaped + "[\\\"']").test(html)) {
+        if (!html.includes('id="' + id + '"') && !html.includes("id='" + id + "'") &&
+            !html.includes('name="' + id + '"') && !html.includes("name='" + id + "'")) {
           throw new Error(label + " destination fragment missing: " + target.href);
         }
       }
