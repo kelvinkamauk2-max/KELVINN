@@ -49,7 +49,10 @@ try {
   assert.equal(await page.locator("#founder-birthday-spotlight").isVisible(), true, "The Founder Spotlight card must be visible during the campaign");
   const storyMarker = page.locator('.marker-button[data-location-key]').first();
   await storyMarker.click({ force: true });
-  await page.locator("#story-detail h2").waitFor({ timeout: 5000 });
+  await page.waitForFunction(() => {
+    const heading = document.querySelector("#story-detail h2");
+    return !!heading && /Nairobi|Gaza/.test(heading.textContent || "");
+  }, null, { timeout: 5000 });
   assert.equal(await storyMarker.getAttribute("aria-pressed"), "true", "The selected globe marker must visibly remain active");
   const heading = await page.locator("#story-detail h2").textContent();
   assert.match(heading || "", /Nairobi|Gaza/, "Selecting a map marker must open its matching story");
@@ -61,6 +64,10 @@ try {
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi launches/);
   await storyMarker.focus();
   await page.keyboard.press("Enter");
+  await page.waitForFunction(() => {
+    const heading = document.querySelector("#story-detail h2");
+    return !!heading && /Nairobi|Gaza/.test(heading.textContent || "");
+  }, null, { timeout: 5000 });
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi|Gaza/, "Keyboard activation must open marker story details");
   const founderMarker = page.locator('.marker-button[data-founder-spotlight]');
   const founderHit = await founderMarker.evaluate(el => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { rect: { x: r.x, y: r.y, width: r.width, height: r.height }, hitTag: hit?.tagName || null, hitClass: hit?.className?.baseVal || hit?.className || null, hitIsMarker: hit === el || el.contains(hit) }; });
