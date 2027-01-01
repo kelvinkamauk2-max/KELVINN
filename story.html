@@ -340,6 +340,16 @@
       var coverBrief = await sb.from("published_briefs").select("cover_url").eq("id", id).maybeSingle();
       if (!coverBrief.error && coverBrief.data && coverBrief.data.cover_url) s.cover_url = coverBrief.data.cover_url;
     }
+    if (briefOnly) {
+      // Public brief views intentionally stay minimal; fetch only public cover metadata
+      // from the published story row when the additive metadata migration is present.
+      var coverMetaResult = await sb.from("stories")
+        .select("cover_alt_text,cover_creator,cover_creator_url,cover_license,cover_license_url,cover_source_url,cover_attribution,cover_provider")
+        .eq("id", id).eq("status", "published").maybeSingle();
+      if (!coverMetaResult.error && coverMetaResult.data) {
+        Object.assign(s, coverMetaResult.data);
+      }
+    }
     if (coverManifest) {
       var manifestCover = coverManifest["story-" + id];
       // The verified story-keyed manifest is the editorial source of truth.
@@ -441,7 +451,7 @@
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>" : "") +
       '<p class="byline">By ' + by + " · " + RMS.todayLabel(s.published_at) +
         ' · <span class="read-time">' + readMinutes(s.body) + " min read</span></p>" +
-      '<figure class="story-hero-figure"><img class="hero" src="' + esc(storyHeroUrl) + '" data-backup="' + esc(s.cover_fallback_url || "") + '" data-story-thumb="thumbs/' + esc(id) + '.png" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '"></figure>' +
+      '<figure class="story-hero-figure"><img class="hero" src="' + esc(storyHeroUrl) + '" data-backup="' + esc(s.cover_fallback_url || "") + '" data-story-thumb="thumbs/' + esc(id) + '.png" alt="' + esc(s.cover_url ? (s.cover_alt_text || s.title) : "IronTeal newsroom cover") + '"></figure>' +
       (s.cover_url ? '<p class="muted photo-credit" id="story-photo-credit" aria-live="polite"></p>' : "") +
       '<p class="share-row"><strong>Share:</strong> ' +
         '<a href="https://twitter.com/intent/tweet?text=' + shareText + "&url=" + shareUrl + '" target="_blank" rel="noopener">X</a> · ' +
@@ -463,32 +473,56 @@
       '<div id="extras"></div>' +
       '<div id="sponsor-note"></div>' +
       '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
-    if (s.cover_url && coverManifest) {
-      var entry = coverManifest["story-" + id];
+    if (s.cover_url) {
+      var entry = coverManifest && coverManifest["story-" + id];
       var line = document.getElementById("story-photo-credit");
-      if (entry && line && entry.provider) {
-        var hero = host.querySelector("img.hero");
-        if (hero && entry.alt) hero.alt = entry.alt;
-        function addLink(label, href) {
-          if (!href || !/^https:\/\//i.test(href)) {
-            line.appendChild(document.createTextNode(label));
-            return;
+      var hero = host.querySelector("img.hero");
+      if (hero) hero.alt = s.cover_alt_text || (entry && entry.alt) || s.title || "IronTeal story cover";
+      if (line) {
+        var creator = s.cover_creator || (entry && entry.creator) || "";
+        var provider = s.cover_provider || (entry && entry.provider) || "";
+        var license = s.cover_license || (entry && entry.license) || "";
+        var creatorUrl = s.cover_creator_url || (entry && entry.creator_url) || "";
+        var licenseUrl = s.cover_license_url || (entry && entry.license_url) || "";
+        var sourceUrl = s.cover_source_url || (entry && entry.landing) || "";
+        var attribution = s.cover_attribution || "";
+        if (creator || provider || license || attribution || sourceUrl) {
+          function addCredit(label, href) {
+            if (!href || !/^https:\/\//i.test(href)) {
+              line.appendChild(document.createTextNode(label));
+              return;
+            }
+            var a = document.createElement("a");
+            a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+            a.textContent = label; line.appendChild(a);
           }
-          var a = document.createElement("a");
-          a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
-          a.textContent = label; line.appendChild(a);
-        }
-        line.appendChild(document.createTextNode("Photo: "));
-        if (entry.creator_url) addLink(entry.creator || "Image contributor", entry.creator_url);
-        else line.appendChild(document.createTextNode(entry.creator || "Image contributor"));
-        line.appendChild(document.createTextNode(" · "));
-        if (entry.author_supplied) line.appendChild(document.createTextNode(entry.provider));
-        else addLink(entry.provider, entry.landing);
-        if (entry.license) {
+          line.appendChild(document.createTextNode("Photo: "));
+          if (creator) addCredit(creator, creatorUrl);
+          if (provider) {
+            if (creator) line.appendChild(document.createTextNode(" · "));
+            addCredit(provider, sourceUrl);
+          }
+          if (license) {
+            if (creator || provider) line.appendChild(document.createTextNode(" · "));
+            addCredit(license, licenseUrl);
+          }
+          if (attribution) line.appendChild(document.createTextNode(" · " + attribution));
+          if (!provider && !creator && sourceUrl) {
+            line.appendChild(document.createTextNode(" · "));
+            addCredit("Source", sourceUrl);
+          }
+        } else if (entry && entry.provider) {
+          line.appendChild(document.createTextNode("Photo: "));
+          if (entry.creator_url) addCredit(entry.creator || "Image contributor", entry.creator_url);
+          else line.appendChild(document.createTextNode(entry.creator || "Image contributor"));
           line.appendChild(document.createTextNode(" · "));
-          addLink(entry.license, entry.license_url);
+          if (entry.author_supplied) line.appendChild(document.createTextNode(entry.provider));
+          else addCredit(entry.provider, entry.landing);
+          if (entry.license) {
+            line.appendChild(document.createTextNode(" · "));
+            addCredit(entry.license, entry.license_url);
+          }
         }
-        if (entry.alt) line.appendChild(document.createTextNode(". " + entry.alt));
       }
     }
     var storyHero = host.querySelector(".story-hero-figure img");
