@@ -121,6 +121,59 @@ def story_cover(site, story, manifest=None):
     return BASE_URL + "/og/newsroom-card.png", "IronTeal newsroom cover", entry
 
 
+def fetch_newsletter_placements(url, key):
+    """Return editor-approved, currently active newsletter story placements."""
+    if not url or not key:
+        return []
+    try:
+        import httpx
+        response = httpx.get(
+            url.rstrip("/") + "/rest/v1/editorial_story_placements",
+            params={
+                "select": "story_id,placement_key,sort_order,starts_at,ends_at,is_active",
+                "placement_key": "in.(newsletter_lead,newsletter_support)",
+                "is_active": "eq.true",
+                "order": "sort_order.asc",
+                "limit": "100",
+            },
+            headers={"apikey": key, "Authorization": "Bearer " + key},
+            timeout=15,
+            trust_env=False,
+        )
+        if response.status_code >= 400:
+            return []
+        now = datetime.now(ZoneInfo("UTC"))
+        rows = []
+        for row in response.json() or []:
+            start = datetime.fromisoformat(str(row["starts_at"]).replace("Z", "+00:00")) if row.get("starts_at") else None
+            end = datetime.fromisoformat(str(row["ends_at"]).replace("Z", "+00:00")) if row.get("ends_at") else None
+            if (start is None or start <= now) and (end is None or end > now):
+                rows.append(row)
+        return sorted(rows, key=lambda row: (0 if row.get("placement_key") == "newsletter_lead" else 1, row.get("sort_order") or 0))
+    except Exception as exc:
+        print("newsletter story placements unavailable:", exc)
+        return []
+
+
+def order_newsletter_stories(published, placements):
+    """Move explicitly placed newsletter stories ahead of the recent-story fallback."""
+    by_id = {str(story.get("id")): story for story in published if story.get("id")}
+    ordered = []
+    seen = set()
+    for placement in placements or []:
+        story_id = str(placement.get("story_id") or "")
+        story = by_id.get(story_id)
+        if story and story_id not in seen:
+            ordered.append(story)
+            seen.add(story_id)
+    for story in published:
+        story_id = str(story.get("id") or "")
+        if story_id and story_id not in seen:
+            ordered.append(story)
+            seen.add(story_id)
+    return ordered[:MAX_STORIES]
+
+
 def fetch_sponsor(url, key):
     """Latest live newsletter sponsor booking, if one exists."""
     if not url or not key:
