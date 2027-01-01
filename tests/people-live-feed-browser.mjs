@@ -47,6 +47,7 @@ try {
     if (!publishedHref || !publishedHref.includes("8f31bb0b-510f-4397-a33e-fd342d488167")) throw new Error("Newsroom People result does not link to the published CMS story");
     const newsroomImage = publishedCard.locator("img.item-cover");
     if (await newsroomImage.count() !== 1) throw new Error("Newsroom People result is missing its cover image");
+    if (await publishedCard.locator(".photo-credit").count() !== 1) throw new Error("Newsroom People cover credit is missing");
     await newsroomImage.evaluate(img => img.decode());
     if (!(await newsroomImage.evaluate(img => img.naturalWidth > 0))) throw new Error("Newsroom People cover image did not load");
     console.log("PASS newsroom People & Personalities (" + viewport.width + "px): count 1; published story, link and cover verified.");
