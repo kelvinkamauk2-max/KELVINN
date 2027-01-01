@@ -200,7 +200,7 @@ function buildMarkers(){
 locationGroups=groupLocations(stories);
 $("mapped-total").textContent=locationGroups.length;
 if(!globe)return;
-var now=Date.now(),founderLive=(now>=Date.parse("2026-12-31T20:45:00Z")&&now<Date.parse("2027-01-01T21:00:00Z"))||location.hostname.endsWith(".pages.dev");founderMarkerLive=founderLive;
+var now=Date.now(),founderLive=(now>=Date.parse("2026-12-31T20:45:00Z")&&now<Date.parse("2027-01-01T21:00:00Z"))||location.hostname.endsWith(".pages.dev");founderMarkerLive=founderLive;var founderLegend=$("founder-marker-legend");if(founderLegend)founderLegend.hidden=!founderLive;
 var founderSpotlight={key:"founder-birthday-2027",label:"Founder Birthday Spotlight · Nairobi, Kenya",precision:"Founder spotlight · City-level",lat:-1.2864,lng:36.8172,items:[],isFounder:true};
 var markers=founderLive?locationGroups.concat([founderSpotlight]):locationGroups;
 globe.pointsData(markers).ringsData(locationGroups);
