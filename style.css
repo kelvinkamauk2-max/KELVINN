@@ -741,3 +741,7 @@ nav.mainnav a:focus-visible {
 /* Founder-story portrait: retain the source image's natural proportions. */
 .founder-portrait{margin:1.25rem 0 .35rem;max-width:100%;text-align:center}
 .founder-portrait .hero{width:100%;height:auto;max-height:42rem;aspect-ratio:auto;object-fit:contain;margin:0 auto;background:transparent}
+
+/* Consistent story-reader hero, including the branded fallback for unillustrated articles. */
+.story-hero-figure{margin:1.25rem 0 .35rem;max-width:100%;text-align:center}
+.story-hero-figure .hero{display:block;width:100%;height:auto;max-height:42rem;aspect-ratio:auto;object-fit:contain;margin:0 auto;background:transparent}
