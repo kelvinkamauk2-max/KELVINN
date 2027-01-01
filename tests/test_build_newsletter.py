@@ -101,6 +101,15 @@ class NewsletterCoverTests(unittest.TestCase):
             self.assertEqual(alt, "IronTeal newsroom cover")
             self.assertEqual(entry, {})
 
+    def test_editorial_newsletter_placements_precede_recent_story_fallback(self):
+        recent = [{"id": "recent", "title": "Recent"}, {"id": "lead", "title": "Lead"}, {"id": "support", "title": "Support"}]
+        placements = [
+            {"story_id": "support", "placement_key": "newsletter_support", "sort_order": 0},
+            {"story_id": "lead", "placement_key": "newsletter_lead", "sort_order": 0},
+        ]
+        ordered = build_newsletter.order_newsletter_stories(recent, placements)
+        self.assertEqual([item["id"] for item in ordered], ["lead", "support", "recent"])
+
 
 if __name__ == "__main__":
     unittest.main()
