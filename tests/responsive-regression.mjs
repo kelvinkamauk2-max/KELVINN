@@ -120,10 +120,12 @@ async function main() {
         }
         const headerOrder = await page.evaluate(() => {
           const header = document.querySelector("header.masthead");
-          return !!header && header.nextElementSibling === document.querySelector("main") &&
-            document.querySelector("main")?.firstElementChild === document.querySelector("#latest");
+          const main = document.querySelector("main");
+          return !!header && header.nextElementSibling === main &&
+            main?.firstElementChild === document.querySelector("#founder-birthday-top-story") &&
+            main?.firstElementChild?.nextElementSibling === document.querySelector("#latest");
         });
-        if (!headerOrder) failures.push("/: lead story is not the first main section after Breaking News");
+        if (!headerOrder) failures.push("/: Founder’s Birthday feature must be first, immediately before the regular Top Story feed");
         if (await page.locator(".it-category-strip, .it-home-actions").count()) failures.push("/: redundant category or quick-action row remains");
         if ((await themeToggle.textContent()).trim()) failures.push("/: dark-mode control must be icon-only");
         const globeLoaded = await page.locator(".home-kingfisher-globe").evaluate((img) => img.complete && img.naturalWidth > 0);

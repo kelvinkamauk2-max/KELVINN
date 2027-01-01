@@ -281,6 +281,52 @@ async function main() {
     );
     if (!homeLinksValid) throw new Error("A homepage story card does not use the live story reader.");
 
+    // Explicitly exercise both links in the Founder’s Birthday top-story feature.
+    const birthdayLinks = page.locator("#founder-birthday-top-story a[href*='story.html?id=']");
+    if (await birthdayLinks.count() !== 2) throw new Error("The homepage Founder’s Birthday feature must expose both its cover and read link.");
+    const birthdayLinkIds = await birthdayLinks.evaluateAll((links) =>
+      links.map((a) => new URL(a.href).searchParams.get("id"))
+    );
+    if (!birthdayLinkIds.every((id) => id === "8f31bb0b-510f-4397-a33e-fd342d488167")) {
+      throw new Error("The Founder’s Birthday homepage links do not point to the published story record.");
+    }
+    const birthdayPage = await browser.newPage();
+    captureHttpFailures(birthdayPage, "Founder’s Birthday story reader", httpFailures);
+    const birthdayUrl = await birthdayLinks.first().evaluate((a) => a.href);
+    const birthdayResponse = await birthdayPage.goto(birthdayUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+    if (!birthdayResponse?.ok()) {
+      throw new Error("The Founder’s Birthday homepage link did not open (HTTP " + (birthdayResponse?.status() || "no response") + ").");
+    }
+    await birthdayPage.waitForFunction(() => {
+      const headline = document.querySelector("#story h1");
+      const status = document.querySelector("#story-status");
+      return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+    }, null, { timeout: 45000 });
+    const birthdayTitle = (await birthdayPage.locator("#story h1").first().textContent().catch(() => "") || "").trim();
+    if (birthdayTitle !== "A New Year. A New Age. A Founder’s Story") {
+      throw new Error("The Founder’s Birthday link did not render the expected published article: " + birthdayTitle);
+    }
+    const birthdayHero = birthdayPage.locator("#story img.hero");
+    if (await birthdayHero.count() !== 1) throw new Error("The Founder’s Birthday story is missing its hero portrait.");
+    await birthdayHero.evaluate((img) => img.decode().catch(() => {}));
+    const birthdayImage = await birthdayHero.evaluate((img) => ({ src: img.currentSrc || img.src, complete: img.complete, width: img.naturalWidth, height: img.naturalHeight }));
+    if (!birthdayImage.complete || birthdayImage.width < 1 || birthdayImage.height < 1) {
+      throw new Error("The Founder’s Birthday portrait failed to decode: " + JSON.stringify(birthdayImage));
+    }
+    const expectedBirthdayCover = await birthdayPage.evaluate(async () => {
+      const response = await fetch("covers.json", { cache: "no-store" });
+      const manifest = await response.json();
+      return manifest["story-8f31bb0b-510f-4397-a33e-fd342d488167"]?.url || "";
+    });
+    if (!expectedBirthdayCover || birthdayImage.src !== expectedBirthdayCover || /newsroom-card\\.png/i.test(birthdayImage.src)) {
+      throw new Error("The Founder’s Birthday story did not render its exact author-supplied portrait: " + JSON.stringify({ actual: birthdayImage.src, expected: expectedBirthdayCover }));
+    }
+    await birthdayPage.waitForFunction(() =>
+      (document.querySelector("#story-photo-credit")?.textContent || "").includes("Author-supplied portrait"),
+      null, { timeout: 20000 }
+    );
+    await birthdayPage.close();
+
     const reportingLinks = page.locator("#my-reporting .reporting-list a");
     const reportingCount = await reportingLinks.count();
     if (reportingCount < 2) throw new Error("Homepage My Reporting section did not render its KNA articles.");
@@ -334,14 +380,19 @@ async function main() {
     const healthPage = await browser.newPage();
     captureHttpFailures(healthPage, "repaired health story", httpFailures);
     const healthResponse = await healthPage.goto(
-      base + "/stories/" + healthStoryId + ".html?smoke=" + Date.now(),
+      base + "/story.html?id=" + healthStoryId + "&smoke=" + Date.now(),
       { waitUntil: "domcontentloaded", timeout: 45000 }
     );
     if (!healthResponse?.ok()) {
       throw new Error("Repaired health story did not open (HTTP " + (healthResponse?.status() || "no response") + ").");
     }
+    await healthPage.waitForFunction(() => {
+      const headline = document.querySelector("#story h1");
+      const status = document.querySelector("#story-status");
+      return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+    }, null, { timeout: 45000 });
     const healthCanonical = await healthPage.locator('link[rel="canonical"]').getAttribute("href");
-    if (healthCanonical !== canonicalBase + "/stories/" + healthStoryId) {
+    if (healthCanonical !== canonicalBase + "/story.html?id=" + healthStoryId) {
       throw new Error("Repaired health story has an inconsistent canonical URL: " + healthCanonical);
     }
     const healthHero = healthPage.locator("article img.hero");
@@ -454,13 +505,18 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "curated cover " + target.id, httpFailures);
       const coverResponse = await coverPage.goto(
-        base + "/stories/" + target.id + ".html?smoke=cover-" + Date.now(),
+        base + "/story.html?id=" + target.id + "&smoke=cover-" + Date.now(),
         { waitUntil: "domcontentloaded", timeout: 45000 }
       );
       if (!coverResponse?.ok()) {
         throw new Error("Curated cover story did not open for " + target.id + " (HTTP " + (coverResponse?.status() || "no response") + ").");
       }
-      const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
+      await coverPage.waitForFunction(() => {
+        const headline = document.querySelector("#story h1");
+        const status = document.querySelector("#story-status");
+        return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+      }, null, { timeout: 45000 });
+      const renderedTitle = (await coverPage.locator("#story h1").first().textContent().catch(() => "") || "").replace(/\s+/g, " ").trim();
       if (!renderedTitle.includes(target.title)) {
         throw new Error("Curated cover story title mismatch for " + target.id + ": " + renderedTitle);
       }
@@ -548,21 +604,26 @@ async function main() {
           return;
         }
       }
-      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || !manifestEntry.landing)) {
+      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || (!manifestEntry.author_supplied && !manifestEntry.landing))) {
         allStoryAttributionWarnings.push({ id: card.id, title: card.title, creator: manifestEntry.creator || null, license: manifestEntry.license || null, landing: manifestEntry.landing || null });
       }
 
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
-        const response = await coverPage.goto(base + "/stories/" + card.id + "?cover-audit=" + Date.now(), {
+        const response = await coverPage.goto(card.href + (card.href.includes("?") ? "&" : "?") + "cover-audit=" + Date.now(), {
           waitUntil: "domcontentloaded", timeout: 45000
         });
         if (!response?.ok()) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story page did not open.", status: response?.status() || null });
           return;
         }
-        const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
+        await coverPage.waitForFunction(() => {
+          const headline = document.querySelector("#story h1");
+          const status = document.querySelector("#story-status");
+          return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+        }, null, { timeout: 45000 });
+        const renderedTitle = (await coverPage.locator("#story h1").first().textContent().catch(() => "") || "").replace(/\s+/g, " ").trim();
         if (renderedTitle !== card.title) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story title differs from archive title.", renderedTitle });
           return;
@@ -603,7 +664,7 @@ async function main() {
         await coverPage.close();
       }
     }
-    const coverAuditWorkers = Array.from({ length: Math.min(6, allPublishedCards.length) }, async () => {
+    const coverAuditWorkers = Array.from({ length: Math.min(2, allPublishedCards.length) }, async () => {
       while (nextCoverAudit < allPublishedCards.length) {
         const card = allPublishedCards[nextCoverAudit++];
         await auditPublishedCard(card);

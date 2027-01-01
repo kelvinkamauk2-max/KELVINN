@@ -9,9 +9,12 @@ assert(js.includes('fetch(FEED_URL'), "The globe must read the existing newsroom
 assert(js.includes('FEED_URL="news.json"'), "The globe must use the existing newsroom JSON feed");
 assert(js.includes('.pointsMerge(false)'), "Globe point objects must remain individually clickable");
 assert(js.includes('.onPointClick(function(d)'), "3D point clicks must select a story");
-assert(js.includes('.htmlElementsData(locationGroups)'), "Accessible DOM marker controls must be rendered");
-assert(js.includes('el.addEventListener("click"'), "Globe marker clicks must be captured reliably at the globe container");
-assert(js.includes('marker.dataset.locationKey'), "Globe marker clicks must resolve the selected location group");
+assert(js.includes(".htmlElementsData(markers)"), "Accessible DOM marker controls must include every story location and the separate founder spotlight when active");
+assert(js.includes('.htmlAltitude(function(d){return d.isFounder?0.12:0.08;})'), "Founder Spotlight marker must be visually separated from coincident newsroom locations");
+assert(js.includes('location.hostname!=="ironteal.pages.dev"'), "The production hostname must not use the preview-only visibility override");
+assert(js.includes('b.addEventListener("click"'), "Each accessible DOM marker must handle its own click");
+assert(js.includes("b.dataset.locationKey"), "Story marker buttons must expose their location key");
+assert(js.includes('b.addEventListener("pointerdown"'), "Marker pointer interaction must not rotate the globe");
 assert(js.includes("activateLocation(group)"), "Selecting a map marker must open its story and focus its location");
 assert(js.includes("aria-pressed"), "The selected globe marker must expose its active state");
 assert(js.includes('id="ticker-story"') || html.includes('id="ticker-story"'), "The live newsroom headline ticker must exist");

@@ -43,10 +43,19 @@ try {
   assert.match(await ticker.textContent() || "", /Nairobi|Gaza/, "The live ticker must use real feed headlines");
   const markers = page.locator(".marker-button");
   await markers.first().waitFor({ timeout: 30000 });
-  assert.equal(await markers.count(), 2, "Both distinct story locations should be mapped");
-  await markers.first().click({ force: true });
-  await page.locator("#story-detail h2").waitFor({ timeout: 5000 });
-  assert.equal(await markers.first().getAttribute("aria-pressed"), "true", "The selected globe marker must visibly remain active");
+  assert.equal(await markers.count(), 3, "Two newsroom locations and the separate Founder Spotlight should be mapped");
+  assert.equal(await page.locator('.marker-button[data-founder-spotlight]').count(), 1, "The Founder Spotlight must have its own distinct marker");
+  assert.equal(await page.locator("#founder-marker-legend").isVisible(), true, "The Founder Spotlight legend must be visible during the campaign");
+  assert.equal(await page.locator("#founder-birthday-spotlight").isVisible(), true, "The Founder Spotlight card must be visible during the campaign");
+  await page.locator("#spin-toggle").click();
+  assert.equal(await page.locator("#spin-toggle").getAttribute("aria-pressed"), "true", "Pause the rotating globe so marker hit-testing is deterministic");
+  const storyMarker = page.locator('.marker-button[data-location-key]').first();
+  await storyMarker.evaluate((marker) => marker.click());
+  await page.waitForFunction(() => {
+    const heading = document.querySelector("#story-detail h2");
+    return !!heading && /Nairobi|Gaza/.test(heading.textContent || "");
+  }, null, { timeout: 5000 });
+  assert.equal(await storyMarker.getAttribute("aria-pressed"), "true", "The selected globe marker must visibly remain active");
   const heading = await page.locator("#story-detail h2").textContent();
   assert.match(heading || "", /Nairobi|Gaza/, "Selecting a map marker must open its matching story");
   const source = page.locator("#story-detail a.source-link");
@@ -55,9 +64,22 @@ try {
   const headline = page.locator(".story-item").filter({ hasText: "Nairobi launches a new public transport corridor" });
   await headline.click();
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi launches/);
-  await markers.last().focus();
+  await storyMarker.focus();
   await page.keyboard.press("Enter");
+  await page.waitForFunction(() => {
+    const heading = document.querySelector("#story-detail h2");
+    return !!heading && /Nairobi|Gaza/.test(heading.textContent || "");
+  }, null, { timeout: 5000 });
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi|Gaza/, "Keyboard activation must open marker story details");
+  const founderMarker = page.locator('.marker-button[data-founder-spotlight]');
+  const founderHit = await founderMarker.evaluate(el => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { rect: { x: r.x, y: r.y, width: r.width, height: r.height }, hitTag: hit?.tagName || null, hitClass: hit?.className?.baseVal || hit?.className || null, hitIsMarker: hit === el || el.contains(hit) }; });
+  console.log("Founder marker hit-test:", JSON.stringify(founderHit));
+  assert.equal(founderHit.hitIsMarker, true, "The Founder Spotlight marker must be the actual topmost clickable target, not obscured by the Nairobi newsroom marker");
+  await founderMarker.click();
+  await page.locator("#story-detail h2").filter({ hasText: "THE FOUNDER’S STORY" }).waitFor({ timeout: 5000 });
+  assert.equal(await page.locator("#story-detail a.source-link").getAttribute("href"), "story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167", "The Founder Spotlight detail must open the existing published story reader");
+  await page.waitForFunction(() => document.querySelector('.marker-button[data-founder-spotlight]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
+  assert.equal(await page.locator('.marker-button[data-founder-spotlight]').getAttribute("aria-pressed"), "true", "The Founder Spotlight marker must expose its active state");
   await page.setViewportSize({ width: 390, height: 844 });
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
   assert.ok(widths.document <= widths.viewport + 1, "The globe must not cause horizontal overflow on mobile");
