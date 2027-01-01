@@ -341,7 +341,18 @@ async function main() {
     const heroSrc = coverSrc || brandedHeroSrc;
     const shareImage = coverSrc || (SITE + "/og/newsroom-card.png");
     const ups = updatesBy[s.id] || [];
-    const fullHtml = bodyHtml(s.body);
+    // Promote this feature's editorial subtitle from its first CMS H2 into
+    // the article header; leave the stored story and all other articles intact.
+    const isFounderBirthday = s.title === "A New Year. A New Age. A Founder’s Story";
+    const subtitleMatch = isFounderBirthday
+      ? String(s.body || "").match(/^## (Happy Earthstrong: The Rastaman Still Standing)\n\n/)
+      : null;
+    const articleSubtitle = subtitleMatch ? subtitleMatch[1] : "";
+    const articleBody = subtitleMatch ? String(s.body).slice(subtitleMatch[0].length) : s.body;
+    const subtitleHtml = articleSubtitle
+      ? '<p class="subtitle">' + esc(articleSubtitle) + "</p>\n"
+      : "";
+    const fullHtml = bodyHtml(articleBody);
 
     const ld = {
       "@context": "https://schema.org",
@@ -439,14 +450,15 @@ async function main() {
       }) +
       BAR +
       "<main>\n<article class=\"wrap article\">\n" +
-      heroHtml +
-      creditHtml +
       sponsorLabel(s) +
       '<p class="kicker">' + esc(s.category) + "</p>\n" +
       "<h1>" + esc(s.title) + "</h1>\n" +
+      subtitleHtml +
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>\n" : "") +
       '<p class="byline">By <a href="' + authorHref + '">' + esc(authorName) + "</a> · " +
       dateLabel(s.published_at) + ' · <span class="read-time">' + readMinutes(s.body) + " min read</span></p>\n" +
+      heroHtml +
+      creditHtml +
       shareRow +
       bodyBlock +
       updatesHtml(ups) +
