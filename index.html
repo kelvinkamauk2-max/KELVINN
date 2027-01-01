@@ -64,6 +64,22 @@
 {"@context":"https://schema.org","@graph":[{"@type":"NewsMediaOrganization","name":"IronTeal","url":"https://ironteal.pages.dev/","logo":"https://ironteal.pages.dev/og/logo-512.png","description":"Independent freelance newsroom and media studio.","areaServed":"Worldwide","knowsAbout":["World affairs","Business","Technology","Football","Health","Music","Arts"]},{"@type":"WebSite","name":"IronTeal","url":"https://ironteal.pages.dev/","inLanguage":"en"}]}
 </script>
 <script src="theme.js"></script>
+
+<style id="founder-birthday-top-story-style">
+.founder-top-story{position:relative;isolation:isolate;overflow:hidden;margin:0;background:linear-gradient(112deg,#041411 0%,#0b3933 62%,#061b19 100%);border-block:1px solid rgba(217,181,109,.48);color:#f4efe4}
+.founder-top-story:before{content:"";position:absolute;z-index:-1;width:34rem;height:34rem;right:-8rem;top:-17rem;border:1px solid rgba(217,181,109,.22);border-radius:50%;box-shadow:0 0 0 3rem rgba(217,181,109,.035),0 0 0 7rem rgba(94,234,212,.025)}
+.founder-top-story-inner{width:min(1200px,92%);margin:auto;padding:clamp(1.4rem,3.6vw,2.7rem) 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(18rem,.85fr);align-items:center;gap:clamp(1.2rem,3vw,2.5rem)}
+.founder-top-story-kicker{margin:0 0 .8rem;color:#e0bd79;font-size:.68rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.founder-top-story-art{display:block;overflow:hidden;border:1px solid rgba(217,181,109,.6);box-shadow:0 1rem 2.8rem rgba(0,0,0,.32)}
+.founder-top-story-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.founder-top-story-copy h2{margin:0;color:#fff8e9;font:700 clamp(1.8rem,3.4vw,3rem)/1.08 Georgia,"Source Serif 4",serif;letter-spacing:-.025em}
+.founder-top-story-subtitle{margin:.65rem 0;color:#83dfcf;font-weight:800;letter-spacing:.04em}
+.founder-top-story-dek{max-width:43rem;margin:.8rem 0;color:#d0ddd7;line-height:1.65;font-size:.95rem}
+.founder-top-story-byline{margin:.8rem 0 1.1rem;color:#c9d5cf;font-size:.84rem}
+.founder-top-story-link{display:inline-flex;align-items:center;gap:.65rem;padding:.78rem 1.05rem;border:1px solid #d9b56d;color:#f5dda9;text-decoration:none;font-weight:800}
+.founder-top-story-link:hover,.founder-top-story-link:focus-visible{background:rgba(217,181,109,.12);outline:2px solid #e9c77f;outline-offset:3px}
+@media(max-width:760px){.founder-top-story-inner{grid-template-columns:1fr}.founder-top-story-copy{padding-bottom:.2rem}.founder-top-story-kicker{font-size:.62rem}}
+</style>
 </head>
 <body class="home-page">
 <a class="skip" href="#latest">Skip to latest reporting</a>
@@ -110,6 +126,24 @@
 <div class="ticker it-ticker" id="hero-ticker" hidden aria-label="Breaking news"><span class="tick-label"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 13h6l-1 9 9-12h-6l1-8Z"/></svg> Breaking News</span><div class="tick-window" aria-live="polite"><div class="tick-track" id="tick-track"></div></div><a class="it-ticker-all" href="newsroom.html">View all →</a></div></header>
 
 <main>
+<section class="founder-top-story" id="founder-birthday-top-story" aria-labelledby="founder-top-story-title">
+  <div class="founder-top-story-inner">
+    <div>
+      <p class="founder-top-story-kicker">Sponsored · IronTeal Founder’s Birthday Special · 01 January 2027</p>
+      <a class="founder-top-story-art" href="/stories/8f31bb0b-510f-4397-a33e-fd342d488167.html" aria-label="Read A New Year. A New Age. A Founder’s Story">
+        <img src="/og/founder-birthday-cover.svg" alt="The Founder’s Story — Still Standing. Still Building." fetchpriority="high">
+      </a>
+    </div>
+    <div class="founder-top-story-copy">
+      <h2 id="founder-top-story-title">A New Year. A New Age. A Founder’s Story</h2>
+      <p class="founder-top-story-subtitle">Happy Earthstrong: The Rastaman Still Standing</p>
+      <p class="founder-top-story-dek">My journey, my battles, my vision and the legacy I am determined to build — a personal reflection on resilience, gratitude, leadership and the future of IronTeal.</p>
+      <p class="founder-top-story-byline">By Kelvin Kamau · Founder &amp; Publisher, IronTeal</p>
+      <a class="founder-top-story-link" href="/stories/8f31bb0b-510f-4397-a33e-fd342d488167.html">Read the Founder’s Story <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
 
 <section id="latest">
   <div class="wrap home-main-layout"><div class="home-main-content">
