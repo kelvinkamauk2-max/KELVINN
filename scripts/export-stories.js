@@ -342,11 +342,15 @@ async function main() {
       ? "../contributors/" + s.author_id
       : "../contributor.html?id=" + encodeURIComponent(s.author_id || "");
     const description = metaDescription(s.dek, s.title);
-    if (!s.cover_url) {
-      const known = covers.find(function (c) {
-        return c && (c.key === "story-" + s.id || c.file === "covers/story-" + s.id + ".jpg");
-      });
-      if (known) s.cover_url = known.url || (known.file ? SITE + "/" + known.file : "");
+    const known = covers.find(function (c) {
+      return c && c.key === "story-" + s.id;
+    });
+    if (known) {
+      const manifestCover = known.file ? SITE + "/" + known.file : known.url;
+      if (manifestCover) {
+        if (s.cover_url && s.cover_url !== manifestCover) s.cover_fallback_url = s.cover_url;
+        s.cover_url = manifestCover;
+      }
     }
     const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
     const brandedHeroSrc = "../og/newsroom-card.png";
