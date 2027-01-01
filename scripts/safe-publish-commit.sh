@@ -38,6 +38,7 @@ stash_residual_worktree() {
   fi
 }
 stash_residual_worktree
+trap 'restore_worktree || true' EXIT
 
 for attempt in 1 2 3 4; do
   echo "Safe publishing push attempt $attempt/4: fetching origin/main."
