@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "published.html"
+      - "people.html"
       - "newsroom.html"
       - "newsroom.js"
       - "kenya-news.js"
@@ -33,7 +34,9 @@ on:
     branches: [main]
     paths:
       - "scripts/smoke-test-site.mjs"
+      - "people.html"
       - "published.html"
+      - "scripts/export-stories.js"
       - "story.html"
       - "board.html"
       - "covers.json"
