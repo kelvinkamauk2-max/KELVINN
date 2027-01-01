@@ -150,6 +150,12 @@
         <p class="muted" style="margin:.9rem 0 0;font-size:.85rem">Pay the editorial board by M-Pesa or PayPal when a story is approved. The board marks the fee received and publishes the story.</p>
       </div>
 
+      <section id="editorial-board-shortcut" class="note" hidden aria-labelledby="editorial-board-shortcut-title">
+        <h2 id="editorial-board-shortcut-title">Editorial board CMS</h2>
+        <p>Open the review queue to see submitted stories waiting for an editor. From there, you can review, return, approve or publish them.</p>
+        <p><a class="btn" href="board.html">Open editorial board CMS →</a></p>
+      </section>
+
       <h2>My stories</h2>
       <div id="story-list" class="storylist"></div>
     </div>
@@ -647,6 +653,7 @@
     editorAccess = !!(prof && (prof.role === "editor" || prof.role === "admin"));
     if (editorAccess) {
       document.getElementById("founder-publish-schedule").hidden = false;
+      document.getElementById("editorial-board-shortcut").hidden = false;
       document.getElementById("board-link").hidden = false;
       document.getElementById("editorial-studio-link").hidden = false;
       document.getElementById("overview-link").hidden = false;
