@@ -349,7 +349,7 @@
     } catch (e) {}
     var coverEntry = coverManifest["story-" + id] || null;
     if (!s.cover_url && coverEntry) {
-      if (coverEntry.file) s.cover_url = base + String(coverEntry.file).replace(/^\\/+/, "");
+      if (coverEntry.file) s.cover_url = base + String(coverEntry.file).replace(/^\/+/, "");
       else if (coverEntry.url) s.cover_url = coverEntry.url;
     }
     function setMeta(key, content, attr) {
