@@ -94,6 +94,8 @@ assert.equal(coverAlt("", manifest, "Story title"), "Story title");
         self.assertIn('class="story-hero-figure"', content)
         self.assertIn('esc(storyHeroUrl)', content)
         self.assertIn('IronTeal newsroom cover', content)
+        self.assertIn('storyHero.addEventListener("error"', content)
+        self.assertNotIn('onerror="if(this.dataset.backup', content)
 
 if __name__ == "__main__":
     unittest.main()
