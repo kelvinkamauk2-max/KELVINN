@@ -337,12 +337,15 @@
       '<p class="kicker">' + esc(s.category || "News") + "</p>";
   }
   function image(s, cls, priority) {
-    var hasCover = !!s.cover_url;
-    var fallback = "thumbs/" + s.id + ".png";
-    var src = hasCover ? s.cover_url : fallback;
+    var entry = coverCredits["story-" + s.id] || {};
+    var manifestCover = entry.url || entry.file || "";
+    var cover = s.cover_url || manifestCover;
+    var hasCover = !!cover;
+    var fallback = "og/newsroom-card.png";
+    var src = hasCover ? cover : fallback;
     var loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
     var onerror = hasCover
-      ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'thumb\';this.src=\'' + esc(fallback) + '\'}else{this.remove()}"'
+      ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'' + esc(fallback) + '\'}else{this.remove()}"'
       : ' onerror="this.remove()"';
     return '<img class="' + cls + '" ' + loading + ' decoding="async" src="' + esc(src) + '" alt=""' + onerror + '>';
   }
@@ -373,9 +376,11 @@
     var creatorHtml = profile
       ? '<a href="' + esc(profile) + '" target="_blank" rel="noopener noreferrer">' + creator + '</a>'
       : creator;
-    var sourceHtml = landing
-      ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
-      : provider;
+    var sourceHtml = entry.author_supplied
+      ? provider
+      : (landing
+        ? '<a href="' + esc(landing) + '" target="_blank" rel="noopener noreferrer">' + provider + '</a>'
+        : provider);
     var licenseName = esc(entry.license || "Licence details");
     var licenseHtml = licenseUrl
       ? '<a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + licenseName + '</a>'
