@@ -1,11 +1,13 @@
 const fs = require("fs");
 const assert = require("assert");
+const vm = require("vm");
 const migration = fs.readFileSync("supabase/migration-52-editorial-story-placements.sql", "utf8");
 const coverMigration = fs.readFileSync("supabase/migration-53-cover-image-metadata.sql", "utf8");
 const smokeWorkflow = fs.readFileSync(".github/workflows/cloudflare-live-smoke.yml", "utf8");
 const studio = fs.readFileSync("editorial-studio.html", "utf8");
 const js = fs.readFileSync("editorial-studio.js", "utf8");
 const desk = fs.readFileSync("desk.html", "utf8");
+const board = fs.readFileSync("board.html", "utf8");
 assert(migration.includes("editorial_story_placements"), "Placement table must be created");
 assert(migration.includes("public.current_role() in ('editor','admin')"), "Only editors/admins may manage placements");
 assert(migration.includes("placement_key in"), "Placement slots must be constrained");
@@ -19,6 +21,15 @@ assert(fs.readFileSync("editorial-layouts.css", "utf8").includes("story-layout-m
 assert(fs.readFileSync("index.html", "utf8").includes("applyEditorialPlacements"), "Homepage must read editorial placement records");
 assert(js.includes("RMS.profile") && js.includes("profile.role"), "Studio must enforce editor/admin access in the client");
 assert(desk.includes("editorial-studio.html"), "My Desk must link to Editorial Studio");
+assert(board.includes('id="tab-drafts"') && board.includes('id="pane-drafts"'), "Editorial board must expose a dedicated Editorial drafts tab");
+assert(board.includes('.eq("status", "draft")') && board.includes('data-delete-draft='), "Editorial drafts view must list and delete only draft-status records");
+assert(board.includes('me.role === "admin"') && board.includes('x.author_id === me.id'), "Draft deletion UI must be limited to admins and the owning editor");
+assert(board.includes("Permanently delete the draft") && board.includes("Draft permanently deleted."), "Deletion must require confirmation and report success");
+assert(board.includes("loadDrafts()"), "Successful deletion must refresh the drafts list");
+const boardInlineScripts = board.split("<script>").slice(1).map(part => part.split("</script>")[0]).filter(source => source.trim());
+assert(boardInlineScripts.length > 0, "Editorial board must retain its inline controller");
+boardInlineScripts.forEach((source, index) => new vm.Script(source, { filename: "board.html inline script " + index }));
+
 for (const field of ["cover_alt_text","cover_creator","cover_creator_url","cover_license","cover_license_url","cover_source_url","cover_attribution","cover_provider"]) {
   assert(desk.includes('name="' + field + '"') && desk.includes(field + ":"), "My Desk must capture and save " + field);
   assert(coverMigration.includes("add column if not exists " + field), "Additive migration must provide " + field);
