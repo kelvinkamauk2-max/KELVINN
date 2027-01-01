@@ -52,22 +52,90 @@ try {
   const translated = (await page.locator("#lead-story h3").innerText()).trim();
   assert.notEqual(translated, original, "The homepage heading must visibly update from the Worker response");
 
-  // A deterministic aborted request verifies graceful English fallback.
+  // Selecting English must restore the exact source text before the failure/retry test.
   await selector.selectOption("en");
   assert.equal((await page.locator("#lead-story h3").innerText()).trim(), original,
     "Selecting English must restore the original homepage text");
-  await page.route(endpoint, route => route.abort());
+
+  // Fail the first French request deterministically, then remove the fault and
+  // click the actual Retry control. The retry must issue a second live Worker POST.
+  let frenchAttempts = 0;
+  await page.route(endpoint, async route => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      const body = request.postDataJSON();
+      if (body && body.targetLang === "fr") {
+        frenchAttempts++;
+        if (frenchAttempts === 1) {
+          await route.abort("failed");
+          return;
+        }
+      }
+    }
+    await route.continue();
+  });
+
+  const firstFrenchRequest = page.waitForRequest(request =>
+    request.url() === endpoint && request.method() === "POST" &&
+    request.postDataJSON()?.targetLang === "fr", { timeout: 30000 });
   await selector.selectOption("fr");
+  await firstFrenchRequest;
   await page.waitForFunction(() => {
     const status = document.querySelector("#it-translation-status");
-    return status && status.textContent.includes("The original English page is unchanged");
+    const retry = document.querySelector(".it-translation-retry");
+    return status && status.textContent.includes("The original English page is unchanged") &&
+      retry && !retry.hidden;
   }, null, { timeout: 15000 });
   assert.equal((await page.locator("#lead-story h3").innerText()).trim(), original,
-    "A failed Worker request must not replace the original English heading");
+    "A failed French request must leave the original English heading unchanged");
   assert.equal(await page.locator(".it-translation-retry").isVisible(), true,
-    "A temporary failure must offer a manual retry");
+    "A temporary French failure must expose the manual retry control");
+  assert.equal(await selector.inputValue(), "en",
+    "The language selector must return to English after the failed French request");
 
-  console.log("Live preview-origin Worker request, translation rendering, English restoration and network-failure fallback passed.");
+  const retryRequestPromise = page.waitForRequest(request =>
+    request.url() === endpoint && request.method() === "POST" &&
+    request.postDataJSON()?.targetLang === "fr", { timeout: 30000 });
+  const retryResponsePromise = page.waitForResponse(response =>
+    response.url() === endpoint && response.request().method() === "POST" &&
+    response.request().postDataJSON()?.targetLang === "fr", { timeout: 90000 });
+
+  await page.locator(".it-translation-retry").click();
+  const retryRequest = await retryRequestPromise;
+  const retryResponse = await retryResponsePromise;
+  const retryPayload = retryRequest.postDataJSON();
+  assert.equal(retryPayload.targetLang, "fr");
+  assert.equal(retryPayload.segments.length, 1,
+    "French retry must remain scoped to one homepage heading");
+  assert.equal(retryPayload.segments[0].text.trim(), original,
+    "French retry must send the original English source text");
+  assert.equal(retryResponse.status(), 200,
+    "The second French request must succeed against the live Worker");
+  const retryResult = await retryResponse.json();
+  assert.equal(retryResult.targetLang, "fr");
+  assert.equal(retryResult.translations.length, 1);
+  assert.ok(retryResult.translations[0].text &&
+    retryResult.translations[0].text.trim() &&
+    retryResult.translations[0].text.trim() !== original,
+    "The live French retry must return translated text");
+
+  await page.waitForFunction(() => {
+    const status = document.querySelector("#it-translation-status");
+    const retry = document.querySelector(".it-translation-retry");
+    return status && status.textContent.includes("Translated 1 text sections") &&
+      retry && retry.hidden;
+  }, null, { timeout: 15000 });
+  const frenchHeading = (await page.locator("#lead-story h3").innerText()).trim();
+  assert.notEqual(frenchHeading, original,
+    "A successful retry must visibly replace the English heading with French");
+  assert.equal(await page.locator("html").getAttribute("lang"), "fr",
+    "A successful retry must set the document language to French");
+  assert.equal(await page.locator(".it-translation-retry").isVisible(), false,
+    "The retry control must hide after successful translation");
+  assert.equal(frenchAttempts, 2,
+    "The test must observe exactly one failed French request and one retry request");
+
+  console.log("Live Swahili translation, English restoration, French failure fallback, manual retry request and successful French rendering passed.");
 } finally {
   await browser.close();
 }
