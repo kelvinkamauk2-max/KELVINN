@@ -196,7 +196,7 @@ const COPY_SCRIPT =
 function loadCovers() {
   try {
     const c = JSON.parse(fs.readFileSync(path.join(ROOT, "covers.json"), "utf8"));
-    return Object.keys(c).map(function (k) { return c[k]; });
+    return Object.keys(c).map(function (k) { return Object.assign({ key: k }, c[k]); });
   } catch (e) {
     return [];
   }
@@ -226,8 +226,18 @@ function coverCredit(coverUrl, covers) {
   const who = hit.creator || hit.provider || "";
   const lic = hit.license || "";
   if (!who && !lic) return "";
-  const via = hit.provider && hit.provider !== who ? " via " + hit.provider : "";
-  return '<p class="credit">Photo: ' + esc(who) + (lic ? " / " + esc(lic) : "") + esc(via) + "</p>\n";
+  const creator = hit.creator_url
+    ? '<a href="' + esc(hit.creator_url) + '" target="_blank" rel="noopener noreferrer">' + esc(who) + "</a>"
+    : esc(who);
+  const source = hit.author_supplied
+    ? esc(hit.provider || "")
+    : (hit.landing
+      ? '<a href="' + esc(hit.landing) + '" target="_blank" rel="noopener noreferrer">' + esc(hit.provider || "Source") + "</a>"
+      : esc(hit.provider || ""));
+  const license = hit.license_url
+    ? '<a href="' + esc(hit.license_url) + '" target="_blank" rel="noopener noreferrer">' + esc(lic) + "</a>"
+    : esc(lic);
+  return '<p class="credit">Photo: ' + creator + (source ? " · " + source : "") + (license ? " · " + license : "") + "</p>\n";
 }
 
 function storyCard(s) {
@@ -333,8 +343,10 @@ async function main() {
       : "../contributor.html?id=" + encodeURIComponent(s.author_id || "");
     const description = metaDescription(s.dek, s.title);
     if (!s.cover_url) {
-      const known = covers.find(function (c) { return c && c.file === "covers/story-" + s.id + ".jpg"; });
-      if (known) s.cover_url = SITE + "/" + known.file;
+      const known = covers.find(function (c) {
+        return c && (c.key === "story-" + s.id || c.file === "covers/story-" + s.id + ".jpg");
+      });
+      if (known) s.cover_url = known.url || (known.file ? SITE + "/" + known.file : "");
     }
     const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
     const brandedHeroSrc = "../og/newsroom-card.png";
