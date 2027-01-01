@@ -19,6 +19,7 @@ try {
   });
   const selector = page.locator("#it-language");
   await selector.waitFor({ state: "visible", timeout: 20000 });
+  await page.waitForFunction(() => window.IT_TRANSLATION_READY === true, null, { timeout: 20000 });
   await page.waitForFunction(() => {
     const heading = document.querySelector("#lead-story h3");
     return !!heading && !!heading.textContent.trim();
