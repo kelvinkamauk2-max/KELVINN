@@ -36,6 +36,9 @@ class CoverManifestFallbackTests(unittest.TestCase):
         self.assertIn('coverCredits["story-" + s.id]', content)
         self.assertIn('var fallback = "og/newsroom-card.png";', content)
         self.assertNotIn('var fallback = "thumbs/" + s.id + ".png";', content)
+        self.assertIn("entry.author_supplied", content)
+        birthday = self.manifest["story-8f31bb0b-510f-4397-a33e-fd342d488167"]
+        self.assertTrue(birthday["author_supplied"])
 
     def test_published_archive_and_story_reader_use_manifest_image_fallbacks(self):
         archive = (ROOT / "published.html").read_text(encoding="utf-8")
