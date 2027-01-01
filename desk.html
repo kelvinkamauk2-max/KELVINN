@@ -20,7 +20,7 @@
     <nav aria-label="Desk">
       <a href="newsroom.html">← Newsroom</a>
       <a href="dashboard.html" id="overview-link" hidden>Overview</a>
-      <a href="board.html" id="board-link" hidden>Editorial board</a>
+      <a href="board.html" id="board-link" hidden>Editorial board</a>\n      <a href="editorial-studio.html" id="editorial-studio-link" hidden>Editorial studio</a>
       <a href="#" id="logout">Log out</a>
     </nav>
   </div>
@@ -587,7 +587,7 @@
     editorAccess = !!(prof && (prof.role === "editor" || prof.role === "admin"));
     if (editorAccess) {
       document.getElementById("founder-publish-schedule").hidden = false;
-      document.getElementById("board-link").hidden = false;
+      document.getElementById("board-link").hidden = false;\n      document.getElementById("editorial-studio-link").hidden = false;
       document.getElementById("overview-link").hidden = false;
     }
     if (prof && (prof.role === "journalist" || prof.role === "editor" || prof.role === "admin")) {
