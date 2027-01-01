@@ -10,7 +10,7 @@ assert(js.includes('FEED_URL="news.json"'), "The globe must use the existing new
 assert(js.includes('.pointsMerge(false)'), "Globe point objects must remain individually clickable");
 assert(js.includes('.onPointClick(function(d)'), "3D point clicks must select a story");
 assert(js.includes(".htmlElementsData(markers)"), "Accessible DOM marker controls must include every story location and the separate founder spotlight when active");
-assert(js.includes('.htmlAltitude(function(d){return d.isFounder?0.16:0.08;})'), "Founder Spotlight marker must be visually separated from coincident newsroom locations");
+assert(js.includes('.htmlAltitude(function(d){return d.isFounder?0.12:0.08;})'), "Founder Spotlight marker must be visually separated from coincident newsroom locations");
 assert(js.includes('location.hostname!=="ironteal.pages.dev"'), "The production hostname must not use the preview-only visibility override");
 assert(js.includes('b.addEventListener("click"'), "Each accessible DOM marker must handle its own click");
 assert(js.includes("b.dataset.locationKey"), "Story marker buttons must expose their location key");
