@@ -737,3 +737,7 @@ nav.mainnav a:focus-visible {
     scroll-snap-align: start;
   }
 }
+
+/* Founder-story portrait: retain the source image's natural proportions. */
+.founder-portrait{margin:1.25rem 0 .35rem;max-width:100%;text-align:center}
+.founder-portrait .hero{width:100%;height:auto;max-height:42rem;aspect-ratio:auto;object-fit:contain;margin:0 auto;background:transparent}
