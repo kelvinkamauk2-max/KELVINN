@@ -80,6 +80,16 @@
   var contributorStatus = document.getElementById("people-contributor-status");
   var storyList = document.getElementById("people-story-list");
   var contributorList = document.getElementById("people-contributor-list");
+  var coverCredits = {};
+
+  async function loadCoverManifest() {
+    try {
+      var response = await fetch("covers.json", { cache: "no-store" });
+      if (response.ok) coverCredits = await response.json();
+    } catch (error) {
+      coverCredits = {};
+    }
+  }
 
   function esc(value) { return RMS.esc(value); }
   function initials(name) {
@@ -87,7 +97,8 @@
       .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "IT";
   }
   function storyCard(s) {
-    var cover = s.cover_url || "og/newsroom-card.png";
+    var entry = coverCredits["story-" + s.id] || {};
+    var cover = s.cover_url || entry.file || entry.url || "og/newsroom-card.png";
     var image = '<img class="thumb" loading="lazy" src="' + esc(cover) + '" alt="' + esc(s.title) + '"' +
       ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'og/newsroom-card.png\'}else{this.remove()}">';
     var sponsored = s.sponsored
@@ -154,7 +165,9 @@
     contributorStatus.textContent = "The contributor directory is temporarily unavailable.";
     return;
   }
-  Promise.all([loadStories(), loadContributors()]).catch(function () {
+  loadCoverManifest().then(function () {
+    return Promise.all([loadStories(), loadContributors()]);
+  }).catch(function () {
     storyStatus.textContent = "People & Personalities is temporarily unavailable. Please try again shortly.";
     contributorStatus.textContent = "The contributor directory is temporarily unavailable.";
   });
