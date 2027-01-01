@@ -342,6 +342,16 @@
     meta.content = s.dek || s.title;
 
     var base = "https://ironteal.pages.dev/";
+    var coverManifest = {};
+    try {
+      var coverResponse = await fetch(base + "covers.json?story-cover=" + Date.now(), { cache: "no-store" });
+      if (coverResponse.ok) coverManifest = await coverResponse.json();
+    } catch (e) {}
+    var coverEntry = coverManifest["story-" + id] || null;
+    if (!s.cover_url && coverEntry) {
+      if (coverEntry.file) s.cover_url = base + String(coverEntry.file).replace(/^\\/+/, "");
+      else if (coverEntry.url) s.cover_url = coverEntry.url;
+    }
     function setMeta(key, content, attr) {
       var sel = "meta[" + (attr || "property") + '="' + key + '"]';
       var m = document.querySelector(sel);
@@ -425,15 +435,11 @@
       '<div id="extras"></div>' +
       '<div id="sponsor-note"></div>' +
       '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
-    if (s.cover_url) {
-      fetch("covers.json", { cache: "no-cache" }).then(function (response) {
-        return response.ok ? response.json() : null;
-      }).then(function (manifest) {
-        var entry = manifest && manifest["story-" + id];
-        var line = document.getElementById("story-photo-credit");
-        if (!entry || !line || !entry.provider) return;
+    if (s.cover_url && coverEntry) {
+      var line = document.getElementById("story-photo-credit");
+      if (line && coverEntry.provider) {
         var hero = host.querySelector("img.hero");
-        if (hero && entry.alt) hero.alt = entry.alt;
+        if (hero && coverEntry.alt) hero.alt = coverEntry.alt;
         function addLink(label, href) {
           if (!href || !/^https:\/\//i.test(href)) {
             line.appendChild(document.createTextNode(label));
@@ -444,16 +450,17 @@
           a.textContent = label; line.appendChild(a);
         }
         line.appendChild(document.createTextNode("Photo: "));
-        if (entry.creator_url) addLink(entry.creator || "Image contributor", entry.creator_url);
-        else line.appendChild(document.createTextNode(entry.creator || "Image contributor"));
+        if (coverEntry.creator_url) addLink(coverEntry.creator || "Image contributor", coverEntry.creator_url);
+        else line.appendChild(document.createTextNode(coverEntry.creator || "Image contributor"));
         line.appendChild(document.createTextNode(" · "));
-        addLink(entry.provider, entry.landing);
-        if (entry.license) {
+        addLink(coverEntry.provider, coverEntry.landing);
+        if (coverEntry.license) {
           line.appendChild(document.createTextNode(" · "));
-          addLink(entry.license, entry.license_url);
+          addLink(coverEntry.license, coverEntry.license_url);
         }
-        if (entry.alt) line.appendChild(document.createTextNode(". " + entry.alt));
-      }).catch(function () {});
+        if (coverEntry.modification) line.appendChild(document.createTextNode(" · " + coverEntry.modification));
+        if (coverEntry.alt) line.appendChild(document.createTextNode(". " + coverEntry.alt));
+      }
     }
     setupProgress();
     setupCopy();
