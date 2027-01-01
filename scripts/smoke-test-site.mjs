@@ -615,6 +615,8 @@ async function main() {
       }
 
       const coverPage = await browser.newPage();
+      const storyPageErrors = [];
+      coverPage.on("pageerror", (error) => storyPageErrors.push(error.message));
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
         const response = await coverPage.goto(card.href + (card.href.includes("?") ? "&" : "?") + "cover-audit=" + Date.now(), {
@@ -666,6 +668,14 @@ async function main() {
           }
         }
         allStoryCoverChecks.push({ id: card.id, title: card.title, hasCoverPhoto, archiveImage: imageSrc, heroImage: heroState?.src || null });
+      } catch (error) {
+        allStoryCoverFailures.push({
+          id: card.id,
+          title: card.title,
+          reason: "Story page did not complete the cover audit.",
+          error: error.message,
+          pageErrors: storyPageErrors
+        });
       } finally {
         await coverPage.close();
       }
