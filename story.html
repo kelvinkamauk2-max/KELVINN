@@ -549,7 +549,7 @@
             return;
           } catch (retryError) {}
         }
-        if (this.dataset.backup && !this.dataset.backupUsed)
+        if (this.dataset.backup && !this.dataset.backupUsed) {
           this.dataset.backupUsed = "1";
           this.src = this.dataset.backup;
         } else if (!this.dataset.thumbUsed) {
