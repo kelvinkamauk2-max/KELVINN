@@ -87,6 +87,11 @@ create table if not exists public.stories (
   title text not null,
   dek text default '',
   body text not null,
+  story_format text not null default 'standard'
+    check (story_format in ('standard', 'profile', 'interview', 'biography', 'obituary', 'personal_milestone', 'q_and_a')),
+  subject_name text not null default '',
+  subject_role text not null default '',
+  profile_focus text not null default '',
   category text not null default 'World'
     check (category in ('World', 'Business', 'Technology', 'Football', 'Health', 'Music', 'Arts', 'People & Personalities')),
   status text not null default 'draft'

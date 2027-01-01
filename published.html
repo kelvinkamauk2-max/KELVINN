@@ -39,14 +39,14 @@
       <a href="login.html">Log in</a>
     </nav>
   </div>
-  <h1 class="page-title">Published</h1>
-  <p class="sub">Original reporting from the IronTeal newsroom. Every story is edited by the editorial board before it goes live.</p>
+  <h1 class="page-title" id="archive-title">Published</h1>
+  <p class="sub" id="archive-description">Original reporting from the IronTeal newsroom. Every story is edited by the editorial board before it goes live.</p>
 </div>
 
 <main id="main-content">
 <section>
   <div class="wrap">
-    <p class="sub">Explore original IronTeal reporting across world affairs, business, technology, football, health, music and the arts. Search by headline, filter by topic or author, and open each article for its full text, byline and any published corrections or updates.</p>
+    <p class="sub">Explore original IronTeal reporting across world affairs, business, technology, football, health, music, arts and People &amp; Personalities. Search by headline, filter by topic or author, and open each article for its full text, byline and any published corrections or updates.</p>
     <p class="sub">Use the topic and author filters to explore coverage, or search by headline, subject or contributor. Newest stories appear first; each article page includes its byline and any corrections or updates.</p>
     <p id="cfg-note" class="note" hidden></p>
     <div class="toolbar" id="toolbar" hidden>
@@ -100,7 +100,7 @@
     note.hidden = false;
   }
 
-  var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts"];
+  var CATS = ["World", "Business", "Technology", "Football", "Health", "Music", "Arts", "People & Personalities"];
   var state = { q: "", cat: "All", author: "", sort: "newest" };
   var chipEls = {};
   var all = [];
@@ -223,6 +223,8 @@
       '<img class="thumb" loading="lazy" src="' + esc(img) + '" alt=""' + onerror + '>' +
       sponsoredLabel(s) +
       '<p class="kicker">' + esc(s.category) + "</p>" +
+      (s.story_format && s.story_format !== "standard" ? '<p class="muted profile-format">' + esc(s.story_format.replace(/_/g, " ")) + '</p>' : '') +
+      (s.subject_name ? '<p class="muted">' + esc(s.subject_name) + (s.subject_role ? ' · ' + esc(s.subject_role) : '') + '</p>' : '') +
       '<h3><a href="story.html?id=' + encodeURIComponent(s.id) + '">' + esc(s.title) + "</a></h3>" +
       (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
       '<p class="muted">By ' + (s.author_id ? '<a href="contributor.html?id=' + encodeURIComponent(s.author_id) + '">' + esc(s.author_name || "IronTeal") + '</a>' : esc(s.author_name || "IronTeal")) + " · " + RMS.todayLabel(s.published_at) + "</p>" +
@@ -243,6 +245,17 @@
   }
 
   function render() {
+    var archiveTitle = document.getElementById("archive-title");
+    var archiveDescription = document.getElementById("archive-description");
+    if (archiveTitle && archiveDescription) {
+      if (state.cat === "People & Personalities") {
+        archiveTitle.textContent = "People & Personalities";
+        archiveDescription.textContent = "Profiles, interviews, biographies and reported stories about people shaping public life, culture, business, sport, science and communities.";
+      } else {
+        archiveTitle.textContent = "Published";
+        archiveDescription.textContent = "Original reporting from the IronTeal newsroom. Every story is edited by the editorial board before it goes live.";
+      }
+    }
     paintChips();
     var rows = visibleRows();
     statusEl.textContent = all.length
@@ -375,11 +388,11 @@
       var loadedFromDatabase = false;
       if (sb) {
         try {
-          var cols = "id,title,dek,category,author_name,author_id,published_at,cover_url,sponsored,sponsor_name";
+          var cols = "id,title,dek,category,author_name,author_id,published_at,cover_url,sponsored,sponsor_name,story_format,subject_name,subject_role,profile_focus";
           var r = await sb.from("published_briefs").select(cols).order("published_at", { ascending: false });
           if (r.error && /sponsored/i.test(r.error.message || "")) {
             r = await sb.from("published_briefs")
-              .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
+              .select("id,title,dek,category,author_name,author_id,published_at,cover_url,story_format,subject_name,subject_role,profile_focus")
               .order("published_at", { ascending: false });
           }
           if (r.error || !(r.data && r.data.length)) {

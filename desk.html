@@ -75,6 +75,32 @@
             <option>Football</option><option>Health</option><option>Music</option><option>Arts</option><option>People &amp; Personalities</option>
           </select>
         </label>
+        <fieldset class="note" style="border:1px solid var(--rule);border-radius:.5rem;padding:1rem">
+          <legend><strong>People &amp; Personalities format</strong></legend>
+          <label>Story format
+            <select name="story_format" id="story-format">
+              <option value="standard">Standard story</option>
+              <option value="profile">Profile</option>
+              <option value="interview">Interview</option>
+              <option value="biography">Biography</option>
+              <option value="obituary">Obituary / In memoriam</option>
+              <option value="personal_milestone">Personal milestone</option>
+              <option value="q_and_a">Q&amp;A</option>
+            </select>
+          </label>
+          <div id="people-fields" hidden>
+            <label>Person’s name
+              <input type="text" name="subject_name" maxlength="160" placeholder="Full name of the person">
+            </label>
+            <label>Role or description
+              <input type="text" name="subject_role" maxlength="180" placeholder="Public role, profession or defining description">
+            </label>
+            <label>Profile focus <span class="muted">(optional)</span>
+              <input type="text" name="profile_focus" maxlength="220" placeholder="What this story examines about the person">
+            </label>
+            <p class="muted">Use verified public information, clear attribution and a fair opportunity to respond. For obituaries, verify the death and details with reliable sources and respect the family’s privacy.</p>
+          </div>
+        </fieldset>
         <label>Schedule publication <span class="muted">(optional · Africa/Nairobi time)</span>
           <input type="datetime-local" name="scheduled_at">
         </label>
@@ -159,11 +185,26 @@
       dek: String(fd.get("dek") || "").trim(),
       author_name: String(fd.get("author_name") || "").trim(),
       category: String(fd.get("category") || "World"),
+      story_format: String(fd.get("story_format") || "standard"),
+      subject_name: String(fd.get("subject_name") || "").trim(),
+      subject_role: String(fd.get("subject_role") || "").trim(),
+      profile_focus: String(fd.get("profile_focus") || "").trim(),
       body: String(fd.get("body") || "").trim(),
       scheduled_at: parseEATDateTime(String(fd.get("scheduled_at") || "")),
       status: status
     };
   }
+
+  function syncPeopleFields() {
+    var isPeople = field("story_format").value !== "standard";
+    document.getElementById("people-fields").hidden = !isPeople;
+    if (isPeople) field("category").value = "People & Personalities";
+  }
+  field("story_format").addEventListener("change", function () {
+    syncPeopleFields();
+    renderStoryPreview();
+  });
+  syncPeopleFields();
 
   function parseEATDateTime(value) {
     if (!value) return null;
@@ -391,6 +432,12 @@
     var body = '<div class="wrap"><div class="bar"><span class="barbrand">IronTeal · Newsroom</span><nav>Home · Newsroom · Published</nav></div></div>' +
       '<main><article class="wrap article story-reading-layout">' +
       previewImage(s.cover_url, s.title, "hero") +
+      (s.story_format && s.story_format !== "standard" ? '<p class="kicker">' + previewText(s.story_format.replace(/_/g, " ")) + '</p>' : '') +
+      (s.subject_name ? '<p class="muted">' + previewText(s.subject_name) + (s.subject_role ? ' · ' + previewText(s.subject_role) : '') + '</p>' : '') +
+      (s.profile_focus ? '<p class="muted">' + previewText(s.profile_focus) + '</p>' : '') +
+      (s.story_format && s.story_format !== "standard" ? '<p class="kicker">' + previewText(s.story_format.replace(/_/g, " ")) + '</p>' : '') +
+      (s.subject_name ? '<p class="muted">' + previewText(s.subject_name) + (s.subject_role ? ' · ' + previewText(s.subject_role) : '') + '</p>' : '') +
+      (s.profile_focus ? '<p class="muted">' + previewText(s.profile_focus) + '</p>' : '') +
       '<p class="kicker">' + previewText(s.category || "News") + '</p>' +
       '<h1>' + previewText(s.title || "Your headline will appear here") + '</h1>' +
       (s.dek ? '<p class="dek">' + previewText(s.dek) + '</p>' : '') +
@@ -402,7 +449,10 @@
   function previewNewsletter(s) {
     var body = '<header class="mast"><a class="brand" href="../index.html"><img src="../logo.svg" alt="">IronTeal<em>Daily</em></a><p class="date">Preview edition · World edition</p></header>' +
       '<main><p class="brief">A preview of this newsroom story in the IronTeal Daily.</p><section><h2>From our newsroom</h2><article>' +
-      previewImage(s.cover_url, s.title, "story-cover") + '<h3>' + previewText(s.title || "Your headline will appear here") +
+      previewImage(s.cover_url, s.title, "story-cover") +
+      (s.story_format && s.story_format !== "standard" ? '<p class="by">' + previewText(s.story_format.replace(/_/g, " ")) + '</p>' : '') +
+      (s.subject_name ? '<p class="by">' + previewText(s.subject_name) + (s.subject_role ? ' · ' + previewText(s.subject_role) : '') + '</p>' : '') +
+      '<h3>' + previewText(s.title || "Your headline will appear here") +
       '</h3>' + (s.dek ? '<p>' + previewText(s.dek) + '</p>' : '') +
       '<p class="by">By ' + previewText(s.author_name || "IronTeal") + ' · ' + previewText(s.category || "News") +
       '</p></article></section><section class="sub"><h2>Get this digest by email</h2><p>Subscription form appears in the sent edition.</p></section>' +
@@ -449,6 +499,16 @@
   async function save(status) {
     var data = payload(status);
     if (!data.title || !data.body) { statusEl.textContent = "Headline and story text are required."; return; }
+    if (data.story_format !== "standard" && !data.subject_name) {
+      statusEl.textContent = "Add the person’s name for this People & Personalities story.";
+      field("subject_name").focus();
+      return;
+    }
+    if (data.story_format !== "standard" && data.category !== "People & Personalities") {
+      statusEl.textContent = "People-focused formats must use the People & Personalities section.";
+      field("category").value = "People & Personalities";
+      return;
+    }
     if (field("scheduled_at").value && !data.scheduled_at) {
       statusEl.textContent = "Choose a valid publication date and time.";
       return;
@@ -521,13 +581,18 @@
     var sendId = t.getAttribute("data-send");
     var delId = t.getAttribute("data-del");
     if (editId) {
-      var r = await sb.from("stories").select("id,title,dek,author_name,category,body,cover_url,scheduled_at,status").eq("id", editId).single();
+      var r = await sb.from("stories").select("id,title,dek,author_name,category,story_format,subject_name,subject_role,profile_focus,body,cover_url,scheduled_at,status").eq("id", editId).single();
       if (r.error) { statusEl.textContent = r.error.message; return; }
       field("id").value = r.data.id;
       field("title").value = r.data.title || "";
       field("dek").value = r.data.dek || "";
       field("author_name").value = r.data.author_name || "Kelvin Kamau — Founder & Publisher, IronTeal";
       field("category").value = r.data.category || "World";
+      field("story_format").value = r.data.story_format || "standard";
+      field("subject_name").value = r.data.subject_name || "";
+      field("subject_role").value = r.data.subject_role || "";
+      field("profile_focus").value = r.data.profile_focus || "";
+      syncPeopleFields();
       field("body").value = r.data.body || "";
       field("scheduled_at").value = toEATDateTime(r.data.scheduled_at);
       showCover(r.data.cover_url || "");
