@@ -548,7 +548,8 @@ async function main() {
           return;
         }
       }
-      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || !manifestEntry.landing)) {
+      const authorSuppliedPortrait = /portrait supplied by/i.test(manifestEntry?.provider || "");
+      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || (!manifestEntry.landing && !authorSuppliedPortrait))) {
         allStoryAttributionWarnings.push({ id: card.id, title: card.title, creator: manifestEntry.creator || null, license: manifestEntry.license || null, landing: manifestEntry.landing || null });
       }
 
