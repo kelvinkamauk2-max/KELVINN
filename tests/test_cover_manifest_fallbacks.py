@@ -93,6 +93,8 @@ class CoverManifestFallbackTests(unittest.TestCase):
         self.assertIn('c.key === "story-" + s.id', exporter)
         self.assertIn('hit.author_supplied', exporter)
         self.assertIn('hit.license_url', exporter)
+        self.assertIn('const manifestCover = known.file ? SITE + "/" + known.file : known.url;', exporter)
+        self.assertIn('s.cover_url = manifestCover;', exporter)
 
 
 if __name__ == "__main__":
