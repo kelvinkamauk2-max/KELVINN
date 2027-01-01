@@ -19,7 +19,12 @@
     current = "en"; say("");
   }
   function collect() {
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = [], node;
+    // A test-only scope lets the live-preview browser check exercise one real
+    // homepage text segment without consuming the Worker’s daily allowance.
+    var scope = window.IT_TRANSLATION_TEST_SCOPE;
+    var root = scope ? document.querySelector(scope) : document.body;
+    if (!root) return [];
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [], node;
     while ((node = walker.nextNode())) if (eligible(node)) nodes.push({ node: node, text: node.nodeValue });
     return nodes;
   }
