@@ -392,7 +392,7 @@
           var r = await sb.from("published_briefs").select(cols).order("published_at", { ascending: false });
           if (r.error && /sponsored/i.test(r.error.message || "")) {
             r = await sb.from("published_briefs")
-              .select("id,title,dek,category,author_name,author_id,published_at,cover_url")
+              .select("id,title,dek,category,author_name,author_id,published_at,cover_url,story_format,subject_name,subject_role,profile_focus")
               .order("published_at", { ascending: false });
           }
           if (r.error || !(r.data && r.data.length)) {
