@@ -12,6 +12,10 @@ on:
       - "live-data.html"
       - "style.css"
       - "live-data.js"
+      - "live-data-config.js"
+      - "supabase/functions/live-data/**"
+      - "tests/live-data-desk.cjs"
+      - "tests/live-data-desk-browser.mjs"
       - "live-data.css"
       - "special-features.html"
       - "news.json"
@@ -47,6 +51,10 @@ on:
       - "policies.html"
       - "live-data.html"
       - "live-data.js"
+      - "live-data-config.js"
+      - "supabase/functions/live-data/**"
+      - "tests/live-data-desk.cjs"
+      - "tests/live-data-desk-browser.mjs"
       - "live-data.css"
       - "special-features.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
@@ -143,6 +151,13 @@ jobs:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/site-navigation-link-audit.mjs
 
+      - name: Verify Live Data Desk published CMS fallback and story links
+        env:
+          SITE_URL: ${{ steps.target.outputs.site_url }}
+        run: |
+          node tests/live-data-desk.cjs
+          node tests/live-data-desk-browser.mjs
+
       - name: Verify homepage-to-Living-Globe click-through in the actual branch preview
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
@@ -161,6 +176,7 @@ jobs:
         run: node tests/production-feature-browser-audit.mjs
 
       - name: Verify live Cloudflare homepage, archive, story links and images
+        if: github.event_name == 'push'
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node scripts/smoke-test-site.mjs
