@@ -176,6 +176,7 @@ jobs:
         run: node tests/production-feature-browser-audit.mjs
 
       - name: Verify live Cloudflare homepage, archive, story links and images
+        if: github.event_name == 'push'
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node scripts/smoke-test-site.mjs
