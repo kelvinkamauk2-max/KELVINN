@@ -479,6 +479,15 @@
       var hero = host.querySelector("img.hero");
       if (hero) hero.alt = s.cover_alt_text || (entry && entry.alt) || s.title || "IronTeal story cover";
       if (line) {
+        function addCredit(label, href) {
+          if (!href || !/^https:\/\//i.test(href)) {
+            line.appendChild(document.createTextNode(label));
+            return;
+          }
+          var a = document.createElement("a");
+          a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = label; line.appendChild(a);
+        }
         var creator = s.cover_creator || (entry && entry.creator) || "";
         var provider = s.cover_provider || (entry && entry.provider) || "";
         var license = s.cover_license || (entry && entry.license) || "";
@@ -487,16 +496,7 @@
         var sourceUrl = s.cover_source_url || (entry && entry.landing) || "";
         var attribution = s.cover_attribution || "";
         if (creator || provider || license || attribution || sourceUrl) {
-          function addCredit(label, href) {
-            if (!href || !/^https:\/\//i.test(href)) {
-              line.appendChild(document.createTextNode(label));
-              return;
-            }
-            var a = document.createElement("a");
-            a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
-            a.textContent = label; line.appendChild(a);
-          }
-          line.appendChild(document.createTextNode("Photo: "));
+            line.appendChild(document.createTextNode("Photo: "));
           if (creator) addCredit(creator, creatorUrl);
           if (provider) {
             if (creator) line.appendChild(document.createTextNode(" · "));
