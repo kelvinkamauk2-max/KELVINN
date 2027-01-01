@@ -1,0 +1,19 @@
+name = "ironteal-translation"
+main = "src/index.mjs"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "a6887e8f16f64be88b076549eba6d6f7"
+
+[[d1_databases]]
+binding = "USAGE"
+database_name = "ironteal-translation-usage"
+database_id = "c4fe2f49-cbfb-4a63-bd50-2e74c1aa0870"
+
+[vars]
+ALLOWED_ORIGINS = "https://ironteal.pages.dev,https://feature-free-translation-liv.ironteal.pages.dev"

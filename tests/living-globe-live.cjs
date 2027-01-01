@@ -4,6 +4,7 @@ const html = fs.readFileSync("living-globe.html", "utf8");
 const js = fs.readFileSync("living-globe.js", "utf8");
 const css = fs.readFileSync("living-globe.css", "utf8");
 assert(html.includes('id="globe"'), "The interactive globe mount must exist");
+assert(html.includes('id="it-language"') && html.includes('src="translation-client.js" defer'), "Living Globe must share the public language selector and translation adapter");
 assert(html.includes('id="story-detail"'), "The live story detail panel must exist");
 assert(js.includes('fetch(FEED_URL'), "The globe must read the existing newsroom feed");
 assert(js.includes('FEED_URL="news.json"'), "The globe must use the existing newsroom JSON feed");

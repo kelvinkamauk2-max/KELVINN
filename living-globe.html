@@ -9,6 +9,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="stylesheet" href="living-globe.css">
+<link rel="stylesheet" href="translation.css">
 <link rel="stylesheet" href="living-globe-discussions.css">
 <link rel="stylesheet" href="founder-birthday-globe.css">
 <script src="https://unpkg.com/globe.gl"></script>
@@ -17,7 +18,7 @@
 <header class="top">
   <a class="brand" href="index.html"><img src="logo.svg" alt=""><span>Iron<span>Teal</span><small>THE WORLD, IN FOCUS</small></span></a>
   <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="newsroom.html">Newsroom</a><a href="community.html">Community</a><a href="about.html">About &amp; Contact</a></nav>
-  <span class="edition-pill"><i></i> WORLD PULSE</span>
+  <label class="edition-pill" for="it-language"><i></i> LANGUAGE <select id="it-language" aria-label="Translate this page"><option value="en">English</option><option value="sw">Kiswahili</option><option value="fr">Français</option><option value="ar">العربية</option></select></label><span class="it-translation-status" id="it-translation-status" role="status" aria-live="polite"></span>
 </header>
 <main class="shell">
   <section class="intro">
@@ -78,6 +79,8 @@
 </main>
 <script src="founder-birthday.js" defer></script>
 <script src="living-globe.js"></script>
+<script src="translation-config.js" defer></script>
+<script src="translation-client.js" defer></script>
 <script>window.IT_LIVING_GLOBE_DISCUSSIONS_ENABLED = true;</script>
 <script src="supabase-config.js"></script>
 <script src="living-globe-discussions.js" defer></script>
