@@ -26,8 +26,31 @@ try {
     await image.evaluate(img => img.decode());
     const dimensions = await image.evaluate(img => ({ width: img.naturalWidth, height: img.naturalHeight }));
     if (!dimensions.width || !dimensions.height) throw new Error("Profile cover image did not load");
-    console.log("PASS People & Personalities (" + viewport.width + "px): " + count + "; story link and cover image verified.");
+    console.log("PASS live-data People & Personalities (" + viewport.width + "px): " + count + "; story link and cover image verified.");
     await page.close();
+
+    const newsroom = await browser.newPage({ viewport });
+    newsroom.on("pageerror", error => failures.push("newsroom: " + error.message));
+    const newsroomResponse = await newsroom.goto(base + "/newsroom.html?cat=People%20%26%20Personalities", { waitUntil: "domcontentloaded", timeout: 45000 });
+    if (!newsroomResponse || !newsroomResponse.ok()) throw new Error("Newsroom page returned " + (newsroomResponse && newsroomResponse.status()));
+    await newsroom.waitForFunction(() => {
+      const chip = Array.from(document.querySelectorAll("#chips .chip")).find(x => x.textContent.includes("People & Personalities"));
+      const number = chip && chip.querySelector(".chipn");
+      return number && number.textContent.trim() !== "0";
+    }, { timeout: 20000 });
+    const peopleChip = newsroom.locator("#chips .chip").filter({ hasText: "People & Personalities" });
+    const chipCount = (await peopleChip.locator(".chipn").innerText()).trim();
+    if (chipCount !== "1") throw new Error("Newsroom People & Personalities count should be 1; displayed " + chipCount);
+    const publishedCard = newsroom.locator("#results-list .item").filter({ hasText: "A New Year. A New Age. A Founder’s Story" });
+    await publishedCard.waitFor({ state: "visible", timeout: 10000 });
+    const publishedHref = await publishedCard.locator("h3 a").getAttribute("href");
+    if (!publishedHref || !publishedHref.includes("8f31bb0b-510f-4397-a33e-fd342d488167")) throw new Error("Newsroom People result does not link to the published CMS story");
+    const newsroomImage = publishedCard.locator("img.item-cover");
+    if (await newsroomImage.count() !== 1) throw new Error("Newsroom People result is missing its cover image");
+    await newsroomImage.evaluate(img => img.decode());
+    if (!(await newsroomImage.evaluate(img => img.naturalWidth > 0))) throw new Error("Newsroom People cover image did not load");
+    console.log("PASS newsroom People & Personalities (" + viewport.width + "px): count 1; published story, link and cover verified.");
+    await newsroom.close();
   }
 } catch (error) {
   failures.push(String(error));
