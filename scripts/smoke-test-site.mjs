@@ -281,6 +281,44 @@ async function main() {
     );
     if (!homeLinksValid) throw new Error("A homepage story card does not use the live story reader.");
 
+    // Explicitly exercise both links in the Founder’s Birthday top-story feature.
+    const birthdayLinks = page.locator("#founder-birthday-top-story a[href*='story.html?id=']");
+    if (await birthdayLinks.count() !== 2) throw new Error("The homepage Founder’s Birthday feature must expose both its cover and read link.");
+    const birthdayLinkIds = await birthdayLinks.evaluateAll((links) =>
+      links.map((a) => new URL(a.href).searchParams.get("id"))
+    );
+    if (!birthdayLinkIds.every((id) => id === "8f31bb0b-510f-4397-a33e-fd342d488167")) {
+      throw new Error("The Founder’s Birthday homepage links do not point to the published story record.");
+    }
+    const birthdayPage = await browser.newPage();
+    captureHttpFailures(birthdayPage, "Founder’s Birthday story reader", httpFailures);
+    const birthdayUrl = await birthdayLinks.first().evaluate((a) => a.href);
+    const birthdayResponse = await birthdayPage.goto(birthdayUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+    if (!birthdayResponse?.ok()) {
+      throw new Error("The Founder’s Birthday homepage link did not open (HTTP " + (birthdayResponse?.status() || "no response") + ").");
+    }
+    await birthdayPage.waitForFunction(() => {
+      const headline = document.querySelector("#story h1");
+      const status = document.querySelector("#story-status");
+      return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+    }, null, { timeout: 45000 });
+    const birthdayTitle = (await birthdayPage.locator("#story h1").first().textContent().catch(() => "") || "").trim();
+    if (birthdayTitle !== "A New Year. A New Age. A Founder’s Story") {
+      throw new Error("The Founder’s Birthday link did not render the expected published article: " + birthdayTitle);
+    }
+    const birthdayHero = birthdayPage.locator("#story img.hero");
+    if (await birthdayHero.count() !== 1) throw new Error("The Founder’s Birthday story is missing its hero portrait.");
+    await birthdayHero.evaluate((img) => img.decode().catch(() => {}));
+    const birthdayImage = await birthdayHero.evaluate((img) => ({ complete: img.complete, width: img.naturalWidth, height: img.naturalHeight }));
+    if (!birthdayImage.complete || birthdayImage.width < 1 || birthdayImage.height < 1) {
+      throw new Error("The Founder’s Birthday portrait failed to decode: " + JSON.stringify(birthdayImage));
+    }
+    await birthdayPage.waitForFunction(() =>
+      (document.querySelector("#story-photo-credit")?.textContent || "").includes("Author-supplied portrait"),
+      null, { timeout: 20000 }
+    );
+    await birthdayPage.close();
+
     const reportingLinks = page.locator("#my-reporting .reporting-list a");
     const reportingCount = await reportingLinks.count();
     if (reportingCount < 2) throw new Error("Homepage My Reporting section did not render its KNA articles.");
