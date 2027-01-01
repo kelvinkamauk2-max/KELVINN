@@ -102,6 +102,9 @@ try {
       const { context, page } = await pageAt("/following.html", viewport, true);
       const guide = page.locator("#following-guide-title");
       if (await guide.count() !== 1) throw new Error("Following guide missing from served page");
+      // JavaScript is disabled to avoid auth redirects; clear the anti-flash class that theme.js normally removes.
+      await page.evaluate(() => document.documentElement.classList.remove("it-pending"));
+      await guide.waitFor({ state: "visible", timeout: 5000 });
       const text = await page.locator(".following-guide").innerText();
       if (!/private to your signed-in account/i.test(text) || !/remove a follow at any time/i.test(text)) {
         throw new Error("Following privacy and control guidance is incomplete");
