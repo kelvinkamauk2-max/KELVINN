@@ -16,4 +16,4 @@ database_name = "ironteal-translation-usage"
 database_id = "c4fe2f49-cbfb-4a63-bd50-2e74c1aa0870"
 
 [vars]
-ALLOWED_ORIGIN = "https://ironteal.pages.dev"
+ALLOWED_ORIGINS = "https://ironteal.pages.dev,https://feature-free-translation-liv.ironteal.pages.dev"
