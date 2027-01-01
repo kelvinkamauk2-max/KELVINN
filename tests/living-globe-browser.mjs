@@ -36,7 +36,11 @@ try {
       ]
     })
   }));
-  await page.goto(base + "/living-globe.html", { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(base + "/", { waitUntil: "domcontentloaded", timeout: 30000 });
+  const globalView = page.locator('.home-globe-stage[href="living-globe.html"]');
+  await globalView.waitFor({ timeout: 10000 });
+  await globalView.evaluate(element => element.click());
+  await page.waitForURL("**/living-globe.html", { timeout: 10000 });
   await page.getByText("Newsroom connected", { exact: true }).waitFor({ timeout: 30000 });
   const ticker = page.locator("#ticker-story");
   await ticker.waitFor({ timeout: 5000 });
