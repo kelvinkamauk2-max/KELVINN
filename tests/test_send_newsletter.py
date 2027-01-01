@@ -99,6 +99,61 @@ class NewsletterIdempotencyTests(unittest.TestCase):
         self.assertIn('src="https://ironteal.pages.dev/covers/story-story-1.jpg"', body)
         self.assertIn('alt="A matching story photograph"', body)
 
+    def test_newsletter_story_consumes_three_value_cover_result_and_preserves_attribution(self):
+        class Builder:
+            @staticmethod
+            def story_cover(site, story, manifest):
+                return (
+                    "https://ironteal.pages.dev/covers/story-1.jpg",
+                    "A matching cover photograph",
+                    {
+                        "creator": "Biso",
+                        "license": "CC BY 4.0",
+                        "landing": "https://commons.wikimedia.org/wiki/File:Story.jpg",
+                        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                    },
+                )
+
+        story = send_newsletter.build_newsletter_story(
+            Builder,
+            Path("."),
+            {"id": "story-1", "title": "A verified story", "category": "World"},
+            {},
+        )
+        self.assertEqual(story["cover_creator"], "Biso")
+        self.assertEqual(story["cover_license"], "CC BY 4.0")
+        self.assertEqual(story["cover_source_url"], "https://commons.wikimedia.org/wiki/File:Story.jpg")
+        self.assertEqual(story["cover_license_url"], "https://creativecommons.org/licenses/by/4.0/")
+        self.assertIn("story-1.html", story["url"])
+
+    def test_digest_html_and_text_include_photo_credit_and_license_links(self):
+        story = {
+            "url": "https://ironteal.pages.dev/stories/story-1.html",
+            "title": "A verified story",
+            "author_name": "IronTeal",
+            "category": "World",
+            "cover_url": "https://ironteal.pages.dev/covers/story-1.jpg",
+            "cover_alt": "A matching cover photograph",
+            "cover_creator": "Biso",
+            "cover_license": "CC BY 4.0",
+            "cover_source_url": "https://commons.wikimedia.org/wiki/File:Story.jpg",
+            "cover_license_url": "https://creativecommons.org/licenses/by/4.0/",
+        }
+        html_body = send_newsletter.digest_html(
+            "01 January 2027", "Today's edition", [], [story],
+            "https://ironteal.pages.dev/unsubscribe.html",
+        )
+        text_body = send_newsletter.digest_text(
+            "01 January 2027", "Today's edition", [], [story],
+            "https://ironteal.pages.dev/unsubscribe.html",
+        )
+        self.assertIn("Biso", html_body)
+        self.assertIn("CC BY 4.0", html_body)
+        self.assertIn(story["cover_source_url"], html_body)
+        self.assertIn(story["cover_license_url"], html_body)
+        self.assertIn("Photo: Biso", text_body)
+        self.assertIn(story["cover_source_url"], text_body)
+
 
 if __name__ == "__main__":
     unittest.main()
