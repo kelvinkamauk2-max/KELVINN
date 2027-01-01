@@ -183,8 +183,8 @@
         var a = el("a", "tick-item", x.headline);
         a.href = x.link;
         a.title = x.headline + (x.outlet ? " — " + x.outlet : "");
-        a.target = "_blank";
-        a.rel = "noopener";
+        a.target = x.cms ? "_self" : "_blank";
+        a.rel = x.cms ? "" : "noopener";
         if (x.outlet) a.appendChild(el("em", "", x.outlet));
         group.appendChild(a);
       });
