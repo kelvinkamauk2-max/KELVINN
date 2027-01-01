@@ -451,7 +451,8 @@
         if (entry.creator_url) addLink(entry.creator || "Image contributor", entry.creator_url);
         else line.appendChild(document.createTextNode(entry.creator || "Image contributor"));
         line.appendChild(document.createTextNode(" · "));
-        addLink(entry.provider, entry.landing);
+        if (entry.author_supplied) line.appendChild(document.createTextNode(entry.provider));
+        else addLink(entry.provider, entry.landing);
         if (entry.license) {
           line.appendChild(document.createTextNode(" · "));
           addLink(entry.license, entry.license_url);
