@@ -26,6 +26,8 @@ restore_worktree() {
 }
 stash_residual_worktree() {
   if ! git diff --quiet || ! git diff --cached --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+    echo "Residual files before safe rebase:"
+    git status --short
     before="$(git rev-parse -q --verify refs/stash 2>/dev/null || true)"
     git stash push --include-untracked -m "safe-publish-commit residual output"
     after="$(git rev-parse -q --verify refs/stash 2>/dev/null || true)"
