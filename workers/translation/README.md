@@ -21,7 +21,7 @@ Optional public-content translation. It is not imported by publishing workflows 
 3. Replace both placeholder IDs in wrangler.toml.
 4. Confirm the Cloudflare account plan and current Workers AI allowance.
 5. Run npx wrangler dev and smoke-test all three target languages against the actual binding.
-6. Only after explicit deployment approval, deploy this Worker and set window.IT_TRANSLATION_ENDPOINT to its URL.
+6. Only after explicit deployment approval, deploy this Worker and set the endpoint URL in translation-config.js.
 
 ## API
 POST / with JSON:
