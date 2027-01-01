@@ -135,14 +135,14 @@ const BAR =
   '<header><div class="wrap"><div class="bar">' +
   '<span class="barbrand"><img class="logo-sm" src="../logo.svg" alt=""> IronTeal</span>' +
   '<nav aria-label="Site"><a href="../">Home</a><a href="../newsroom">Newsroom</a>' +
-  ' <a href="../published">Published</a><a href="../community">Community</a><a href="../saved">Saved</a><a href="../notifications">Notifications</a><a href="../write">Write for us</a>' +
+  ' <a href="../people">People &amp; Personalities</a> <a href="../published">Published</a><a href="../community">Community</a><a href="../saved">Saved</a><a href="../notifications">Notifications</a><a href="../write">Write for us</a>' +
   '<a href="../advertise">Advertise</a></nav>' +
   "</div></div></header>\n";
 
 const FOOTER =
   '<footer class="site-footer"><div class="wrap foot">' +
   '<div><strong>IronTeal</strong><p>Independent journalism and media services, worldwide. © 2026 IronTeal.</p></div>' +
-  '<div><strong>Read</strong><p><a href="../">Home</a> · <a href="../published">Published stories</a> · ' +
+  '<div><strong>Read</strong><p><a href="../">Home</a> · <a href="../people">People &amp; Personalities</a> · <a href="../published">Published stories</a> · ' +
   '<a href="../newsroom">Newsroom</a> · <a href="../newsletter">Newsletter</a></p></div>' +
   '<div><strong>Work with us</strong><p><a href="../write">Write for us</a> · <a href="../advertise">Advertise</a> · ' +
   '<a href="../work.html">Portfolio</a></p></div>' +
@@ -528,6 +528,7 @@ async function main() {
     { p: "", priority: "1.0" },
     { p: "newsroom", priority: "0.9" },
     { p: "published", priority: "0.9" },
+    { p: "people", priority: "0.7" },
     { p: "live-data.html", priority: "0.7" },
     { p: "special-features.html", priority: "0.7" },
     { p: "work", priority: "0.7" },
