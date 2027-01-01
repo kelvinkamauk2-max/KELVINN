@@ -340,7 +340,7 @@
   }
   function image(s, cls, priority) {
     var entry = coverCredits["story-" + s.id] || {};
-    if (!s.cover_url) s.cover_url = entry.url || entry.file || "";
+    s.cover_url = entry.file || entry.url || s.cover_url || "";
     var hasCover = !!s.cover_url;
     var fallback = "thumbs/" + s.id + ".png";
     var brandFallback = "og/newsroom-card.png";
