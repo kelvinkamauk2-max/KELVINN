@@ -168,7 +168,7 @@
     return;
   }
   loadCoverManifest().then(function () {
-    return Promise.all([loadStories(), loadContributors()]);
+    return loadStories().then(loadContributors);
   }).catch(function () {
     storyStatus.textContent = "People & Personalities is temporarily unavailable. Please try again shortly.";
     contributorStatus.textContent = "The contributor directory is temporarily unavailable.";
