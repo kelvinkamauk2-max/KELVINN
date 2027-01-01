@@ -237,7 +237,7 @@ function coverCredit(coverUrl, covers) {
   const license = hit.license_url
     ? '<a href="' + esc(hit.license_url) + '" target="_blank" rel="noopener noreferrer">' + esc(lic) + "</a>"
     : esc(lic);
-  return '<p class="credit">Photo: ' + creator + (source ? " · " + source : "") + (license ? " · " + license : "") + "</p>\n";
+  return '<p class="credit">Photo: ' + creator + (source ? " · " + source : "") + (license ? " · " + license : "") + (hit.attribution ? " · " + esc(hit.attribution) : "") + "</p>\n";
 }
 
 function storyCard(s) {
