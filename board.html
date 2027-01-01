@@ -40,6 +40,7 @@
     <div id="board" hidden>
       <div class="row2">
         <button class="btn" id="tab-queue" type="button">Review queue</button>
+        <button class="btn alt" id="tab-drafts" type="button">Editorial drafts</button>
         <button class="btn alt" id="tab-people" type="button">People</button>
         <button class="btn alt" id="tab-published" type="button">Published</button>
         <button class="btn alt" id="tab-fees" type="button">Fees</button>
@@ -51,6 +52,12 @@
         <h2>Waiting for review</h2>
         <p class="muted">Submitted stories appear here. Approve, return with a note, or publish directly.</p>
         <div id="queue-list" class="storylist"></div>
+      </div>
+
+      <div id="pane-drafts" hidden>
+        <h2>Editorial drafts</h2>
+        <p class="muted">Unsubmitted drafts only. Deletion is permanent and never touches submitted, approved or published stories. Authors can delete their own drafts; admins can remove any draft.</p>
+        <div id="drafts-list" class="storylist"></div>
       </div>
 
       <div id="pane-people" hidden>
@@ -120,6 +127,7 @@
   var me = null;
   var statusEl = document.getElementById("board-status");
   var queueEl = document.getElementById("queue-list");
+  var draftsEl = document.getElementById("drafts-list");
   var peopleEl = document.getElementById("people-list");
   var publishedEl = document.getElementById("published-list");
   var feesEl = document.getElementById("fees-list");
@@ -168,19 +176,20 @@
   }
 
   function relabel(active) {
-    var names = { queue: "tab-queue", people: "tab-people", published: "tab-published", fees: "tab-fees", social: "tab-social" };
+    var names = { queue: "tab-queue", drafts: "tab-drafts", people: "tab-people", published: "tab-published", fees: "tab-fees", social: "tab-social" };
     Object.keys(names).forEach(function (k) {
       document.getElementById(names[k]).className = "btn" + (k === active ? "" : " alt");
     });
   }
 
   function show(pane) {
-    ["queue", "people", "published", "fees", "social"].forEach(function (p) {
+    ["queue", "drafts", "people", "published", "fees", "social"].forEach(function (p) {
       document.getElementById("pane-" + p).hidden = p !== pane;
     });
   }
 
   document.getElementById("tab-queue").addEventListener("click", function () { relabel("queue"); show("queue"); loadQueue(); });
+  document.getElementById("tab-drafts").addEventListener("click", function () { relabel("drafts"); show("drafts"); loadDrafts(); });
   document.getElementById("tab-people").addEventListener("click", function () { relabel("people"); show("people"); loadPeople(); });
   document.getElementById("tab-published").addEventListener("click", function () { relabel("published"); show("published"); loadPublished(); });
   document.getElementById("tab-fees").addEventListener("click", function () { relabel("fees"); show("fees"); loadFees(); });
@@ -236,6 +245,35 @@
         (x.fee_paid ? ", already recorded" : "") + ')</label> ' +
         (x.fee_paid ? "" : '<select data-fee-method="' + x.id + '" hidden><option>M-Pesa</option><option>PayPal</option><option>Bank transfer</option><option>Other</option></select>') + "</p>" +
         "</div>";
+    }).join("");
+  }
+
+  async function loadDrafts() {
+    var r = await sb.from("stories")
+      .select("id,title,dek,author_id,author_name,category,status,updated_at,cover_url")
+      .eq("status", "draft")
+      .order("updated_at", { ascending: false });
+    if (r.error) {
+      draftsEl.innerHTML = '<p class="muted">' + esc(r.error.message) + "</p>";
+      return;
+    }
+    if (!r.data.length) {
+      draftsEl.innerHTML = '<p class="muted">No editorial drafts are waiting here.</p>';
+      return;
+    }
+    draftsEl.innerHTML = r.data.map(function (x) {
+      var canDelete = !!(me && (me.role === "admin" ||
+        (me.role === "editor" && x.author_id === me.id)));
+      var deleteAction = canDelete
+        ? '<button class="btn alt" data-delete-draft="' + x.id + '">Delete draft</button>'
+        : '<span class="muted">Only the author or an admin can delete this draft.</span>';
+      return '<div class="storycard" data-draft-id="' + x.id + '">' +
+        (x.cover_url ? '<img class="thumb" src="' + esc(x.cover_url) + '" alt="">' : "") +
+        badge("draft") + ' <span class="muted">' + esc(x.category) + " · " +
+        esc(x.author_name) + " · " + RMS.todayLabel(x.updated_at) + "</span>" +
+        "<h3>" + esc(x.title) + "</h3>" +
+        (x.dek ? '<p class="muted">' + esc(x.dek) + "</p>" : "") +
+        "<p>" + deleteAction + "</p></div>";
     }).join("");
   }
 
@@ -640,6 +678,34 @@
 
   document.body.addEventListener("click", async function (e) {
     var t = e.target;
+    var deleteDraft = t.getAttribute("data-delete-draft");
+    if (deleteDraft) {
+      var draftQuery = sb.from("stories")
+        .select("id,title,status,author_id")
+        .eq("id", deleteDraft)
+        .eq("status", "draft");
+      if (me && me.role !== "admin") draftQuery = draftQuery.eq("author_id", me.id);
+      var targetDraft = await draftQuery.maybeSingle();
+      if (targetDraft.error || !targetDraft.data) {
+        statusEl.textContent = "This draft is no longer available for deletion, or your account cannot delete it.";
+        loadDrafts();
+        return;
+      }
+      if (!confirm('Permanently delete the draft "' + targetDraft.data.title + '"? This cannot be undone. Only the draft record is deleted; published stories and uploaded image files are not changed.')) return;
+      var deleteQuery = sb.from("stories").delete()
+        .eq("id", deleteDraft)
+        .eq("status", "draft");
+      if (me && me.role !== "admin") deleteQuery = deleteQuery.eq("author_id", me.id);
+      var deleted = await deleteQuery.select("id").maybeSingle();
+      if (deleted.error || !deleted.data) {
+        statusEl.textContent = "Could not delete this draft: " +
+          (deleted.error ? deleted.error.message : "the draft changed or access was denied.");
+        return;
+      }
+      statusEl.textContent = "Draft permanently deleted.";
+      loadDrafts();
+      return;
+    }
     var approve = t.getAttribute("data-approve");
     var edit = t.getAttribute("data-edit");
     var ret = t.getAttribute("data-return");
