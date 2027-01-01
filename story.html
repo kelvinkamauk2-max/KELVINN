@@ -430,7 +430,7 @@
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>" : "") +
       '<p class="byline">By ' + by + " · " + RMS.todayLabel(s.published_at) +
         ' · <span class="read-time">' + readMinutes(s.body) + " min read</span></p>" +
-      '<figure class="story-hero-figure"><img class="hero" src="' + esc(storyHeroUrl) + '" data-backup="' + esc(s.cover_fallback_url || "") + '" data-story-thumb="thumbs/' + esc(id) + '.png" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '"' + (s.cover_url ? ' onerror="if(this.dataset.backup&&!this.dataset.backupUsed){this.dataset.backupUsed=\\'1\\';this.src=this.dataset.backup}else if(!this.dataset.thumbUsed){this.dataset.thumbUsed=\\'1\\';this.src=this.dataset.storyThumb}else if(!this.dataset.brandUsed){this.dataset.brandUsed=\\'1\\';this.src=\\'og/newsroom-card.png\\'}else{this.remove()}"' : ' onerror="this.remove()"') + '></figure>' +
+      '<figure class="story-hero-figure"><img class="hero" src="' + esc(storyHeroUrl) + '" data-backup="' + esc(s.cover_fallback_url || "") + '" data-story-thumb="thumbs/' + esc(id) + '.png" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '"></figure>' +
       (s.cover_url ? '<p class="muted photo-credit" id="story-photo-credit" aria-live="polite"></p>' : "") +
       '<p class="share-row"><strong>Share:</strong> ' +
         '<a href="https://twitter.com/intent/tweet?text=' + shareText + "&url=" + shareUrl + '" target="_blank" rel="noopener">X</a> · ' +
@@ -479,6 +479,23 @@
         }
         if (entry.alt) line.appendChild(document.createTextNode(". " + entry.alt));
       }
+    }
+    var storyHero = host.querySelector(".story-hero-figure img");
+    if (storyHero && s.cover_url) {
+      storyHero.addEventListener("error", function () {
+        if (this.dataset.backup && !this.dataset.backupUsed) {
+          this.dataset.backupUsed = "1";
+          this.src = this.dataset.backup;
+        } else if (!this.dataset.thumbUsed) {
+          this.dataset.thumbUsed = "1";
+          this.src = this.dataset.storyThumb;
+        } else if (!this.dataset.brandUsed) {
+          this.dataset.brandUsed = "1";
+          this.src = base + "og/newsroom-card.png";
+        } else {
+          this.remove();
+        }
+      });
     }
     setupProgress();
     setupCopy();
