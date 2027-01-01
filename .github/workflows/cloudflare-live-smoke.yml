@@ -50,6 +50,7 @@ on:
       - "tests/translation-preview-browser.mjs"
       - "tests/living-globe-browser.mjs"
       - "tests/people-live-feed-browser.mjs"
+      - "tests/production-feature-browser-audit.mjs"
       - "tests/site-navigation-link-audit.mjs"
       - "translation-client.js"
       - "translation-config.js"
@@ -126,6 +127,12 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/people-live-feed-browser.mjs
+
+      - name: Audit topic guides, community and Following safety guidance
+        env:
+          SITE_URL: ${{ steps.target.outputs.site_url }}
+          PLAYWRIGHT_STORAGE_STATE_B64: ${{ secrets.PLAYWRIGHT_STORAGE_STATE_B64 }}
+        run: node tests/production-feature-browser-audit.mjs
 
       - name: Audit key site pages, labels and internal navigation destinations
         env:
