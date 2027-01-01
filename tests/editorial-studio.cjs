@@ -1,0 +1,17 @@
+const fs = require("fs");
+const assert = require("assert");
+const migration = fs.readFileSync("supabase/migration-52-editorial-story-placements.sql", "utf8");
+const studio = fs.readFileSync("editorial-studio.html", "utf8");
+const js = fs.readFileSync("editorial-studio.js", "utf8");
+const desk = fs.readFileSync("desk.html", "utf8");
+assert(migration.includes("editorial_story_placements"), "Placement table must be created");
+assert(migration.includes("public.current_role() in ('editor','admin')"), "Only editors/admins may manage placements");
+assert(migration.includes("placement_key in"), "Placement slots must be constrained");
+assert(migration.includes("newsletter_lead") && migration.includes("newsletter_support"), "Newsletter order slots must be supported");
+assert(studio.includes("Top Story") && studio.includes("Headline spotlight") && studio.includes("First in Latest reporting"), "Desk must expose homepage placement choices");
+assert(studio.includes("Magazine Feature") && studio.includes("Long-form Visual"), "Desk must expose article design variants");
+assert(studio.includes("Newsletter composition") && studio.includes("Preview"), "Newsletter composition must remain preview-only");
+assert(js.includes("upsert(row") && js.includes("editorial_story_placements"), "Editor placement changes must persist to the isolated table");
+assert(js.includes("RMS.profile") && js.includes("profile.role"), "Studio must enforce editor/admin access in the client");
+assert(desk.includes("editorial-studio.html"), "My Desk must link to Editorial Studio");
+console.log("IronTeal editorial studio and placement schema checks passed.");
