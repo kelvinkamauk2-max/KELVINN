@@ -1,0 +1,19 @@
+name = "ironteal-translation"
+main = "src/index.mjs"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_TRANSLATION_CACHE_NAMESPACE_ID"
+
+[[d1_databases]]
+binding = "USAGE"
+database_name = "ironteal-translation-usage"
+database_id = "REPLACE_WITH_TRANSLATION_USAGE_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://ironteal.pages.dev"

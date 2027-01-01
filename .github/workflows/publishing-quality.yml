@@ -45,6 +45,10 @@ jobs:
         run: node tests/editorial-studio.cjs
       - name: Test safe publishing residual output isolation
         run: node tests/safe-publish-commit.cjs
+      - name: Test isolated translation Worker caching, validation and failure limits
+        run: node tests/translation-worker.mjs
+      - name: Test translation client and Global View navigation
+        run: node tests/translation-client.cjs
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check Mind Games JavaScript syntax
