@@ -1,11 +1,19 @@
 const fs = require("fs");
 const assert = require("assert");
+const vm = require("vm");
 const client = fs.readFileSync("translation-client.js", "utf8");
 const config = fs.readFileSync("translation-config.js", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
 const globe = fs.readFileSync("living-globe.html", "utf8");
 assert(client.includes("window.IT_TRANSLATION_ENDPOINT"), "Endpoint must be optional/configurable");
-assert(config.includes('window.IT_TRANSLATION_ENDPOINT = ""'), "Endpoint must remain disabled until explicitly configured");
+const previewConfig = { window: {}, location: { hostname: "feature-free-translation-liv.ironteal.pages.dev" } };
+vm.runInNewContext(config, previewConfig);
+assert.equal(previewConfig.window.IT_TRANSLATION_ENDPOINT, "https://ironteal-translation.kelvinkamauk2.workers.dev/",
+  "The deployed Worker must be configured on this branch preview");
+const productionConfig = { window: {}, location: { hostname: "ironteal.pages.dev" } };
+vm.runInNewContext(config, productionConfig);
+assert.equal(productionConfig.window.IT_TRANSLATION_ENDPOINT, "",
+  "Production must remain unconfigured until a separate activation decision");
 assert(client.includes("document.createTreeWalker"), "Client must collect visible text nodes");
 assert(client.includes("restore()"), "Original text must be restorable");
 assert(client.includes('target === "ar" ? "rtl" : "ltr"'), "Arabic must use RTL direction");
