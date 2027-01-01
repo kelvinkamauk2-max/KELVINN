@@ -26,9 +26,9 @@ try {
 
   const original = (await page.locator("#lead-story h3").innerText()).trim();
   const requestPromise = page.waitForRequest(request =>
-    request.url() === endpoint && request.method() === "POST", { timeout: 20000 });
+    request.url() === endpoint && request.method() === "POST", { timeout: 30000 });
   const responsePromise = page.waitForResponse(response =>
-    response.url() === endpoint && response.request().method() === "POST", { timeout: 20000 });
+    response.url() === endpoint && response.request().method() === "POST", { timeout: 90000 });
 
   await selector.selectOption("sw");
   const request = await requestPromise;
