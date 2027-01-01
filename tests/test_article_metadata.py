@@ -93,6 +93,7 @@ assert.equal(coverAlt("", manifest, "Story title"), "Story title");
         self.assertIn('var storyHeroUrl = s.cover_url || (base + "og/newsroom-card.png");', content)
         self.assertIn('class="story-hero-figure"', content)
         self.assertIn('esc(storyHeroUrl)', content)
+        self.assertIn('base + s.cover_url.replace', content)
         self.assertIn('IronTeal newsroom cover', content)
         self.assertIn('storyHero.addEventListener("error"', content)
         self.assertNotIn('onerror="if(this.dataset.backup', content)
