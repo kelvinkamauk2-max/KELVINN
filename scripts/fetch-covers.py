@@ -1172,6 +1172,28 @@ def existing_cover_is_available(key, manifest, patch_only=False):
     )
 
 
+def story_cover_metadata(entry):
+    """Map audited manifest attribution into the story's public cover metadata."""
+    if not isinstance(entry, dict):
+        return {}
+    fields = {
+        "cover_alt_text": "alt",
+        "cover_creator": "creator",
+        "cover_creator_url": "creator_url",
+        "cover_license": "license",
+        "cover_license_url": "license_url",
+        "cover_source_url": "landing",
+        "cover_provider": "provider",
+        "cover_attribution": "attribution",
+    }
+    payload = {}
+    for column, source in fields.items():
+        value = str(entry.get(source) or "").strip()
+        if value:
+            payload[column] = value
+    return payload
+
+
 def external_cover_url(entry):
     """Return a directly hosted, licence-attributed image URL when no local copy exists."""
     if not isinstance(entry, dict):
@@ -1498,13 +1520,13 @@ def main():
                 headers = supabase_headers(service)
                 response = get(url, {**headers,
                           "Content-Type": "application/json", "Prefer": "return=representation"},
-                    data=json.dumps({"cover_url": cover_url}).encode(),
+                    data=json.dumps({"cover_url": cover_url, **story_cover_metadata(cover)}).encode(),
                     method="PATCH")
                 updated = json.loads(response.decode("utf-8") or "[]")
                 if not isinstance(updated, list) or not updated:
                     raise RuntimeError("database returned no updated story row")
                 patched += len(updated)
-                existing_by_id[sid]["cover_url"] = cover_url
+                existing_by_id[sid].update({"cover_url": cover_url, **story_cover_metadata(cover)})
                 BROKEN_STORY_COVER_KEYS.discard(key)
             except Exception as exc:
                 message = "could not confirm cover_url for %s: %s" % (sid, exc)
