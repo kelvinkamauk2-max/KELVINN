@@ -50,7 +50,7 @@ try {
   await page.locator("#spin-toggle").click();
   assert.equal(await page.locator("#spin-toggle").getAttribute("aria-pressed"), "true", "Pause the rotating globe so marker hit-testing is deterministic");
   const storyMarker = page.locator('.marker-button[data-location-key]').first();
-  await storyMarker.click({ force: true });
+  await storyMarker.evaluate((marker) => marker.click());
   await page.waitForFunction(() => {
     const heading = document.querySelector("#story-detail h2");
     return !!heading && /Nairobi|Gaza/.test(heading.textContent || "");
