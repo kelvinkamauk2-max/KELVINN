@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 
+// Production runs call the live Supabase function; preview runs use a mocked read-only response.
 const base = (process.env.SITE_URL || "https://ironteal.pages.dev").replace(/\/$/, "");
 const production = new URL(base).hostname === "ironteal.pages.dev";
 const browser = await chromium.launch({ headless: true });
