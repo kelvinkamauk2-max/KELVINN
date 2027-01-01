@@ -1,0 +1,17 @@
+const fs = require("fs");
+const assert = require("assert");
+const html = fs.readFileSync("index.html", "utf8");
+const js = fs.readFileSync("homepage-world-pulse.js", "utf8");
+const css = fs.readFileSync("homepage-world-pulse.css", "utf8");
+assert(html.includes('id="home-world-pulse-stories"'), "Homepage must expose the live World Pulse story host");
+assert(html.includes('href="living-globe.html"'), "World Pulse must link to the existing Living Globe");
+assert(!html.includes("home-globe-invitation"), "The redundant static globe invitation must be removed");
+assert(html.includes('href="homepage-world-pulse.css"') && html.includes('src="homepage-world-pulse.js"'), "World Pulse assets must be included");
+assert(js.includes('fetch("news.json?cb=" + Date.now()') && js.includes('cache: "no-store"'), "World Pulse must use the existing live newsroom feed without browser cache");
+assert(js.includes('Approximate ') && js.includes('noopener noreferrer'), "Location precision and safe original-source links must be explicit");
+assert(js.includes('textContent = entry.item.headline'), "Feed text must be inserted as text, not trusted HTML");
+assert(css.includes("@media(max-width:760px)"), "World Pulse must adapt to mobile layouts");
+const storyLoader = html.slice(html.indexOf("async function loadStories()"), html.indexOf("function ticker(items)"));
+assert(storyLoader.includes("if (r.error) { await loadStaticStories(); return; }"), "Static feed fallback must be limited to database query failures");
+assert(storyLoader.includes("No published stories were returned by the newsroom database"), "An empty successful database response must not silently show stale static cards");
+console.log("Homepage World Pulse checks passed.");
