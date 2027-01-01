@@ -32,22 +32,4 @@
       });
   }
 
-  var language = document.getElementById("it-language");
-  if (language) {
-    language.addEventListener("change", function () {
-      var target = language.value;
-      if (!target || target === "en") return;
-      var url = "https://translate.google.com/translate?sl=auto&tl=" +
-        encodeURIComponent(target) + "&u=" + encodeURIComponent(window.location.href);
-      var link = document.createElement("a");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.hidden = true;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      language.value = "en";
-    });
-  }
 })();
