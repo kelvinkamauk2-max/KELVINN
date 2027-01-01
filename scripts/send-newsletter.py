@@ -137,7 +137,7 @@ def digest_html(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
                     '</p>'
                 )
             rows.append(
-                tag + cover_html +
+                tag + cover_html + cover_credit_html(s) +
                 '<p style="margin:0 0 4px"><a href="' + esc(s["url"]) + '" '
                 'style="color:#111;font-family:Georgia,serif;font-size:17px;text-decoration:none">'
                 + esc(s["title"]) + "</a></p>"
@@ -197,7 +197,11 @@ def digest_text(edition_date, intro, picked, stories, unsubscribe_url, sponsor=N
         lines.append("FROM OUR NEWSROOM")
         for s in stories:
             lines += [("[Sponsored] " if s.get("sponsored") else "") + s["title"] + " — " + s["url"],
-                      "By " + str(s.get("author_name")), ""]
+                      "By " + str(s.get("author_name"))]
+            credit = cover_credit_text(s)
+            if credit:
+                lines.append(credit)
+            lines.append("")
     if picked:
         lines.append("TODAY'S HEADLINES")
         for i in picked[:10]:
@@ -259,6 +263,66 @@ def newsletter_idempotency_key(edition_date, subscriber, payload_fingerprint):
         raise ValueError("A message payload fingerprint is required for idempotent delivery")
     subscriber_digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:32]
     return f"iron-daily-newsletter:{edition_date}:{subscriber_digest}:{payload_fingerprint}"
+
+
+def build_newsletter_story(nl, site, story, cover_manifest):
+    """Build one newsletter story and preserve the cover's verified attribution."""
+    cover_url, cover_alt, cover_entry = nl.story_cover(site, story, cover_manifest)
+    entry = cover_entry if isinstance(cover_entry, dict) else {}
+    return {
+        "url": f"{BASE_URL}/stories/{story['id']}.html",
+        "title": story.get("title"),
+        "author_name": story.get("author_name"),
+        "category": story.get("category"),
+        "sponsored": bool(story.get("sponsored")),
+        "sponsor_name": story.get("sponsor_name") or "",
+        "cover_url": cover_url,
+        "cover_alt": cover_alt,
+        "cover_creator": entry.get("creator") or story.get("cover_creator") or "",
+        "cover_license": entry.get("license") or story.get("cover_license") or "",
+        "cover_source_url": entry.get("landing") or story.get("cover_source_url") or "",
+        "cover_license_url": entry.get("license_url") or story.get("cover_license_url") or "",
+    }
+
+
+def cover_credit_html(story):
+    """Render escaped, source-linked cover attribution in HTML newsletters."""
+    parts = []
+    creator = str(story.get("cover_creator") or "").strip()
+    license_name = str(story.get("cover_license") or "").strip()
+    source_url = str(story.get("cover_source_url") or "").strip()
+    license_url = str(story.get("cover_license_url") or "").strip()
+    if creator:
+        label = esc(creator)
+        if source_url.startswith(("https://", "http://")):
+            label = '<a href="' + esc(source_url) + '" style="color:#888">' + label + "</a>"
+        parts.append(label)
+    if license_name:
+        label = esc(license_name)
+        if license_url.startswith(("https://", "http://")):
+            label = '<a href="' + esc(license_url) + '" style="color:#888">' + label + "</a>"
+        parts.append(label)
+    if not parts:
+        return ""
+    return '<p style="margin:-5px 0 12px;color:#888;font-size:10px">Photo credit: ' + " · ".join(parts) + "</p>"
+
+
+def cover_credit_text(story):
+    """Return plain-text attribution and source links for newsletter readers."""
+    parts = []
+    creator = str(story.get("cover_creator") or "").strip()
+    license_name = str(story.get("cover_license") or "").strip()
+    source_url = str(story.get("cover_source_url") or "").strip()
+    license_url = str(story.get("cover_license_url") or "").strip()
+    if creator:
+        parts.append("Photo: " + creator)
+    if license_name:
+        parts.append(license_name)
+    if source_url.startswith(("https://", "http://")):
+        parts.append(source_url)
+    if license_url.startswith(("https://", "http://")):
+        parts.append(license_url)
+    return " · ".join(parts)
 
 
 def main():
@@ -325,17 +389,7 @@ def main():
     cover_manifest = nl.load_cover_manifest(site)
     stories = []
     for s in raw_stories:
-        cover_url, cover_alt = nl.story_cover(site, s, cover_manifest)
-        stories.append({
-            "url": f"{BASE_URL}/stories/{s['id']}.html",
-            "title": s.get("title"),
-            "author_name": s.get("author_name"),
-            "category": s.get("category"),
-            "sponsored": bool(s.get("sponsored")),
-            "sponsor_name": s.get("sponsor_name") or "",
-            "cover_url": cover_url,
-            "cover_alt": cover_alt,
-        })
+        stories.append(build_newsletter_story(nl, site, s, cover_manifest))
     intro = nl.fallback_intro(picked, stories)
     sponsor = nl.fetch_sponsor(url, anon)
     beats_map = fetch_interests(url, service_key)
