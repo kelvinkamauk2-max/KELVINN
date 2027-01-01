@@ -62,14 +62,18 @@ try {
       }
       const peopleTitle = await page.locator("#people .topic-guide h3").innerText();
       if (!peopleTitle.includes("People & Personalities")) throw new Error("People desk guide title mismatch");
-      await page.waitForFunction(() => /^\\d+ published$/.test((document.querySelector("#people-count") || {}).textContent || ""), { timeout: 20000 });
+      await page.waitForFunction(() => ((document.querySelector("#people-count") || {}).textContent || "").endsWith(" published"), { timeout: 20000 });
       const peopleCountLabel = await page.locator("#people-count").innerText();
       const peopleCount = Number(peopleCountLabel.split(" ")[0] || 0);
       if (peopleCount < 1) throw new Error("People & Personalities published count is zero despite the published CMS profile");
       const profileLink = page.locator("#people-feed article.ld-story h3 a").first();
       if (await profileLink.count() !== 1) throw new Error("Published People profile card/link missing");
       const profileHref = await profileLink.getAttribute("href");
-      if (!(profileHref || "").startsWith("story.html?id="))throw new Error("People profile does not link to the story reader: " + profileHref);
+      if (!(profileHref || "").startsWith("story.html?id=")) throw new Error("People profile does not link to the story reader: " + profileHref);
+      const profileImage = page.locator("#people-feed article.ld-story img").first();
+      if (await profileImage.count() !== 1) throw new Error("Published People profile cover image missing");
+      await profileImage.evaluate(img => img.decode());
+      if (!(await profileImage.evaluate(img => img.naturalWidth > 0))) throw new Error("Published People profile cover failed to decode");
       const profileResponse = await page.request.get(new URL(profileHref, page.url()).href, { timeout: 20000 });
       if (!profileResponse.ok()) throw new Error("People profile story destination returned " + profileResponse.status());
       await auditInternalLinks(page, "header a[href], nav a[href]", "Live Data Desk (" + label + ")");
