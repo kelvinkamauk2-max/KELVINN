@@ -1,0 +1,15 @@
+const fs = require("fs");
+const assert = require("assert");
+const client = fs.readFileSync("translation-client.js", "utf8");
+const html = fs.readFileSync("index.html", "utf8");
+const globe = fs.readFileSync("living-globe.html", "utf8");
+assert(client.includes("window.IT_TRANSLATION_ENDPOINT"), "Endpoint must be optional/configurable");
+assert(client.includes("document.createTreeWalker"), "Client must collect visible text nodes");
+assert(client.includes("restore()"), "Original text must be restorable");
+assert(client.includes('target === "ar" ? "rtl" : "ltr"'), "Arabic must use RTL direction");
+assert(client.includes("original English page is unchanged"), "Failure must preserve English");
+assert(client.includes("parent.closest(excluded)"), "Private and non-content controls must be excluded");
+assert(html.includes('href="living-globe.html"') && html.includes("01 · GLOBAL VIEW"), "Global View must link to Living Globe");
+assert(html.includes('src="translation-client.js" defer'), "Homepage must load the optional client");
+assert(globe.includes('id="it-language"') && globe.includes('src="translation-client.js" defer'), "Living Globe must expose the language selector");
+console.log("IronTeal translation client and Global View navigation checks passed.");
