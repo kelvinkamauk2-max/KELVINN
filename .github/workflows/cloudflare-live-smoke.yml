@@ -12,6 +12,14 @@ on:
       - "live-data.html"
       - "style.css"
       - "live-data.js"
+      - "live-data-config.js"
+      - "supabase/functions/live-data/**"
+      - "tests/live-data-desk.cjs"
+      - "tests/live-data-desk-browser.mjs"
+      - "live-data-config.js"
+      - "supabase/functions/live-data/**"
+      - "tests/live-data-desk.cjs"
+      - "tests/live-data-desk-browser.mjs"
       - "live-data.css"
       - "special-features.html"
       - "news.json"
@@ -142,6 +150,13 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/site-navigation-link-audit.mjs
+
+      - name: Verify Live Data Desk published CMS fallback and story links
+        env:
+          SITE_URL: \${{ steps.target.outputs.site_url }}
+        run: |
+          node tests/live-data-desk.cjs
+          node tests/live-data-desk-browser.mjs
 
       - name: Verify homepage-to-Living-Globe click-through in the actual branch preview
         env:
