@@ -77,4 +77,5 @@
     }
   }
   select.addEventListener("change", function () { translate(select.value); });
+  window.IT_TRANSLATION_READY = true;
 })();
