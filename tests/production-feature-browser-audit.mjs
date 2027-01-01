@@ -16,6 +16,34 @@ async function pageAt(path, viewport, disableJavaScript = false) {
   return { context, page };
 }
 
+async function auditInternalLinks(page, selector, label) {
+  const links = await page.locator(selector).evaluateAll(nodes => nodes.map(a => ({
+    href: a.getAttribute("href"),
+    label: (a.innerText || a.getAttribute("aria-label") || "").trim()
+  })));
+  for (const link of links) {
+    if (!link.href) throw new Error(label + " contains a link without href: " + link.label);
+    const target = new URL(link.href, page.url());
+    if (!["http:", "https:"].includes(target.protocol) || target.origin !== new URL(base).origin) continue;
+    const response = await page.request.get(target.href, { timeout: 20000 });
+    if (!response.ok()) throw new Error(label + " link failed (" + response.status() + "): " + target.href);
+    if (target.hash) {
+      const id = decodeURIComponent(target.hash.slice(1));
+      if (target.pathname === new URL(page.url()).pathname) {
+        const found = await page.locator("[id]").evaluateAll((nodes, wanted) => nodes.some(node => node.id === wanted), id);
+        if (!found) throw new Error(label + " fragment target missing: " + target.href);
+      } else {
+        const html = await response.text();
+        if (!html.includes('id="' + id + '"') && !html.includes("id='" + id + "'") &&
+            !html.includes('name="' + id + '"') && !html.includes("name='" + id + "'")) {
+          throw new Error(label + " destination fragment missing: " + target.href);
+        }
+      }
+    }
+  }
+  note(label + " internal links", links.length + " anchors checked for destinations and fragments");
+}
+
 try {
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
     const label = viewport.width + "px";
@@ -34,7 +62,22 @@ try {
       }
       const peopleTitle = await page.locator("#people .topic-guide h3").innerText();
       if (!peopleTitle.includes("People & Personalities")) throw new Error("People desk guide title mismatch");
-      note("topic guides + People desk (" + label + ")", keys.length + " guides rendered; first source-led cards expand");
+      await page.waitForFunction(() => ((document.querySelector("#people-count") || {}).textContent || "").endsWith(" published"), { timeout: 20000 });
+      const peopleCountLabel = await page.locator("#people-count").innerText();
+      const peopleCount = Number(peopleCountLabel.split(" ")[0] || 0);
+      if (peopleCount < 1) throw new Error("People & Personalities published count is zero despite the published CMS profile");
+      const profileLink = page.locator("#people-feed article.ld-story h3 a").first();
+      if (await profileLink.count() !== 1) throw new Error("Published People profile card/link missing");
+      const profileHref = await profileLink.getAttribute("href");
+      if (!(profileHref || "").startsWith("story.html?id=")) throw new Error("People profile does not link to the story reader: " + profileHref);
+      const profileImage = page.locator("#people-feed article.ld-story img").first();
+      if (await profileImage.count() !== 1) throw new Error("Published People profile cover image missing");
+      await profileImage.evaluate(img => img.decode());
+      if (!(await profileImage.evaluate(img => img.naturalWidth > 0))) throw new Error("Published People profile cover failed to decode");
+      const profileResponse = await page.request.get(new URL(profileHref, page.url()).href, { timeout: 20000 });
+      if (!profileResponse.ok()) throw new Error("People profile story destination returned " + profileResponse.status());
+      await auditInternalLinks(page, "header a[href], nav a[href]", "Live Data Desk (" + label + ")");
+      note("topic guides + People desk (" + label + ")", keys.length + " guides rendered; count " + peopleCountLabel + "; profile story link resolves");
       await context.close();
     }
 
@@ -66,6 +109,13 @@ try {
       note("private Following guidance (" + label + ")", "privacy and unfollow-control explanation present; no account mutation invoked");
       await context.close();
     }
+  }
+
+  // Homepage header links and section anchors must resolve to real destinations.
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+    const { context, page } = await pageAt("/index.html", viewport);
+    await auditInternalLinks(page, "header a[href]", "Homepage header (" + viewport.width + "px)");
+    await context.close();
   }
 
   // Dashboard is editor/admin-gated. Use an explicitly supplied, short-lived
