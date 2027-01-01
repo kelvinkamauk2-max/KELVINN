@@ -420,6 +420,7 @@
     statusEl.hidden = true;
     var by = '<a href="contributor.html?id=' + s.author_id + '">' + esc(s.author_name) + "</a>";
     var shareText = encodeURIComponent(s.title + " — IronTeal");
+    var storyHeroUrl = s.cover_url || (base + "og/newsroom-card.png");
     var shareUrl = encodeURIComponent(base + "story.html?id=" + id);
     host.insertAdjacentHTML("beforeend",
       (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>" : "") +
@@ -429,7 +430,8 @@
       (s.dek ? '<p class="dek">' + esc(s.dek) + "</p>" : "") +
       '<p class="byline">By ' + by + " · " + RMS.todayLabel(s.published_at) +
         ' · <span class="read-time">' + readMinutes(s.body) + " min read</span></p>" +
-      (s.cover_url ? '<figure class="founder-portrait"><img class="hero" src="' + esc(s.cover_url) + '" data-backup="' + esc(s.cover_fallback_url || "") + '" data-story-thumb="thumbs/' + esc(id) + '.png" alt="' + esc(s.title) + '" onerror="if(this.dataset.backup&&!this.dataset.backupUsed){this.dataset.backupUsed=\'1\';this.src=this.dataset.backup}else if(!this.dataset.thumbUsed){this.dataset.thumbUsed=\'1\';this.src=this.dataset.storyThumb}else if(!this.dataset.brandUsed){this.dataset.brandUsed=\'1\';this.src=\'og/newsroom-card.png\'}else{this.remove()}"></figure><p class="muted photo-credit" id="story-photo-credit" aria-live="polite"></p>' : "") +
+      '<figure class="story-hero-figure"><img class="hero" src="' + esc(storyHeroUrl) + '" data-backup="' + esc(s.cover_fallback_url || "") + '" data-story-thumb="thumbs/' + esc(id) + '.png" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '"' + (s.cover_url ? ' onerror="if(this.dataset.backup&&!this.dataset.backupUsed){this.dataset.backupUsed=\\'1\\';this.src=this.dataset.backup}else if(!this.dataset.thumbUsed){this.dataset.thumbUsed=\\'1\\';this.src=this.dataset.storyThumb}else if(!this.dataset.brandUsed){this.dataset.brandUsed=\\'1\\';this.src=\\'og/newsroom-card.png\\'}else{this.remove()}"' : ' onerror="this.remove()"') + '></figure>' +
+      (s.cover_url ? '<p class="muted photo-credit" id="story-photo-credit" aria-live="polite"></p>' : "") +
       '<p class="share-row"><strong>Share:</strong> ' +
         '<a href="https://twitter.com/intent/tweet?text=' + shareText + "&url=" + shareUrl + '" target="_blank" rel="noopener">X</a> · ' +
         '<a href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '" target="_blank" rel="noopener">Facebook</a> · ' +
