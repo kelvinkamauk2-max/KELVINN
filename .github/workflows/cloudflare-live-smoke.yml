@@ -177,10 +177,10 @@ jobs:
           PLAYWRIGHT_STORAGE_STATE_B64: ${{ secrets.PLAYWRIGHT_STORAGE_STATE_B64 }}
         run: node tests/production-feature-browser-audit.mjs
 
-      - name: Verify live Cloudflare homepage, archive, story links and images (read-only)
+      - name: Verify branch-preview homepage, archive, story links and images (read-only)
         if: github.event_name == 'pull_request'
         env:
-          SITE_URL: https://ironteal.pages.dev
+          SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node scripts/smoke-test-site.mjs
 
       - name: Verify live Cloudflare homepage, archive, story links and images
