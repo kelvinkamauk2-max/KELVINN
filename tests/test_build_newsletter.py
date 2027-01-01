@@ -83,19 +83,39 @@ class NewsletterCoverTests(unittest.TestCase):
             (site / "covers" / "story-test.jpg").write_bytes(b"image")
             manifest = {"story-test": {"file": "covers/story-test.jpg", "alt": "A matching editorial photograph"}}
             (site / "covers.json").write_text(json.dumps(manifest), encoding="utf-8")
-            url, alt = build_newsletter.story_cover(
+            url, alt, entry = build_newsletter.story_cover(
                 site,
                 {"id": "test", "title": "A story", "cover_url": "https://remote.invalid/old.jpg"},
                 manifest,
             )
             self.assertEqual(url, build_newsletter.BASE_URL + "/covers/story-test.jpg")
             self.assertEqual(alt, "A matching editorial photograph")
+            self.assertEqual(entry["file"], "covers/story-test.jpg")
+
+    def test_story_keyed_manifest_url_is_used_without_database_cover_url(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = {
+                "story-abc": {
+                    "url": "https://images.example.test/editorial-cover.jpg",
+                    "alt": "A verified editorial image",
+                    "creator": "Example Photographer",
+                    "license": "CC BY 4.0",
+                }
+            }
+            url, alt, entry = build_newsletter.story_cover(
+                Path(tmp), {"id": "abc", "title": "A story", "cover_url": ""}, manifest
+            )
+            self.assertEqual(url, manifest["story-abc"]["url"])
+            self.assertEqual(alt, "A verified editorial image")
+            self.assertEqual(entry["creator"], "Example Photographer")
 
     def test_story_without_a_verified_cover_uses_the_branded_newsroom_fallback(self):
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
-            url, alt = build_newsletter.story_cover(Path(tmp), {"id": "missing", "title": "A story"}, {})
+            url, alt, entry = build_newsletter.story_cover(Path(tmp), {"id": "missing", "title": "A story"}, {})
             self.assertEqual(url, build_newsletter.BASE_URL + "/og/newsroom-card.png")
             self.assertEqual(alt, "IronTeal newsroom cover")
 
