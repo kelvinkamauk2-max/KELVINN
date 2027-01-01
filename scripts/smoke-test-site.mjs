@@ -313,13 +313,23 @@ async function main() {
     if (!birthdayImage.complete || birthdayImage.width < 1 || birthdayImage.height < 1) {
       throw new Error("The Founder’s Birthday portrait failed to decode: " + JSON.stringify(birthdayImage));
     }
-    const expectedBirthdayCover = await birthdayPage.evaluate(async () => {
+    const birthdayCoverRecord = await birthdayPage.evaluate(async () => {
       const response = await fetch("covers.json", { cache: "no-store" });
       const manifest = await response.json();
-      return manifest["story-8f31bb0b-510f-4397-a33e-fd342d488167"]?.url || "";
+      const entry = manifest["story-8f31bb0b-510f-4397-a33e-fd342d488167"] || {};
+      return { file: entry.file || "", url: entry.url || "", creator: entry.creator || "", license: entry.license || "", author_supplied: entry.author_supplied === true };
     });
-    if (!expectedBirthdayCover || birthdayImage.src !== expectedBirthdayCover || /newsroom-card\\.png/i.test(birthdayImage.src)) {
-      throw new Error("The Founder’s Birthday story did not render its exact author-supplied portrait: " + JSON.stringify({ actual: birthdayImage.src, expected: expectedBirthdayCover }));
+    // The story renderer intentionally prefers the verified, locally served
+    // manifest file and keeps the original author-supplied URL as provenance.
+    // Compare the rendered hero to that selected file, not to the source URL.
+    const expectedBirthdayCover = birthdayCoverRecord.file
+      ? new URL(birthdayCoverRecord.file, canonicalBase + "/").href
+      : birthdayCoverRecord.url;
+    if (!birthdayCoverRecord.url || !birthdayCoverRecord.file || !birthdayCoverRecord.author_supplied ||
+        birthdayCoverRecord.creator !== "Supplied by Kelvin Kamau" ||
+        birthdayCoverRecord.license !== "Author permission for this IronTeal feature" ||
+        !expectedBirthdayCover || birthdayImage.src !== expectedBirthdayCover || /newsroom-card\\.png/i.test(birthdayImage.src)) {
+      throw new Error("The Founder’s Birthday story did not render its verified author-supplied manifest portrait: " + JSON.stringify({ actual: birthdayImage.src, expected: expectedBirthdayCover, manifest: birthdayCoverRecord }));
     }
     await birthdayPage.waitForFunction(() =>
       (document.querySelector("#story-photo-credit")?.textContent || "").includes("Author-supplied portrait"),
