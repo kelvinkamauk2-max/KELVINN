@@ -548,14 +548,15 @@ async function main() {
           return;
         }
       }
-      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || !manifestEntry.landing)) {
+      const authorSuppliedPortrait = /portrait supplied by/i.test(manifestEntry?.provider || "");
+      if (manifestMatches && (!manifestEntry.creator || !manifestEntry.license || (!manifestEntry.landing && !authorSuppliedPortrait))) {
         allStoryAttributionWarnings.push({ id: card.id, title: card.title, creator: manifestEntry.creator || null, license: manifestEntry.license || null, landing: manifestEntry.landing || null });
       }
 
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
-        const response = await coverPage.goto(base + "/stories/" + card.id + "?cover-audit=" + Date.now(), {
+        const response = await coverPage.goto(card.href + (card.href.includes("?") ? "&" : "?") + "cover-audit=" + Date.now(), {
           waitUntil: "domcontentloaded", timeout: 45000
         });
         if (!response?.ok()) {
