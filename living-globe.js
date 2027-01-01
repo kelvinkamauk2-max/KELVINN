@@ -225,7 +225,6 @@ if(previous&&stories.some(function(s){return s.id===previous;}))selectStory(prev
 }).catch(function(err){status.textContent=stories.length?"Showing last loaded headlines":"Newsroom feed unavailable";updated.textContent=stories.length?"Could not refresh. Retrying shortly.":err.message+" · Try reloading the page.";});
 }
 function initGlobe(){
-document.addEventListener("click",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(!marker)return;e.preventDefault();e.stopPropagation();if(marker.hasAttribute("data-founder-spotlight")){selectFounderSpotlight();return;}var group=locationGroups.find(function(g){return g.key===marker.dataset.locationKey;});activateLocation(group);},true);
 if(typeof Globe!=="function"){$("globe").textContent="The 3D globe could not load. Check your connection and reload.";return;}
 var el=$("globe");
 globe=Globe()(el)
@@ -237,13 +236,12 @@ globe=Globe()(el)
 .onPointClick(function(d){activateLocation(d);})
 .ringsData([]).ringLat("lat").ringLng("lng").ringColor(function(){return function(t){return "rgba(32,198,177,"+(1-t)+")";};}).ringMaxRadius(2.1).ringPropagationSpeed(1.4).ringRepeatPeriod(1900)
 .htmlLat("lat").htmlLng("lng").htmlAltitude(function(d){return d.isFounder?0.16:0.08;}).htmlElement(function(d){
-var b=document.createElement("button");b.type="button";b.className=d.isFounder?"marker-button founder-marker-button":"marker-button";if(d.isFounder){b.style.position="relative";b.style.zIndex="50";b.dataset.founderSpotlight="true";b.setAttribute("aria-label","Open Kelvin Kamau’s Founder Birthday Spotlight in Nairobi");b.setAttribute("aria-controls","story-detail");b.setAttribute("aria-pressed",String(selectedFounderSpotlight));b.title="Founder Birthday Spotlight · Nairobi, Kenya";b.textContent="★";b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();selectFounderSpotlight();});}else{b.dataset.locationKey=d.key;b.setAttribute("aria-label","Open "+d.items.length+" reports from "+d.label);b.setAttribute("aria-controls","story-detail");b.setAttribute("aria-pressed",String(!selectedFounderSpotlight&&selectedId&&stories.some(function(s){return s.id===selectedId&&s.location&&s.location.key===d.key;})));b.title=d.label+" · "+d.items.length+" reports";b.textContent="•";}
+var b=document.createElement("button");b.type="button";b.className=d.isFounder?"marker-button founder-marker-button":"marker-button";if(d.isFounder){b.style.position="relative";b.style.zIndex="50";b.dataset.founderSpotlight="true";b.setAttribute("aria-label","Open Kelvin Kamau’s Founder Birthday Spotlight in Nairobi");b.setAttribute("aria-controls","story-detail");b.setAttribute("aria-pressed",String(selectedFounderSpotlight));b.title="Founder Birthday Spotlight · Nairobi, Kenya";b.textContent="★";b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();selectFounderSpotlight();});}else{b.dataset.locationKey=d.key;b.setAttribute("aria-label","Open "+d.items.length+" reports from "+d.label);b.setAttribute("aria-controls","story-detail");b.setAttribute("aria-pressed",String(!selectedFounderSpotlight&&selectedId&&stories.some(function(s){return s.id===selectedId&&s.location&&s.location.key===d.key;})));b.title=d.label+" · "+d.items.length+" reports";b.textContent="•";b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var group=locationGroups.find(function(g){return g.key===d.key;});activateLocation(group);});}
 if(!d.isFounder&&d.items.length>1){var n=document.createElement("span");n.className="marker-count";n.textContent=d.items.length;b.append(n);}
+b.addEventListener("pointerdown",function(e){e.stopPropagation();});
 return b;
 }).htmlElementVisibilityModifier(function(elem,isVisible){elem.style.opacity=isVisible?"1":"0";elem.style.pointerEvents=isVisible?"auto":"none";})
 .width(el.clientWidth).height(el.clientHeight);
-el.addEventListener("pointerdown",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(marker)e.stopPropagation();},true);
-el.addEventListener("click",function(e){var target=e.target;var marker=target&&target.closest?target.closest(".marker-button"):null;if(!marker)return;e.preventDefault();e.stopPropagation();if(marker.hasAttribute("data-founder-spotlight")){selectFounderSpotlight();return;}var group=locationGroups.find(function(g){return g.key===marker.dataset.locationKey;});activateLocation(group);},true);
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=.28;globe.controls().enableDamping=true;globe.controls().dampingFactor=.075;
 globe.pointOfView({lat:12,lng:18,altitude:2.15},0);
 window.addEventListener("resize",function(){globe.width(el.clientWidth).height(el.clientHeight);});
