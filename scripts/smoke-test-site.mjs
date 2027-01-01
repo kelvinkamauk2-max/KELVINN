@@ -320,9 +320,17 @@ async function main() {
     if (!storyResponse?.ok()) {
       throw new Error("Published story link did not open (HTTP " + (storyResponse?.status() || "no response") + "): " + storyUrl);
     }
-    const storyTitle = (await storyPage.locator("article h1").first().textContent() || "").trim();
+    await storyPage.waitForFunction(() => {
+      const headline = document.querySelector("#story h1");
+      const status = document.querySelector("#story-status");
+      return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+    }, null, { timeout: 45000 });
+    const storyTitle = (await storyPage.locator("#story h1").first().textContent().catch(() => "") || "").trim();
     const storyBody = (await storyPage.locator(".storybody").innerText().catch(() => "")).trim();
-    if (!storyTitle) throw new Error("Published story page has no article headline: " + storyUrl);
+    if (!storyTitle) {
+      const storyStatus = (await storyPage.locator("#story-status").textContent().catch(() => "") || "").trim();
+      throw new Error("Published story page did not render its article headline: " + storyUrl + (storyStatus ? " · " + storyStatus : ""));
+    }
     if (storyBody.length < 200 || /full text will be archived here shortly/i.test(storyBody)) {
       throw new Error("Published story page is missing its full article text: " + storyUrl);
     }
@@ -555,16 +563,25 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
-        const response = await coverPage.goto(base + "/stories/" + card.id + "?cover-audit=" + Date.now(), {
+        const response = await coverPage.goto(card.href + (card.href.includes("?") ? "&" : "?") + "cover-audit=" + Date.now(), {
           waitUntil: "domcontentloaded", timeout: 45000
         });
         if (!response?.ok()) {
           allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story page did not open.", status: response?.status() || null });
           return;
         }
-        const renderedTitle = (await coverPage.locator("article h1").first().textContent() || "").replace(/\s+/g, " ").trim();
+        // Story content is hydrated asynchronously from Supabase after the static shell loads.
+        // Wait for either the rendered headline or an explicit terminal status instead of
+        // racing the initial DOMContentLoaded event.
+        await coverPage.waitForFunction(() => {
+          const headline = document.querySelector("#story h1");
+          const status = document.querySelector("#story-status");
+          return !!headline || (!!status && !status.hidden && !/loading the story/i.test(status.textContent || ""));
+        }, null, { timeout: 45000 });
+        const renderedTitle = (await coverPage.locator("#story h1").first().textContent().catch(() => "") || "").replace(/\s+/g, " ").trim();
         if (renderedTitle !== card.title) {
-          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story title differs from archive title.", renderedTitle });
+          const storyStatus = (await coverPage.locator("#story-status").textContent().catch(() => "") || "").trim();
+          allStoryCoverFailures.push({ id: card.id, title: card.title, reason: "Published story did not render the expected headline.", renderedTitle: renderedTitle || null, storyStatus: storyStatus || null });
           return;
         }
         const hero = coverPage.locator("article img.hero");
@@ -603,7 +620,9 @@ async function main() {
         await coverPage.close();
       }
     }
-    const coverAuditWorkers = Array.from({ length: Math.min(6, allPublishedCards.length) }, async () => {
+    // Keep Supabase-backed story hydration to two concurrent readers; six simultaneous
+    // browser sessions can saturate the public API and create false missing-story failures.
+    const coverAuditWorkers = Array.from({ length: Math.min(2, allPublishedCards.length) }, async () => {
       while (nextCoverAudit < allPublishedCards.length) {
         const card = allPublishedCards[nextCoverAudit++];
         await auditPublishedCard(card);
