@@ -324,9 +324,18 @@
       statusEl.textContent = "This story is not published, or it no longer exists.";
       return;
     }
+    var coverManifest = null;
+    try {
+      var coverResponse = await fetch("covers.json", { cache: "no-cache" });
+      if (coverResponse.ok) coverManifest = await coverResponse.json();
+    } catch (coverManifestError) {}
     if (!s.cover_url) {
       var coverBrief = await sb.from("published_briefs").select("cover_url").eq("id", id).maybeSingle();
       if (!coverBrief.error && coverBrief.data && coverBrief.data.cover_url) s.cover_url = coverBrief.data.cover_url;
+    }
+    if (!s.cover_url && coverManifest) {
+      var manifestCover = coverManifest["story-" + id];
+      if (manifestCover && manifestCover.url) s.cover_url = manifestCover.url;
     }
     document.title = s.title + " | IronTeal";
     var updates = [];
@@ -429,13 +438,10 @@
       '<div id="extras"></div>' +
       '<div id="sponsor-note"></div>' +
       '<p class="muted" style="margin-top:2rem"><a href="published.html">← More published stories</a></p>');
-    if (s.cover_url) {
-      fetch("covers.json", { cache: "no-cache" }).then(function (response) {
-        return response.ok ? response.json() : null;
-      }).then(function (manifest) {
-        var entry = manifest && manifest["story-" + id];
-        var line = document.getElementById("story-photo-credit");
-        if (!entry || !line || !entry.provider) return;
+    if (s.cover_url && coverManifest) {
+      var entry = coverManifest["story-" + id];
+      var line = document.getElementById("story-photo-credit");
+      if (entry && line && entry.provider) {
         var hero = host.querySelector("img.hero");
         if (hero && entry.alt) hero.alt = entry.alt;
         function addLink(label, href) {
@@ -458,7 +464,7 @@
           addLink(entry.license, entry.license_url);
         }
         if (entry.alt) line.appendChild(document.createTextNode(". " + entry.alt));
-      }).catch(function () {});
+      }
     }
     setupProgress();
     setupCopy();
