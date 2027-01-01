@@ -34,8 +34,9 @@ class CoverManifestFallbackTests(unittest.TestCase):
     def test_homepage_uses_manifest_image_before_branded_fallback(self):
         content = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('coverCredits["story-" + s.id]', content)
-        self.assertIn('var fallback = "og/newsroom-card.png";', content)
-        self.assertNotIn('var fallback = "thumbs/" + s.id + ".png";', content)
+        self.assertIn('if (!s.cover_url) s.cover_url = entry.url || entry.file || "";', content)
+        self.assertIn('var fallback = "thumbs/" + s.id + ".png";', content)
+        self.assertIn('var brandFallback = "og/newsroom-card.png";', content)
         self.assertIn("entry.author_supplied", content)
         birthday = self.manifest["story-8f31bb0b-510f-4397-a33e-fd342d488167"]
         self.assertTrue(birthday["author_supplied"])
