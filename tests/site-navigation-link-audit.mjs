@@ -27,11 +27,11 @@ try {
       document.querySelectorAll("a[href]").forEach(a => {
         const href = a.getAttribute("href") || "";
         if (!href || href === "#" || /^(javascript:|mailto:|tel:)/i.test(href)) return;
-        const label = (a.innerText || a.getAttribute("aria-label") || a.getAttribute("title") || "").trim();
+        const label = (a.getAttribute("aria-label") || a.getAttribute("title") || a.textContent || a.querySelector("img")?.getAttribute("alt") || "").trim();
         if (!label) out.push("unlabelled link: " + href);
       });
       document.querySelectorAll("button").forEach(b => {
-        const label = (b.innerText || b.getAttribute("aria-label") || b.getAttribute("title") || "").trim();
+        const label = (b.getAttribute("aria-label") || b.getAttribute("title") || b.textContent || "").trim();
         if (!label && !b.disabled) out.push("unlabelled button");
       });
       document.querySelectorAll("img").forEach(img => {
