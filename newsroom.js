@@ -5,6 +5,7 @@
   var STOP = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
     "could would there which while before between against under onto still first other some most only back year years new news said make made take takes today week").split(" ");
   var items = [];
+  var coverCredits = {};
   var state = { q: "", cat: "All", outlet: "", when: "", sort: "newest" };
   var chipEls = {};
 
@@ -22,6 +23,33 @@
       return r.json();
     });
   }
+  function loadCoverCredits() {
+    return fetch("covers.json?cb=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("Cover credits unavailable"); return r.json(); })
+      .then(function (data) { if (data && typeof data === "object" && !Array.isArray(data)) coverCredits = data; })
+      .catch(function () {});
+  }
+  function appendCoverCredit(card, id) {
+    var entry = coverCredits["story-" + id];
+    if (!entry || !entry.provider) return;
+    var line = el("p", "photo-credit");
+    function add(label, href) {
+      if (!href || !/^https:\/\//i.test(href)) { line.appendChild(document.createTextNode(label)); return; }
+      var a = el("a", "", label); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; line.appendChild(a);
+    }
+    line.appendChild(document.createTextNode("Photo: "));
+    if (entry.creator) add(entry.creator, entry.creator_url || "");
+    if (entry.provider) {
+      if (entry.creator) line.appendChild(document.createTextNode(" · "));
+      add(entry.provider, entry.author_supplied ? "" : entry.landing || "");
+    }
+    if (entry.license) {
+      if (entry.creator || entry.provider) line.appendChild(document.createTextNode(" · "));
+      add(entry.license, entry.license_url || "");
+    }
+    card.appendChild(line);
+  }
+
   function loadPublishedStories() {
     if (!window.RMS || typeof window.RMS.init !== "function") return Promise.resolve([]);
     var sb = window.RMS.init();
@@ -110,7 +138,7 @@
     var a = el("article", "item" + (cls ? " " + cls : ""));
     if (x.cms && x.cover_url) {
       var cover = el("img", "item-cover");
-      cover.src = x.cover_url; cover.alt = x.headline + " — story cover"; cover.loading = "lazy";
+      var credit = coverCredits["story-" + x.id];\n      cover.src = x.cover_url; cover.alt = (credit && credit.alt) || (x.headline + " — story cover"); cover.loading = "lazy";
       cover.onerror = function () { cover.onerror = null; cover.src = "og/newsroom-card.png"; };
       a.appendChild(cover);
     }
