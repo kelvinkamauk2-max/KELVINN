@@ -9,7 +9,7 @@ assert(js.includes('fetch(FEED_URL'), "The globe must read the existing newsroom
 assert(js.includes('FEED_URL="news.json"'), "The globe must use the existing newsroom JSON feed");
 assert(js.includes('.pointsMerge(false)'), "Globe point objects must remain individually clickable");
 assert(js.includes('.onPointClick(function(d)'), "3D point clicks must select a story");
-assert(js.includes('.htmlElementsData(locationGroups)'), "Accessible DOM marker controls must be rendered");
+assert(js.includes(".htmlElementsData(markers)"), "Accessible DOM marker controls must include every story location and the separate founder spotlight when active");
 assert(js.includes('el.addEventListener("click"'), "Globe marker clicks must be captured reliably at the globe container");
 assert(js.includes('marker.dataset.locationKey'), "Globe marker clicks must resolve the selected location group");
 assert(js.includes("activateLocation(group)"), "Selecting a map marker must open its story and focus its location");
