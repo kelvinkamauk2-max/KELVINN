@@ -27,3 +27,5 @@ assert(translation.includes("retryButton.hidden = false"), "Temporary translatio
 assert(translation.includes('error.code === "DAILY_LIMIT"'), "Daily quota exhaustion must have a distinct fallback message");
 assert(translationCss.includes(".it-translation-retry"), "Translation retry control must be styled and keyboard accessible");
 console.log("Homepage, story-loader and translation resilience checks passed.");
+
+// Regression suite intentionally runs without contacting production services or consuming translation quota.
