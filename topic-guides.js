@@ -76,7 +76,7 @@
       intro: "Discover destinations through their ecology, heritage, local communities and visitor realities. Travel details such as access, fees, opening hours and safety notices must be checked before a trip.",
       items: [
         ["National parks and wildlife", "Confirm park boundaries, conservation rules, access arrangements and current visitor notices directly with the responsible authority.", "https://www.kws.go.ke/", "Kenya Wildlife Service"],
-        ["Tourism standards and licensing", "Use official guidance when checking licensed tourism enterprises, accommodation categories and sector requirements.", "https://www.tourismauthority.go.ke/", "Tourism Regulatory Authority"],
+        ["Tourism standards and licensing", "Use official guidance when checking licensed tourism enterprises, accommodation categories and sector requirements.", "https://tra.go.ke/", "Tourism Regulatory Authority"],
         ["Heritage and archaeology", "Cultural places have custodians and living communities. Respect access protocols and distinguish World Heritage inscription from other heritage recognition.", "https://whc.unesco.org/", "UNESCO World Heritage Centre"],
         ["Forests and community landscapes", "Conservation reporting should explain the role of local communities, forest managers, biodiversity and responsible visitor conduct.", "https://www.kenyaforestservice.org/", "Kenya Forest Service"]
       ]
