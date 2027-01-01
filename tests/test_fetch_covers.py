@@ -927,3 +927,37 @@ class StoryPressTokenRegressionTests(unittest.TestCase):
         self.assertTrue(covers.cover_needs_refresh(
             "story-placeholder", {"story-placeholder": entry}, "/tmp/covers"
         ))
+
+
+class StoryCoverMetadataTests(unittest.TestCase):
+    def test_manifest_attribution_is_written_to_story_metadata(self):
+        entry = {
+            "alt": "Illustrative photograph of a coastal park.",
+            "creator": "Example Photographer",
+            "creator_url": "https://commons.wikimedia.org/wiki/User:Example",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "landing": "https://commons.wikimedia.org/wiki/File:Example.jpg",
+            "provider": "Wikimedia Commons",
+            "attribution": "Cropped/resized by IronTeal.",
+        }
+        self.assertEqual(
+            covers.story_cover_metadata(entry),
+            {
+                "cover_alt_text": entry["alt"],
+                "cover_creator": entry["creator"],
+                "cover_creator_url": entry["creator_url"],
+                "cover_license": entry["license"],
+                "cover_license_url": entry["license_url"],
+                "cover_source_url": entry["landing"],
+                "cover_provider": entry["provider"],
+                "cover_attribution": entry["attribution"],
+            },
+        )
+
+    def test_missing_optional_metadata_is_not_written_as_empty_strings(self):
+        self.assertEqual(
+            covers.story_cover_metadata({"creator": "Photographer", "license": "Public domain"}),
+            {"cover_creator": "Photographer", "cover_license": "Public domain"},
+        )
+

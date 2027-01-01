@@ -103,3 +103,13 @@ class CoverManifestFallbackTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_cover_modification_notes_are_visible_on_reader_and_archive_surfaces(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+        archive = (ROOT / "published.html").read_text(encoding="utf-8")
+        reader = (ROOT / "story.html").read_text(encoding="utf-8")
+        exporter = (ROOT / "scripts" / "export-stories.js").read_text(encoding="utf-8")
+        self.assertIn("entry.attribution", homepage)
+        self.assertIn("entry.attribution", archive)
+        self.assertIn("(entry && entry.attribution)", reader)
+        self.assertIn("hit.attribution", exporter)

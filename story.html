@@ -494,7 +494,7 @@
         var creatorUrl = s.cover_creator_url || (entry && entry.creator_url) || "";
         var licenseUrl = s.cover_license_url || (entry && entry.license_url) || "";
         var sourceUrl = s.cover_source_url || (entry && entry.landing) || "";
-        var attribution = s.cover_attribution || "";
+        var attribution = s.cover_attribution || (entry && entry.attribution) || "";
         if (creator || provider || license || attribution || sourceUrl) {
             line.appendChild(document.createTextNode("Photo: "));
           if (creator) addCredit(creator, creatorUrl);
