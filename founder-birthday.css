@@ -14,3 +14,5 @@
 @media(max-width:640px){.fb-hero{min-height:760px}.fb-hero-inner{margin:4rem auto}.fb-hero-foot{flex-wrap:wrap;justify-content:center;text-align:center}.fb-masthead,.fb-footer{font-size:.75rem}.fb-footer{flex-wrap:wrap;justify-content:center}.fb-byline span{display:block}.fb-orbit{width:95vw;right:-40%;top:12%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .fb-story-head .fb-disclosure{margin:1rem auto 0;text-align:center}.fb-story-head .fb-deck{max-width:58rem;margin:.7rem auto}.fb-copy h2{scroll-margin-top:1rem}.fb-copy p{overflow-wrap:anywhere}.fb-wish-button:focus-visible{outline:3px solid var(--fb-mint);outline-offset:4px}
+
+@media(max-width:640px){.fb-hero h1{font-size:clamp(2.1rem,10vw,3.6rem);line-height:.98;letter-spacing:-.04em;overflow-wrap:anywhere}.fb-birthday{font-size:.7rem;letter-spacing:.1em}}
