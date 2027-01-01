@@ -47,6 +47,7 @@ on:
       - "special-features.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
       - "tests/translation-preview-browser.mjs"
+      - "tests/production-feature-browser-audit.mjs"
       - "tests/living-globe-browser.mjs"
       - "translation-client.js"
       - "translation-config.js"
@@ -132,3 +133,10 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node scripts/smoke-test-site.mjs
+
+      - name: Verify PR #272 features against the deployed production site (read-only)
+        if: github.event_name == 'pull_request'
+        env:
+          SITE_URL: https://ironteal.pages.dev
+          PLAYWRIGHT_STORAGE_STATE_B64: ${{ secrets.PLAYWRIGHT_STORAGE_STATE_B64 }}
+        run: node tests/production-feature-browser-audit.mjs
