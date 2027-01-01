@@ -333,9 +333,14 @@
       var coverBrief = await sb.from("published_briefs").select("cover_url").eq("id", id).maybeSingle();
       if (!coverBrief.error && coverBrief.data && coverBrief.data.cover_url) s.cover_url = coverBrief.data.cover_url;
     }
-    if (!s.cover_url && coverManifest) {
+    if (coverManifest) {
       var manifestCover = coverManifest["story-" + id];
-      if (manifestCover && manifestCover.url) s.cover_url = manifestCover.url;
+      // The verified story-keyed manifest is the editorial source of truth.
+      // Keep the database URL only as a secondary fallback if the manifest asset fails.
+      if (manifestCover && manifestCover.url) {
+        if (s.cover_url && s.cover_url !== manifestCover.url) s.cover_fallback_url = s.cover_url;
+        s.cover_url = manifestCover.url;
+      }
     }
     document.title = s.title + " | IronTeal";
     var updates = [];
@@ -410,7 +415,7 @@
     var shareText = encodeURIComponent(s.title + " — IronTeal");
     var shareUrl = encodeURIComponent(base + "story.html?id=" + id);
     host.insertAdjacentHTML("beforeend",
-      '<img class="hero" src="' + esc(s.cover_url || "og/newsroom-card.png") + '" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'og/newsroom-card.png\'}">' +
+      '<img class="hero" src="' + esc(s.cover_url || "og/newsroom-card.png") + '" data-backup="' + esc(s.cover_fallback_url || "") + '" data-story-thumb="thumbs/' + esc(id) + '.png" alt="' + esc(s.cover_url ? s.title : "IronTeal newsroom cover") + '" onerror="if(this.dataset.backup&&!this.dataset.backupUsed){this.dataset.backupUsed=\'1\';this.src=this.dataset.backup}else if(!this.dataset.thumbUsed){this.dataset.thumbUsed=\'1\';this.src=this.dataset.storyThumb}else if(!this.dataset.brandUsed){this.dataset.brandUsed=\'1\';this.src=\'og/newsroom-card.png\'}else{this.remove()}">' +
       (s.cover_url ? '<p class="muted photo-credit" id="story-photo-credit" aria-live="polite"></p>' : "") +
       (s.sponsored ? '<p class="sponsor-label">Sponsored' + (s.sponsor_name ? " · " + esc(s.sponsor_name) : "") + "</p>" : "") +
       '<p class="kicker">' + esc(s.category) + "</p>" +
