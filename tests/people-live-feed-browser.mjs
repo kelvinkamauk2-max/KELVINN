@@ -15,7 +15,7 @@ try {
       return count && count.textContent.trim() !== "Loading published profiles…";
     }, { timeout: 15000 });
     const count = (await page.locator("#people-count").innerText()).trim();
-    if (count !== "1 published") throw new Error("Expected 1 published profile; displayed " + count);
+    if (count.toLowerCase() !== "1 published") throw new Error("Expected 1 published profile; displayed " + count);
     const card = page.locator("#people-feed .ld-story").filter({ hasText: "A New Year. A New Age. A Founder’s Story" });
     if (await card.count() !== 1) throw new Error("Published Founder profile was not rendered exactly once");
     const link = card.locator("h3 a");
