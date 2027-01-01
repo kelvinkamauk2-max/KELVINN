@@ -88,5 +88,12 @@ assert.equal(coverAlt("", manifest, "Story title"), "Story title");
 """)
 
 
+    def test_story_reader_renders_branded_hero_when_article_has_no_cover(self):
+        content = (ROOT / "story.html").read_text(encoding="utf-8")
+        self.assertIn('var storyHeroUrl = s.cover_url || (base + "og/newsroom-card.png");', content)
+        self.assertIn('class="story-hero-figure"', content)
+        self.assertIn('esc(storyHeroUrl)', content)
+        self.assertIn('IronTeal newsroom cover', content)
+
 if __name__ == "__main__":
     unittest.main()
