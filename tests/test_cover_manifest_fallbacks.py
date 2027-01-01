@@ -22,6 +22,22 @@ class CoverManifestFallbackTests(unittest.TestCase):
     def setUpClass(cls):
         cls.manifest = json.loads((ROOT / "covers.json").read_text(encoding="utf-8"))
 
+    def test_every_manifest_record_resolves_to_a_real_asset(self):
+        for key, entry in self.manifest.items():
+            with self.subTest(story=key):
+                self.assertTrue(entry.get("url") or entry.get("file"), f"{key} has no cover asset")
+                self.assertTrue(entry.get("title"), f"{key} has no title")
+                self.assertTrue(entry.get("alt"), f"{key} has no alt text")
+                self.assertTrue(entry.get("creator"), f"{key} has no creator")
+                self.assertTrue(entry.get("license"), f"{key} has no licence")
+                if entry.get("file"):
+                    relative = Path(entry["file"])
+                    self.assertFalse(relative.is_absolute(), f"{key} local cover path must be relative")
+                    self.assertNotIn("..", relative.parts, f"{key} local cover path escapes the repository")
+                    self.assertTrue((ROOT / relative).is_file(), f"{key} local cover file is missing")
+                else:
+                    self.assertTrue(entry["url"].startswith("https://"), f"{key} remote cover must use HTTPS")
+
     def test_existing_story_manifest_records_are_preserved_and_attributed(self):
         for key in REQUIRED_COVER_KEYS:
             with self.subTest(story=key):
