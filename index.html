@@ -412,6 +412,25 @@
       coverCreditHtml(s) + "</article>";
   }
 
+  var birthdayStoryId = "8f31bb0b-510f-4397-a33e-fd342d488167";
+  var birthdayStoryFallback = {
+    id: birthdayStoryId,
+    title: "A New Year. A New Age. A Founder’s Story",
+    dek: "My journey, my battles, my vision and the legacy I am determined to build — a personal reflection on resilience, gratitude, leadership and the future of IronTeal.",
+    category: "People & Personalities",
+    author_name: "Kelvin Kamau",
+    published_at: "2027-01-01T06:42:26.800Z",
+    cover_url: "https://cdfxfyfaienxromeokxw.supabase.co/storage/v1/object/public/covers/a4e1bdae-0e8b-456f-b2ee-72f060c24bd4/1798782471988.jpg",
+    sponsored: true
+  };
+
+  function pinBirthdayStory(rows, publishedStory) {
+    var list = Array.isArray(rows) ? rows.slice() : [];
+    if (list.some(function (story) { return story.id === birthdayStoryId; })) return list;
+    var birthday = publishedStory || birthdayStoryFallback;
+    return [birthday].concat(list).slice(0, 12);
+  }
+
   async function loadStaticStories() {
     try {
       await loadCoverCredits();
@@ -434,7 +453,8 @@
           published_at: date ? new Date(date.textContent).toISOString() : "",
           cover_url: (coverCredits["story-" + id] && (coverCredits["story-" + id].file || coverCredits["story-" + id].url)) || ""
         };
-      }).filter(Boolean).slice(0, 12);
+      }).filter(Boolean);
+      rows = pinBirthdayStory(rows);
       if (!rows.length) throw new Error("No published stories in the feed");
       statusEl.hidden = true;
       frontEl.hidden = false;
@@ -465,6 +485,12 @@
       }
       if (r.error || !(r.data && r.data.length)) { await loadStaticStories(); return; }
       var rows = r.data;
+      if (!rows.some(function (story) { return story.id === birthdayStoryId; })) {
+        var birthdayResult = await sb.from("stories")
+          .select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name")
+          .eq("id", birthdayStoryId).eq("status", "published").maybeSingle();
+        rows = pinBirthdayStory(rows, birthdayResult.data || birthdayStoryFallback);
+      }
       statusEl.hidden = true;
       frontEl.hidden = false;
       leadEl.innerHTML = leadHtml(rows[0]);
