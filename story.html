@@ -540,7 +540,16 @@
     var storyHero = host.querySelector(".story-hero-figure img");
     if (storyHero) {
       storyHero.addEventListener("error", function () {
-        if (this.dataset.backup && !this.dataset.backupUsed) {
+        if (!this.dataset.primaryRetried && /^https?:\/\//i.test(this.currentSrc || this.src || "")) {
+          this.dataset.primaryRetried = "1";
+          try {
+            var retryUrl = new URL(this.currentSrc || this.src);
+            retryUrl.searchParams.set("it-image-retry", String(Date.now()));
+            this.src = retryUrl.toString();
+            return;
+          } catch (retryError) {}
+        }
+        if (this.dataset.backup && !this.dataset.backupUsed)
           this.dataset.backupUsed = "1";
           this.src = this.dataset.backup;
         } else if (!this.dataset.thumbUsed) {
