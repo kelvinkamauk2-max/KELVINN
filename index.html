@@ -426,8 +426,8 @@
 
   function pinBirthdayStory(rows, publishedStory) {
     var list = Array.isArray(rows) ? rows.slice() : [];
-    if (list.some(function (story) { return story.id === birthdayStoryId; })) return list;
-    var birthday = publishedStory || birthdayStoryFallback;
+    var existingIndex = list.findIndex(function (story) { return story.id === birthdayStoryId; });
+    var birthday = existingIndex >= 0 ? list.splice(existingIndex, 1)[0] : (publishedStory || birthdayStoryFallback);
     return [birthday].concat(list).slice(0, 12);
   }
 
