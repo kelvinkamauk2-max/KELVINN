@@ -66,13 +66,10 @@
   }
 
   (async function () {
-    var p = await sb.from("profiles")
+    var p = await sb.from("public_contributors")
       .select("id,full_name,about,role,beat")
       .eq("id", id)
       .maybeSingle();
-    if (p.error) {
-      p = await sb.from("profiles").select("id,full_name,about,role").eq("id", id).maybeSingle();
-    }
     if (p.error || !p.data) {
       statusEl.textContent = "This contributor profile is not available.";
       return;
@@ -106,15 +103,10 @@
         .eq("author_id", id)
         .order("published_at", { ascending: false });
     }
-    if (r.error || !(r.data && r.data.length)) {
-      var r2 = await sb.from("stories")
-        .select("id,title,dek,category,published_at,cover_url")
-        .eq("author_id", id)
-        .eq("status", "published")
-        .order("published_at", { ascending: false });
-      if (!r2.error) r = r2;
+    if (r.error) {
+      statusEl.textContent = "This contributor’s published work is temporarily unavailable.";
+      return;
     }
-    if (r.error) { return; }
     var rows = r.data || [];
     if (!rows.length) return;
     headEl.hidden = false;
