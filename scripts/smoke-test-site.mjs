@@ -328,6 +328,28 @@ async function main() {
     }
     await storyPage.close();
 
+    // Verify the People & Personalities menu points to the CMS-backed published archive.
+    const peopleMenuLink = page.locator('a[href="published.html?cat=People%20%26%20Personalities"]');
+    if (await peopleMenuLink.count() < 1) {
+      throw new Error("Homepage is missing the People & Personalities archive link.");
+    }
+
+    const peopleArchive = await browser.newPage();
+    captureHttpFailures(peopleArchive, "People & Personalities archive", httpFailures);
+    const peopleArchiveResponse = await peopleArchive.goto(
+      base + "/published.html?cat=" + encodeURIComponent("People & Personalities") + "&smoke=" + Date.now(),
+      { waitUntil: "domcontentloaded", timeout: 45000 }
+    );
+    if (!peopleArchiveResponse?.ok()) {
+      throw new Error("People & Personalities archive did not open (HTTP " + (peopleArchiveResponse?.status() || "no response") + ").");
+    }
+    await peopleArchive.waitForFunction(() => {
+      const title = document.getElementById("archive-title");
+      const active = document.querySelector("#chips .chip[aria-pressed='true']");
+      return title && title.textContent.trim() === "People & Personalities" &&
+        active && active.textContent.includes("People & Personalities");
+    }, null, { timeout: 30000 });
+    await peopleArchive.close();
     // Verify the specifically repaired health-story cover in a real browser.
     // The database field and HTML src are not enough: require decoded image pixels.
     const healthStoryId = "653a235d-0006-4dea-970b-ffd5d0828251";
