@@ -379,7 +379,9 @@
       m.content = content;
     }
     var thumbUrl = base + "thumbs/" + id + ".png";
-    var shareImage = s.cover_url || (base + "og/newsroom-card.png");
+    var shareImage = s.cover_url
+      ? (/^https?:\\/\\//i.test(s.cover_url) ? s.cover_url : base + s.cover_url.replace(/^\\/+/, ""))
+      : (base + "og/newsroom-card.png");
     setMeta("og:title", s.title);
     setMeta("og:type", "article");
     setMeta("og:url", pageUrl);
