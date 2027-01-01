@@ -48,6 +48,7 @@ on:
       - "special-features.html"
       - ".github/workflows/cloudflare-live-smoke.yml"
       - "tests/translation-preview-browser.mjs"
+      - "tests/production-feature-browser-audit.mjs"
       - "tests/living-globe-browser.mjs"
       - "tests/people-live-feed-browser.mjs"
       - "tests/production-feature-browser-audit.mjs"
@@ -148,6 +149,14 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/translation-preview-browser.mjs
+
+      - name: Verify PR #272 features against the deployed production site (read-only)
+        if: github.event_name == 'pull_request'
+        env:
+          SITE_URL: https://ironteal.pages.dev
+          PLAYWRIGHT_STORAGE_STATE_B64: ${{ secrets.PLAYWRIGHT_STORAGE_STATE_B64 }}
+        run: node tests/production-feature-browser-audit.mjs
+
       - name: Verify live Cloudflare homepage, archive, story links and images
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
