@@ -160,7 +160,16 @@ def order_newsletter_stories(published, placements):
     by_id = {str(story.get("id")): story for story in published if story.get("id")}
     ordered = []
     seen = set()
-    for placement in placements or []:
+    # Keep lead/support priority deterministic even when callers provide
+    # placement rows in arbitrary order (for example, API or test fixtures).
+    ordered_placements = sorted(
+        placements or [],
+        key=lambda row: (
+            0 if row.get("placement_key") == "newsletter_lead" else 1,
+            row.get("sort_order") or 0,
+        ),
+    )
+    for placement in ordered_placements:
         story_id = str(placement.get("story_id") or "")
         story = by_id.get(story_id)
         if story and story_id not in seen:
