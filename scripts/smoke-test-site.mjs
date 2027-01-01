@@ -159,6 +159,13 @@ async function main() {
         if (!(await check.locator("h1").first().innerText()).includes("People & Personalities")) {
           throw new Error("People & Personalities page has an unexpected heading.");
         }
+        await check.waitForFunction(() => {
+          const stories = document.querySelector("#people-story-status");
+          const contributors = document.querySelector("#people-contributor-status");
+          return stories && contributors &&
+            !stories.textContent.includes("Loading") &&
+            !contributors.textContent.includes("Loading");
+        }, null, { timeout: 30000 });
       }
 
       if (route === "/newsroom.html") {
@@ -570,7 +577,7 @@ async function main() {
       const coverPage = await browser.newPage();
       captureHttpFailures(coverPage, "all-story-cover-audit " + card.id, httpFailures);
       try {
-        const staticProbe = await coverPage.request.get(base + "/stories/" + card.id + "?cover-audit=" + Date.now());
+        const staticProbe = await coverPage.context().request.get(base + "/stories/" + card.id + "?cover-audit=" + Date.now());
         const usedDynamicReader = !staticProbe.ok();
         const storyRoute = usedDynamicReader
           ? base + "/story.html?id=" + encodeURIComponent(card.id) + "&cover-audit=" + Date.now()
