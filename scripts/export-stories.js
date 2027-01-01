@@ -161,7 +161,7 @@ const SCRIPTS =
   '<script src="../analytics.js" defer></script>\n';
 
 function readerInviteHtml(storyId) {
-  const next = encodeURIComponent("/stories/" + storyId);
+  const next = encodeURIComponent("/story.html?id=" + storyId);
   return '<section class="reader-invite" data-reader-invite aria-labelledby="reader-invite-title">' +
     '<div class="reader-invite-copy">' +
     '<p class="reader-invite-eyebrow">Stay connected</p>' +
@@ -196,7 +196,7 @@ const COPY_SCRIPT =
 function loadCovers() {
   try {
     const c = JSON.parse(fs.readFileSync(path.join(ROOT, "covers.json"), "utf8"));
-    return Object.keys(c).map(function (k) { return c[k]; });
+    return Object.keys(c).map(function (k) { return Object.assign({ key: k }, c[k]); });
   } catch (e) {
     return [];
   }
@@ -226,8 +226,18 @@ function coverCredit(coverUrl, covers) {
   const who = hit.creator || hit.provider || "";
   const lic = hit.license || "";
   if (!who && !lic) return "";
-  const via = hit.provider && hit.provider !== who ? " via " + hit.provider : "";
-  return '<p class="credit">Photo: ' + esc(who) + (lic ? " / " + esc(lic) : "") + esc(via) + "</p>\n";
+  const creator = hit.creator_url
+    ? '<a href="' + esc(hit.creator_url) + '" target="_blank" rel="noopener noreferrer">' + esc(who) + "</a>"
+    : esc(who);
+  const source = hit.author_supplied
+    ? esc(hit.provider || "")
+    : (hit.landing
+      ? '<a href="' + esc(hit.landing) + '" target="_blank" rel="noopener noreferrer">' + esc(hit.provider || "Source") + "</a>"
+      : esc(hit.provider || ""));
+  const license = hit.license_url
+    ? '<a href="' + esc(hit.license_url) + '" target="_blank" rel="noopener noreferrer">' + esc(lic) + "</a>"
+    : esc(lic);
+  return '<p class="credit">Photo: ' + creator + (source ? " · " + source : "") + (license ? " · " + license : "") + "</p>\n";
 }
 
 function storyCard(s) {
@@ -243,7 +253,7 @@ function storyCard(s) {
   }
   return '<div class="storycard">' + img + sponsorLabel(s) +
     '<p class="kicker">' + esc(s.category) + "</p>" +
-    '<h3><a href="../stories/' + s.id + '">' + esc(s.title) + "</a></h3>" +
+    '<h3><a href="../story.html?id=' + encodeURIComponent(s.id) + '">' + esc(s.title) + "</a></h3>" +
     (s.dek ? '<p class="muted">' + esc(s.dek) + "</p>" : "") +
     '<p class="muted">' + dateLabel(s.published_at) + "</p></div>";
 }
@@ -325,7 +335,7 @@ async function main() {
     const file = s.id + ".html";
     keep.add(file);
     storyRows.push(s);
-    const canonical = SITE + "/stories/" + s.id;
+    const canonical = SITE + "/story.html?id=" + encodeURIComponent(s.id);
     const person = people[s.author_id];
     const authorName = s.author_name || (person && person.full_name) || "IronTeal";
     const authorHref = contribIds.has(s.author_id)
@@ -333,8 +343,10 @@ async function main() {
       : "../contributor.html?id=" + encodeURIComponent(s.author_id || "");
     const description = metaDescription(s.dek, s.title);
     if (!s.cover_url) {
-      const known = covers.find(function (c) { return c && c.file === "covers/story-" + s.id + ".jpg"; });
-      if (known) s.cover_url = SITE + "/" + known.file;
+      const known = covers.find(function (c) {
+        return c && (c.key === "story-" + s.id || c.file === "covers/story-" + s.id + ".jpg");
+      });
+      if (known) s.cover_url = known.url || (known.file ? SITE + "/" + known.file : "");
     }
     const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
     const brandedHeroSrc = "../og/newsroom-card.png";
@@ -412,7 +424,7 @@ async function main() {
         '<p class="muted">' + esc(roleLine) + "</p>" +
         (person && person.about ? "<p>" + esc(person.about) + "</p>" : "") +
         (mine.length ? '<p class="muted">More by ' + esc(authorName) + ": " + mine.map(function (x) {
-          return '<a href="../stories/' + x.id + '">' + esc(x.title) + "</a>";
+          return '<a href="../story.html?id=' + encodeURIComponent(x.id) + '">' + esc(x.title) + "</a>";
         }).join(" · ") + "</p>" : "") +
         "</div></aside>\n";
     }
@@ -546,7 +558,7 @@ async function main() {
   });
   storyRows.forEach(function (s) {
     urls.push({
-      loc: SITE + "/stories/" + s.id,
+      loc: SITE + "/story.html?id=" + encodeURIComponent(s.id),
       lastmod: (s.published_at || today).slice(0, 10),
       priority: "0.8"
     });
@@ -578,7 +590,7 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
   const rssItem = function (s) {
-    const link = SITE + "/stories/" + s.id;
+    const link = SITE + "/story.html?id=" + encodeURIComponent(s.id);
     const pub = s.published_at && !isNaN(new Date(s.published_at))
       ? new Date(s.published_at).toUTCString() : new Date().toUTCString();
     return "    <item>\n" +
