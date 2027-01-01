@@ -8,12 +8,12 @@ binding = "AI"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "REPLACE_WITH_TRANSLATION_CACHE_NAMESPACE_ID"
+id = "a6887e8f16f64be88b076549eba6d6f7"
 
 [[d1_databases]]
 binding = "USAGE"
 database_name = "ironteal-translation-usage"
-database_id = "REPLACE_WITH_TRANSLATION_USAGE_DATABASE_ID"
+database_id = "c4fe2f49-cbfb-4a63-bd50-2e74c1aa0870"
 
 [vars]
 ALLOWED_ORIGIN = "https://ironteal.pages.dev"
