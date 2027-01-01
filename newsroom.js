@@ -1,5 +1,5 @@
-// Newsroom page: a front page built from the daily headlines, with instant search,
-// topic chips, outlet/time filters and sorting. It only reads news.json and stores nothing.
+// Newsroom page: combines the external headline feed with published IronTeal CMS stories.
+// All data access is read-only; filters and counts operate on the combined public feed.
 (function () {
   var CATS = ["World", "Kenya", "Business", "Technology", "Football", "Health", "Music", "Arts", "People & Personalities"];
   var STOP = ("the and with from that this have after over into their about says will what they more been were your than when just also " +
@@ -22,6 +22,44 @@
       return r.json();
     });
   }
+  function loadPublishedStories() {
+    if (!window.RMS || typeof window.RMS.init !== "function") return Promise.resolve([]);
+    var sb = window.RMS.init();
+    if (!sb) return Promise.resolve([]);
+    return sb.from("published_briefs")
+      .select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name")
+      .order("published_at", { ascending: false })
+      .limit(500)
+      .then(function (r) { if (r.error) throw r.error; return Array.isArray(r.data) ? r.data : []; })
+      .catch(function () { return []; });
+  }
+  function mergePublishedStories(rows) {
+    var seen = {};
+    items.forEach(function (x) { seen[(x.headline + "|" + x.category).toLowerCase()] = true; });
+    (rows || []).forEach(function (s) {
+      if (!s || !s.id || !s.title) return;
+      var key = (String(s.title) + "|" + String(s.category || "News")).toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      items.push({
+        headline: String(s.title),
+        link: new URL("story.html?id=" + encodeURIComponent(s.id), location.href).href,
+        outlet: String(s.author_name || "IronTeal"),
+        category: String(s.category || "News"),
+        date: String(s.published_at || "").slice(0, 10),
+        time: String(s.published_at || ""),
+        summary: String(s.dek || ""),
+        via: "IronTeal",
+        cms: true,
+        id: String(s.id),
+        cover_url: safeUrl(s.cover_url),
+        sponsored: !!s.sponsored,
+        sponsor_name: String(s.sponsor_name || ""),
+        n: items.length
+      });
+    });
+  }
+
   function dayLabel(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
     if (!m) return "";
@@ -70,10 +108,17 @@
 
   function card(x, cls, withSummary, withShare) {
     var a = el("article", "item" + (cls ? " " + cls : ""));
+    if (x.cms && x.cover_url) {
+      var cover = el("img", "item-cover");
+      cover.src = x.cover_url; cover.alt = x.headline + " — story cover"; cover.loading = "lazy";
+      cover.onerror = function () { cover.onerror = null; cover.src = "og/newsroom-card.png"; };
+      a.appendChild(cover);
+    }
+    if (x.cms && x.sponsored) a.appendChild(el("p", "sponsor-label", "Sponsored" + (x.sponsor_name ? " · " + x.sponsor_name : "")));
     a.appendChild(el("p", "kicker", x.kicker || x.category));
     var h = el("h3");
     var l = el("a", "", x.headline);
-    l.href = x.link; l.target = "_blank"; l.rel = "noopener";
+    l.href = x.link; l.target = x.cms ? "_self" : "_blank"; l.rel = x.cms ? "" : "noopener";
     h.appendChild(l);
     a.appendChild(h);
     a.appendChild(el("p", "meta", [x.outlet, when(x)].filter(Boolean).join(" · ") + (x.via ? " · via " + x.via : "")));
@@ -287,7 +332,7 @@
     var meta = $("results-meta");
     if (!meta) return;
     meta.textContent = "";
-    var strong = el("strong", "", total + (total === 1 ? " headline" : " headlines"));
+    var strong = el("strong", "", total + (total === 1 ? " result" : " results"));
     meta.appendChild(strong);
     var bits = [];
     if (state.cat !== "All") bits.push(state.cat);
@@ -504,7 +549,14 @@
         var kb = b.time || (b.date ? b.date + "T00:00:00.000Z" : "");
         return ka < kb ? 1 : ka > kb ? -1 : a.n - b.n;
       });
-    ticker(items);
+    return loadPublishedStories().then(function (published) {
+      mergePublishedStories(published);
+      items.sort(function (a, b) {
+        var ka = a.time || (a.date ? a.date + "T00:00:00.000Z" : "");
+        var kb = b.time || (b.date ? b.date + "T00:00:00.000Z" : "");
+        return ka < kb ? 1 : ka > kb ? -1 : a.n - b.n;
+      });
+      ticker(items);
     var when = new Date(d && d.updated);
     if (!isNaN(when.getTime())) {
       $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (UTC).";
@@ -513,6 +565,7 @@
     renderKenya(d);
     renderFront();
     render();
+    });
   }).catch(function () {
     $("status").textContent = "Couldn't load the headlines. Please try again in a few minutes.";
   });
