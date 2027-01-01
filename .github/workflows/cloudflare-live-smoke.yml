@@ -12,6 +12,8 @@ on:
       - "live-data.html"
       - "style.css"
       - "live-data.js"
+      - "tests/people-live-feed-browser.mjs"
+      - ".github/workflows/cloudflare-live-smoke.yml"
       - "live-data-config.js"
       - "supabase/functions/live-data/**"
       - "tests/live-data-desk.cjs"
