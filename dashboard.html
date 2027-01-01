@@ -189,12 +189,12 @@
       : week > prev ? "+" + (week - prev) + " vs last week"
       : (prev - week) + " fewer than last week";
     return [
-      { n: submitted, label: "In review", note: submitted ? "waiting on a decision" : "queue is clear" },
+      { n: submitted, label: "In review", note: submitted ? "waiting on a decision" : "queue is clear", href: "#review-list" },
       { n: approved, label: "Ready to publish", note: scheduled ? scheduled + " scheduled to go live"
-        : approved ? "accepted, not live yet" : "nothing pending" },
-      { n: drafts, label: "Drafts", note: "in writers' desks" },
-      { n: published.length, label: "Published", note: "all time" },
-      { n: week, label: "This week", note: trend }
+        : approved ? "accepted, not live yet" : "nothing pending", href: "#approved-list" },
+      { n: drafts, label: "Drafts", note: "in writers' desks", href: "desk.html" },
+      { n: published.length, label: "Published", note: "all time", href: "#published-list" },
+      { n: week, label: "This week", note: trend, href: "#rhythm" }
     ];
   }
 
@@ -329,11 +329,12 @@
       cards.unshift({
         n: officePending,
         label: "Writer applications",
-        note: officePending ? "applications waiting on you" : "nothing waiting"
+        note: officePending ? "applications waiting on you" : "nothing waiting",
+        href: "#office"
       });
     }
     document.getElementById("kpis").innerHTML = cards.map(function (k) {
-      return '<div class="dash-kpi"><b>' + k.n + "</b><span>" + esc(k.label) + "</span><small>" + esc(k.note) + "</small></div>";
+      return '<a class="dash-kpi" href="' + esc(k.href || "#main-content") + '" aria-label="Open ' + esc(k.label) + ': ' + esc(k.n) + '"><b>' + k.n + "</b><span>" + esc(k.label) + "</span><small>" + esc(k.note) + "</small></a>";
     }).join("");
   }
 
