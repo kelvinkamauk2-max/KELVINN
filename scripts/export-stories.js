@@ -226,15 +226,20 @@ function coverCredit(coverUrl, covers) {
   const who = hit.creator || hit.provider || "";
   const lic = hit.license || "";
   if (!who && !lic) return "";
+  function link(label, href) {
+    if (!href || !/^https:\/\//i.test(href)) return esc(label);
+    return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+  }
   if (hit.provider === "Wikimedia Commons") {
-    function link(label, href) {
-      if (!href || !/^https:\/\//i.test(href)) return esc(label);
-      return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
-    }
     return '<p class="credit">Photo: ' + link(who, hit.creator_url) +
       " · " + link("Wikimedia Commons", hit.landing) +
       (lic ? " · " + link(lic, hit.license_url) : "") +
       (hit.modification ? " · " + esc(hit.modification) : "") + "</p>\n";
+  }
+  if (hit.provider === "Unsplash") {
+    return '<p class="credit">Photo: ' + link(who, hit.creator_url) +
+      " · " + link("Unsplash", hit.landing) +
+      (lic ? " · " + link(lic, hit.license_url) : "") + "</p>\n";
   }
   const via = hit.provider && hit.provider !== who ? " via " + hit.provider : "";
   return '<p class="credit">Photo: ' + esc(who) + (lic ? " / " + esc(lic) : "") + esc(via) + "</p>\n";
@@ -344,7 +349,7 @@ async function main() {
     const description = metaDescription(s.dek, s.title);
     if (!s.cover_url) {
       const known = covers.find(function (c) { return c && c.file === "covers/story-" + s.id + ".jpg"; });
-      if (known) s.cover_url = SITE + "/" + known.file;
+      if (known) s.cover_url = known.file ? SITE + "/" + known.file : (known.url || "");
     }
     const coverSrc = s.cover_url ? absMedia(s.cover_url) : "";
     const brandedHeroSrc = "../og/newsroom-card.png";
