@@ -579,8 +579,8 @@
         var kb = b.time || (b.date ? b.date + "T00:00:00.000Z" : "");
         return ka < kb ? 1 : ka > kb ? -1 : a.n - b.n;
       });
-    return loadPublishedStories().then(function (published) {
-      mergePublishedStories(published);
+    return Promise.all([loadPublishedStories(), loadCoverCredits()]).then(function (results) {
+      mergePublishedStories(results[0]);
       items.sort(function (a, b) {
         var ka = a.time || (a.date ? a.date + "T00:00:00.000Z" : "");
         var kb = b.time || (b.date ? b.date + "T00:00:00.000Z" : "");
