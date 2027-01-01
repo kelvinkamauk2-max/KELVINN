@@ -164,7 +164,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/living-globe-browser.mjs
-      - name: Verify homepage language selector request, translation rendering and English restoration
+      - name: Verify homepage language selector, translation, English restoration and French retry
         if: github.event_name == 'pull_request'
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
@@ -176,6 +176,12 @@ jobs:
           SITE_URL: https://ironteal.pages.dev
           PLAYWRIGHT_STORAGE_STATE_B64: ${{ secrets.PLAYWRIGHT_STORAGE_STATE_B64 }}
         run: node tests/production-feature-browser-audit.mjs
+
+      - name: Verify live Cloudflare homepage, archive, story links and images (read-only)
+        if: github.event_name == 'pull_request'
+        env:
+          SITE_URL: https://ironteal.pages.dev
+        run: node scripts/smoke-test-site.mjs
 
       - name: Verify live Cloudflare homepage, archive, story links and images
         if: github.event_name == 'push'
