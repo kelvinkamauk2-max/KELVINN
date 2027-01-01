@@ -477,10 +477,10 @@
       var result=await sb.from("editorial_story_placements")
         .select("story_id,placement_key,sort_order,layout_variant,starts_at,ends_at,is_active")
         .eq("is_active",true).order("sort_order",{ascending:true});
-      if(result.error||!Array.isArray(result.data))return rows;
+      if(result.error||!Array.isArray(result.data)){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;return rows;}
       var now=Date.now();
       var active=result.data.filter(function(p){return (!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now);});
-      if(!active.length)return rows;
+      if(!active.length){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;var managed=document.getElementById("editorial-managed-top-story");if(managed)managed.remove();var headline=document.getElementById("editorial-managed-headline");if(headline)headline.remove();return rows;}
       var ids=Array.from(new Set(active.map(function(p){return p.story_id;})));
       var records=await sb.from("published_briefs").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").in("id",ids);
       if(records.error)records=await sb.from("stories").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").eq("status","published").in("id",ids);
