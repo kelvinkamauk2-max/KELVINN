@@ -215,8 +215,10 @@
   }
 
   function cardHtml(s) {
-    var hasCover = !!s.cover_url;
-    var img = hasCover ? s.cover_url : "og/newsroom-card.png";
+    var manifestEntry = coverCredits["story-" + s.id] || {};
+    var coverUrl = s.cover_url || manifestEntry.file || manifestEntry.url || "";
+    var hasCover = !!coverUrl;
+    var img = hasCover ? coverUrl : "og/newsroom-card.png";
     var onerror = hasCover
       ? ' onerror="if(!this.dataset.fallback){this.dataset.fallback=\'brand\';this.src=\'og/newsroom-card.png\'}else{this.remove()}"'
       : ' onerror="this.remove()"';
