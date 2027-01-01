@@ -123,7 +123,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/living-globe-browser.mjs
-      - name: Verify homepage language selector calls the deployed translation Worker
+      - name: Verify homepage language selector request, translation rendering and English restoration
         if: github.event_name == 'pull_request'
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
