@@ -130,6 +130,7 @@ def commons_search_entry(query: str, title: str) -> dict:
         "gsrlimit": 12, "prop": "imageinfo", "iiprop": "url|size|extmetadata",
         "iiurlwidth": 1600,
     })
+    time.sleep(1.2)  # Wikimedia Commons API etiquette: avoid request bursts.
     request = urllib.request.Request(
         "https://commons.wikimedia.org/w/api.php?" + params,
         headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
