@@ -31,6 +31,94 @@ TIMEOUT_SECONDS = 25
 MAX_DOWNLOADS = 200
 USER_AGENT = "IronTealCoverLocalizer/1.0 (licensed editorial cover assets)"
 
+# The first automated discovery pass can return no candidates when an image
+# provider rate-limits or its relevance filter rejects the results. Seed missing
+# audited story IDs from Wikimedia Commons' own file search, retrieving each
+# file's creator and licence metadata from the file page before downloading.
+STORY_COMMONS_QUERIES = {
+    "story-d07e6615-f433-4825-8a83-4985795245eb": "United States medical debt healthcare costs Senate hearing",
+    "story-23684dd8-5827-4301-879a-71931de18f72": "renewable energy solar wind power grid infrastructure",
+    "story-89fea63c-531d-46b0-b22d-04afe6990fa3": "Havana Cuba skyline city",
+    "story-0375e180-5e8f-4965-af7b-876dcbc40e38": "cholesterol medical laboratory scientist microscope",
+    "story-1ed52e76-3556-451e-b56b-300d84752cbe": "Dominic Calvert Lewin Everton football",
+    "story-aa5c874c-2303-4008-9da6-56b6f5777c46": "wooden letter tiles word puzzle game",
+    "story-af219b63-1256-48db-8067-999e55cd7bae": "Iran Tehran skyline city flag",
+    "story-7a38178c-68e9-43d2-b7f1-fe98fa5c9ffc": "container port cargo ship shipping logistics",
+    "story-39090e52-2612-4afb-b045-26c597b93685": "data center server racks computer room",
+    "story-2cfdf3b8-155e-4c7f-99ca-ebbae5f05b2d": "electricity power grid transmission lines",
+    "story-44acbdc5-3077-4eb5-b1e2-77b196cc277f": "African hospital clinic medicines healthcare",
+    "story-548e87e0-366c-4811-85ac-e4bb6512365e": "African port cargo shipping trade infrastructure",
+    "story-cb6a81e6-50c4-49e5-8b57-647639e171f9": "Iran Tehran government buildings city skyline",
+    "story-839140bc-504b-433d-930b-66a08b1e249c": "Crazy Horse Memorial Black Hills mountain carving",
+    "story-9893b796-1aaf-4713-bf5f-e7eae1536142": "word association puzzle letter tiles",
+    "story-0e5d6bb6-d5a5-4a4f-8d3a-5674d2f408f3": "Mamelodi Sundowns football team match South Africa",
+    "story-924cbfa4-dd4a-4f38-850a-6292df75014a": "adaptive clothing fashion inclusive apparel",
+}
+STORY_TITLES = {
+    "story-d07e6615-f433-4825-8a83-4985795245eb": "U.S. Healthcare Costs Reach Crisis Levels",
+    "story-23684dd8-5827-4301-879a-71931de18f72": "Global Renewable Energy and Grid Modernization Investments Surge",
+    "story-89fea63c-531d-46b0-b22d-04afe6990fa3": "Cuba Displays Strike Damage",
+    "story-0375e180-5e8f-4965-af7b-876dcbc40e38": "Molecular Flexibility and Cholesterol Reduction Findings",
+    "story-1ed52e76-3556-451e-b56b-300d84752cbe": "Dominic Calvert-Lewin Reveals Family Death Threats",
+    "story-aa5c874c-2303-4008-9da6-56b6f5777c46": "Wordle #2023 Arrives on January 2",
+    "story-af219b63-1256-48db-8067-999e55cd7bae": "US and Israel Launch Major New Airstrikes Across Iran",
+    "story-7a38178c-68e9-43d2-b7f1-fe98fa5c9ffc": "Global Supply Chains Face Severe Pressure From Tariffs",
+    "story-39090e52-2612-4afb-b045-26c597b93685": "Global AI Market Expands Rapidly",
+    "story-2cfdf3b8-155e-4c7f-99ca-ebbae5f05b2d": "Global Energy Vulnerabilities Highlighted",
+    "story-44acbdc5-3077-4eb5-b1e2-77b196cc277f": "African Public Health Access",
+    "story-548e87e0-366c-4811-85ac-e4bb6512365e": "African Regional Trade and Infrastructure",
+    "story-cb6a81e6-50c4-49e5-8b57-647639e171f9": "US and Israel Launch Major Strikes on Iran",
+    "story-839140bc-504b-433d-930b-66a08b1e249c": "Crazy Horse Mountain Carving",
+    "story-9893b796-1aaf-4713-bf5f-e7eae1536142": "NYT Connections #1301",
+    "story-0e5d6bb6-d5a5-4a4f-8d3a-5674d2f408f3": "Mamelodi Sundowns Forward Arthur Sales",
+    "story-924cbfa4-dd4a-4f38-850a-6292df75014a": "Adaptive Apparel Transforms Global Markets",
+}
+
+def commons_search_entry(query: str, title: str) -> dict:
+    params = urllib.parse.urlencode({
+        "action": "query", "format": "json", "generator": "search",
+        "gsrsearch": "filetype:bitmap " + query, "gsrnamespace": 6,
+        "gsrlimit": 12, "prop": "imageinfo", "iiprop": "url|size|extmetadata",
+        "iiurlwidth": 1600,
+    })
+    request = urllib.request.Request(
+        "https://commons.wikimedia.org/w/api.php?" + params,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    pages = payload.get("query", {}).get("pages", {})
+    for page in sorted(pages.values(), key=lambda p: int(p.get("index", 9999))):
+        info = (page.get("imageinfo") or [{}])[0]
+        meta = info.get("extmetadata") or {}
+        license_name = (meta.get("LicenseShortName") or {}).get("value", "").strip()
+        license_url = (meta.get("LicenseUrl") or {}).get("value", "").strip()
+        creator = (meta.get("Artist") or {}).get("value", "").strip()
+        description = (meta.get("ImageDescription") or {}).get("value", "").strip()
+        if not license_name or not creator or not license_url:
+            continue
+        if int(info.get("width") or 0) < 640 or int(info.get("height") or 0) < 400:
+            continue
+        source_url = info.get("thumburl") or info.get("url") or ""
+        landing = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(page.get("title", "").replace(" ", "_"), safe=":/()_,")
+        if not source_url.startswith("https://") or not landing.startswith("https://"):
+            continue
+        # Require at least one useful query term in the title/description. This
+        # avoids assigning an unrelated Commons search result merely to fill a slot.
+        haystack = (page.get("title", "") + " " + description).lower()
+        terms = [t for t in query.lower().split() if len(t) > 3]
+        if terms and not any(term in haystack for term in terms):
+            continue
+        return {
+            "title": title, "url": source_url, "original_url": info.get("url") or source_url,
+            "creator": creator, "license": license_name, "license_url": license_url,
+            "landing": landing, "provider": "Wikimedia Commons",
+            "alt": description or title, "query": query,
+            "width": info.get("width"), "height": info.get("height"),
+            "fetched": time.strftime("%Y-%m-%d"),
+        }
+    raise RuntimeError("Wikimedia Commons returned no relevant, attributed image for: " + query)
+
 # These two earlier direct upload.wikimedia.org paths were malformed. Resolve
 # their exact Commons filenames through Special:FilePath before localizing.
 def commons_file_url(filename: str, width: int = 1280) -> str:
@@ -275,9 +363,15 @@ def main() -> int:
     if not MANIFEST_PATH.exists():
         raise SystemExit("covers.json is missing")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    for key in selected:
-        if key not in manifest and key in ENTRY_OVERRIDES:
-            manifest[key] = dict(ENTRY_OVERRIDES[key])
+    for key in sorted(selected):
+        entry = manifest.get(key) or {}
+        if key in ENTRY_OVERRIDES:
+            entry.update(ENTRY_OVERRIDES[key])
+        if not entry.get("url") and key in STORY_COMMONS_QUERIES:
+            print(f"COMMONS SEARCH {key}: {STORY_COMMONS_QUERIES[key]}")
+            entry = commons_search_entry(STORY_COMMONS_QUERIES[key], STORY_TITLES[key])
+        if entry:
+            manifest[key] = entry
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
 
     localized = []
