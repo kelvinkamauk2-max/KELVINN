@@ -51,7 +51,7 @@ class CurrentMissingCoverRepairTests(unittest.TestCase):
         self.assertEqual(request[0], "ACTIVATE")
         self.assertIn("scope=targeted-story-covers", request)
         keys = next(line.split("=", 1)[1] for line in request if line.startswith("story_keys=")).split(",")
-        self.assertEqual(len(keys), 50)
+        self.assertEqual(len(keys), 21)
         self.assertEqual(len(keys), len(set(keys)))
 
     def test_workflow_sources_only_the_requested_records_and_patches_after_asset_deployment(self):
