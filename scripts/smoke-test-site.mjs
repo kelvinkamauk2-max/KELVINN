@@ -292,18 +292,13 @@ async function main() {
     );
     if (!homeLinksValid) throw new Error("A homepage story card does not use the live story reader.");
 
-    // Explicitly exercise both links in the Founder’s Birthday top-story feature.
-    const birthdayLinks = page.locator("#founder-birthday-top-story a[href*='story.html?id=']");
-    if (await birthdayLinks.count() !== 2) throw new Error("The homepage Founder’s Birthday feature must expose both its cover and read link.");
-    const birthdayLinkIds = await birthdayLinks.evaluateAll((links) =>
-      links.map((a) => new URL(a.href).searchParams.get("id"))
-    );
-    if (!birthdayLinkIds.every((id) => id === "8f31bb0b-510f-4397-a33e-fd342d488167")) {
-      throw new Error("The Founder’s Birthday homepage links do not point to the published story record.");
+    // The expired birthday promotion must be absent from the homepage, while its published article remains accessible in the archive.
+    if (await page.locator("#founder-birthday-top-story").count() !== 0) {
+      throw new Error("The expired Founder’s Birthday feature is still visible on the homepage.");
     }
     const birthdayPage = await browser.newPage();
-    captureHttpFailures(birthdayPage, "Founder’s Birthday story reader", httpFailures);
-    const birthdayUrl = await birthdayLinks.first().evaluate((a) => a.href);
+    captureHttpFailures(birthdayPage, "Published Founder’s Birthday story reader", httpFailures);
+    const birthdayUrl = new URL("/story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167", canonicalBase).href;
     const birthdayResponse = await birthdayPage.goto(birthdayUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
     if (!birthdayResponse?.ok()) {
       throw new Error("The Founder’s Birthday homepage link did not open (HTTP " + (birthdayResponse?.status() || "no response") + ").");
