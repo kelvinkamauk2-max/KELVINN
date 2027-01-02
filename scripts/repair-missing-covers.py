@@ -117,7 +117,7 @@ STORY_HINTS = [
     ]),
 ]
 
-covers.STORY_QUERY_HINTS.extend(STORY_HINTS)
+covers.STORY_QUERY_HINTS = tuple(covers.STORY_QUERY_HINTS) + tuple(STORY_HINTS)
 
 CONTEXTUAL_NOTES = {
     "story-89fea63c-531d-46b0-b22d-04afe6990fa3":
