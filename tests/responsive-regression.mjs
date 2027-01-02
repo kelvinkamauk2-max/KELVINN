@@ -52,13 +52,18 @@ async function main() {
         continue;
       }
 
+      // Some static routes can resolve their response before the browser exposes
+      // document.body at DOMContentLoaded. Wait for the parsed body before measuring.
+      await page.waitForFunction(() => document.body !== null, { timeout: 5000 });
+
       for (const width of widths) {
         await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
         await page.waitForTimeout(40);
         const metrics = await page.evaluate(() => {
           const root = document.documentElement;
           const viewportWidth = window.innerWidth;
-          const offenders = Array.from(document.body.querySelectorAll("*"))
+          const body = document.body;
+          const offenders = Array.from((body || root).querySelectorAll("*"))
             .filter((element) => {
               const style = getComputedStyle(element);
               const rect = element.getBoundingClientRect();
@@ -79,7 +84,7 @@ async function main() {
           return {
             viewportWidth,
             documentWidth: root.scrollWidth,
-            bodyWidth: document.body.scrollWidth,
+            bodyWidth: body?.scrollWidth ?? root.scrollWidth,
             visualViewportWidth: window.visualViewport ? Math.round(window.visualViewport.width) : null,
             offenders
           };

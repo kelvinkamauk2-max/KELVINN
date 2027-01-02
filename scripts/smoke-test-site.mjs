@@ -573,7 +573,7 @@ async function main() {
     // This is broader than the curated regression list above: all published covers
     // must load, and each story hero must use the same image as its archive card.
     let allStoryCoverSummary = { skipped: true, archiveStories: 0, storyPagesChecked: 0, storiesWithCoverPhotos: 0, brandedOrLegacyFallbacks: 0, failures: [], attributionWarnings: [] };
-    if (base === canonicalBase) {
+    {
     const allPublishedCards = await archive.locator(".storycard").evaluateAll(async (cards) => {
       return await Promise.all(cards.map(async (card) => {
         const link = card.querySelector("h3 a[href*='story.html?id=']");
@@ -722,8 +722,6 @@ async function main() {
       throw new Error("Full published-story cover audit found failures: " + JSON.stringify(allStoryCoverSummary));
     }
 
-    } else {
-      console.log("SKIP exhaustive 279-story cover audit on branch preview; the full audit runs against production after merge.");
     }
 
     const newsletterPage = await browser.newPage();
