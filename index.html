@@ -130,24 +130,7 @@
 <div class="ticker it-ticker" id="hero-ticker" hidden aria-label="Breaking news"><span class="tick-label"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 13h6l-1 9 9-12h-6l1-8Z"/></svg> Breaking News</span><div class="tick-window" aria-live="polite"><div class="tick-track" id="tick-track"></div></div><a class="it-ticker-all" href="newsroom.html">View all →</a></div></header>
 
 <main>
-<section class="founder-top-story" id="founder-birthday-top-story" aria-labelledby="founder-top-story-title">
-  <div class="founder-top-story-inner">
-    <div>
-      <p class="founder-top-story-label">TOP STORY</p>
-      <p class="founder-top-story-kicker">Sponsored · IronTeal Founder’s Birthday Special · 01 January 2027</p>
-      <a class="founder-top-story-art" href="https://ironteal.pages.dev/story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167" aria-label="Read A New Year. A New Age. A Founder’s Story">
-        <img src="https://ironteal.pages.dev/og/founder-birthday-cover.svg" alt="The Founder’s Story — Still Standing. Still Building." fetchpriority="high">
-      </a>
-    </div>
-    <div class="founder-top-story-copy">
-      <h2 id="founder-top-story-title">A New Year. A New Age. A Founder’s Story</h2>
-      <p class="founder-top-story-subtitle">Happy Earthstrong: The Rastaman Still Standing</p>
-      <p class="founder-top-story-dek">My journey, my battles, my vision and the legacy I am determined to build — a personal reflection on resilience, gratitude, leadership and the future of IronTeal.</p>
-      <p class="founder-top-story-byline">By Kelvin Kamau · Founder &amp; Publisher, IronTeal</p>
-      <a class="founder-top-story-link" href="story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167">Read the Founder’s Story <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
-</section>
+
 
 
 <section id="latest">
@@ -441,29 +424,16 @@
   }
 
   var birthdayStoryId = "8f31bb0b-510f-4397-a33e-fd342d488167";
-  var birthdayStoryFallback = {
-    id: birthdayStoryId,
-    title: "A New Year. A New Age. A Founder’s Story",
-    dek: "My journey, my battles, my vision and the legacy I am determined to build — a personal reflection on resilience, gratitude, leadership and the future of IronTeal.",
-    category: "People & Personalities",
-    author_name: "Kelvin Kamau",
-    published_at: "2027-01-01T06:42:26.800Z",
-    cover_url: "https://cdfxfyfaienxromeokxw.supabase.co/storage/v1/object/public/covers/a4e1bdae-0e8b-456f-b2ee-72f060c24bd4/1798782471988.jpg",
-    sponsored: true
-  };
 
-  function pinBirthdayStory(rows, publishedStory) {
-    var list = Array.isArray(rows) ? rows.slice() : [];
-    var existingIndex = list.findIndex(function (story) { return story.id === birthdayStoryId; });
-    var birthday = existingIndex >= 0 ? list.splice(existingIndex, 1)[0] : (publishedStory || birthdayStoryFallback);
-    return [birthday].concat(list).slice(0, 12);
+  function excludeBirthdayStory(rows) {
+    return (Array.isArray(rows) ? rows : []).filter(function (story) {
+      return story && story.id !== birthdayStoryId;
+    });
   }
 
   function renderEditorialTopStory(story) {
     var old = document.getElementById("editorial-managed-top-story");
     if (old) old.remove();
-    var fallback = document.getElementById("founder-birthday-top-story");
-    if (fallback) fallback.hidden = true;
     var section = document.createElement("section");
     section.id = "editorial-managed-top-story";
     section.className = "founder-top-story";
@@ -500,10 +470,10 @@
       var result=await sb.from("editorial_story_placements")
         .select("story_id,placement_key,sort_order,layout_variant,starts_at,ends_at,is_active")
         .eq("is_active",true).order("sort_order",{ascending:true});
-      if(result.error||!Array.isArray(result.data)){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;return rows;}
+      if(result.error||!Array.isArray(result.data))return rows;
       var now=Date.now();
-      var active=result.data.filter(function(p){return (!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now);});
-      if(!active.length){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;var managed=document.getElementById("editorial-managed-top-story");if(managed)managed.remove();var headline=document.getElementById("editorial-managed-headline");if(headline)headline.remove();return rows;}
+      var active=result.data.filter(function(p){return (!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now);}).filter(function(p){return p.story_id!==birthdayStoryId;});
+      if(!active.length){var managed=document.getElementById("editorial-managed-top-story");if(managed)managed.remove();var headline=document.getElementById("editorial-managed-headline");if(headline)headline.remove();return rows;}
       var ids=Array.from(new Set(active.map(function(p){return p.story_id;})));
       var records=await sb.from("published_briefs").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").in("id",ids);
       if(records.error)records=await sb.from("stories").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").eq("status","published").in("id",ids);
@@ -544,7 +514,7 @@
           cover_url: (coverCredits["story-" + id] && (coverCredits["story-" + id].file || coverCredits["story-" + id].url)) || ""
         };
       }).filter(Boolean);
-      rows = pinBirthdayStory(rows);
+      rows = excludeBirthdayStory(rows);
       if (!rows.length) throw new Error("No published stories in the feed");
       statusEl.hidden = true;
       frontEl.hidden = false;
@@ -580,12 +550,12 @@
         frontEl.hidden = true;
         return;
       }
-      var rows = r.data;
-      if (!rows.some(function (story) { return story.id === birthdayStoryId; })) {
-        var birthdayResult = await sb.from("stories")
-          .select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name")
-          .eq("id", birthdayStoryId).eq("status", "published").maybeSingle();
-        rows = pinBirthdayStory(rows, birthdayResult.data || birthdayStoryFallback);
+      var rows = excludeBirthdayStory(r.data);
+      if (!rows.length) {
+        statusEl.textContent = "No other published stories are available right now. Please refresh shortly.";
+        statusEl.hidden = false;
+        frontEl.hidden = true;
+        return;
       }
       statusEl.hidden = true;
       frontEl.hidden = false;
