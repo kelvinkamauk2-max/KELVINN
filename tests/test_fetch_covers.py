@@ -993,9 +993,11 @@ class CommonsCoverFallbackTests(unittest.TestCase):
             "story-d07e6615-f433-4825-8a83-4985795245eb",
             "story-23684dd8-5827-4301-879a-71931de18f72",
             "story-89fea63c-531d-46b0-b22d-04afe6990fa3",
-            "story-0375e180-5e8f-4965-af7b-876dcbc40e38",
-            "story-1ed52e76-3556-451e-b56b-300d84752cbe",
+            "story-9df800ce-aa04-4178-9af1-074eac1ac989",
             "story-aa5c874c-2303-4008-9da6-56b6f5777c46",
+            "story-1ed52e76-3556-451e-b56b-300d84752cbe",
+            "story-0375e180-5e8f-4965-af7b-876dcbc40e38",
+            "story-d4fbb8a3-2713-4eaa-87f2-aca3e9c61fa9",
             "story-f124e28d-109a-4d1e-9f65-cc3f68190029",
             "story-af219b63-1256-48db-8067-999e55cd7bae",
             "story-7a38178c-68e9-43d2-b7f1-fe98fa5c9ffc",
@@ -1008,7 +1010,7 @@ class CommonsCoverFallbackTests(unittest.TestCase):
             "story-9893b796-1aaf-4713-bf5f-e7eae1536142",
             "story-0e5d6bb6-d5a5-4a4f-8d3a-5674d2f408f3",
             "story-924cbfa4-dd4a-4f38-850a-6292df75014a",
-            "story-9df800ce-aa04-4178-9af1-074eac1ac989",
+            "story-b3498b19-53f0-4d94-9912-6c507a025f92",
         }
         self.assertEqual(expected, set(module.STORY_COMMONS_QUERIES))
         self.assertEqual(expected, set(module.STORY_TITLES))
