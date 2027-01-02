@@ -222,3 +222,19 @@
   .home-page #latest .home-globe-stage{grid-column:1;grid-row:2}
   .home-page #latest #top-side{grid-column:1;grid-row:3}
 }
+
+/* Subtle newsroom interface polish: crisp surfaces, restrained depth and clearer touch targets. */
+.home-page .home-main-content{padding:clamp(.55rem,1.1vw,.95rem);border:1px solid rgba(94,234,212,.14);border-radius:1rem;background:linear-gradient(145deg,rgba(20,184,166,.055),rgba(7,26,24,.025));box-shadow:0 1rem 2.5rem rgba(0,0,0,.1)}
+.home-page #latest .lead-story,.home-page #latest .home-globe-stage{border-radius:1rem;border-color:rgba(94,234,212,.28)}
+.home-page #latest .lead-story{box-shadow:0 .8rem 2rem rgba(0,0,0,.16)}
+.home-page #latest .side-story{padding:.85rem;border:1px solid var(--it-line);border-radius:.8rem;background:var(--panel);transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.home-page #latest .side-story:hover{border-color:var(--it-bird);transform:translateY(-2px);box-shadow:0 .6rem 1.4rem rgba(0,0,0,.12)}
+.home-page #latest .home-grid .storycard{overflow:hidden;border:1px solid var(--it-line);border-radius:.85rem;background:var(--panel);transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.home-page #latest .home-grid .storycard:hover{border-color:var(--it-bird);transform:translateY(-3px);box-shadow:0 .8rem 1.7rem rgba(0,0,0,.14)}
+.home-page #latest .home-grid .storycard h3{padding-inline:.85rem;text-wrap:balance}
+.home-page #latest .home-grid .storycard>p,.home-page #latest .home-grid .storycard .byline,.home-page #latest .home-grid .storycard .photo-credit{margin-inline:.85rem}
+.home-page #latest .more-link{display:inline-flex;align-items:center;min-height:2.5rem;padding:.35rem .7rem;border:1px solid rgba(94,234,212,.3);border-radius:999px;background:rgba(20,184,166,.08)}
+.home-page #latest .more-link:hover{border-color:var(--it-bird);background:rgba(20,184,166,.16)}
+@media(max-width:760px){.home-page .home-main-content{padding:.55rem;border-radius:.8rem}.home-page #latest .side-story{padding:.7rem}}
+@media(max-width:430px){.home-page #latest .home-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.home-page #latest .side-story,.home-page #latest .home-grid .storycard{transition:none!important}.home-page #latest .side-story:hover,.home-page #latest .home-grid .storycard:hover{transform:none}}
