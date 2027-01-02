@@ -1,10 +1,15 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
-const base = (process.env.SITE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
+const configuredBase = new URL(process.env.SITE_URL || "http://127.0.0.1:8765");
+// Exercise the same preview-only campaign path as a Cloudflare Pages PR preview.
+// Resolve a synthetic *.pages.dev hostname to the local read-only test server.
+const previewHost = "ironteal-pr-preview.pages.dev";
+configuredBase.hostname = previewHost;
+const base = configuredBase.toString().replace(/\/$/, "");
 const browser = await chromium.launch({
   headless: true,
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"]
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--host-resolver-rules=MAP " + previewHost + " 127.0.0.1"]
 });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
