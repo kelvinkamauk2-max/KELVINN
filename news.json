@@ -1,44 +1,103 @@
 {
-  "updated": "2027-01-02T10:41:29.185Z",
+  "updated": "2027-01-02T14:07:16.819Z",
   "report": {
-    "feeds_ok": 65,
+    "feeds_ok": 66,
     "feeds_failed": [
-      "Kenya / Nation (Kenya)",
       "Kenya / Business Daily Africa",
       "Kenya / The Star (Kenya)",
       "Kenya / Citizen Digital",
       "Kenya / The East African"
     ],
     "feed_errors": [
-      "Kenya / Nation (Kenya): HTTP 404 at nation.africa",
       "Kenya / Business Daily Africa: HTTP 404 at www.businessdailyafrica.com",
       "Kenya / The Star (Kenya): HTTP 404 at www.the-star.co.ke",
       "Kenya / Citizen Digital: HTTP 404 at www.citizen.digital",
       "Kenya / The East African: HTTP 403 at www.theeastafrican.co.ke"
     ],
-    "feed_fallbacks": [
-      "World / GDELT · Kenya -> Kenya Google News RSS"
-    ],
+    "feed_fallbacks": [],
     "newsapi_added": 27
   },
   "items": [
     {
-      "headline": "Live Updates: Iran Fires Missiles Across Middle East in Retaliation for U.S.-Israeli Strikes",
+      "headline": "What we know about US and Israel's latest strikes on Iran",
+      "link": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do",
+      "outlet": "BBC News",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T14:05:09.000Z",
+      "summary": "US says it dropped the 'Mother of All Bombs' on Iran, reported to be their most powerful non-nuclear munition."
+    },
+    {
+      "headline": "US embassies in Saudi Arabia, Qatar, Iraq targeted in Iranian attacks",
+      "link": "https://www.aljazeera.com/news/2027/1/2/us-embassies-in-saudi-arabia-qatar-iraq-targeted-in-iranian-attacks?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T14:03:11.000Z",
+      "summary": "No deaths or injuries reported at any of the US embassy buildings as Tehran retaliates against US-Israeli strikes."
+    },
+    {
+      "headline": "Live Updates: President Trump Addresses the Nation After Night of Heavy Strikes on Iran",
       "link": "https://www.nytimes.com/live/2027/01/02/world/iran-war-trump-strikes",
       "outlet": "The New York Times",
       "category": "World",
       "date": "2027-01-02",
-      "time": "2027-01-02T10:37:02.000Z",
-      "summary": "The massive U.S.-Israeli assault plunged the region back into uncertainty without a clear end game. President Trump has yet to clearly define his war aims, other than telling The New York Times that…"
+      "time": "2027-01-02T14:02:01.000Z",
+      "summary": "Three Israeli defense officials said that Israel assessed that the supreme leader, Ayatollah Mojtaba Khamenei, was assassinated. Iran’s foreign minister said he was “confident that he is fine,”…"
     },
     {
-      "headline": "UAE condemns 'unprovoked Iranian agression' after missile debris kills one",
-      "link": "https://www.france24.com/en/uae-condemns-unprovoked-iranian-agression-after-missile-debris-kills-one",
-      "outlet": "France 24",
+      "headline": "An old enemy and new war: Israel returns to its decades old fight with Iran",
+      "link": "https://www.aljazeera.com/news/2027/1/2/an-old-enemy-and-new-war-israel-returns-to-its-decades-old-fight-with-iran?traffic_source=rss",
+      "outlet": "Al Jazeera",
       "category": "World",
       "date": "2027-01-02",
-      "time": "2027-01-02T10:36:45.000Z",
-      "summary": "Inzamam Rashid is live from Dubai."
+      "time": "2027-01-02T14:01:19.000Z",
+      "summary": "Eisenkot pledges to cripple Iran's nuclear and military capabilities as Israel renews its campaign against Tehran"
+    },
+    {
+      "headline": "Dolly Parton Is the 2027 Rose Parade’s Posthumous Grand Marshal: Here’s How to Watch the Annual Event Free Online",
+      "link": "https://www.billboard.com/culture/product-recommendations/2027-pasadena-rose-parade-how-to-watch-free-online-1236414892/",
+      "outlet": "Billboard",
+      "category": "Music",
+      "date": "2027-01-02",
+      "time": "2027-01-02T14:00:00.000Z",
+      "summary": "For the first time in its history, the Rose Parade has been postponed due to severe weather. The parade will now air live on Saturday, Jan. 2, 2027, at 8 a.m. Here’s where to watch for free."
+    },
+    {
+      "headline": "Arsenal v Ipswich Town, Liverpool v Coventry City, and more: Premier League – live",
+      "link": "https://www.theguardian.com/football/live/2027/jan/02/arsenal-ipswich-town-liverpool-coventry-city-premier-league-live",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:58:59.000Z",
+      "summary": "⚽️ Goals and updates from all of the 3pm GMT kick-offs ⚽️ Benítez makes shock return after taking Ipswich job ⚽ Live scores | Table | Follow us on Instagram | Mail Scott GOAL! Brighton & Hove Albion…"
+    },
+    {
+      "headline": "Brighton v Manchester United: Premier League – live",
+      "link": "https://www.theguardian.com/football/live/2027/jan/02/brighton-v-manchester-united-premier-league-live-score-updates",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:58:52.000Z",
+      "summary": "⚽ Premier League updates from the 12.30pm GMT kick-off ⚽ Live scores | Table | Follow us on Instagram | Mail Barry Mauricio Pochettino: As the latest ringmaster of the Premier League’s most…"
+    },
+    {
+      "headline": "Ruto challenges opposition leaders to account for their development track records",
+      "link": "https://www.kbc.co.ke/ruto-challenges-opposition-leaders-to-account-for-their-development-track-records/",
+      "outlet": "KBC (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:58:26.000Z",
+      "summary": "President William Ruto has challenged his competitors to present their development track records for the years they have served in various leadership positions. The President said opposition leaders…"
+    },
+    {
+      "headline": "Rafael Benítez makes shock return as Ipswich manager; Fleetwood say Neal sacked for ‘discriminatory behaviour’ – matchday live",
+      "link": "https://www.theguardian.com/football/live/2027/jan/02/brighton-v-manchester-united-buildup-transfer-news-and-more-matchday-live",
+      "outlet": "The Guardian",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:57:58.000Z",
+      "summary": "⚽ Seven Premier League games in store, 12.30pm GMT start ⚽ Today’s games | Latest tables | Top scorers | Email Alex So if Declan Rice is a thermostat … what other Premier League footballers can we…"
     },
     {
       "headline": "Trump says the U.S. has launched new airstrikes against Iran, as Tehran retaliates",
@@ -46,8 +105,512 @@
       "outlet": "CNBC",
       "category": "Business",
       "date": "2027-01-02",
-      "time": "2027-01-02T10:35:50.000Z",
+      "time": "2027-01-02T13:49:10.000Z",
       "summary": "President Donald Trump warned Tehran the U.S. would obliterate its infrastructure if the regime retaliates by targeting regional energy assets."
+    },
+    {
+      "headline": "Death toll in avalanches in Indian-controlled Kashmir tops 80: media",
+      "link": "https://www.kbc.co.ke/death-toll-in-avalanches-in-indian-controlled-kashmir-tops-80-media/",
+      "outlet": "KBC (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:45:10.000Z",
+      "summary": "The death toll in a series of devastating avalanches in Indian-controlled Kashmir has exceeded 80, while 10 are reported missing, India’s state-run broadcaster All India Radio said Saturday. The…"
+    },
+    {
+      "headline": "Shock as Tachoni elder tells Ruto the community belongs to Kalenjin , not Luhya",
+      "link": "https://www.the-star.co.ke/news/2027-01-02-shock-as-tachoni-elder-tells-ruto-the-community-belongs-to-kalenjin-not-luhya",
+      "outlet": "the-star.co.ke",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:45:00Z",
+      "summary": "GDELT · Kenya reports on Shock as Tachoni elder tells Ruto the community belongs to Kalenjin , not Luhya."
+    },
+    {
+      "headline": "You can watch over 1,000 free live channels on your Roku TV — here's how",
+      "link": "https://www.engadget.com/2357558/roku-tv-watch-over-1000-free-live-channels/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:45:00.000Z",
+      "summary": "Just by doing this, you can avoid keeping your cable or satellite subscription but still watch live TV while also streaming with a Roku device."
+    },
+    {
+      "headline": "Large-scale strikes meant to appear decisive, former Mossad official says",
+      "link": "https://www.washingtonpost.com/national-security/2027/01/02/large-scale-strikes-meant-appear-decisive-former-mossad-official-says/",
+      "outlet": "The Washington Post",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:45:00.000Z",
+      "summary": "An analyst said Israeli Prime Minister Gadi Eisenkot would probably have preferred to strike at a later date."
+    },
+    {
+      "headline": "Russia temporarily bans flights to Iran, Iraq and Israel",
+      "link": "https://www.kbc.co.ke/russia-temporarily-bans-flights-to-iran-iraq-and-israel/",
+      "outlet": "KBC (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:37:55.000Z",
+      "summary": "Russia has temporarily banned flights from its airports to Iran, Iraq and Israel, the Russian Transport Ministry said on Saturday. “The airspace over Iran, Iraq and Israel has been temporarily…"
+    },
+    {
+      "headline": "Jeremy Bowen: Successful wars have clear strategic objectives - this one hasn't",
+      "link": "https://www.bbc.co.uk/news/articles/c5399x2vlkvwo",
+      "outlet": "BBC News",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:33:15.000Z",
+      "summary": "The United States and Israel have reignited their war against Iran. But what is the objective of this conflict?"
+    },
+    {
+      "headline": "Outtara comes in for Brentford as Palace change four LIVE!",
+      "link": "https://www.skysports.com/football/brentford-vs-crystal-palace/live/559626",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:30:00.000Z",
+      "summary": "Sky Sports reports on Outtara comes in for Brentford as Palace change four LIVE."
+    },
+    {
+      "headline": "Root quiet on move to No 3 - and says Brook not 'scared' of high pace",
+      "link": "https://www.skysports.com/cricket/news/12040/13629314/england-captain-joe-root-quiet-on-potential-move-to-no-3-for-test-series-decider-vs-south-africa-says-harry-brook-not-scared-of-pace-bowling",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:30:00.000Z",
+      "summary": "Joe Root declined to reveal whether he will bat at No 3 for England in the series-deciding third Test against South Africa in Cape Town, where spinner Liam Patterson-White is poised for a debut."
+    },
+    {
+      "headline": "The meaning of the leaf and lightning bolt symbol on your PlayStation 5",
+      "link": "https://www.engadget.com/2357573/meaning-of-playstation-5-leaf-lightning-bolt-symbols/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:30:00.000Z",
+      "summary": "The symbol indicates that the game can be set to consume less power. Here's how it will affect gameplay and whether it even matters."
+    },
+    {
+      "headline": "Trump lets chip export bill become law without his signature",
+      "link": "https://www.dw.com/en/trump-lets-chip-export-bill-become-law-without-his-signature/a-80335341?maca=en-rss-en-all-1573-rdf",
+      "outlet": "DW",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:26:00.000Z",
+      "summary": "Despite criticizing the export curbs aimed at China, US President Donald Trump has allowed a bipartisan initiative to control US chip exports to become law."
+    },
+    {
+      "headline": "Missiles over occupied West Bank as Iran retaliates for US-Israeli strikes",
+      "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/missiles-over-occupied-west-bank-as-iran-retaliates-for-us-israeli-strikes?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:24:32.000Z",
+      "summary": "As Iran retaliates, Palestinians in the occupied West Bank face missile and debris threats with few shelters."
+    },
+    {
+      "headline": "Berkshire beats S&P 500 in 2026 by biggest margin in four years",
+      "link": "https://www.cnbc.com/2027/01/02/berkshire-beats-sp-500-in-2026-by-biggest-margin-in-four-years.html",
+      "outlet": "CNBC",
+      "category": "Business",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:24:12.000Z",
+      "summary": "In Greg Abel's first year as CEO, Berkshire Hathaway's Class A shares outperformed the S&P 500 index, with dividends included, by 9.1 percentage points."
+    },
+    {
+      "headline": "Probiotic helps blood pressure drug work better in preclinical study",
+      "link": "https://medicalxpress.com/news/2026-12-probiotic-blood-pressure-drug-preclinical.html",
+      "outlet": "Medical Xpress",
+      "category": "Health",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:20:01.000Z",
+      "summary": "Researchers from the University of Granada (UGR) and the Granada Biomedical Research Institute (ibs.GRANADA) have demonstrated in a preclinical study published in Gut Microbes that a probiotic can…"
+    },
+    {
+      "headline": "Only 22 days in office, Israel’s Eisenkot takes risk of renewed war on Iran",
+      "link": "https://www.washingtonpost.com/world/2027/01/02/only-22-days-office-israels-eisenkot-takes-risk-renewed-war-iran/",
+      "outlet": "The Washington Post",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:16:06.000Z",
+      "summary": "By joining U.S. President Donald Trump in attacking Iran, Gadi Eisenkot could rebuff criticism by Benjamin Netanyahu but risks angering U.S. Democrats and political fractures in Israel."
+    },
+    {
+      "headline": "5 of the best smartphones we reviewed in 2026",
+      "link": "https://www.engadget.com/2357228/best-smartphones-engadget-reviewed-2026/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:15:00.000Z",
+      "summary": "Six phones defined 2026, and one of them outscored its own Pro sibling. See how our editors scored the year's best smartphones, drawbacks and all."
+    },
+    {
+      "headline": "4 unique Claude AI features you should be using",
+      "link": "https://www.engadget.com/2357370/unique-claude-ai-features-should-be-using/",
+      "outlet": "Engadget",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:15:00.000Z",
+      "summary": "Claude's latest update adds custom phone widgets, desktop apps built from Artifacts, a new voice mode and Quick Write dictation. Here's the rundown."
+    },
+    {
+      "headline": "What is the 'Mother of All Bombs' that US forces dropped on Iran?",
+      "link": "https://www.euronews.com/2027/01/02/what-is-the-mother-of-all-bombs-that-us-forces-dropped-on-iran",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:12:51.000Z",
+      "summary": "The US is thought to have used the 21,000-lb bomb just once before, in a 2017 strike on a cave complex in Afghanistan."
+    },
+    {
+      "headline": "How Trump calculated it was time to launch strikes against Iran again",
+      "link": "https://www.aljazeera.com/features/2027/1/2/how-trump-calculated-it-was-time-to-launch-strikes-against-iran-again?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:10:36.000Z",
+      "summary": "Trump enters 'lame duck' era of his presidency - bringing an anticlimactic end to his last two years in the White House."
+    },
+    {
+      "headline": "Trump to hold news conference on renewed attacks on Iran",
+      "link": "https://www.npr.org/2027/01/02/nx-s1-6099132/trump-iran-attacks-news-conference",
+      "outlet": "NPR",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:06:16.000Z",
+      "summary": "President Trump says he had a \"duty to act\" after the U.S. and Israel launched a wave of strikes that put the region on high alert and drew criticism from incoming Democratic leadership in Congress."
+    },
+    {
+      "headline": "One year after Maduro’s ouster, Venezuela faces an uncertain future",
+      "link": "http://www.africanews.com/2027/01/02/one-year-after-maduros-ouster-venezuela-faces-an-uncertain-future/",
+      "outlet": "Africanews",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:06:00.000Z",
+      "summary": "A nation-wide campaing called \"Venezuela reborn\" is being promoted by the government shortly after the earthquake. But it has extended to the government's economic plan for the country."
+    },
+    {
+      "headline": "Meet Nova, the AI guard dog designed to keep vulnerable people safe",
+      "link": "https://www.theguardian.com/technology/2027/jan/02/ai-guard-dog-keep-people-safe-care-homes-watch-danger",
+      "outlet": "The Guardian",
+      "category": "Health",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:00:50.000Z",
+      "summary": "Developers hope robot companion, which can help prevent falls, may eventually spot signs of sepsis and cognitive decline Nova is an adorable puppy – and like all good dogs, keeps guard for her owner…"
+    },
+    {
+      "headline": "Bank of England faces biggest credibility test among G7 central banks, former officials warn",
+      "link": "https://www.theguardian.com/business/2027/jan/02/bank-of-england-g7-inflation",
+      "outlet": "The Guardian",
+      "category": "Business",
+      "date": "2027-01-02",
+      "time": "2027-01-02T13:00:48.000Z",
+      "summary": "Four ex-policymakers voice concerns over UK’s record on tackling inflation amid forecasts it could reach 5% next year Steady growth or rough landing? What City and Wall Street analysts are predicting…"
+    },
+    {
+      "headline": "Iran: US and Israel escalate war with major new strikes",
+      "link": "https://www.france24.com/en/video/20270102-iran-us-and-israel-escalate-war-with-major-new-strikes",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:57:10.000Z",
+      "summary": "At around 1.30am on Saturday, January 2, the United States and Israel launched a new wave of strikes against Iran, marking a major escalation after months of relative calm. The attacks hit at least…"
+    },
+    {
+      "headline": "Benitez appointed as Ipswich boss",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9m22yp3gm28o",
+      "outlet": "BBC Sport",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:48:39.000Z",
+      "summary": "Rafael Benitez is appointed the new manager of Ipswich Town on a deal until the summer of 2029."
+    },
+    {
+      "headline": "Expensive flights, wigs, honeymoons and miraa: Where Kenyans spent big this festive season",
+      "link": "https://nation.africa/kenya/business/festivities-spending-expensive-flights-wigs-honeymoons-and-miraa-11267278",
+      "outlet": "Nation (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:45:00.000Z",
+      "summary": "Travel formed the most expensive part of the festivities for Kenyans."
+    },
+    {
+      "headline": "FDA approves a record 61 novel drugs in 2026, from cancer to weight loss",
+      "link": "https://www.npr.org/2027/01/02/nx-s1-6095446/fda-approves-a-record-61-novel-drugs-in-2026-from-cancer-to-weight-loss",
+      "outlet": "NPR",
+      "category": "Health",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:40:28.000Z",
+      "summary": "The Food and Drug Administration approved more novel drugs in 2026 than any other year: 61. These are new molecular entities that span cancer treatments, weight loss drugs and rare diseases."
+    },
+    {
+      "headline": "Rafael Benitez appointed relegation-threatened Ipswich Town’s new manager",
+      "link": "https://www.aljazeera.com/sports/2027/1/2/rafael-benitez-ipswich-town-new-manager-relegation-premier-league?traffic_source=rss",
+      "outlet": "Al Jazeera",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:39:03.000Z",
+      "summary": "Ex-Real Madrid boss Benitez will be tasked with navigating Ipswich out of the Premier League relegation zone."
+    },
+    {
+      "headline": "Iran's health ministry says US-Israeli strikes killed 97, wounded hundreds",
+      "link": "https://www.france24.com/en/iran-s-health-ministry-says-us-israeli-strikes-killed-97-wounded-hundreds",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:34:56.000Z",
+      "summary": "Iran's health ministry said on Saturday that renewed US-Israeli strikes had so far killed 97 people and wounded hundreds of others. In a post on X, ministry spokesman Hossein Kermanpour gave a toll…"
+    },
+    {
+      "headline": "Nearly 100 people killed in US and Israeli strikes in Iran Saturday",
+      "link": "https://www.france24.com/en/nearly-100-people-killed-in-us-and-israeli-strikes-in-iran-saturday",
+      "outlet": "France 24",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:32:21.000Z",
+      "summary": "Dr. H.A Hellyer, geopolitical analyst and scholar specializing in security studies, political economy, history, and belief, is live from Cairo, Egypt."
+    },
+    {
+      "headline": "What to Expect in Technology in 2027: From the Global AI Race to Kenya's Election Technology Test - Techweez",
+      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOVG16V0ZTNk1OdzZCdUJkWEdrbjZhUzFQR0xkenh2OEZWTXVNUTduSFNVMTctZzMwMzFwWXBLWUpONHliXzRNWmZNTU1QWmxqODVsdXMxSW1PMXNaTXhVUEpjdVpBUkJUVGxkWlI1TEtHYXUwOHlESFdnZDc1d29YUnI0cGZjZVVSaW9kb1k2a1d2X2puT2taamZudDU1bjFVdV9JMVJFa1pTX0Y2ekYwMUNCLUJKZkdoT3NvTWJQZlJKcFRGWFhr?oc=5",
+      "outlet": "Techweez",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:28:02.000Z",
+      "summary": "What to Expect in Technology in 2027: From the Global AI Race to Kenya's Election Technology Test &nbsp;&nbsp; Techweez"
+    },
+    {
+      "headline": "That was good journalism, not disrespect",
+      "link": "https://www.standardmedia.co.ke/article/2001565240/that-was-good-journalism-not-disrespect",
+      "outlet": "The Standard (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:16:00.000Z",
+      "summary": "There are some young journalists who are demanding answers, without the oft-exploited reverence for the seniors."
+    },
+    {
+      "headline": "No January 5 protests as Gachagua calls opposition strategy talks",
+      "link": "https://capitalfm.africa/no-january-5-protests-as-gachagua-calls-opposition-strategy-talks/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:10:10.000Z",
+      "summary": "NAIROBI, Kenya Jan 2 – Democracy for Citizens Party (DCP) leader Rigathi Gachagua has clarified that opposition leaders will not hold protests on January 5, but will instead meet to…"
+    },
+    {
+      "headline": "Pharmacy and Poisons Board – Page 2 - K24 Digital",
+      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5LNVpyemN4aDRlNDBpSjJpclBLeGl1YUhlbHZMU1htcnRYMFhnaFpLNVdId25ZSFc1dnFoN1lzUjYwdkl4XzlvV3JWcExvM3NHRTY1Qjk5aFMtcWVHRHNsVk9Vb0lUWmRG?oc=5",
+      "outlet": "K24 (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:09:44.000Z",
+      "summary": "Pharmacy and Poisons Board – Page 2 &nbsp;&nbsp; K24 Digital"
+    },
+    {
+      "headline": "Tehran vows 'crushing response' as US and Israel relaunch war, now engulfing the region",
+      "link": "https://www.euronews.com/2027/01/02/tehran-vows-crushing-response-as-us-and-israel-relaunch-war-now-engulfing-the-region",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:07:58.000Z",
+      "summary": "The Iran war is rapidly spreading across the region after US and Israel launched major combat operations across Iran killing nearly 100 and targeting its leadership, with the fate of Ayatollah…"
+    },
+    {
+      "headline": "Iraq counts dead and wounded as US-Israeli strikes hit Karbala religious sites",
+      "link": "http://www.africanews.com/2027/01/02/iraq-counts-dead-and-wounded-as-us-israeli-strikes-hit-karbala-religious-sites/",
+      "outlet": "Africanews",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:01:33.000Z",
+      "summary": "On Saturday 2 January 2027, rescue workers cleared rubble from damaged buildings and a destroyed Shia religious centre in Karbala following strikes amid renewed US-Israeli attacks on Iran. Across…"
+    },
+    {
+      "headline": "Iraq counts dead and wounded as US-Israeli strikes hit Karbala religious sites",
+      "link": "https://www.euronews.com/video/2027/01/02/iraq-counts-dead-and-wounded-as-us-israeli-strikes-hit-karbala-religious-sites",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:01:26.000Z",
+      "summary": "On Saturday 2 January 2027, rescue workers cleared rubble from damaged buildings and a destroyed Shia religious centre in Karbala following strikes amid renewed US-Israeli attacks on Iran. Across…"
+    },
+    {
+      "headline": "‘A once-in-a-lifetime chance’: can Britain’s flying taxi pioneer live up to the hype?",
+      "link": "https://www.theguardian.com/business/2027/jan/02/can-britain-flying-taxi-pioneer-live-up-to-hype",
+      "outlet": "The Guardian",
+      "category": "Business",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:00:48.000Z",
+      "summary": "Vertical Aerospace is seeking a big investor to help it bring its electric aircraft into commercial service as competition intensifies Plane nerds love Cotswold airport. The bones of old passenger…"
+    },
+    {
+      "headline": "'Glad to be walking': California man survives tornado that hit his trailer",
+      "link": "https://www.euronews.com/2027/01/02/glad-to-be-walking-california-man-survives-tornado-that-hit-his-trailer",
+      "outlet": "Euronews",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:00:15.000Z",
+      "summary": "Neil Smith, 66, crawled out unhurt after a tornado flipped his trailer in Altadena. He had already lost his house in the wildfires that hit the area."
+    },
+    {
+      "headline": "Joint efforts key to the eradication of counterfeit goods",
+      "link": "https://www.standardmedia.co.ke/national/article/2001565232/joint-efforts-key-to-the-eradication-of-counterfeit-goods",
+      "outlet": "standardmedia.co.ke",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:00:00Z",
+      "summary": "GDELT · Kenya reports on Joint efforts key to the eradication of counterfeit goods."
+    },
+    {
+      "headline": "What last year taught us about health sovereignty",
+      "link": "https://www.standardmedia.co.ke/health/health-opinion/article/2001565229/what-last-year-taught-us-about-health-sovereignty",
+      "outlet": "standardmedia.co.ke",
+      "category": "World",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:00:00Z",
+      "summary": "GDELT · Kenya reports on What last year taught us about health sovereignty."
+    },
+    {
+      "headline": "Sutton: First time in recent memory I feel Rangers will beat Celtic",
+      "link": "https://www.skysports.com/football/news/12040/13629324/rangers-vs-celtic-chris-sutton-and-kris-boyd-preview-sundays-old-firm-clash-at-ibrox-live-on-sky-sports",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:00:00.000Z",
+      "summary": "Sky Sports’ Chris Sutton admits it is the first time in recent years that he believes Rangers will beat Celtic – and feels striker Camilo Duran would be the only Hoops player to make it into a…"
+    },
+    {
+      "headline": "6 Best Gaming Monitors We Wholeheartedly Recommend Right Now",
+      "link": "https://www.wired.com/story/best-gaming-monitors/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T12:00:00.000Z",
+      "summary": "After your PC, there’s no more important part of your gaming setup than your monitor. After testing many of the latest models, here are our top picks."
+    },
+    {
+      "headline": "Alicia Keys to return as host of 2027 Grammy Awards",
+      "link": "https://www.nme.com/news/music/alicia-keys-to-return-as-host-of-2027-grammy-awards-3980142",
+      "outlet": "NME",
+      "category": "Music",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:34:23.000Z",
+      "summary": "The singer will present the ceremony for a third time, two days after releasing her first collaborative album with husband Swizz Beatz The post Alicia Keys to return as host of 2027 Grammy Awards…"
+    },
+    {
+      "headline": "Man Utd latest: Pochettino without 10 first-team players for Brighton game",
+      "link": "https://www.skysports.com/football/live-blog/12040/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:30:00.000Z",
+      "summary": "Sky Sports reports on Man Utd latest: Pochettino without 10 first-team players for Brighton game."
+    },
+    {
+      "headline": "Exoskeletons Are Coming for Your Knees",
+      "link": "https://www.wired.com/story/exoskeletons-are-coming-for-your-knees/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:30:00.000Z",
+      "summary": "After years of helping at the hips, consumer exoskeletons are making it easier to sit, stand, squat, and maybe even ski."
+    },
+    {
+      "headline": "The Best Handheld Vacuums (2026): Bissell, Shark, Ryobi",
+      "link": "https://www.wired.com/story/best-handheld-vacuums/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:30:00.000Z",
+      "summary": "Lightweight, powerful, and generally inexpensive, the handheld vacuum is the perfect household helper."
+    },
+    {
+      "headline": "Kalonzo vows to fulfill Raila’s Canaan dream in Gusii",
+      "link": "https://capitalfm.africa/kalonzo-vows-to-fulfill-railas-canaan-dream-in-gusii/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:28:08.000Z",
+      "summary": "NAIROBI, Kenya Jan 2 – Wiper leader Kalonzo Musyoka has pledged to carry forward the late Raila Odinga’s dream of taking Kenyans to Canaan, declaring that the country must break…"
+    },
+    {
+      "headline": "Kenya does not have a MIRU problem. Kenya has a transparency problem",
+      "link": "https://www.kbc.co.ke/kenya-does-not-have-a-miru-problem-kenya-has-a-transparency-problem/",
+      "outlet": "KBC (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:23:33.000Z",
+      "summary": "Kenyans are being pushed to choose sides over Miru Systems. Reject Miru, one camp says. Sign the contract and stop wasting time, says the other. NLP is in neither camp. We are not siding with IEBC…"
+    },
+    {
+      "headline": "Bedan Karanja death mystery deepens as DCI reveals prime suspect fled country",
+      "link": "https://nation.africa/kenya/counties/kiambu/bedan-karanja-death-mystery-prime-suspect-flees-country-11267172",
+      "outlet": "Nation (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:15:00.000Z",
+      "summary": "The post-mortem contradicts initial police signal and DCI statement on the possible cause of..."
+    },
+    {
+      "headline": "7 Best Juicers (2027): Fast Juicers and Slow Juicers",
+      "link": "https://www.wired.com/gallery/the-best-juicer-2027/",
+      "outlet": "WIRED",
+      "category": "Technology",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:03:00.000Z",
+      "summary": "The best glass of juice is the one you’ll actually make. We found machines with fewer parts to rinse, removable pieces you can toss in the dishwasher, and hoppers you can fill in one go."
+    },
+    {
+      "headline": "Doctors aim to build ‘living heart’ to help babies born with cardiac defects",
+      "link": "https://www.theguardian.com/science/2027/jan/02/project-living-heart-laboratory-cardiac-defects-children",
+      "outlet": "The Guardian",
+      "category": "Health",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:00:46.000Z",
+      "summary": "US-funded project plans to create tissue to repair or replace parts of organ and end need for repeated operations Doctors have begun a highly ambitious project to build a living heart in the…"
+    },
+    {
+      "headline": "Three little birds, three sisters who seldom see each other: Susan Fowler’s best phone picture",
+      "link": "https://www.theguardian.com/lifeandstyle/2027/jan/02/susan-fowler-best-phone-picture-three-sparrows-sisters",
+      "outlet": "The Guardian",
+      "category": "Arts",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:00:46.000Z",
+      "summary": "A​ rare lunch ​between siblings in Saudi Arabia ​found its mirror image in this gathering of sparrows While Susan Fowler and her two sisters grew up in Dublin, more have flown the nest than have…"
+    },
+    {
+      "headline": "Ipswich appoint Benitez as manager",
+      "link": "https://www.skysports.com/football/news/12040/13626924/rafa-benitez-appointed-ipswich-head-coach-on-contract-until-2029-following-gary-oneil-sacking",
+      "outlet": "Sky Sports",
+      "category": "Football",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:00:00.000Z",
+      "summary": "Ipswich have appointed Rafa Benitez as their new manager."
+    },
+    {
+      "headline": "The Painting Is Fine",
+      "link": "https://hyperallergic.com/the-painting-is-fine/",
+      "outlet": "Hyperallergic",
+      "category": "Arts",
+      "date": "2027-01-02",
+      "time": "2027-01-02T11:00:00.000Z",
+      "summary": "Artists respond to Trump's airstrikes on Cuba, Salvador Dalí’s “The Persistence of Memory” enters the public domain in the US, and an anti-war protester splatters red paint on Vincent van Gogh's \"The…"
+    },
+    {
+      "headline": "Dubai flight disruption leaves Kenyans stranded as Emirates cancels Nairobi services",
+      "link": "https://nation.africa/kenya/news/diaspora/dubai-flight-disruption-leaves-kenyans-stranded-as-emirates-cancels-nairobi-services-11267146",
+      "outlet": "Nation (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T10:55:59.000Z",
+      "summary": "Dubai Airports confirmed some flights at Dubai International and Al Maktoum International were..."
+    },
+    {
+      "headline": "Middle East conflict could tip world closer to recession, economist warns",
+      "link": "https://www.bbc.co.uk/news/articles/cmwyywkxe011o",
+      "outlet": "BBC News",
+      "category": "Business",
+      "date": "2027-01-02",
+      "time": "2027-01-02T10:51:56.000Z",
+      "summary": "Higher energy costs and mortgage rates are \"almost inevitable\" if the latest escalation between the US, Israel, and Iran continues, Professor Mohamed El-Erian says."
     },
     {
       "headline": "Flights across the Middle East disrupted after U.S. and Israel resume Iran strikes",
@@ -55,17 +618,35 @@
       "outlet": "CNBC",
       "category": "Business",
       "date": "2027-01-02",
-      "time": "2027-01-02T10:35:45.000Z",
+      "time": "2027-01-02T10:42:00.000Z",
       "summary": "Emirates airline temporarily suspended check-in for flights departing from Dubai, with several UAE-bound flights landing in neighboring Muscat in Oman."
     },
     {
-      "headline": "Middle East: US and Israel target Iran's leadership in overnight strikes",
-      "link": "https://www.france24.com/en/us-and-israel-target-iran-s-leadership-in-overnight-strikes",
-      "outlet": "France 24",
-      "category": "World",
+      "headline": "Bayern vs Ajax: The numbers behind Nairobi’s big football match",
+      "link": "https://nation.africa/kenya/sports/football/bayern-vs-ajax-the-numbers-behind-nairobi-s-big-football-match-11267078",
+      "outlet": "Nation (Kenya)",
+      "category": "Kenya",
       "date": "2027-01-02",
-      "time": "2027-01-02T10:32:58.000Z",
-      "summary": "Israel and the United States launched joint strikes against Iran, marking a return to major operations after a months-long lull in the 10-month-old war that has upended the global economy. Peter…"
+      "time": "2027-01-02T10:41:15.000Z",
+      "summary": "50 years of history in Europe will come to Africa with thousands of fans expected at Raila..."
+    },
+    {
+      "headline": "Ruto intensifies Western Kenya courtship ahead of elections",
+      "link": "https://capitalfm.africa/ruto-intensifies-western-kenya-courtship-ahead-elections/",
+      "outlet": "Capital FM (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T10:39:56.000Z",
+      "summary": "NAIROBI, Kenya Jan 2 – President William Ruto on Saturday stepped up his efforts to win over Western Kenya, hosting grassroots leaders from Bungoma and Kakamega in his first such…"
+    },
+    {
+      "headline": "Revealed: How Bomet gangs track, rob customers leaving banks",
+      "link": "https://nation.africa/kenya/counties/bomet/revealed-how-bomet-gangs-track-rob-customers-leaving-banks-11267114",
+      "outlet": "Nation (Kenya)",
+      "category": "Kenya",
+      "date": "2027-01-02",
+      "time": "2027-01-02T10:32:57.000Z",
+      "summary": "DCI arrested the gang leader in Meru County."
     },
     {
       "headline": "Best Laptops (2027): My Top Recommendations After Testing Hundreds",
@@ -86,15 +667,6 @@
       "summary": "Recognizing that most patients were victims of wildlife trafficking, these veterinarians decided that caring for animals that “nobody gives a shit about” meant catching the perpetrators."
     },
     {
-      "headline": "Somalia remittance ban threatens capital flows into Kenyan banks - The EastAfrican",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOa1JoM3lIMThYQzZETkdJMF9YUW9LYjRMckNGLTRocVRpbTVyQlZyY1VDb1RTTFY1UkF0MngtSW80TnFnUFAzUmZyVHFLQWhEQ1hmODJHUFdwQ1J1Wk1QNjFzZV93YUF5RW1LdWVhSEU5WWc2OVhQUmNGYTJIVUxCaEtWYkpseGUxQ0lEajFKdmQ0VkgwODBUSFJkeXRhZmhvT3JEOU5RbEY4UmVwYlM4Q0FxNE16YXM?oc=5",
-      "outlet": "Kenya News (Google News)",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T10:30:00.000Z",
-      "summary": "Somalia remittance ban threatens capital flows into Kenyan banks &nbsp;&nbsp; The EastAfrican"
-    },
-    {
       "headline": "Oil prices could top $100 again, analysts say, amid fresh U.S. strikes on Iran",
       "link": "https://www.cnbc.com/2027/01/02/oil-prices-could-top-100-analysts-say-amid-new-us-strikes-on-iran.html",
       "outlet": "CNBC",
@@ -113,15 +685,6 @@
       "summary": "With the August 2027 elections approaching, where will Kenyas next generation of ethical and visionary leaders come from?"
     },
     {
-      "headline": "Brighton v Manchester United buildup, Calvert-Lewin on death threats, transfer news – matchday live",
-      "link": "https://www.theguardian.com/football/live/2027/jan/02/brighton-v-manchester-united-buildup-transfer-news-and-more-matchday-live",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2027-01-02",
-      "time": "2027-01-02T10:23:02.000Z",
-      "summary": "⚽ Seven Premier League games in store, 12.30pm GMT start ⚽ Today’s games | Latest tables | Top scorers | Mail Dominic So if Declan Rice is a thermostat … what other Premier League footballers can we…"
-    },
-    {
       "headline": "Jonny Greenwood reveals The Smile are working on a new album: “There’s something pure about playing as a trio”",
       "link": "https://www.nme.com/news/music/jonny-greenwood-the-smile-working-on-new-album-something-pure-playing-trio-3980138",
       "outlet": "NME",
@@ -129,24 +692,6 @@
       "date": "2027-01-02",
       "time": "2027-01-02T10:22:38.000Z",
       "summary": "The news comes ahead of Radiohead's run of residency shows in Australia and Japan this year The post Jonny Greenwood reveals The Smile are working on a new album: “There’s something pure about…"
-    },
-    {
-      "headline": "Iran war reignited with new strikes from US and Israel",
-      "link": "https://www.france24.com/en/iran-war-reignited-with-new-strikes-from-us-and-israel",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T10:19:49.000Z",
-      "summary": "Sina Azodi, Director of the Middle East Studies program at George Washington University, is our guest."
-    },
-    {
-      "headline": "US and Israel target Iran's leadership in overnight strikes relaunching war",
-      "link": "https://www.france24.com/en/us-and-israel-target-iran-s-leadership-in-overnight-strikes-relaunching-war",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T10:16:56.000Z",
-      "summary": "Shirli Sitbon shares her analysis."
     },
     {
       "headline": "Dukes of Hazard: aristocratic drivers more likely to have UK penalty points",
@@ -176,22 +721,13 @@
       "summary": "The Elton John collaborator on being saved from drowning, X-ray vision, and splitting his pants in front of Princess Margaret Born in Lincolnshire, Bernie Taupin, 76, began collaborating with Elton…"
     },
     {
-      "headline": "As US, Israel resume strikes on Iran, what happens next?",
-      "link": "https://www.aljazeera.com/features/2027/1/2/as-us-israel-resume-strikes-on-iran-what-happens-next?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T10:00:45.000Z",
-      "summary": "Trump says attacks are 'not over by a long shot', while Tehran warns Washington, Israel to face unprecedented strikes."
-    },
-    {
-      "headline": "How to Use Gemini to Save the Location of Anything in Google Find Hub",
-      "link": "https://www.wired.com/story/how-to-use-gemini-to-save-the-location-of-anything-in-google-find-hub/",
-      "outlet": "WIRED",
-      "category": "Technology",
+      "headline": "What to do if you're having trouble getting your estrogen patch",
+      "link": "https://www.npr.org/2027/01/02/nx-s1-6097376/estrogen-patch-shortage-faq",
+      "outlet": "NPR",
+      "category": "Health",
       "date": "2027-01-02",
       "time": "2027-01-02T10:00:00.000Z",
-      "summary": "Google’s location-tracking service can be used to keep tabs on anything, even if it doesn’t have a tracker attached. Gemini can help quickly add things to your list, too."
+      "summary": "Do call your pharmacist and doctor — but don't just cut the patch in half."
     },
     {
       "headline": "The FDA says estrogen patches are available. Women hunting for them beg to differ",
@@ -203,85 +739,13 @@
       "summary": "For months now, women have been having trouble trying to fill prescriptions for estrogen patches to treat menopause symptoms. Increased demand and a limited number of drugmakers fuel the problem."
     },
     {
-      "headline": "What to do if you're having trouble getting your estrogen patch",
-      "link": "https://www.npr.org/2027/01/02/nx-s1-6097376/estrogen-patch-shortage-faq",
-      "outlet": "NPR",
-      "category": "Health",
+      "headline": "How to Use Gemini to Save the Location of Anything in Google Find Hub",
+      "link": "https://www.wired.com/story/how-to-use-gemini-to-save-the-location-of-anything-in-google-find-hub/",
+      "outlet": "WIRED",
+      "category": "Technology",
       "date": "2027-01-02",
       "time": "2027-01-02T10:00:00.000Z",
-      "summary": "Do call your pharmacist and doctor — but don't just cut the patch in half."
-    },
-    {
-      "headline": "Haitians deported from U.S. make an attractive target for gang recruitment",
-      "link": "https://www.washingtonpost.com/world/2027/01/02/haitians-deported-us-offering-gangs-rich-source-recruits/",
-      "outlet": "The Washington Post",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T10:00:00.000Z",
-      "summary": "The arrivals are challenging the U.S.-backed multinational force that’s attempting to establish security in the Caribbean nation."
-    },
-    {
-      "headline": "Cuba calls drones targeted in US strikes 'purely defensive'",
-      "link": "https://www.euronews.com/2027/01/02/cuba-calls-drones-targeted-in-us-strikes-purely-defensive",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:50:02.000Z",
-      "summary": "Trump has warned that the US \"may go all the way\" in Cuba, suggesting a potential push to topple the island's government."
-    },
-    {
-      "headline": "Colombia’s president says strike on drug trafficking group kills 31",
-      "link": "https://www.aljazeera.com/news/2027/1/2/colombias-president-says-strike-on-drug-trafficking-group-kills-31?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:48:13.000Z",
-      "summary": "President Abelardo De la Espriella says a drug trafficking group in the northern La Guajira department was targeted."
-    },
-    {
-      "headline": "Lebanon president warns country cannot be drawn into new ‘confrontation’",
-      "link": "https://www.aljazeera.com/news/2027/1/2/lebanon-president-warns-country-cannot-be-drawn-into-new?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:43:48.000Z",
-      "summary": "President Joseph Aoun urges people 'not to embroil Lebanon' into other peoples' wars as US and Israel attack Iran again."
-    },
-    {
-      "headline": "US and Israel relaunch campaign against Iran: Two people hurt in Jerusalem",
-      "link": "https://www.france24.com/en/us-and-israel-relaunch-campaign-against-iran-two-people-hurt-in-jerusalem",
-      "outlet": "France 24",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:41:07.000Z",
-      "summary": "One of two people injured by falling debris from a missile interception in Jerusalem was in serious condition on Saturday, Israel’s rescue services said. Noga Tarnopolsky has more."
-    },
-    {
-      "headline": "What we know about US and Israel's latest strikes on Iran",
-      "link": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do",
-      "outlet": "BBC News",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:33:32.000Z",
-      "summary": "US says it dropped the 'Mother of All Bombs' on Iran, reported to be their most powerful non-nuclear munition."
-    },
-    {
-      "headline": "Brighton vs Manchester United LIVE: Premier League",
-      "link": "https://www.aljazeera.com/sports/liveblog/2027/1/2/brighton-vs-manchester-united-live-premier-league?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:32:50.000Z",
-      "summary": "Follow updates with build-up and team news coverage from our live text commentary stream as Bruno Fernandes headlines."
-    },
-    {
-      "headline": "24-year-old Brazilian footballer Arthur Sales dies after training injury",
-      "link": "http://www.africanews.com/2027/01/02/24-year-old-brazilian-footballer-arthur-sales-dies-after-training-injury/",
-      "outlet": "Africanews",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:30:11.000Z",
-      "summary": "Brazilian soccer player Arthur Sales has died after sustaining a serious injury in training nearly two weeks ago, his South African club Mamelodi Sundowns and the Brazilian soccer confederation said…"
+      "summary": "Google’s location-tracking service can be used to keep tabs on anything, even if it doesn’t have a tracker attached. Gemini can help quickly add things to your list, too."
     },
     {
       "headline": "'He is encouraged to ask to leave' - the disruption when clubs target your star player",
@@ -302,24 +766,6 @@
       "summary": "The singer reflected on what she described as \"maybe the worst year of my life\" in a New Year's Eve letter to fans The post Chappell Roan says second album is “80 per cent written”: “I’m happy again”…"
     },
     {
-      "headline": "Explained: Inside New Changes at Kenya Police Units Ahead of 2027 General Elections - Kenyans.co.ke",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNT2JvQWhWeldPZmFxRll2NU9aTmh3QXpaU2ZESjVySXQ1S2FmcGZhUWdnaFdnT1FRdGNVeEVycGRfV0tzeHlwQk9ENFpuR0VUaHl5VTFZTGFCV0ZOWS05YmJBV3NoZzJBbVQtZmRrSzBrVG1jOGZFRi1kU2ZCUXhSRVpmUURsYXBYTWJfaTBVUGlFTDhsSDYxWHVmOGttbHlmYzU2TGlOZUpGVC1ZLWJoZ0RvSVQ?oc=5",
-      "outlet": "Kenya News (Google News)",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:20:20.000Z",
-      "summary": "Explained: Inside New Changes at Kenya Police Units Ahead of 2027 General Elections &nbsp;&nbsp; Kenyans.co.ke"
-    },
-    {
-      "headline": "Germany news: Industry expects surge in electric vehicle sales",
-      "link": "https://www.dw.com/en/germany-news-industry-expects-surge-in-electric-vehicle-sales/live-80334754?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:20:00.000Z",
-      "summary": "Germany's auto industry forecasts a 31% rise in electric car registrations in 2027. Meanwhile, after new US-Israeli strikes on Iran, Berlin has warned against further escalation. DW has the latest."
-    },
-    {
       "headline": "Owalo’s party unveils team to manage internal elections and nominations",
       "link": "https://capitalfm.africa/owalos-party-unveils-team-to-manage-internal-elections-and-nominations/",
       "outlet": "Capital FM (Kenya)",
@@ -329,15 +775,6 @@
       "summary": "NAIROBI, Kenya Jan 2 – The People’s Prosperity Party (PPP), led by former Cabinet Secretary and Presidential Advisor Eliud Owalo, has established two key committees to oversee its internal elections,…"
     },
     {
-      "headline": "Iran pledges military response after new US-Israel attacks on key officials",
-      "link": "https://www.aljazeera.com/news/2027/1/2/iran-pledges-military-response-after-new-us-israel-attacks-on-key-officials?traffic_source=rss",
-      "outlet": "Al Jazeera",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T09:03:12.000Z",
-      "summary": "Senior officials, facilities and civilian infrastructure are being attacked again as the internet is cut off in Iran."
-    },
-    {
       "headline": "Nationwide lobbies UK to let building societies sell potentially risky products to businesses",
       "link": "https://www.theguardian.com/business/2027/jan/02/nationwide-lobbies-uk-building-societies-businesses-commodity-hedging",
       "outlet": "The Guardian",
@@ -345,15 +782,6 @@
       "date": "2027-01-02",
       "time": "2027-01-02T09:00:43.000Z",
       "summary": "Exclusive: Executives said being able to offer commodity hedging products would help level playing field with banks Nationwide has been lobbying the government for changes to UK laws that would allow…"
-    },
-    {
-      "headline": "From asylum rules to citizenship: How Europe has changed for migrants",
-      "link": "https://www.dw.com/en/from-asylum-rules-to-citizenship-how-europe-has-changed-for-migrants/a-80218212?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T08:52:00.000Z",
-      "summary": "Across Europe, the rules on who is granted asylum, who is sent back and who can become a citizen are shifting. DW examines where migrants are still welcome, and on what terms."
     },
     {
       "headline": "India urged to give Sooryavanshi, 15, Test debut against Australia",
@@ -372,33 +800,6 @@
       "date": "2027-01-02",
       "time": "2027-01-02T08:34:17.000Z",
       "summary": "He was the Grammy-winning Californian band's original drummer and principal lyricist The post Los Lobos co-founder Louie Pérez dies aged 73 appeared first on NME ."
-    },
-    {
-      "headline": "Medical drones aim to speed up healthcare in Uganda’s lake Victoria islands",
-      "link": "http://www.africanews.com/2027/01/02/medical-drones-aim-to-speed-up-healthcare-in-ugandas-lake-victoria-islands/",
-      "outlet": "Africanews",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T08:29:52.000Z",
-      "summary": "Medical drones are bringing new hope to Uganda’s remote island communities, cutting delays in transporting laboratory samples and essential medical supplies."
-    },
-    {
-      "headline": "The U.S. and Israel launch new joint strikes against Iran on Saturday",
-      "link": "http://www.africanews.com/2027/01/02/the-us-and-israel-launch-new-joint-strikes-against-iran-on-saturday/",
-      "outlet": "Africanews",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T08:13:05.000Z",
-      "summary": "The U.S. and Israel launched new joint strikes against Iran on Saturday, targeting the country's supreme leader and other senior officials, as well as military and nuclear sites, marking a return to…"
-    },
-    {
-      "headline": "Kenya Met warns of rainfall, thunderstorms in multiple counties this Saturday - Citizen Digital",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOVF9naS1jNUtYYTNLZGRSck54QUdXd2JWX2kxaDZCNlduSWhNYXhVaUdNYm11RFN5RDdhTjdXMlQ0MHBkb3pQYkJLQW5VTGhIWjFucnhXMGtDUWx4MHZwc1czOHpiNlBuYUNKMnhoY3FsTHdFSUMwZWxacnltcjNMdUhwSXVHWkZtOFp2eDJNZzV5c28xTEFMMzhTMHFTXzVsNEVyZHNNbUJHSU9fRHJ6UGxra1FEeHM?oc=5",
-      "outlet": "Kenya News (Google News)",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T08:03:00.000Z",
-      "summary": "Kenya Met warns of rainfall, thunderstorms in multiple counties this Saturday &nbsp;&nbsp; Citizen Digital"
     },
     {
       "headline": "Rich countries holding up global treaty to tax oil and gas profits, Greenpeace says",
@@ -435,15 +836,6 @@
       "date": "2027-01-02",
       "time": "2027-01-02T08:00:42.000Z",
       "summary": "The re-emergence of Mers has raised fears of an imminent Covid-style outbreak – but there are clear lessons we can take from 2021 to get ahead of that Prof Devi Sridhar is chair of global public…"
-    },
-    {
-      "headline": "India news: Modi calls for de-escalation amid renewed Iran war",
-      "link": "https://www.dw.com/en/india-news-modi-calls-for-de-escalation-amid-renewed-iran-war/live-80334337?maca=en-rss-en-all-1573-rdf",
-      "outlet": "DW",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T08:00:00.000Z",
-      "summary": "PM Narendra Modi called for restrain as a conflict in the Middle East could raise energy costs, threaten millions of migrant workers and hit key export industries in one of the world's largest…"
     },
     {
       "headline": "Resetting your finances after an expensive December",
@@ -507,15 +899,6 @@
       "date": "2027-01-02",
       "time": "2027-01-02T07:05:46.000Z",
       "summary": "British Airways (BA) is the latest airline to take action in light of the renewed US-Israeli strikes in Iran. BA has confirmed it’s cancelled Saturday services from London to Tel Aviv, Dubai, Amman…"
-    },
-    {
-      "headline": "31 killed in Colombian military strike on drug-trafficking group",
-      "link": "https://www.euronews.com/2027/01/02/31-killed-in-colombian-military-strike-on-drug-trafficking-group",
-      "outlet": "Euronews",
-      "category": "World",
-      "date": "2027-01-02",
-      "time": "2027-01-02T07:02:46.000Z",
-      "summary": "Colombian President Abelardo De La Espriella has pledged to crack down on drug traffickers since taking office in August and has received the backing of US President Donald Trump."
     },
     {
       "headline": "Olivier Bancoult: Mourning a paradise lost in the Chagos Archipelago",
@@ -599,15 +982,6 @@
       "summary": "Learn new skills for less. Discover how to apply a promo code for Udemy, find verified online discounts, and save on professional development."
     },
     {
-      "headline": "UAE Airspace Closure Triggers Fresh Travel Disruptions",
-      "link": "https://capitalfm.africa/uae-airspace-closure-triggers-fresh-travel-disruptions/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T05:31:00.000Z",
-      "summary": "The developments have forced major airlines to adjust their operations, with Emirates suspending check-in for departing passengers at Dubai International Airport."
-    },
-    {
       "headline": "Traitors series 5 reviews: 'A delightfully chaotic start' but is novelty 'wearing off'?",
       "link": "https://www.bbc.co.uk/news/articles/c90kk3nxrxl5o",
       "outlet": "BBC News",
@@ -624,96 +998,6 @@
       "date": "2027-01-02",
       "time": "2027-01-02T05:01:01.000Z",
       "summary": "AI startups are hiring for industry know-how, not just engineering skills."
-    },
-    {
-      "headline": "US raises UAE travel warning a highest level over Iran threats",
-      "link": "https://capitalfm.africa/us-raises-uae-travel-warning-a-highest-level-over-iran-threats/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T04:55:07.000Z",
-      "summary": "WASHINGTON, Jan 2 – The United States has raised its travel advisory for the United Arab Emirates to the highest level, warning its citizens against travelling to the Gulf nation…"
-    },
-    {
-      "headline": "Five lessons Kenya must carry forward from 2026",
-      "link": "https://nation.africa/kenya/blogs-opinion/blogs/five-lessons-kenya-must-carry-forward-from-2026-11266890",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T04:49:32.000Z",
-      "summary": "Dignity must be at the centre of development, particularly when working with vulnerable..."
-    },
-    {
-      "headline": "US drops ‘Mother of All Bombs’ on Iran as joint strikes with Israel target multiple cities; Tehran vows crushing retaliation",
-      "link": "https://capitalfm.africa/us-drops-mother-of-all-bombs-on-iran-as-joint-strikes-with-israel-target-multiple-cities-tehran-vows-crushing-retaliation/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T04:41:20.000Z",
-      "summary": "The war began nearly a year ago, when the US and Israel launched a joint attack on Iran in February that killed Supreme Leader Ayatollah Ali Khamenei."
-    },
-    {
-      "headline": "Nowhere to hide? How President Ruto was cornered by journalists in New Year's Eve interview",
-      "link": "https://www.standardmedia.co.ke/article/2001565217/nowhere-to-hide-how-president-ruto-was-cornered-by-journalists-in-new-year-s-eve-interview",
-      "outlet": "The Standard (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T04:40:00.000Z",
-      "summary": "Live on air, William Ruto ran out of places to stand. The man who came to deliver a scorecard ended up delivering excuses."
-    },
-    {
-      "headline": "US, Israel launch airstrikes against Iran in major escalation of conflict",
-      "link": "https://nation.africa/kenya/news/world/us-israel-launch-airstrikes-against-iran-in-major-escalation-of-conflict-11266958",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T03:30:00.000Z",
-      "summary": "Iranian Supreme Leader Ayatollah Mojtaba Khamenei was among those targeted in the attacks."
-    },
-    {
-      "headline": "Police recover 200 stolen sheep and goats in Nachu",
-      "link": "https://capitalfm.africa/police-recover-200-stolen-sheep-and-goats-in-nachu/",
-      "outlet": "Capital FM (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T03:17:00.000Z",
-      "summary": "KIAMBU, Kenya Jan 2 – Police officers in Nachu, Kiambu County, have recovered 200 stolen sheep and goats following a stock theft incident within the Standard Gauge Railway (SGR) forest…"
-    },
-    {
-      "headline": "A stall of her own, more employees: The hopes Kenyan women carry into 2027",
-      "link": "https://nation.africa/kenya/news/gender/a-stall-of-her-own-more-employees-the-hopes-kenyan-women-carry-into-2027-11264664",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T03:00:00.000Z",
-      "summary": "From a basket seller dreaming of her own stall and a female cobbler thriving in a..."
-    },
-    {
-      "headline": "Omanyala’s grand plan: Beijing 2027, LA 2028, and Nairobi 2029",
-      "link": "https://nation.africa/kenya/sports/athletics/-omanyala-s-grand-plan-beijing-2027-la-2028-and-nairobi-2029-11266808",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T03:00:00.000Z",
-      "summary": "Africa’s fastest man has recovered from a heel stress fracture and is raring to cement his legacy."
-    },
-    {
-      "headline": "What men look for when choosing a wife",
-      "link": "https://nation.africa/kenya/life-and-style/saturday-magazine/what-men-look-for-when-choosing-a-wife-11266672",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T03:00:00.000Z",
-      "summary": "Marriage requires men to confront parts of themselves that they may not have understood before..."
-    },
-    {
-      "headline": "Financial mistakes that cost us in 2026",
-      "link": "https://nation.africa/kenya/life-and-style/saturday-magazine/financial-mistakes-that-cost-us-in-2026-11266752",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-02",
-      "time": "2027-01-02T03:00:00.000Z",
-      "summary": "Always remember that a business without merit is a bankrupt idea that is bound to fail."
     },
     {
       "headline": "Myanmar rings in new year with Rain, the biggest K-pop act to perform since the coup",
@@ -752,6 +1036,15 @@
       "summary": "The NYPD took an unidentified individual into custody."
     },
     {
+      "headline": "How Pepsi lost its fizz in the soda wars",
+      "link": "https://www.bbc.co.uk/news/articles/cwzr5gk76vj6o",
+      "outlet": "BBC News",
+      "category": "Business",
+      "date": "2027-01-02",
+      "time": "2027-01-02T01:07:52.000Z",
+      "summary": "The brand faces the loss of major contracts, a shift in consumer habits and household cost of living pressures."
+    },
+    {
       "headline": "Today’s Wordle answer and hints for #2023 on January 02",
       "link": "https://www.nme.com/guides/gaming-guides/heres-the-wordle-answer-for-today-3171240",
       "outlet": "NME",
@@ -788,132 +1081,188 @@
       "summary": "You’ve been framed The post Framed answer today – here’s the solution for January 02 appeared first on NME ."
     },
     {
-      "headline": "Anthropic says it 'unintentionally' sent 2 years of user data to outside firm - Business Insider",
-      "link": "https://www.businessinsider.com/anthropic-collected-sent-user-data-to-vendor-for-2-years-2026-12#article",
-      "outlet": "Business Insider",
+      "headline": "What's open and closed on New Year's Day 2027? What to know - USA Today",
+      "link": "https://www.usatoday.com/story/money/2027/01/01/whats-open-closed-new-years-day-2027/93425309007/",
+      "outlet": "USA Today",
       "category": "Business",
       "date": "2027-01-01",
-      "summary": "In an email to some users, Anthropic said it \"unintentionally\" sent data to Sift, a vendor it uses to detect fake accounts and fraud."
+      "summary": "Find out which grocery stores, retailers and restaurants are open on New Year's Day 2027, along with holiday hours and closures."
     },
     {
-      "headline": "Markets are closed in Asia, set to reopen next week for the new year - AP News",
-      "link": "https://apnews.com/article/stock-markets-holiday-trump-dollar-inflation-336451e25b4884a601ec0e85366b7543",
-      "outlet": "Associated Press",
+      "headline": "Nutrition coach says one cheap breakfast staple is worth eating every single day - Fox News",
+      "link": "https://www.foxnews.com/food-drink/nutrition-coach-says-one-cheap-breakfast-staple-worth-eating-every-single-day",
+      "outlet": "Fox News",
       "category": "Business",
       "date": "2027-01-01",
-      "summary": "Global market trading is closed, including in France, Germany, Britain, Japan, China and South Korea, for the New Year’s Day holiday. European trading and the Tokyo Stock Exchange are set to reopen…"
+      "summary": "A mother of two and nutrition coach in the U.K. shares her insights into a healthy breakfast staple as the New Year starts. She lost 140 pounds in her own weight-loss journey."
     },
     {
-      "headline": "Norfolk Southern settles with Ohio and Pennsylvania over 2023 East Palestine train derailment - AP News",
-      "link": "https://apnews.com/article/ohio-settlement-norfolk-southern-east-palestine-6f6c0c14878b53f41cc6c1eb5146e17e",
-      "outlet": "Associated Press",
+      "headline": "Congress Just Killed Hemp. Could Gambling Be Next? - HuffPost",
+      "link": "https://www.huffpost.com/entry/congress-prediction-markets-sportsbetting_n_6b230083e4b040544100a3f5",
+      "outlet": "HuffPost",
       "category": "Business",
       "date": "2027-01-01",
-      "summary": "Ohio and Pennsylvania announced settlement agreements with Norfolk Southern Thursday over the disastrous 2023 train derailment in East Palestine, Ohio. The Ohio settlement, totaling $160 million…"
+      "summary": "Vice industries could face new skepticism from lawmakers on Capitol Hill."
     },
     {
-      "headline": "How Warren Buffett Learned to Face Death in His Final Years - WSJ",
-      "link": "https://www.wsj.com/business/how-warren-buffett-learned-to-face-death-in-his-final-years-c881f20d",
-      "outlet": "The Wall Street Journal",
+      "headline": "Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years - The Hacker News",
+      "link": "https://thehackernews.com/2027/01/anthropic-admits-sharing-claude-chat.html",
+      "outlet": "Internet",
       "category": "Business",
       "date": "2027-01-01",
-      "summary": "The report covers How Warren Buffett Learned to Face Death in His Final Years - WSJ."
+      "summary": "Anthropic says it sent Claude chat titles to fraud prevention vendor Sift for over two years, potentially exposing exact prompt text."
     },
     {
-      "headline": "New Year's Day 2027: What's open and closed among major retailers, grocery stores and restaurants - Fox Business",
-      "link": "https://www.foxbusiness.com/lifestyle/new-years-day-2027-whats-open-closed-major-retailers-grocery-stores-restaurants",
-      "outlet": "Fox Business",
-      "category": "Business",
-      "date": "2027-01-01",
-      "summary": "Find out what’s open and closed on New Year's Day 2027, including holiday store hours for Walmart, Target, Costco, Whole Foods, CVS, McDonald’s and more."
-    },
-    {
-      "headline": "Xbox Officially Reveals New $80 Hardware Coming January 26, 2027 - Comic Book Resources",
-      "link": "https://www.cbr.com/xbox-controller-lunar-breaker-series-special-edition-january-2027-release/",
-      "outlet": "CBR - Comic Book Resources",
+      "headline": "The Monster New Year Warhammer Preview – Tune in next Friday! - Warhammer Community",
+      "link": "https://www.warhammer-community.com/articles/5tvtpxkq/the-monster-new-year-warhammer-preview-tune-in-next-friday",
+      "outlet": "Warhammer-community.com",
       "category": "Technology",
       "date": "2027-01-01",
-      "summary": "The upcoming release is the latest in a familiar series."
+      "summary": "Don’t miss any of the big reveals this week."
     },
     {
-      "headline": "Hatters sign Iceland winger Borgporsson",
-      "link": "https://www.bbc.com/sport/football/articles/c6177r0w9vkeo",
-      "outlet": "BBC News",
+      "headline": "The Biggest New Game Releases Of January 2027 - GameSpot",
+      "link": "https://www.gamespot.com/articles/the-biggest-new-game-releases-of-january-2027/",
+      "outlet": "GameSpot",
+      "category": "Technology",
+      "date": "2027-01-01",
+      "summary": "Kick off a new year of gaming with big games, indie releases, and a few remakes."
+    },
+    {
+      "headline": "Apple Just Broke a Tradition It Held for 19 Years - MacRumors",
+      "link": "https://www.macrumors.com/2027/01/01/apple-just-broke-a-tradition-of-19-years/",
+      "outlet": "MacRumors",
+      "category": "Technology",
+      "date": "2027-01-01",
+      "summary": "With 2026 now over, Apple has officially broken a 19-year tradition of releasing a new generation of its standard flagship iPhone every calendar..."
+    },
+    {
+      "headline": "APOD - 2027 January 1: An Atlas of the Southern Summer Sky - NASA Science (.gov)",
+      "link": "https://science.nasa.gov/image-article/apod-2027-january-1-an-atlas-of-the-southern-summer-sky/",
+      "outlet": "NASA",
+      "category": "Technology",
+      "date": "2027-01-01",
+      "summary": "The report covers APOD - 2027 January 1: An Atlas of the Southern Summer Sky - NASA Science (.gov)."
+    },
+    {
+      "headline": "I’m a weight loss doctor. Here are 5 myths I wish my patients would ignore – and 1 thing I always recommend - CNN",
+      "link": "https://www.cnn.com/2027/01/01/health/weight-loss-myths-wellness",
+      "outlet": "CNN",
+      "category": "Health",
+      "date": "2027-01-01",
+      "summary": "’Tis the season for New Year’s resolutions – especially resolutions about losing weight."
+    },
+    {
+      "headline": "New COVID variant spreads as infections rise in 45 states. What are the symptoms? - Cleveland.com",
+      "link": "https://www.cleveland.com/news/2027/01/new-covid-variant-spreads-as-infections-rise-in-45-states-what-are-the-symptoms.html",
+      "outlet": "cleveland.com",
+      "category": "Health",
+      "date": "2027-01-01",
+      "summary": "The report covers New COVID variant spreads as infections rise in 45 states. What are the symptoms? - Cleveland.com."
+    },
+    {
+      "headline": "Veteran with cancer given ibuprofen for blood clots explained - The Mary Sue",
+      "link": "https://www.themarysue.com/veteran-with-breast-cancer-says-doctors-admitted-her-for-blood-clots-despite-her-objections-then-they-recommended-ibuprofen-why-am-i-here/",
+      "outlet": "The Mary Sue",
+      "category": "Health",
+      "date": "2027-01-01",
+      "summary": "A veteran with stage 3 breast cancer says medical staff admitted her for blood clots despite her objections and then recommended ibuprofen and Tylenol for"
+    },
+    {
+      "headline": "Middle East respiratory syndrome (MERS) - China - World Health Organization (WHO)",
+      "link": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON639",
+      "outlet": "World Health Organization",
+      "category": "Health",
+      "date": "2027-01-01",
+      "summary": "Since the publication of the previous Disease Outbreak News (DON) on 18 December 2026, the National Disease Control and Prevention Administration (NDCPA) of China has provided WHO with additional…"
+    },
+    {
+      "headline": "Nanobots On The Brain - Hackaday",
+      "link": "https://hackaday.com/2026/12/31/nanobots-on-the-brain/",
+      "outlet": "Hackaday",
+      "category": "Health",
+      "date": "2027-01-01",
+      "summary": "Normally our brains do not want bits of the outside world wandering into them. For this reason brains are wrapped in a sturdy shell of bone, thickness dependent on the individual. Inside is the blo…"
+    },
+    {
+      "headline": "sports-skills 0.45.48",
+      "link": "https://pypi.org/project/sports-skills/0.45.48/",
+      "outlet": "Pypi.org",
       "category": "Football",
       "date": "2027-01-01",
-      "summary": "Luton Town sign Iceland winger Oskar Borgporsson for an undisclosed fee."
+      "summary": "Lightweight Python SDK for sports data — football, F1, NFL, NBA, WNBA, NHL, MLB, tennis, CFB, CBB, golf, volleyball, prediction markets, betting analysis, and news"
     },
     {
-      "headline": "Ahmad Hardy scores first touchdown of season after recovery from gunshot wound",
-      "link": "https://clutchpoints.com/ncaa-football/missouri-football-news-ahmad-hardy-first-touchdown-shooting-recovery",
-      "outlet": "ClutchPoints",
+      "headline": "Game Day Dawg Bites",
+      "link": "https://www.dawgsports.com/georgia-bulldogs-football/40058/game-day-dawg-bites",
+      "outlet": "Dawg Sports",
       "category": "Football",
       "date": "2027-01-01",
-      "summary": "Missouri running back Ahmad Hardy gave Tigers fans an emotional moment during the Texas Bowl. After enduring a difficult recovery from an offseason shooting, the talented back finally found the end…"
+      "summary": "Get up, Dawgs! It’s game day! Your tailgate selection to get you out of bed: As always, if that doesn’t hype you up the folks at Georgia football media have you covered, with a little help from a…"
     },
     {
-      "headline": "Tailgate forecast: CFP quarterfinals, NFL games ring in the New Year",
-      "link": "https://weather.com/2026/12/30/sports-recreation/tailgate-forecast-cfp-quarterfinals-nfl-new-year",
-      "outlet": "The Weather Channel",
+      "headline": "The must-save dates for your diary",
+      "link": "https://onefootball.com/en/news/the-must-save-dates-for-your-diary-44055854",
+      "outlet": "Onefootball.com",
       "category": "Football",
       "date": "2027-01-01",
-      "summary": "Check the weather forecast for the CFP quarterfinal bowl games and NFL New Year's weekend matchups, from a rainy Rose Bowl to frigid Broncos vs. Patriots."
+      "summary": "2027 promises some fantastic football! To celebrate 2027 in style, it's time to mark your calendars with the key dates set to shape the football world.Friday 1 January: the winter transfer window…"
     },
     {
-      "headline": "Report – The inside story of how Real Madrid convinced Mourinho to approve JJ Gabriel signing",
-      "link": "https://madriduniversal.com/report-the-inside-story-of-how-real-madrid-convinced-mourinho-to-approve-jj-gabriel-signing/",
-      "outlet": "Madriduniversal.com",
+      "headline": "Enzo Maresca Full of \"Nice Words\" For Roberto De Zerbi Before Tottenham Clash",
+      "link": "https://cityxtra.co.uk/CITYXTRA/news/enzo-maresca-full-of-nice-words-for-roberto-de-zerbi-before-tottenham-clash",
+      "outlet": "Cityxtra.co.uk",
       "category": "Football",
       "date": "2027-01-01",
-      "summary": "On Thursday, Real Madrid secured their first signing of the winter window by acquiring the services of teenage prodigy JJ Gabriel from Manchester United.The 16-year-old attacking midfield ace arrives…"
+      "summary": "Football is full of old friendships and unlikely connections, although not many managers in the game go back as far as Enzo Maresca and the man he will face at the Etihad Stadium this weekend.That…"
     },
     {
-      "headline": "Rose Bowl weather updates: How will storms affect Texas vs Wake Forest CFP game?",
-      "link": "https://www.usatoday.com/story/sports/ncaab/2027/01/01/rose-bowl-game-weather-updates-conditions-texas-vs-wake-forest-2027/93443745007/",
+      "headline": "Nate Frazier injury update: Is Georgia RB playing vs. BYU?",
+      "link": "https://ugawire.usatoday.com/story/sports/college/bulldogs/football/2027/01/01/nate-frazier-injury-status-georgia-football-peach-bowl/93444714007/",
       "outlet": "USA Today",
       "category": "Football",
       "date": "2027-01-01",
-      "summary": "The 2027 Rose Bowl between Texas and Wake Forest faces heavy rain, thunderstorms and flash flooding. Follow latest weather forecast and game updates."
+      "summary": "Georgia running back Nate Frazier is off the injury report for the Peach Bowl. Will he play against BYU?"
     },
     {
-      "headline": "Florida residents are thrilled as flamingo birds resettle after decades",
-      "link": "https://english.gossiplankanews.com/2027/01/florida-residents-are-thrilled-as.html",
-      "outlet": "Gossiplankanews.com",
+      "headline": "Brennan Lee Mulligan Can Fix Hollywood’s Logic Problem",
+      "link": "https://www.vulture.com/article/brennan-lee-mulligan-dungeons-dragons-interview.html",
+      "outlet": "Vulture",
       "category": "Arts",
       "date": "2027-01-01",
-      "summary": "Following decades of silence, with the return of a stable resident flamingo population to the state of Florida, wildlife organizations are highly hopeful that evidence of their successful breeding…"
+      "summary": "Brennan Lee Mulligan talks ‘Dungeons & Dragons,’ what Hollywood execs get wrong about world-building, and his idea of personal success: ‘Ever since I could afford a burrito and not have to worry…"
     },
     {
-      "headline": "‘TikTok Mayor’ Mamdani pushed out 200 social media videos in first year in office",
-      "link": "https://nypost.com/2027/01/01/us-news/mamdani-pushed-out-200-social-media-videos-in-first-year-as-nyc-mayor/",
-      "outlet": "New York Post",
+      "headline": "Silent Hill Meets The Legend Of Zelda In New Open-World Horror You Can Try Free Now",
+      "link": "https://screenrant.com/silent-hill-meets-zelda-unsound-love-open-world-horror-free-demo/",
+      "outlet": "Screen Rant",
       "category": "Arts",
       "date": "2027-01-01",
-      "summary": "“But knowing how to command a screen and knowing how to run a city are two very different skill sets.”"
+      "summary": "An upcoming game on Steam has all the puzzling and adventure vibes of a Zelda game, mixed with the creepiness and horror of a Silent Hill title."
     },
     {
-      "headline": "Our Kentucky basketball reporter ranks the top SEC road trips",
-      "link": "https://www.courier-journal.com/story/sports/college/kentucky/2027/01/01/kentucky-basketball-reporter-ranks-the-top-sec-road-trips/93147528007/",
-      "outlet": "Courier Journal",
+      "headline": "December Reading List",
+      "link": "https://www.lawyersgunsmoneyblog.com/2027/01/december-reading-list-2",
+      "outlet": "Lawyersgunsmoneyblog.com",
       "category": "Arts",
       "date": "2027-01-01",
-      "summary": "What's the best SEC basketball road trip? Kentucky Wildcats reporter Ryan Black offers a subjective ranking of the conference's arenas."
+      "summary": "This month’s reading list. Here is November’s list and you can follow it back from there. PROFESSIONAL: Matthew Dennis, American Relics and the Politics of Public Memory (Massachusetts, 2023). An…"
     },
     {
-      "headline": "2027 will be the year of the furry",
-      "link": "https://www.dazeddigital.com/life-culture/article/71521/1/will-2027-be-the-year-of-the-furry-underscores-gta-vi-slushy-noobs",
-      "outlet": "Dazed",
+      "headline": "David Černý Sculptures in Czechia (9 Photos)",
+      "link": "https://streetartutopia.com/2027/01/01/david-cerny-moving-sculptures-czechia/",
+      "outlet": "Streetartutopia.com",
       "category": "Arts",
       "date": "2027-01-01",
-      "summary": "From underscores’ DJ sets to Slushy Noobz videos and a Grand Theft Auto VI side quest, furries are having a cultural moment. Are the tides finally turning for the once-ridiculed subculture?"
+      "summary": "In 1991, art students painted a Soviet tank in Prague pink, and members of parliament later used their immunity to paint it pink again. Here are 9 photos of David Černý’s outdoor sculptures in…"
     },
     {
-      "headline": "The New Autodidacts",
-      "link": "https://longreads.com/2027/01/01/autodidacts-yale-review/",
-      "outlet": "Longreads.com",
+      "headline": "Developing Developments",
+      "link": "https://www.kunstler.com/p/developing-developments-14f",
+      "outlet": "Kunstler.com",
       "category": "Arts",
       "date": "2027-01-01",
-      "summary": "\"Lifelong learning in the age of MasterClass.\""
+      "summary": "“My only New Years resolution in 2027 is to kick as much Communist butt as possible.” —Data Republican on X"
     },
     {
       "headline": "Looking Ahead: A Release Calendar of Upcoming Albums in 2027",
@@ -961,33 +1310,6 @@
       "summary": "Arsenal manager Mikel Arteta says midfielder Declan Rice is the \"thermostat\" of the team."
     },
     {
-      "headline": "Littler reveals doubts over Premier League Darts participation",
-      "link": "https://www.skysports.com/darts/news/12040/13629252/luke-littler-reveals-doubts-over-premier-league-darts-2027-participation-after-reaching-world-championship-semi-finals",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T23:11:00.000Z",
-      "summary": "Luke Littler has admitted he is considering joining Gerwyn Price in pulling out of competing in the Premier League next season."
-    },
-    {
-      "headline": "My family received death threats - Calvert-Lewin",
-      "link": "https://www.bbc.co.uk/sport/football/articles/crgqq3ny2q4no",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T23:00:55.000Z",
-      "summary": "Leeds United striker Dominic Calvert-Lewin says that his family received death threats when he left Everton in 2025."
-    },
-    {
-      "headline": "Leeds beat struggling Everton to jump into top four",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cwkggnxm5n25o",
-      "outlet": "BBC Sport",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T22:39:12.000Z",
-      "summary": "Dominic Calvert-Lewin scores against his former side as Leeds United cruise past struggling Everton to go fourth in the Premier League and pile more pressure on David Moyes."
-    },
-    {
       "headline": "Anthropic says some Claude user data was 'unintentionally' sent to a fraud detection vendor",
       "link": "https://www.engadget.com/2361715/anthropic-claude-user-data-unintentionally-sent-to-a-fraud-detection-vendor/",
       "outlet": "Engadget",
@@ -995,51 +1317,6 @@
       "date": "2027-01-01",
       "time": "2027-01-01T22:36:00.000Z",
       "summary": "Anthropic said the data includes chat titles, page addresses and device locations from various Claude apps."
-    },
-    {
-      "headline": "Premier League news: Maresca to make late keeper call, Arteta says Rice is ‘thermostat’",
-      "link": "https://www.theguardian.com/football/2027/jan/01/premier-league-news-enzo-maresca-goalkeeper-manchester-city-xabi-alonso-fantasy-football-ban-chelsea",
-      "outlet": "The Guardian",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T22:30:46.000Z",
-      "summary": "Manchester City to decide on Donnarumma on Saturday Arsenal manager says midfielder can ‘raise temperature’ Continue reading..."
-    },
-    {
-      "headline": "Arteta: Saka closing in on Arsenal return against Ipswich",
-      "link": "https://www.skysports.com/football/news/12040/13628882/bukayo-saka-arsenal-boss-mikel-arteta-reveals-england-forward-could-return-from-injury-against-ipswich-on-saturday",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T22:30:00.000Z",
-      "summary": "Arsenal forward Bukayo Saka could return from injury when the Gunners face Ipswich on Saturday, according to manager Mikel Arteta."
-    },
-    {
-      "headline": "Calvert-Lewin: Scoring against Everton was about more than football",
-      "link": "https://www.skysports.com/football/news/12040/13629242/dominic-calvert-lewin-leeds-striker-says-goal-against-everton-was-about-more-than-football-after-death-threats",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T22:17:00.000Z",
-      "summary": "Leeds striker Dominic Calvert-Lewin said his goal against former club Everton was about \"more than football\" after revealing the emotional toll of receiving death threats in the wake of his Toffees'…"
-    },
-    {
-      "headline": "Aston Villa latest: Chelsea feel onus on Villa to sort Garnacho future amid Roma interest",
-      "link": "https://www.skysports.com/football/live-blog/12040/13025491/aston-villa-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T22:00:00.000Z",
-      "summary": "Sky Sports reports on Aston Villa latest: Chelsea feel onus on Villa to sort Garnacho future amid Roma interest."
-    },
-    {
-      "headline": "Calvert-Lewin shines as Leeds beat Everton on poor night for Pickford",
-      "link": "https://www.skysports.com/football/leeds-united-vs-everton/report/559629",
-      "outlet": "Sky Sports",
-      "category": "Football",
-      "date": "2027-01-01",
-      "time": "2027-01-01T22:00:00.000Z",
-      "summary": "Dominic Calvert-Lewin shone against his former club as Leeds comfortably beat Everton 3-1 on a night when Jordan Pickford showed why he is behind England team-mate James Trafford in the goalkeeper…"
     },
     {
       "headline": "Magazine Beach Announce Breakup, Release Surprise Final Album Julie Shrine",
@@ -1076,33 +1353,6 @@
       "date": "2027-01-01",
       "time": "2027-01-01T21:01:48.000Z",
       "summary": "President Donald Trump is expected to meet with his national security team Friday to discuss Iran, a U.S. official told Axios."
-    },
-    {
-      "headline": "Inside Ruto's tense New Year's Eve interview with journalists",
-      "link": "https://www.standardmedia.co.ke/article/2001565217/inside-ruto-s-tense-new-year-s-eve-interview-with-journalists",
-      "outlet": "The Standard (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-01",
-      "time": "2027-01-01T21:00:00.000Z",
-      "summary": "Live on air, William Ruto ran out of places to stand. The man who came to deliver a scorecard ended up delivering excuses."
-    },
-    {
-      "headline": "The deadly cost of envy: Why we must learn to celebrate others",
-      "link": "https://nation.africa/kenya/blogs-opinion/cutting-edge/the-deadly-cost-of-envy-why-we-must-learn-to-celebrate-others-11266930",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-01",
-      "time": "2027-01-01T21:00:00.000Z",
-      "summary": "The recent murder of a young female lawyer in Homa Bay has sparked a debate on the dangers of envy"
-    },
-    {
-      "headline": "Intensify crackdown to curb Sh1trn fakes trade",
-      "link": "https://nation.africa/kenya/blogs-opinion/editorials/intensify-crackdown-to-curb-sh1trn-fakes-trade-11266918",
-      "outlet": "Nation (Kenya)",
-      "category": "Kenya",
-      "date": "2027-01-01",
-      "time": "2027-01-01T21:00:00.000Z",
-      "summary": "Illicit trade and counterfeiting are among the strongest obstacles to manufacturing."
     },
     {
       "headline": "It Looks Like Hanson Quietly Broke Up",
@@ -1240,15 +1490,6 @@
       "summary": "The post Parannoul – “하늘하늘” appeared first on Stereogum ."
     },
     {
-      "headline": "Chappell Roan Says ‘Fun’ New Album is ‘80% Written’: ‘I’m Happy Again’",
-      "link": "https://www.rollingstone.com/music/music-news/chappell-roan-new-album-80-written-fan-letter-1235687366/",
-      "outlet": "Rolling Stone",
-      "category": "Music",
-      "date": "2027-01-01",
-      "time": "2027-01-01T18:11:38.000Z",
-      "summary": "The pop star called 2026 \"maybe the worst year of my life\""
-    },
-    {
       "headline": "Google raises Pixel 11 prices by up to $350",
       "link": "https://www.theverge.com/tech/1063999/google-pixel-11-price-hike",
       "outlet": "The Verge",
@@ -1265,33 +1506,6 @@
       "date": "2027-01-01",
       "time": "2027-01-01T18:01:35.000Z",
       "summary": "The new year in Gaza, US airstrikes in Cuba, snow in Kashmir and the Loony Dook swim in Edinburgh – the past seven days as captured by the world’s leading photojournalists Continue reading..."
-    },
-    {
-      "headline": "How to regain control of your feed if you’re sticking with social media",
-      "link": "https://techcrunch.com/2027/01/01/social-medias-next-evolution-user-controlled-algorithms/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T18:00:00.000Z",
-      "summary": "Quitting social media is easier said than done. But, if you're tired of your feeds and aren't ready to give up social media altogether, you can take steps to reclaim your feed and make it work for…"
-    },
-    {
-      "headline": "Foreign banks inject $33 million into Kenyan units as capital deadline expires",
-      "link": "https://techcabal.com/2027/01/01/foreign-parents-bail-kenya-units-bank/",
-      "outlet": "TechCabal",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T17:56:43.000Z",
-      "summary": "Foreign parent banks committed more than KES 4.3 billion ($33.1 million) to their Kenyan units in late December, pushing three small lenders toward Kenya's new KES 5 billion ($38.5 million) core…"
-    },
-    {
-      "headline": "JoJo Engaged to Jazz Pianist Emmet Cohen: ‘Out: Boyfriend. In: Fiancé’",
-      "link": "https://www.billboard.com/music/music-news/jojo-engaged-jazz-pianist-emmet-cohen-fiance-1236415913/",
-      "outlet": "Billboard",
-      "category": "Music",
-      "date": "2027-01-01",
-      "time": "2027-01-01T17:55:52.000Z",
-      "summary": "The singer shared the exciting news on New Year’s Eve."
     },
     {
       "headline": "The Guardian view on early-onset cancer: a medical mystery and a societal wake-up call",
@@ -1321,42 +1535,6 @@
       "summary": "The RAISE Act, an AI safety law passed in 2025, went into effect on Friday. Six major AI labs will have stricter safety incident reporting requirements."
     },
     {
-      "headline": "Bacterial debris can reset cells' internal clocks",
-      "link": "https://arstechnica.com/science/2027/01/bacterial-debris-can-reset-cells-internal-clocks/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T17:01:02.000Z",
-      "summary": "Different cells respond differently, and we don't know what mediates the effect."
-    },
-    {
-      "headline": "SPACs are back, and robot makers are lining up to use them",
-      "link": "https://techcrunch.com/2027/01/01/spacs-are-back-and-robot-makers-are-lining-up-to-use-them/",
-      "outlet": "TechCrunch",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T17:00:00.000Z",
-      "summary": "Mergers with special purpose acquisition companies were a favored route to the public markets in 2026."
-    },
-    {
-      "headline": "Anthropic says it ‘unintentionally’ sent chat and location data to a third party",
-      "link": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
-      "outlet": "The Verge",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T16:56:47.000Z",
-      "summary": "Anthropic said it \"unintentionally\" sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years. In an update on Friday, Anthropic wrote that…"
-    },
-    {
-      "headline": "Plaud users' recordings, transcriptions and AI summaries were accessed in a recent breach",
-      "link": "https://www.engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident/",
-      "outlet": "Engadget",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T16:50:29.000Z",
-      "summary": "The breach was discovered on December 15."
-    },
-    {
       "headline": "GWR train drivers offered 18% pay rise and end to Sunday premium",
       "link": "https://www.theguardian.com/uk-news/2027/jan/01/aslef-members-vote-pay-rise-gwr-train-drivers-sunday-working",
       "outlet": "The Guardian",
@@ -1373,15 +1551,6 @@
       "date": "2027-01-01",
       "time": "2027-01-01T16:30:00.000Z",
       "summary": "On the 400th anniversary of St. Peter’s Basilica, one need not be a theist to grasp that artistry divorced from the human element ceases to be artistry at all."
-    },
-    {
-      "headline": "Meet the NSA's top secret hidden figures: the Queens of Code",
-      "link": "https://arstechnica.com/science/2027/01/meet-the-nsas-top-secret-hidden-figures-the-queens-of-code/",
-      "outlet": "Ars Technica",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T16:21:15.000Z",
-      "summary": "Eileen Buckholtz's new book tells the stories of NSA's computing women from the '60s, '70s, and '80s"
     },
     {
       "headline": "After Artists’ Investigation, Turkey Reopens Decades-Old Case of Murdered Journalist",
@@ -1429,42 +1598,6 @@
       "summary": "The breakout rock band"
     },
     {
-      "headline": "More than 25 million Hustler Fund borrowers could feed a new route into formal banking",
-      "link": "https://techtrendske.co.ke/2027/01/01/hustler-fund-credit-score/",
-      "outlet": "TechTrends KE",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T15:51:35.000Z",
-      "summary": "The Hustler Fund is preparing to take its lending records into Kenya’s wider credit market, using repayment histories from millions of borrowers to develop a national credit score expected to launch…"
-    },
-    {
-      "headline": "Absa is preparing to bring business banking and group finance into Absa Next in 2027",
-      "link": "https://techtrendske.co.ke/2027/01/01/absa-next-business-banking/",
-      "outlet": "TechTrends KE",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T15:46:54.000Z",
-      "summary": "Absa Bank Kenya is preparing to extend Absa Next into business banking, adding services for companies and sole proprietors to a digital platform that already combines payments, borrowing and…"
-    },
-    {
-      "headline": "Airtel’s Tatu City data centre has a July 2027 target as global technology firms explore local hosting",
-      "link": "https://techtrendske.co.ke/2027/01/01/airtel-nxtra-data-centre-kenya/",
-      "outlet": "TechTrends KE",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T15:42:17.000Z",
-      "summary": "Airtel’s Nxtra data centre in Tatu City is targeting completion in July 2027, extending the timeline for a US$150 million project designed to provide large-scale hosting capacity for artificial…"
-    },
-    {
-      "headline": "Simba plans to assemble MG electric and petrol vehicles in Mombasa, with prices potentially falling",
-      "link": "https://techtrendske.co.ke/2027/01/01/mg-vehicle-assembly-kenya/",
-      "outlet": "TechTrends KE",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T15:36:43.000Z",
-      "summary": "Simba Corporation plans to begin assembling MG electric and petrol vehicles in Kenya this year backed by a KSh1 billion commitment to a dedicated production line at Associated Vehicle Assemblers…"
-    },
-    {
       "headline": "The Best of 2026",
       "link": "https://hyperallergic.com/the-best-of-2026/",
       "outlet": "Hyperallergic",
@@ -1472,15 +1605,6 @@
       "date": "2027-01-01",
       "time": "2027-01-01T15:31:30.000Z",
       "summary": "The exhibitions, films, books, protest art, and memes the defined this year, plus our annual list of the 20 Most Powerless People in the Art World."
-    },
-    {
-      "headline": "Kenya’s AI governance plans now involve a draft policy, existing data rules and another proposed Bill",
-      "link": "https://techtrendske.co.ke/2027/01/01/kenya-ai-bill-2027/",
-      "outlet": "TechTrends KE",
-      "category": "Technology",
-      "date": "2027-01-01",
-      "time": "2027-01-01T15:15:54.000Z",
-      "summary": "Kenya’s artificial intelligence policy agenda is moving towards a new legislative phase, with the Ministry of Information, Communications and the Digital Economy planning to develop an AI and Other…"
     },
     {
       "headline": "Kenyan firm plans Sh2bn fertiliser factory after India agricultural deal",
@@ -1582,42 +1706,6 @@
       "summary": "News of Tan Qindong’s death rekindled outrage about his jailing in a case that epitomised the helplessness of ordinary people The death of a doctor in China has provoked an outpouring of sadness and…"
     },
     {
-      "headline": "Pimlico Plumbers used workaround to avoid classing engineers as workers, tribunal finds",
-      "link": "https://www.theguardian.com/law/2027/jan/01/pimlico-plumbers-mischief-avoid-classing-engineers-as-workers-supreme-court-rules",
-      "outlet": "The Guardian",
-      "category": "Business",
-      "date": "2027-01-01",
-      "time": "2027-01-01T11:00:17.000Z",
-      "summary": "Judge says in newly emerged ruling that firm sought to avoid liability for rights that would have entitled engineers to sick pay and holiday Hundreds of Pimlico Plumbers engineers may have been…"
-    },
-    {
-      "headline": "Happy Public Domain Day",
-      "link": "https://hyperallergic.com/happy-public-domain-day-2/",
-      "outlet": "Hyperallergic",
-      "category": "Arts",
-      "date": "2027-01-01",
-      "time": "2027-01-01T11:00:00.000Z",
-      "summary": "Salvador Dalí's “The Persistence of Memory” and Tod Browning's “Dracula” are now copyright-free, but not everywhere."
-    },
-    {
-      "headline": "Energy bills rise for millions as price cap jumps by 26%",
-      "link": "https://www.bbc.co.uk/news/articles/cmlyy8yv9z7yo",
-      "outlet": "BBC News",
-      "category": "Business",
-      "date": "2027-01-01",
-      "time": "2027-01-01T10:43:50.000Z",
-      "summary": "Gas and electricity costs rise as the weather turns colder but 20 million homes will get a £100 payment."
-    },
-    {
-      "headline": "8 Things Our Critics Are Looking Forward to in 2027",
-      "link": "https://www.nytimes.com/2027/01/01/arts/tv-movie-art-picks-2027.html",
-      "outlet": "The New York Times",
-      "category": "Arts",
-      "date": "2027-01-01",
-      "time": "2027-01-01T10:00:50.000Z",
-      "summary": "Greta Gerwig takes on C.S. Lewis, the Brooklyn Museum opens a new permanent gallery and the Wooster Group plans a trip for the audience."
-    },
-    {
       "headline": "Young men: are you under pressure over your fitness and appearance?",
       "link": "https://www.theguardian.com/society/2027/jan/01/young-men-pressure-fitness-appearance-diet-looksmaxxing",
       "outlet": "The Guardian",
@@ -1627,24 +1715,6 @@
       "summary": "How do you feel about the way you look? Are you taking steps to try to change it? We would like to hear from you As we enter the new year, we again face the annual push to lose weight, join the gym…"
     },
     {
-      "headline": "Subsidiary of veterinary group ‘unlawfully’ collected direct debits from pet owners, legal filings set out",
-      "link": "https://www.theguardian.com/business/2027/jan/01/subsidiary-of-veterinary-group-unlawfully-collected-direct-debits-from-pet-owners-legal-filings-set-out",
-      "outlet": "The Guardian",
-      "category": "Business",
-      "date": "2027-01-01",
-      "time": "2027-01-01T09:00:15.000Z",
-      "summary": "Court disclosures made as part of long-running dispute between vet brand and payment processing startup it had acquired A subsidiary of the UK’s largest veterinary group, which is reportedly…"
-    },
-    {
-      "headline": "Will the Iran war end in 2027? Why experts see a prolonged standoff",
-      "link": "https://www.cnbc.com/2027/01/01/will-the-iran-war-end-in-2027.html",
-      "outlet": "CNBC",
-      "category": "Business",
-      "date": "2027-01-01",
-      "time": "2027-01-01T08:05:30.000Z",
-      "summary": "A June deal unraveled. The U.S. and Iran are at odds over sanctions and a naval blockade, and analysts differ on the prospects for a ceasefire in 2027"
-    },
-    {
       "headline": "More than 1,000 under-fives with obesity treated in English hospitals in 2026",
       "link": "https://www.theguardian.com/society/2027/jan/01/more-than-1000-under-fives-with-obesity-treated-in-english-hospitals-in-2026",
       "outlet": "The Guardian",
@@ -1652,82 +1722,6 @@
       "date": "2027-01-01",
       "time": "2027-01-01T06:00:13.000Z",
       "summary": "NHS data analysis alarms public health experts who fear government has axed plan forcing retailers to sell healthier food More than 1,000 children with obesity aged four and under were treated in…"
-    },
-    {
-      "headline": "Best of 2026: The body snatchers: how a young Nigerian man was lured to London in an organ-trafficking plot – podcast",
-      "link": "https://www.theguardian.com/news/audio/2027/jan/01/best-of-2026-the-body-snatchers-how-a-young-nigerian-man-was-lured-to-london-in-an-organ-trafficking-plot-podcast",
-      "outlet": "The Guardian",
-      "category": "Health",
-      "date": "2027-01-01",
-      "time": "2027-01-01T05:00:11.000Z",
-      "summary": "To celebrate the winter edition of the Long Read magazine, every Monday and Friday for the rest of December we’re publishing some of our favourite crime-themed audio long reads of 2026, or an archive…"
-    },
-    {
-      "headline": "UK bans sale of cigarettes and other tobacco products to anyone born after 2008",
-      "link": "https://www.theguardian.com/society/2027/jan/01/uk-new-smoking-tobacco-ban-sales-anyone-born-after-2008",
-      "outlet": "The Guardian",
-      "category": "Health",
-      "date": "2027-01-01",
-      "time": "2027-01-01T05:00:10.000Z",
-      "summary": "Health leaders and politicians hail landmark law designed to create country’s first smoke-free generation The UK has permanently banned the sale or supply of cigarettes to anyone born after 2008 in a…"
-    },
-    {
-      "headline": "Why your hangover might feel especially bad - and food swaps to try today",
-      "link": "https://www.bbc.co.uk/news/articles/cq23jm3lde5vo",
-      "outlet": "BBC News",
-      "category": "Health",
-      "date": "2027-01-01",
-      "time": "2027-01-01T01:43:13.000Z",
-      "summary": "Dr Andrew Scholey of the Alcohol Hangover Research Group advises what to eat after a heavy night."
-    },
-    {
-      "headline": "Lifelong smoking ban for under-18s starts in UK",
-      "link": "https://www.bbc.co.uk/news/articles/cvy0ee88rwpxo",
-      "outlet": "BBC News",
-      "category": "Health",
-      "date": "2027-01-01",
-      "time": "2027-01-01T00:03:29.000Z",
-      "summary": "Anyone who turns 18 from Friday onwards will never be sold cigarettes or tobacco legally as the government aims to create a generation of non-smokers."
-    },
-    {
-      "headline": "Cancer did not define her. Teen remembered for her smile and pushing through tough times - East Idaho News",
-      "link": "https://www.eastidahonews.com/2026/12/cancer-did-not-define-her-teen-remembered-for-her-smile-and-pushing-through-tough-times/",
-      "outlet": "East Idaho News",
-      "category": "Health",
-      "date": "2027-01-01",
-      "summary": "IDAHO FALLS — An Idaho Falls teenager who battled cancer for three years passed away on Christmas, surrounded by her family. Kindi Barrie, 17, was a senior at Thunder Ridge High School. She is being…"
-    },
-    {
-      "headline": "Middle East respiratory syndrome (MERS) - China - World Health Organization (WHO)",
-      "link": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON639",
-      "outlet": "World Health Organization",
-      "category": "Health",
-      "date": "2027-01-01",
-      "summary": "Since the publication of the previous Disease Outbreak News (DON) on 18 December 2026, the National Disease Control and Prevention Administration (NDCPA) of China has provided WHO with additional…"
-    },
-    {
-      "headline": "18-year-old Saint Ignatius linebacker takes experimental drug tanruprubart to treat Guillain-Barré syndrome - FOX 8 News",
-      "link": "https://fox8.com/news/18-year-old-saint-ignatius-linebacker-takes-experimental-drug-tanruprubart-to-treat-guillain-barre-syndrome/",
-      "outlet": "fox8.com",
-      "category": "Health",
-      "date": "2026-12-31",
-      "summary": "The report covers 18-year-old Saint Ignatius linebacker takes experimental drug tanruprubart to treat Guillain-Barré syndrome - FOX 8 News."
-    },
-    {
-      "headline": "California smashed by ‘tripledemic’ of deadly sickness, hospitalizing thousands — as new wave peaks - Yahoo",
-      "link": "https://nypost.com/2026/12/31/health/california-faces-triple-surge-of-covid-19-flu-and-rsv/",
-      "outlet": "New York Post",
-      "category": "Health",
-      "date": "2026-12-31",
-      "summary": "California’s brutal flu outbreak has surged, and so has COVID and RSV."
-    },
-    {
-      "headline": "Is Cuba's newly approved Alzheimer's drug linked to US airstrikes? - Snopes.com",
-      "link": "https://www.snopes.com//news/2026/12/31/cuba-alzheimers-drug-us-strikes/",
-      "outlet": "Snopes.com",
-      "category": "Health",
-      "date": "2026-12-31",
-      "summary": "The report covers Is Cuba's newly approved Alzheimer's drug linked to US airstrikes? - Snopes.com."
     }
   ]
 }
