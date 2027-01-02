@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "covers.json"
-      - "ops/cover-repair-request-2026-12-28.txt"
+      - "ops/cover-repair-request-2027-01-02.txt"
       - "scripts/localize-cover-assets.py"
       - "scripts/fetch-covers.py"
       - "tests/test_cover_backfill_manifest.py"
@@ -32,9 +32,9 @@ jobs:
       - name: Download and localize every proposed cover without production writes
         shell: bash
         run: |
-          KEYS="$(sed -n 's/^story_keys=//p' ops/cover-repair-request-2026-12-28.txt)"
-          test "$(head -n 1 ops/cover-repair-request-2026-12-28.txt)" = "ACTIVATE"
-          test "$(grep -c '^scope=targeted-story-covers$' ops/cover-repair-request-2026-12-28.txt)" -eq 1
+          KEYS="$(sed -n 's/^story_keys=//p' ops/cover-repair-request-2027-01-02.txt)"
+          test "$(head -n 1 ops/cover-repair-request-2027-01-02.txt)" = "ACTIVATE"
+          test "$(grep -c '^scope=targeted-story-covers$' ops/cover-repair-request-2027-01-02.txt)" -eq 1
           python scripts/localize-cover-assets.py --only "$KEYS"
       - name: Confirm every requested image was downloaded and validated
         run: |
@@ -43,9 +43,9 @@ jobs:
           from pathlib import Path
           root = Path(".")
           manifest = json.loads((root / "covers.json").read_text(encoding="utf-8"))
-          line = next(x for x in (root / "ops/cover-repair-request-2026-12-28.txt").read_text(encoding="utf-8").splitlines() if x.startswith("story_keys="))
+          line = next(x for x in (root / "ops/cover-repair-request-2027-01-02.txt").read_text(encoding="utf-8").splitlines() if x.startswith("story_keys="))
           keys = line.split("=", 1)[1].split(",")
-          assert len(keys) == 29 and len(set(keys)) == 29
+          assert len(keys) == 21 and len(set(keys)) == 21
           for key in keys:
               entry = manifest[key]
               path = entry.get("file")
