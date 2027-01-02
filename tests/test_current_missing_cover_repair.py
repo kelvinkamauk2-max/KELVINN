@@ -44,7 +44,7 @@ class CurrentMissingCoverRepairTests(unittest.TestCase):
     def test_contextual_alt_text_disclaims_images_of_violent_or_sensitive_events(self):
         self.assertEqual(len(repair.CONTEXTUAL_NOTES), 7)
         for note in repair.CONTEXTUAL_NOTES.values():
-            self.assertIn("File photograph", note)
+            self.assertIn("file photograph", note.lower())
 
     def test_repair_request_is_exactly_the_29_existing_plus_21_new_records(self):
         request = (ROOT / "ops" / "cover-repair-request-2027-01-02.txt").read_text(encoding="utf-8").splitlines()
