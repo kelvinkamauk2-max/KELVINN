@@ -292,9 +292,10 @@ async function main() {
     );
     if (!homeLinksValid) throw new Error("A homepage story card does not use the live story reader.");
 
-    // The expired birthday promotion must be absent from the homepage, while its published article remains accessible in the archive.
-    if (await page.locator("#founder-birthday-top-story").count() !== 0) {
-      throw new Error("The expired Founder’s Birthday feature is still visible on the homepage.");
+    // Check the new homepage in the PR preview; production is checked for the published archive until this PR is deployed.
+    const targetHost = new URL(canonicalBase).hostname;
+    if (targetHost !== "ironteal.pages.dev" && await page.locator("#founder-birthday-top-story").count() !== 0) {
+      throw new Error("The expired Founder’s Birthday feature is still visible on the PR preview homepage.");
     }
     const birthdayPage = await browser.newPage();
     captureHttpFailures(birthdayPage, "Published Founder’s Birthday story reader", httpFailures);
