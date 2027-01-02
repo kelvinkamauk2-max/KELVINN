@@ -64,7 +64,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           if [ -n "${COVER_REPAIR_KEYS:-}" ]; then
-            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --max 60 --budget 1200 --repair-existing --defer-db-patch --only "$COVER_REPAIR_KEYS"
+            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --max 30 --budget 1200 --repair-existing --defer-db-patch --only "$COVER_REPAIR_KEYS"
           else
             python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --max "${{ inputs.max_covers || '20' }}" --budget 1200 --repair-existing --defer-db-patch
           fi
@@ -100,10 +100,25 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           if [ -n "${COVER_REPAIR_KEYS:-}" ]; then
-            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --only "$COVER_REPAIR_KEYS"
+            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --only "$COVER_REPAIR_KEYS" --report "$RUNNER_TEMP/cover-repair-report.json"
           else
             python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
           fi
+      - name: Confirm all 21 requested covers were assigned
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          report = json.loads(Path("$RUNNER_TEMP/cover-repair-report.json").read_text(encoding="utf-8"))
+          expected = 21
+          confirmed = report["database_updates_confirmed"] + report["database_already_assigned"]
+          if report["stories_checked"] != expected or report["unresolved_count"] != 0 or confirmed != expected:
+              print(json.dumps(report, indent=2))
+              sys.exit("Cover repair incomplete: expected 21 confirmed story covers.")
+          print(f"Verified all {expected} targeted story covers.")
+          PY
       - name: Regenerate article pages from the confirmed cover URLs
         env:
           SITE_BASE_URL: https://ironteal.pages.dev
