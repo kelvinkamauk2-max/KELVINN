@@ -369,7 +369,11 @@ def main() -> int:
             entry.update(ENTRY_OVERRIDES[key])
         if not entry.get("url") and key in STORY_COMMONS_QUERIES:
             print(f"COMMONS SEARCH {key}: {STORY_COMMONS_QUERIES[key]}")
-            entry = commons_search_entry(STORY_COMMONS_QUERIES[key], STORY_TITLES[key])
+            try:
+                entry = commons_search_entry(STORY_COMMONS_QUERIES[key], STORY_TITLES[key])
+            except Exception as exc:
+                print(f"COMMONS SEARCH FAILED {key}: {exc}")
+                continue
         if entry:
             manifest[key] = entry
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
