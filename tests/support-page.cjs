@@ -1,0 +1,12 @@
+const fs=require("node:fs");
+const assert=require("node:assert/strict");
+const html=fs.readFileSync("support.html","utf8");
+const home=fs.readFileSync("index.html","utf8");
+assert.match(html,/<title>Support IronTeal \| Independent journalism<\/title>/);
+assert.match(html,/id="support-paypal-card"/);
+assert.match(html,/id="support-mpesa-card"/);
+assert.match(html,/site-settings\.js/);
+assert.match(html,/DONATE\.mpesa/);
+assert.match(home,/href="support\.html">Support IronTeal/);
+assert.doesNotMatch(home,/<section id="support">/);
+console.log("Dedicated reader-support page checks passed.");
