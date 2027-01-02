@@ -961,3 +961,16 @@ class StoryCoverMetadataTests(unittest.TestCase):
             {"cover_creator": "Photographer", "cover_license": "Public domain"},
         )
 
+
+
+class FullFrameCoverRenderingTests(unittest.TestCase):
+    def test_cover_pipeline_resizes_without_center_cropping(self):
+        import inspect
+        source = inspect.getsource(covers.save_cover)
+        self.assertNotIn("img.crop(", source)
+        self.assertIn("img.thumbnail((1600, 1200))", source)
+
+    def test_story_cover_styles_show_the_full_image(self):
+        css = (Path(__file__).resolve().parents[1] / "style.css").read_text(encoding="utf-8")
+        self.assertIn(".item-cover,", css)
+        self.assertIn("object-fit: contain !important;", css)
