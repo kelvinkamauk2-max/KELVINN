@@ -981,7 +981,14 @@ class CommonsCoverFallbackTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[1] / "scripts" / "localize-cover-assets.py"
         spec = importlib.util.spec_from_file_location("localize_cover_assets_test", path)
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        # Import only the pure metadata/search logic; Pillow is installed by
+        # the cover-localization workflow, not required by this offline test.
+        pillow_stub = types.ModuleType("PIL")
+        pillow_stub.Image = object()
+        pillow_stub.ImageOps = object()
+        pillow_stub.UnidentifiedImageError = type("UnidentifiedImageError", (Exception,), {})
+        with patch.dict(sys.modules, {"PIL": pillow_stub}):
+            spec.loader.exec_module(module)
         expected = {
             "story-d07e6615-f433-4825-8a83-4985795245eb",
             "story-23684dd8-5827-4301-879a-71931de18f72",
@@ -1009,7 +1016,14 @@ class CommonsCoverFallbackTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[1] / "scripts" / "localize-cover-assets.py"
         spec = importlib.util.spec_from_file_location("localize_cover_assets_test", path)
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        # Import only the pure metadata/search logic; Pillow is installed by
+        # the cover-localization workflow, not required by this offline test.
+        pillow_stub = types.ModuleType("PIL")
+        pillow_stub.Image = object()
+        pillow_stub.ImageOps = object()
+        pillow_stub.UnidentifiedImageError = type("UnidentifiedImageError", (Exception,), {})
+        with patch.dict(sys.modules, {"PIL": pillow_stub}):
+            spec.loader.exec_module(module)
         payload = {
             "query": {"pages": {"1": {
                 "index": 1, "title": "File:Example medical research.jpg",
