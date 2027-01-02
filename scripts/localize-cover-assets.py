@@ -84,6 +84,45 @@ STORY_TITLES = {
     "story-924cbfa4-dd4a-4f38-850a-6292df75014a": "Adaptive Apparel Transforms Global Markets",
 }
 
+def openverse_search_entry(query: str, title: str) -> dict:
+    params = urllib.parse.urlencode({
+        "q": query, "license": "cc0,pdm,by,by-sa",
+        "image_type": "photo", "orientation": "landscape", "page_size": 20,
+    })
+    request = urllib.request.Request(
+        "https://api.openverse.org/v1/images/?" + params,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    for item in payload.get("results", []):
+        creator = html.unescape(str(item.get("creator") or "")).strip()
+        license_name = str(item.get("license") or "").strip().upper()
+        license_version = str(item.get("license_version") or "").strip()
+        license_url = str(item.get("license_url") or "").strip()
+        landing = str(item.get("foreign_landing_url") or "").strip()
+        source_url = str(item.get("thumbnail") or item.get("url") or "").strip()
+        width, height = int(item.get("width") or 0), int(item.get("height") or 0)
+        if not creator or creator.lower() in {"unknown", "anonymous", "n/a"}:
+            continue
+        if not license_name or not license_url.startswith("https://"):
+            continue
+        if not landing.startswith("https://") or not source_url.startswith("https://"):
+            continue
+        if width < 640 or height < 400:
+            continue
+        return {
+            "title": title, "url": source_url, "original_url": item.get("url") or source_url,
+            "creator": creator, "license": (license_name + " " + license_version).strip(),
+            "license_url": license_url, "landing": landing,
+            "provider": str(item.get("source") or "Openverse").title(),
+            "alt": html.unescape(str(item.get("title") or title)),
+            "query": query, "width": width, "height": height,
+            "fetched": time.strftime("%Y-%m-%d"),
+        }
+    raise RuntimeError("Openverse returned no relevant, attributed image for: " + query)
+
+
 def commons_search_entry(query: str, title: str) -> dict:
     params = urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search",
@@ -379,12 +418,21 @@ def main() -> int:
         if key in ENTRY_OVERRIDES:
             entry.update(ENTRY_OVERRIDES[key])
         if not entry.get("url") and key in STORY_COMMONS_QUERIES:
-            print(f"COMMONS SEARCH {key}: {STORY_COMMONS_QUERIES[key]}")
+            query = STORY_COMMONS_QUERIES[key]
+            print(f"COMMONS SEARCH {key}: {query}")
             try:
-                entry = commons_search_entry(STORY_COMMONS_QUERIES[key], STORY_TITLES[key])
-            except Exception as exc:
-                print(f"COMMONS SEARCH FAILED {key}: {exc}")
-                continue
+                entry = commons_search_entry(query, STORY_TITLES[key])
+            except Exception as commons_exc:
+                print(f"COMMONS SEARCH FAILED {key}: {commons_exc}")
+                try:
+                    # Wikimedia Commons asks automated clients to avoid bursts.
+                    # Back off before the independent Openverse search.
+                    time.sleep(2)
+                    print(f"OPENVERSE SEARCH {key}: {query}")
+                    entry = openverse_search_entry(query, STORY_TITLES[key])
+                except Exception as openverse_exc:
+                    print(f"OPENVERSE SEARCH FAILED {key}: {openverse_exc}")
+                    continue
         if entry:
             manifest[key] = entry
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
