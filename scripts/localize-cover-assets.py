@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import io
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -36,26 +38,35 @@ USER_AGENT = "IronTealCoverLocalizer/1.0 (licensed editorial cover assets)"
 # audited story IDs from Wikimedia Commons' own file search, retrieving each
 # file's creator and licence metadata from the file page before downloading.
 STORY_COMMONS_QUERIES = {
+    "story-cb6a81e6-50c4-49e5-8b57-647639e171f9": "Iran Tehran city skyline",
+    "story-9df800ce-aa04-4178-9af1-074eac1ac989": "bird flying sky wildlife",
+    "story-d4fbb8a3-2713-4eaa-87f2-aca3e9c61fa9": "smartphone online safety teen social media",
+    "story-b3498b19-53f0-4d94-9912-6c507a025f92": "artificial intelligence chatbot laptop privacy data",
     "story-d07e6615-f433-4825-8a83-4985795245eb": "United States medical debt healthcare costs Senate hearing",
     "story-23684dd8-5827-4301-879a-71931de18f72": "renewable energy solar wind power grid infrastructure",
-    "story-89fea63c-531d-46b0-b22d-04afe6990fa3": "Havana Cuba skyline city",
+    "story-89fea63c-531d-46b0-b22d-04afe6990fa3": "Havana Cuba damaged buildings",
     "story-0375e180-5e8f-4965-af7b-876dcbc40e38": "cholesterol medical laboratory scientist microscope",
-    "story-1ed52e76-3556-451e-b56b-300d84752cbe": "Dominic Calvert Lewin Everton football",
+    "story-1ed52e76-3556-451e-b56b-300d84752cbe": "Everton football player Dominic Calvert Lewin",
     "story-aa5c874c-2303-4008-9da6-56b6f5777c46": "wooden letter tiles word puzzle game",
     "story-f124e28d-109a-4d1e-9f65-cc3f68190029": "White House press briefing President Donald Trump official photograph",
-    "story-af219b63-1256-48db-8067-999e55cd7bae": "Iran Tehran skyline city flag",
-    "story-7a38178c-68e9-43d2-b7f1-fe98fa5c9ffc": "container port cargo ship shipping logistics",
-    "story-39090e52-2612-4afb-b045-26c597b93685": "data center server racks computer room",
+    "story-af219b63-1256-48db-8067-999e55cd7bae": "Iran Tehran skyline city",
+    "story-7a38178c-68e9-43d2-b7f1-fe98fa5c9ffc": "cargo ship container port",
+    "story-39090e52-2612-4afb-b045-26c597b93685": "computer server racks data centre",
     "story-2cfdf3b8-155e-4c7f-99ca-ebbae5f05b2d": "electricity power grid transmission lines",
     "story-44acbdc5-3077-4eb5-b1e2-77b196cc277f": "African hospital clinic medicines healthcare",
-    "story-548e87e0-366c-4811-85ac-e4bb6512365e": "African port cargo shipping trade infrastructure",
-    "story-cb6a81e6-50c4-49e5-8b57-647639e171f9": "Iran Tehran government buildings city skyline",
+    "story-548e87e0-366c-4811-85ac-e4bb6512365e": "African seaport container terminal",
+
     "story-839140bc-504b-433d-930b-66a08b1e249c": "Crazy Horse Memorial Black Hills mountain carving",
     "story-9893b796-1aaf-4713-bf5f-e7eae1536142": "word association puzzle letter tiles",
     "story-0e5d6bb6-d5a5-4a4f-8d3a-5674d2f408f3": "Mamelodi Sundowns football team match South Africa",
     "story-924cbfa4-dd4a-4f38-850a-6292df75014a": "adaptive clothing fashion inclusive apparel",
 }
 STORY_TITLES = {
+    "story-cb6a81e6-50c4-49e5-8b57-647639e171f9": "US and Israel Launch Major Strikes on Iran",
+    "story-548e87e0-366c-4811-85ac-e4bb6512365e": "Regional Trade and Infrastructure Development Shape Africa's Economic Integration",
+    "story-9df800ce-aa04-4178-9af1-074eac1ac989": "Exploring Spiritual Symbolism and the Birds That Represent Loved Ones and Heaven",
+    "story-d4fbb8a3-2713-4eaa-87f2-aca3e9c61fa9": "Snap Agrees to Multi-Million Dollar Settlement Over Teen Safety Featuring New Predator Protections",
+    "story-b3498b19-53f0-4d94-9912-6c507a025f92": "Anthropic Admits Claude Chat Titles and Location Data Were Sent to a Third Party",
     "story-d07e6615-f433-4825-8a83-4985795245eb": "U.S. Healthcare Costs Reach Crisis Levels",
     "story-23684dd8-5827-4301-879a-71931de18f72": "Global Renewable Energy and Grid Modernization Investments Surge",
     "story-89fea63c-531d-46b0-b22d-04afe6990fa3": "Cuba Displays Strike Damage",
@@ -76,13 +87,53 @@ STORY_TITLES = {
     "story-924cbfa4-dd4a-4f38-850a-6292df75014a": "Adaptive Apparel Transforms Global Markets",
 }
 
+def openverse_search_entry(query: str, title: str) -> dict:
+    params = urllib.parse.urlencode({
+        "q": query, "license": "cc0,pdm,by,by-sa",
+        "image_type": "photo", "orientation": "landscape", "page_size": 20,
+    })
+    request = urllib.request.Request(
+        "https://api.openverse.org/v1/images/?" + params,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    for item in payload.get("results", []):
+        creator = html.unescape(str(item.get("creator") or "")).strip()
+        license_name = str(item.get("license") or "").strip().upper()
+        license_version = str(item.get("license_version") or "").strip()
+        license_url = str(item.get("license_url") or "").strip()
+        landing = str(item.get("foreign_landing_url") or "").strip()
+        source_url = str(item.get("thumbnail") or item.get("url") or "").strip()
+        width, height = int(item.get("width") or 0), int(item.get("height") or 0)
+        if not creator or creator.lower() in {"unknown", "anonymous", "n/a"}:
+            continue
+        if not license_name or not license_url.startswith("https://"):
+            continue
+        if not landing.startswith("https://") or not source_url.startswith("https://"):
+            continue
+        if width < 640 or height < 400:
+            continue
+        return {
+            "title": title, "url": source_url, "original_url": item.get("url") or source_url,
+            "creator": creator, "license": (license_name + " " + license_version).strip(),
+            "license_url": license_url, "landing": landing,
+            "provider": str(item.get("source") or "Openverse").title(),
+            "alt": html.unescape(str(item.get("title") or title)),
+            "query": query, "width": width, "height": height,
+            "fetched": time.strftime("%Y-%m-%d"),
+        }
+    raise RuntimeError("Openverse returned no relevant, attributed image for: " + query)
+
+
 def commons_search_entry(query: str, title: str) -> dict:
     params = urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search",
-        "gsrsearch": "filetype:bitmap " + query, "gsrnamespace": 6,
+        "gsrsearch": query, "gsrnamespace": 6,
         "gsrlimit": 12, "prop": "imageinfo", "iiprop": "url|size|extmetadata",
         "iiurlwidth": 1600,
     })
+    time.sleep(1.2)  # Wikimedia Commons API etiquette: avoid request bursts.
     request = urllib.request.Request(
         "https://commons.wikimedia.org/w/api.php?" + params,
         headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
@@ -97,6 +148,7 @@ def commons_search_entry(query: str, title: str) -> dict:
         license_url = (meta.get("LicenseUrl") or {}).get("value", "").strip()
         creator = (meta.get("Artist") or {}).get("value", "").strip()
         description = (meta.get("ImageDescription") or {}).get("value", "").strip()
+        description = re.sub(r"<[^>]+>", " ", html.unescape(description))
         if not license_name or not creator or not license_url:
             continue
         if int(info.get("width") or 0) < 640 or int(info.get("height") or 0) < 400:
@@ -370,12 +422,21 @@ def main() -> int:
         if key in ENTRY_OVERRIDES:
             entry.update(ENTRY_OVERRIDES[key])
         if not entry.get("url") and key in STORY_COMMONS_QUERIES:
-            print(f"COMMONS SEARCH {key}: {STORY_COMMONS_QUERIES[key]}")
+            query = STORY_COMMONS_QUERIES[key]
+            print(f"COMMONS SEARCH {key}: {query}")
             try:
-                entry = commons_search_entry(STORY_COMMONS_QUERIES[key], STORY_TITLES[key])
-            except Exception as exc:
-                print(f"COMMONS SEARCH FAILED {key}: {exc}")
-                continue
+                entry = commons_search_entry(query, STORY_TITLES[key])
+            except Exception as commons_exc:
+                print(f"COMMONS SEARCH FAILED {key}: {commons_exc}")
+                try:
+                    # Wikimedia Commons asks automated clients to avoid bursts.
+                    # Back off before the independent Openverse search.
+                    time.sleep(2)
+                    print(f"OPENVERSE SEARCH {key}: {query}")
+                    entry = openverse_search_entry(query, STORY_TITLES[key])
+                except Exception as openverse_exc:
+                    print(f"OPENVERSE SEARCH FAILED {key}: {openverse_exc}")
+                    continue
         if entry:
             manifest[key] = entry
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
