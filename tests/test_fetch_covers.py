@@ -1026,8 +1026,14 @@ class CommonsCoverFallbackTests(unittest.TestCase):
                 }],
             }}},
         }
-        response = types.SimpleNamespace(read=lambda: __import__("json").dumps(payload).encode("utf-8"))
-        with patch.object(module.urllib.request, "urlopen", return_value=response):
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+            def read(self):
+                return __import__("json").dumps(payload).encode("utf-8")
+        with patch.object(module.urllib.request, "urlopen", return_value=Response()):
             entry = module.commons_search_entry("medical research laboratory", "Medical research")
         self.assertEqual(entry["creator"], "Example Photographer")
         self.assertEqual(entry["license"], "CC BY 4.0")
