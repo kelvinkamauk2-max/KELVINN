@@ -15,9 +15,9 @@ const required = [
   '<details class="it-menu">', '<a class="it-search-link"', 'src="kingfisher-globe.svg"'
 ];
 for (const fragment of required) assert(html.includes(fragment), "Missing homepage feature: " + fragment);
-assert(html.includes('TOP STORY'), "Founder birthday feature must retain its explicit Top Story label");
-assert(html.includes('story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167'), "Founder birthday story must link to its published article");
-assert(/function pinBirthdayStory\(rows, publishedStory\)[\s\S]*?findIndex[\s\S]*?return \[birthday\]/.test(html), "Founder birthday story must be promoted to the first Latest reporting position even when already present in the feed");
+assert(!html.includes('id="founder-birthday-top-story"'), "The expired Founder birthday banner must be removed from the homepage");
+assert(!html.includes('story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167'), "The birthday story must not be promoted from the homepage");
+assert(/function excludeBirthdayStory\(rows\)[\s\S]*?story\.id !== birthdayStoryId/.test(html), "The birthday story must be excluded from homepage story results");
 assert(html.includes('src="supabase-config.js"'), "Existing Supabase client configuration must remain wired");
 assert(html.includes('src="rms.js"'), "Existing RMS publishing/story loader must remain wired");
 assert(html.includes('src="subscribe.js"'), "Existing newsletter subscription handler must remain wired");
