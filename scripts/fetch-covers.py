@@ -421,14 +421,10 @@ def save_cover(candidate, key):
             return None
         if w < 900:
             candidate["low_res"] = True
-        target = 16 / 9
-        if w / h > target:                      # crop sides
-            nw = int(h * target)
-            img = img.crop(((w - nw) // 2, 0, (w + nw) // 2, h))
-        else:                                   # crop top/bottom
-            nh = int(w / target)
-            img = img.crop((0, (h - nh) // 2, w, (h + nh) // 2))
-        img.thumbnail((1600, 900))
+        # Preserve the complete photograph. Cropping every source to 16:9
+        # can remove the subject when it sits near an edge; the browser uses
+        # object-fit: contain for editorial covers so the full frame remains visible.
+        img.thumbnail((1600, 1200))
         img.save(path, "JPEG", quality=86, optimize=True)
     except ImportError:
         if not (candidate["url"].lower().split("?")[0].endswith((".jpg", ".jpeg"))):
