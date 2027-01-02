@@ -1014,6 +1014,9 @@ class CommonsCoverFallbackTests(unittest.TestCase):
         }
         self.assertEqual(expected, set(module.STORY_COMMONS_QUERIES))
         self.assertEqual(expected, set(module.STORY_TITLES))
+        request = path.parents[1] / "ops" / "cover-repair-request-2027-01-02.txt"
+        requested = next(line.split("=", 1)[1] for line in request.read_text(encoding="utf-8").splitlines() if line.startswith("story_keys=")).split(",")
+        self.assertEqual(expected, set(requested))
 
     def test_commons_search_extracts_creator_license_and_source(self):
         path = Path(__file__).resolve().parents[1] / "scripts" / "localize-cover-assets.py"
