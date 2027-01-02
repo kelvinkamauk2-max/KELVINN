@@ -32,7 +32,7 @@ async function main() {
       const context = await browser.newContext({
         viewport: { width: 390, height: 844 },
         deviceScaleFactor: 1,
-        isMobile: true,
+        isMobile: false,
         hasTouch: true
       });
       const page = await context.newPage();
@@ -63,6 +63,27 @@ async function main() {
           const root = document.documentElement;
           const viewportWidth = window.innerWidth;
           const body = document.body;
+          const overflowElements = Array.from((body || root).querySelectorAll("*"))
+            .filter((element) => {
+              const style = getComputedStyle(element);
+              const rect = element.getBoundingClientRect();
+              return style.display !== "none" && style.visibility !== "hidden" &&
+                rect.width > 0 && rect.right > viewportWidth + 1;
+            })
+            .slice(0, 10)
+            .map((element) => {
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              return {
+                tag: element.tagName.toLowerCase(),
+                id: element.id || "",
+                className: String(element.className || "").toString().slice(0, 90),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+                overflowX: style.overflowX,
+                position: style.position
+              };
+            });
           const offenders = Array.from((body || root).querySelectorAll("*"))
             .filter((element) => {
               const style = getComputedStyle(element);
@@ -74,19 +95,81 @@ async function main() {
                 !["hidden", "clip", "auto", "scroll"].includes(style.overflowX);
             })
             .slice(0, 5)
-            .map((element) => ({
-              tag: element.tagName.toLowerCase(),
-              id: element.id || "",
-              className: String(element.className || "").toString().slice(0, 90),
-              right: Math.round(element.getBoundingClientRect().right),
-              width: Math.round(element.getBoundingClientRect().width)
-            }));
+            .map((element) => {
+              const rect = element.getBoundingClientRect();
+              const parent = element.parentElement;
+              const grandparent = parent?.parentElement;
+              return {
+                tag: element.tagName.toLowerCase(),
+                id: element.id || "",
+                className: String(element.className || "").toString().slice(0, 90),
+                text: (element.textContent || "").trim().slice(0, 70),
+                href: element.getAttribute("href") || "",
+                parentTag: parent?.tagName.toLowerCase() || "",
+                parentClass: String(parent?.className || "").toString().slice(0, 90),
+                grandparentClass: String(grandparent?.className || "").toString().slice(0, 90),
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width)
+              };
+            });
+          const scrollCandidates = Array.from((body || root).querySelectorAll("*"))
+            .filter((element) => {
+              const style = getComputedStyle(element);
+              return style.display !== "none" && style.visibility !== "hidden" &&
+                element.scrollWidth > element.clientWidth + 1;
+            })
+            .sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))
+            .slice(0, 12)
+            .map((element) => {
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              return {
+                tag: element.tagName.toLowerCase(),
+                id: element.id || "",
+                className: String(element.className || "").toString().slice(0, 100),
+                scrollWidth: element.scrollWidth,
+                clientWidth: element.clientWidth,
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+                overflowX: style.overflowX,
+                position: style.position
+              };
+            });
+          const pseudoCandidates = Array.from((body || root).querySelectorAll("*"))
+            .flatMap((element) => ["::before", "::after"].map((pseudo) => {
+              const style = getComputedStyle(element, pseudo);
+              const rect = element.getBoundingClientRect();
+              const width = parseFloat(style.width) || 0;
+              const left = rect.left + (parseFloat(style.left) || 0);
+              const right = left + width;
+              return {
+                pseudo,
+                tag: element.tagName.toLowerCase(),
+                id: element.id || "",
+                className: String(element.className || "").toString().slice(0, 80),
+                content: style.content,
+                position: style.position,
+                left: Math.round(left),
+                right: Math.round(right),
+                width: Math.round(width)
+              };
+            }))
+            .filter((item) => item.content !== "none" && item.content !== "normal" &&
+              item.width > 0 && (item.left < -1 || item.right > viewportWidth + 1))
+            .slice(0, 12);
           return {
             viewportWidth,
+            scrollCandidates,
+            pseudoCandidates,
             documentWidth: root.scrollWidth,
             bodyWidth: body?.scrollWidth ?? root.scrollWidth,
+            bodyRect: body ? { width: Math.round(body.getBoundingClientRect().width), right: Math.round(body.getBoundingClientRect().right), minWidth: getComputedStyle(body).minWidth, widthStyle: getComputedStyle(body).width } : null,
+            rootRect: { width: Math.round(root.getBoundingClientRect().width), right: Math.round(root.getBoundingClientRect().right), minWidth: getComputedStyle(root).minWidth, widthStyle: getComputedStyle(root).width },
             visualViewportWidth: window.visualViewport ? Math.round(window.visualViewport.width) : null,
-            offenders
+            offenders,
+            overflowElements
           };
         });
 

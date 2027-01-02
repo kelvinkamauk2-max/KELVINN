@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A18">
+<title>Support IronTeal | Independent journalism</title>
+<meta name="description" content="Support free, independent reporting from IronTeal through secure PayPal or card checkout, or directly through M-Pesa.">
+<link rel="canonical" href="https://ironteal.pages.dev/support.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.support-hero{padding:3.2rem 0 2.3rem;background:radial-gradient(ellipse at 82% 15%,#14544a 0,transparent 42%),#071a18;color:#fff}
+.support-hero .eyebrow{color:#5eead4;font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.support-hero h1{font-family:var(--serif);font-size:clamp(2.5rem,6vw,4.2rem);line-height:1.03;max-width:850px;margin:.6rem 0 1rem;color:#fff}
+.support-hero p{max-width:720px;color:#c5d8d3;font-size:1.08rem}
+.support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;align-items:stretch;padding:2rem 0}
+.support-card{border:1px solid var(--rule);border-radius:14px;padding:clamp(1.2rem,3vw,2rem);background:var(--panel,#fff);min-width:0}
+.support-card h2{margin:.3rem 0 .8rem}
+.support-card p{line-height:1.7}
+.support-card .pay-token{display:inline-block;margin:.2rem .35rem .2rem 0;padding:.25rem .55rem;border:1px solid var(--rule);border-radius:5px;font-size:.8rem;font-weight:800}
+.support-card .btn{display:inline-block;margin-top:.5rem}
+.support-card dl{margin:1rem 0}
+.support-card dl .row{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-top:1px solid var(--rule)}
+.support-card dt{font-weight:700}.support-card dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.support-note{max-width:760px;margin:0 auto 2rem;color:var(--muted);font-size:.9rem}
+@media(max-width:700px){.support-grid{grid-template-columns:1fr}.support-hero{padding:2.5rem 0 2rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to main content</a>
+<header class="support-hero"><div class="wrap">
+  <a href="index.html" aria-label="IronTeal home"><img src="logo.svg" alt="IronTeal teal bird logo" width="62" height="62"></a>
+  <p class="eyebrow">Reader support · Independent journalism</p>
+  <h1>Keep independent reporting moving.</h1>
+  <p>IronTeal is free to read. If our reporting or daily brief is useful to you, your support helps sustain the newsroom. Choose secure PayPal or card checkout, or support directly through M-Pesa.</p>
+</div></header>
+<main id="main-content"><div class="wrap">
+  <div class="support-grid">
+    <section class="support-card pay" id="support-paypal-card">
+      <p class="eyebrow">Secure online checkout</p><h2>PayPal or card</h2>
+      <p><span class="pay-token">PayPal</span><span class="pay-token">Visa</span><span class="pay-token">Mastercard</span></p>
+      <p>Make a one-off or recurring contribution through PayPal's secure checkout. IronTeal does not see or store your card details.</p>
+      <a class="btn" id="support-paypal" href="https://www.paypal.com/donate/?business=kelvinkamauke2%40gmail.com&amp;currency_code=USD&amp;item_name=Support%20IronTeal" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
+    </section>
+    <section class="support-card pay" id="support-mpesa-card">
+      <p class="eyebrow">Direct reader support</p><h2>M-Pesa</h2>
+      <dl>
+        <div class="row"><dt>Name</dt><dd id="support-mpesa-name">kelvin kamau</dd></div>
+        <div class="row" id="support-mpesa-phone-row"><dt>Number</dt><dd><span id="support-mpesa-phone">0740018924</span></dd></div>
+        <div class="row" id="support-mpesa-till-row" hidden><dt>Till</dt><dd id="support-mpesa-till"></dd></div>
+        <div class="row" id="support-mpesa-paybill-row" hidden><dt>Paybill</dt><dd id="support-mpesa-paybill"></dd></div>
+        <div class="row" id="support-mpesa-account-row" hidden><dt>Account</dt><dd id="support-mpesa-account"></dd></div>
+      </dl>
+      <p>Send your contribution by M-Pesa. Email the newsroom if you need a receipt.</p>
+    </section>
+  </div>
+  <p class="support-note">Support is voluntary and does not influence editorial decisions or guarantee coverage. Paid placements and sponsored content are labelled separately.</p>
+  <p class="btns"><a class="btn alt" href="index.html">Return to the homepage</a> <a class="btn alt" href="about.html#contact">Contact the newsroom</a></p>
+</div></main>
+<footer class="site-footer"><div class="wrap">© 2027 IronTeal · <a href="index.html">Home</a> · <a href="about.html">About &amp; Contact</a> · <a href="masthead.html">Editorial standards</a> · <a href="policies.html">Policies</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script><script src="rms.js"></script>
+<script src="settings.js"></script><script src="site-settings.js"></script>
+<script>
+(function () {
+  function paintSupport() {
+    if (typeof DONATE === "undefined" || !DONATE) return;
+    var pp=document.getElementById("support-paypal"), rawLink=String(DONATE.paypal||""), link=(rawLink.indexOf("https://")===0||rawLink.indexOf("http://")===0)?rawLink:"";
+    if(pp){if(link){pp.href=link;pp.hidden=false;}else{pp.hidden=true;}}
+    var pc=document.getElementById("support-paypal-card");if(pc)pc.hidden=!link;
+    var m=DONATE.mpesa||{};
+    function put(id,v){var n=document.getElementById(id);if(n)n.textContent=v||"";}
+    function row(id,show){var n=document.getElementById(id);if(n)n.hidden=!show;}
+    put("support-mpesa-name",m.name);put("support-mpesa-phone",m.phone);put("support-mpesa-till",m.till);put("support-mpesa-paybill",m.paybill);put("support-mpesa-account",m.account);
+    row("support-mpesa-phone-row",!!m.phone);row("support-mpesa-till-row",!!m.till);row("support-mpesa-paybill-row",!!m.paybill);row("support-mpesa-account-row",!!m.paybill&&!!m.account);
+    var mc=document.getElementById("support-mpesa-card");if(mc)mc.hidden=!m.name&&!m.phone&&!m.till&&!m.paybill;
+  }
+  paintSupport();
+  if(window.IronSettings&&window.IronSettings.ready)window.IronSettings.ready.then(paintSupport);
+})();
+</script>
+<script src="consent.js" defer></script><script src="analytics.js" defer></script>
+</body></html>

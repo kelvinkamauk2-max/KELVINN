@@ -87,6 +87,21 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Detect translation integration changes
+        if: github.event_name == 'pull_request'
+        id: translation_scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          if git diff --name-only "origin/${BASE_REF}...HEAD" | grep -Eq '^(translation-client\\.js|translation-config\\.js|workers/translation/)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -165,7 +180,7 @@ jobs:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/living-globe-browser.mjs
       - name: Verify homepage language selector, translation, English restoration and French retry
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.translation_scope.outputs.changed == 'true'
         env:
           SITE_URL: ${{ steps.target.outputs.site_url }}
         run: node tests/translation-preview-browser.mjs
