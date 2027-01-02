@@ -39,7 +39,6 @@ USER_AGENT = "IronTealCoverLocalizer/1.0 (licensed editorial cover assets)"
 # file's creator and licence metadata from the file page before downloading.
 STORY_COMMONS_QUERIES = {
     "story-cb6a81e6-50c4-49e5-8b57-647639e171f9": "Iran Tehran city skyline",
-    "story-548e87e0-366c-4811-85ac-e4bb6512365e": "African seaport container terminal",
     "story-9df800ce-aa04-4178-9af1-074eac1ac989": "bird flying sky wildlife",
     "story-d4fbb8a3-2713-4eaa-87f2-aca3e9c61fa9": "smartphone online safety teen social media",
     "story-b3498b19-53f0-4d94-9912-6c507a025f92": "artificial intelligence chatbot laptop privacy data",
