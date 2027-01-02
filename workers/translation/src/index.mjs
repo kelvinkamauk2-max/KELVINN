@@ -34,8 +34,22 @@ async function handle(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowedOrigins = String(env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || "https://ironteal.pages.dev")
     .split(",").map(value => value.trim()).filter(Boolean);
-  const allowed = allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
-  if (origin && !allowedOrigins.includes(origin)) return new Response("Origin not allowed", { status: 403 });
+  // Cloudflare Pages uses a stable branch-preview hostname under this
+  // project domain. Permit HTTPS origins with exactly one project subdomain
+  // even when a deployed Worker still has an older ALLOWED_ORIGINS variable.
+  // Production remains explicitly listed above; unrelated origins stay denied.
+  let isIronTealPreview = false;
+  try {
+    const parsedOrigin = new URL(origin);
+    const labels = parsedOrigin.hostname.split(".");
+    isIronTealPreview = parsedOrigin.protocol === "https:" &&
+      !parsedOrigin.port &&
+      labels.length === 4 &&
+      labels.slice(1).join(".") === "ironteal.pages.dev";
+  } catch {}
+  const originAllowed = allowedOrigins.includes(origin) || isIronTealPreview;
+  const allowed = originAllowed ? origin : allowedOrigins[0];
+  if (origin && !originAllowed) return new Response("Origin not allowed", { status: 403 });
   if (request.method === "OPTIONS") return json({ ok: true }, 200, allowed);
   if (request.method === "GET") return json({ ok: true, service: "IronTeal public translation", languages: ["en","sw","fr","ar"], mode: "optional" }, 200, allowed);
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, allowed);

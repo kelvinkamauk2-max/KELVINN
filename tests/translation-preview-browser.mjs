@@ -5,6 +5,26 @@ const base = (process.env.SITE_URL || "").replace(/\/$/, "");
 const endpoint = "https://ironteal-translation.kelvinkamauk2.workers.dev/";
 assert.ok(base, "SITE_URL must point to the Cloudflare branch preview");
 
+const previewOrigin = new URL(base).origin;
+const preflight = await fetch(endpoint, {
+  method: "OPTIONS",
+  headers: {
+    Origin: previewOrigin,
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers": "content-type"
+  }
+});
+const allowedOrigin = preflight.headers.get("access-control-allow-origin");
+console.log("Translation Worker preflight:", JSON.stringify({
+  origin: previewOrigin,
+  status: preflight.status,
+  allowOrigin: allowedOrigin,
+  allowMethods: preflight.headers.get("access-control-allow-methods"),
+  allowHeaders: preflight.headers.get("access-control-allow-headers")
+}));
+assert.equal(preflight.status, 200, "Translation Worker must accept the branch-preview CORS preflight");
+assert.equal(allowedOrigin, previewOrigin, "Translation Worker must echo the exact branch-preview origin");
+
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage();
@@ -34,7 +54,13 @@ try {
   // origin will make this test fail rather than being hidden by a mock.
   await selector.selectOption("sw");
   const request = await requestPromise;
-  const response = await responsePromise;
+  const failedPost = page.waitForEvent("requestfailed", {
+    predicate: failed => failed.url() === endpoint && failed.method() === "POST",
+    timeout: 90000
+  }).then(failed => {
+    throw new Error("Translation POST failed before a response: " + (failed.failure()?.errorText || "unknown network failure"));
+  });
+  const response = await Promise.race([responsePromise, failedPost]);
   const payload = request.postDataJSON();
   assert.equal(payload.targetLang, "sw");
   assert.equal(payload.segments.length, 1, "Preview smoke test must use only one scoped segment");

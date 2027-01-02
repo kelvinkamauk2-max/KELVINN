@@ -65,7 +65,8 @@
       if (!groups.length) throw new Error("No translatable page text was found");
       for (var i = 0; i < groups.length; i++) {
         var group = groups[i], controller = new AbortController();
-        var timeout = setTimeout(function () { controller.abort(); }, 20000);
+        // Cloudflare AI can take longer on a cold start; keep a bounded 60-second request window.
+        var timeout = setTimeout(function () { controller.abort(); }, 60000);
         var response;
         try {
           response = await fetch(endpoint, {

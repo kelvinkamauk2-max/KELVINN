@@ -1,0 +1,23 @@
+name: Translation Worker origin tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "workers/translation/**"
+      - "tests/translation-worker-origin.mjs"
+      - ".github/workflows/translation-worker-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  translation-worker-origin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Test production and preview CORS origin policy
+        run: node tests/translation-worker-origin.mjs
