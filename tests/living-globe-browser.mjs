@@ -2,14 +2,10 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
 const configuredBase = new URL(process.env.SITE_URL || "http://127.0.0.1:8765");
-// Exercise the same preview-only campaign path as a Cloudflare Pages PR preview.
-// Resolve a synthetic *.pages.dev hostname to the local read-only test server.
-const previewHost = "ironteal-pr-preview.pages.dev";
-configuredBase.hostname = previewHost;
 const base = configuredBase.toString().replace(/\/$/, "");
 const browser = await chromium.launch({
   headless: true,
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--host-resolver-rules=MAP " + previewHost + " 127.0.0.1"]
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"]
 });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -52,10 +48,9 @@ try {
   assert.match(await ticker.textContent() || "", /Nairobi|Gaza/, "The live ticker must use real feed headlines");
   const markers = page.locator(".marker-button");
   await markers.first().waitFor({ timeout: 30000 });
-  assert.equal(await markers.count(), 3, "Two newsroom locations and the separate Founder Spotlight should be mapped");
-  assert.equal(await page.locator('.marker-button[data-founder-spotlight]').count(), 1, "The Founder Spotlight must have its own distinct marker");
-  assert.equal(await page.locator("#founder-marker-legend").isVisible(), true, "The Founder Spotlight legend must be visible during the campaign");
-  assert.equal(await page.locator("#founder-birthday-spotlight").isVisible(), true, "The Founder Spotlight card must be visible during the campaign");
+  assert.equal(await markers.count(), 2, "Only newsroom story locations should be mapped after the birthday campaign");
+  assert.equal(await page.locator('.marker-button[data-founder-spotlight]').count(), 0, "The expired birthday campaign must not appear as a newsroom marker");
+  assert.equal(await page.locator("#founder-birthday-spotlight").count(), 0, "The expired birthday spotlight card must be removed");
   await page.locator("#spin-toggle").click();
   assert.equal(await page.locator("#spin-toggle").getAttribute("aria-pressed"), "true", "Pause the rotating globe so marker hit-testing is deterministic");
   const storyMarker = page.locator('.marker-button[data-location-key]').first();
@@ -80,15 +75,6 @@ try {
     return !!heading && /Nairobi|Gaza/.test(heading.textContent || "");
   }, null, { timeout: 5000 });
   assert.match((await page.locator("#story-detail h2").textContent()) || "", /Nairobi|Gaza/, "Keyboard activation must open marker story details");
-  const founderMarker = page.locator('.marker-button[data-founder-spotlight]');
-  const founderHit = await founderMarker.evaluate(el => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { rect: { x: r.x, y: r.y, width: r.width, height: r.height }, hitTag: hit?.tagName || null, hitClass: hit?.className?.baseVal || hit?.className || null, hitIsMarker: hit === el || el.contains(hit) }; });
-  console.log("Founder marker hit-test:", JSON.stringify(founderHit));
-  assert.equal(founderHit.hitIsMarker, true, "The Founder Spotlight marker must be the actual topmost clickable target, not obscured by the Nairobi newsroom marker");
-  await founderMarker.click();
-  await page.locator("#story-detail h2").filter({ hasText: "THE FOUNDER’S STORY" }).waitFor({ timeout: 5000 });
-  assert.equal(await page.locator("#story-detail a.source-link").getAttribute("href"), "story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167", "The Founder Spotlight detail must open the existing published story reader");
-  await page.waitForFunction(() => document.querySelector('.marker-button[data-founder-spotlight]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
-  assert.equal(await page.locator('.marker-button[data-founder-spotlight]').getAttribute("aria-pressed"), "true", "The Founder Spotlight marker must expose its active state");
   await page.setViewportSize({ width: 390, height: 844 });
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
   assert.ok(widths.document <= widths.viewport + 1, "The globe must not cause horizontal overflow on mobile");
