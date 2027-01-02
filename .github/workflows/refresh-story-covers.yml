@@ -111,7 +111,8 @@ jobs:
           import json
           import sys
           from pathlib import Path
-          report = json.loads(Path("$RUNNER_TEMP/cover-repair-report.json").read_text(encoding="utf-8"))
+          import os
+          report = json.loads((Path(os.environ["RUNNER_TEMP"]) / "cover-repair-report.json").read_text(encoding="utf-8"))
           expected = 21
           confirmed = report["database_updates_confirmed"] + report["database_already_assigned"]
           if report["stories_checked"] != expected or report["unresolved_count"] != 0 or confirmed != expected:
