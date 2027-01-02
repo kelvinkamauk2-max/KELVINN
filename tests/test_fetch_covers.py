@@ -39,7 +39,7 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("schedule:", workflow)
-        self.assertIn('test "$(head -n 1 ops/cover-repair-request-2026-12-28.txt)" = "ACTIVATE"', workflow)
+        self.assertIn('test "$(head -n 1 ops/cover-repair-request-2027-01-02.txt)" = "ACTIVATE"', workflow)
         self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
         self.assertIn("group: site-writes", workflow)
         publish = workflow.index("Publish cover files and attribution manifest first")
