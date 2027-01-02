@@ -425,6 +425,7 @@
 
   var birthdayStoryId = "8f31bb0b-510f-4397-a33e-fd342d488167";
 
+  // Keep the expired feature out of homepage promotion while preserving its published archive record.
   function excludeBirthdayStory(rows) {
     return (Array.isArray(rows) ? rows : []).filter(function (story) {
       return story && story.id !== birthdayStoryId;
