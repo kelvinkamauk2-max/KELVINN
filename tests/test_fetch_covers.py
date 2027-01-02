@@ -39,11 +39,11 @@ class ProductionWorkflowSafetyTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("schedule:", workflow)
-        self.assertIn('test "$(head -n 1 ops/cover-repair-request-2026-12-28.txt)" = "ACTIVATE"', workflow)
+        self.assertIn('test "$(head -n 1 ops/cover-repair-request-2027-01-02.txt)" = "ACTIVATE"', workflow)
         self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
         self.assertIn("group: site-writes", workflow)
         publish = workflow.index("Publish cover files and attribution manifest first")
-        patch = workflow.index("Update missing, duplicate and broken story cover URLs after assets are published")
+        patch = workflow.index("Update only the targeted story cover URLs after assets are published")
         self.assertLess(publish, patch)
 
     def test_autoblog_cover_urls_are_patched_only_after_live_deployment(self):
