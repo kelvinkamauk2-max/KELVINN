@@ -1,7 +1,7 @@
 name: Refresh story covers (manual approval)
 
-# Production backfill with no schedule. A manual workflow_dispatch is the
-# explicit approval to run this bounded cover repair.
+# Production backfill with no schedule. A one-time targeted request or an
+# explicitly confirmed workflow_dispatch is the only way to run this repair.
 concurrency:
   group: site-writes
   cancel-in-progress: false
@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "ops/cover-repair-request-2026-12-28.txt"
+      - "ops/cover-repair-request-2027-01-02.txt"
   workflow_dispatch:
     inputs:
       confirm_activation:
@@ -47,9 +47,9 @@ jobs:
         if: github.event_name == 'push'
         run: |
           set -euo pipefail
-          test "$(head -n 1 ops/cover-repair-request-2026-12-28.txt)" = "ACTIVATE"
-          grep -qx "scope=targeted-story-covers" ops/cover-repair-request-2026-12-28.txt
-          keys=$(sed -n 's/^story_keys=//p' ops/cover-repair-request-2026-12-28.txt)
+          test "$(head -n 1 ops/cover-repair-request-2027-01-02.txt)" = "ACTIVATE"
+          grep -qx "scope=targeted-story-covers" ops/cover-repair-request-2027-01-02.txt
+          keys=$(sed -n 's/^story_keys=//p' ops/cover-repair-request-2027-01-02.txt)
           test -n "$keys"
           echo "COVER_REPAIR_KEYS=$keys" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v7
@@ -57,18 +57,17 @@ jobs:
           python-version: "3.12"
       - name: Install image processing
         run: python -m pip install --quiet pillow
-      - name: Find relevant cover photos (do not update Supabase yet)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Find and stage story-specific missing covers (do not update Supabase yet)
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-        run: >
-          python scripts/fetch-covers.py
-          --site-dir "$GITHUB_WORKSPACE"
-          --max "${{ inputs.max_covers || '20' }}"
-          --budget 1200
-          --repair-existing
-          --defer-db-patch
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if [ -n "${COVER_REPAIR_KEYS:-}" ]; then
+            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --max 60 --budget 1200 --repair-existing --defer-db-patch --only "$COVER_REPAIR_KEYS"
+          else
+            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --max "${{ inputs.max_covers || '20' }}" --budget 1200 --repair-existing --defer-db-patch
+          fi
       - name: Localize licensed external covers for reliable article rendering
         run: |
           if [ -n "${COVER_REPAIR_KEYS:-}" ]; then
@@ -96,14 +95,14 @@ jobs:
           done
           echo "::error::Cloudflare did not serve the new cover manifest within six minutes."
           exit 1
-      - name: Update missing, duplicate and broken story cover URLs after assets are published
+      - name: Update only the targeted story cover URLs after assets are published
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           if [ -n "${COVER_REPAIR_KEYS:-}" ]; then
-            python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --only "$COVER_REPAIR_KEYS"
+            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing --only "$COVER_REPAIR_KEYS"
           else
-            python scripts/fetch-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
+            python scripts/repair-missing-covers.py --site-dir "$GITHUB_WORKSPACE" --patch-only --repair-existing
           fi
       - name: Regenerate article pages from the confirmed cover URLs
         env:
