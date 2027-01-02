@@ -52,13 +52,18 @@ async function main() {
         continue;
       }
 
+      // Some static routes can resolve their response before the browser exposes
+      // document.body at DOMContentLoaded. Wait for the parsed body before measuring.
+      await page.waitForFunction(() => document.body !== null, { timeout: 5000 });
+
       for (const width of widths) {
         await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
         await page.waitForTimeout(40);
         const metrics = await page.evaluate(() => {
           const root = document.documentElement;
           const viewportWidth = window.innerWidth;
-          const offenders = Array.from(document.body.querySelectorAll("*"))
+          const body = document.body;
+          const offenders = Array.from((body || root).querySelectorAll("*"))
             .filter((element) => {
               const style = getComputedStyle(element);
               const rect = element.getBoundingClientRect();
@@ -79,7 +84,7 @@ async function main() {
           return {
             viewportWidth,
             documentWidth: root.scrollWidth,
-            bodyWidth: document.body.scrollWidth,
+            bodyWidth: body?.scrollWidth ?? root.scrollWidth,
             visualViewportWidth: window.visualViewport ? Math.round(window.visualViewport.width) : null,
             offenders
           };
@@ -122,10 +127,10 @@ async function main() {
           const header = document.querySelector("header.masthead");
           const main = document.querySelector("main");
           return !!header && header.nextElementSibling === main &&
-            main?.firstElementChild === document.querySelector("#founder-birthday-top-story") &&
-            main?.firstElementChild?.nextElementSibling === document.querySelector("#latest");
+            main?.firstElementChild === document.querySelector("#latest");
         });
-        if (!headerOrder) failures.push("/: Founder’s Birthday feature must be first, immediately before the regular Top Story feed");
+        if (!headerOrder) failures.push("/: regular Top Story feed must lead the homepage immediately after the masthead");
+        if (await page.locator("#founder-birthday-top-story").count()) failures.push("/: expired Founder’s Birthday feature is still on the homepage");
         if (await page.locator(".it-category-strip, .it-home-actions").count()) failures.push("/: redundant category or quick-action row remains");
         if ((await themeToggle.textContent()).trim()) failures.push("/: dark-mode control must be icon-only");
         const globeLoaded = await page.locator(".home-kingfisher-globe").evaluate((img) => img.complete && img.naturalWidth > 0);

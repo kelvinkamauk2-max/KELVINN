@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="editorial-community.css">
 <link rel="stylesheet" href="homepage-reference.css">
 <link rel="stylesheet" href="homepage-today.css">
+<link rel="stylesheet" href="homepage-world-pulse.css">
 <style>
   .account-avatar-link{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;vertical-align:middle;text-decoration:none;border-radius:50%;overflow:hidden;border:2px solid var(--mark);background:var(--panel);margin:0 .25rem}
   .account-avatar{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -129,24 +130,7 @@
 <div class="ticker it-ticker" id="hero-ticker" hidden aria-label="Breaking news"><span class="tick-label"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 13h6l-1 9 9-12h-6l1-8Z"/></svg> Breaking News</span><div class="tick-window" aria-live="polite"><div class="tick-track" id="tick-track"></div></div><a class="it-ticker-all" href="newsroom.html">View all →</a></div></header>
 
 <main>
-<section class="founder-top-story" id="founder-birthday-top-story" aria-labelledby="founder-top-story-title">
-  <div class="founder-top-story-inner">
-    <div>
-      <p class="founder-top-story-label">TOP STORY</p>
-      <p class="founder-top-story-kicker">Sponsored · IronTeal Founder’s Birthday Special · 01 January 2027</p>
-      <a class="founder-top-story-art" href="https://ironteal.pages.dev/story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167" aria-label="Read A New Year. A New Age. A Founder’s Story">
-        <img src="https://ironteal.pages.dev/og/founder-birthday-cover.svg" alt="The Founder’s Story — Still Standing. Still Building." fetchpriority="high">
-      </a>
-    </div>
-    <div class="founder-top-story-copy">
-      <h2 id="founder-top-story-title">A New Year. A New Age. A Founder’s Story</h2>
-      <p class="founder-top-story-subtitle">Happy Earthstrong: The Rastaman Still Standing</p>
-      <p class="founder-top-story-dek">My journey, my battles, my vision and the legacy I am determined to build — a personal reflection on resilience, gratitude, leadership and the future of IronTeal.</p>
-      <p class="founder-top-story-byline">By Kelvin Kamau · Founder &amp; Publisher, IronTeal</p>
-      <a class="founder-top-story-link" href="story.html?id=8f31bb0b-510f-4397-a33e-fd342d488167">Read the Founder’s Story <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
-</section>
+
 
 
 <section id="latest">
@@ -166,21 +150,16 @@
     <div id="latest-list" class="grid3 home-grid"></div></div><aside class="home-community-card" aria-label="IronTeal community and games"><a class="home-community-brand" href="community.html"><img src="logo.svg" alt=""><span><strong>Join IronTeal Community</strong><small>Read · Share · Connect</small></span></a><a class="home-join-button" href="members.html">Join now →</a><div class="home-games-heading"><span>Mind Games</span><small>Play · Challenge · Relax</small></div><div class="home-games-grid"><a href="mind-games.html#tab-sudoku"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span>Sudoku</span></a><a href="mind-games.html#tab-crossword"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7h8M12 7v10M8 17h8"/></svg><span>Crossword</span></a><a href="mind-games.html#tab-wordsearch"><svg class="it-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Word Search</span></a></div><a class="home-play-button" href="mind-games.html">Play now →</a></aside></div>
 </section>
 
-<section class="home-globe-invitation" aria-labelledby="home-globe-title">
-  <div class="home-globe-invitation-inner">
-    <div class="home-globe-invitation-art" aria-hidden="true">
-      <img src="kingfisher-globe.svg" alt="" loading="lazy" decoding="async">
-      <span class="home-globe-orbit home-globe-orbit-one"></span>
-      <span class="home-globe-orbit home-globe-orbit-two"></span>
+<section class="home-world-pulse" aria-labelledby="home-world-pulse-title">
+  <div class="home-world-pulse-inner">
+    <div class="home-world-pulse-heading">
+      <p class="home-world-pulse-eyebrow">IRONTEAL · WORLD PULSE</p>
+      <h2 id="home-world-pulse-title">Where the world is <em>moving.</em></h2>
+      <p>Recent headlines, grouped by the places mentioned in their reporting. Locations are approximate editorial matches, not incident coordinates.</p>
     </div>
-    <div class="home-globe-invitation-copy">
-      <p class="home-globe-eyebrow"><span></span> IRONTEAL · WORLD PULSE</p>
-      <h2 id="home-globe-title">The world is moving. <em>Explore it.</em></h2>
-      <p>Move beyond the headlines. Explore reporting by location, follow stories across regions and open the original sources on our interactive Living Globe.</p>
-      <div class="home-globe-benefits"><span>Interactive 3D Earth</span><span>Stories by location</span><span>Global newsroom feed</span></div>
-      <a class="home-globe-cta" href="living-globe.html">Explore the Living Globe <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="home-globe-invitation-index" aria-hidden="true"><span>01</span><span>GLOBAL VIEW</span></div>
+    <div id="home-world-pulse-status" class="home-world-pulse-status" role="status" aria-live="polite">Connecting to the live newsroom feed…</div>
+    <div id="home-world-pulse-stories" class="home-world-pulse-stories" aria-live="polite"></div>
+    <a class="home-world-pulse-link" href="living-globe.html">Explore all locations on the Living Globe <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
@@ -445,29 +424,17 @@
   }
 
   var birthdayStoryId = "8f31bb0b-510f-4397-a33e-fd342d488167";
-  var birthdayStoryFallback = {
-    id: birthdayStoryId,
-    title: "A New Year. A New Age. A Founder’s Story",
-    dek: "My journey, my battles, my vision and the legacy I am determined to build — a personal reflection on resilience, gratitude, leadership and the future of IronTeal.",
-    category: "People & Personalities",
-    author_name: "Kelvin Kamau",
-    published_at: "2027-01-01T06:42:26.800Z",
-    cover_url: "https://cdfxfyfaienxromeokxw.supabase.co/storage/v1/object/public/covers/a4e1bdae-0e8b-456f-b2ee-72f060c24bd4/1798782471988.jpg",
-    sponsored: true
-  };
 
-  function pinBirthdayStory(rows, publishedStory) {
-    var list = Array.isArray(rows) ? rows.slice() : [];
-    var existingIndex = list.findIndex(function (story) { return story.id === birthdayStoryId; });
-    var birthday = existingIndex >= 0 ? list.splice(existingIndex, 1)[0] : (publishedStory || birthdayStoryFallback);
-    return [birthday].concat(list).slice(0, 12);
+  // Keep the expired feature out of homepage promotion while preserving its published archive record.
+  function excludeBirthdayStory(rows) {
+    return (Array.isArray(rows) ? rows : []).filter(function (story) {
+      return story && story.id !== birthdayStoryId;
+    });
   }
 
   function renderEditorialTopStory(story) {
     var old = document.getElementById("editorial-managed-top-story");
     if (old) old.remove();
-    var fallback = document.getElementById("founder-birthday-top-story");
-    if (fallback) fallback.hidden = true;
     var section = document.createElement("section");
     section.id = "editorial-managed-top-story";
     section.className = "founder-top-story";
@@ -504,10 +471,10 @@
       var result=await sb.from("editorial_story_placements")
         .select("story_id,placement_key,sort_order,layout_variant,starts_at,ends_at,is_active")
         .eq("is_active",true).order("sort_order",{ascending:true});
-      if(result.error||!Array.isArray(result.data)){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;return rows;}
+      if(result.error||!Array.isArray(result.data))return rows;
       var now=Date.now();
-      var active=result.data.filter(function(p){return (!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now);});
-      if(!active.length){var fallback=document.getElementById("founder-birthday-top-story");if(fallback)fallback.hidden=false;var managed=document.getElementById("editorial-managed-top-story");if(managed)managed.remove();var headline=document.getElementById("editorial-managed-headline");if(headline)headline.remove();return rows;}
+      var active=result.data.filter(function(p){return (!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now);}).filter(function(p){return p.story_id!==birthdayStoryId;});
+      if(!active.length){var managed=document.getElementById("editorial-managed-top-story");if(managed)managed.remove();var headline=document.getElementById("editorial-managed-headline");if(headline)headline.remove();return rows;}
       var ids=Array.from(new Set(active.map(function(p){return p.story_id;})));
       var records=await sb.from("published_briefs").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").in("id",ids);
       if(records.error)records=await sb.from("stories").select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name").eq("status","published").in("id",ids);
@@ -548,7 +515,7 @@
           cover_url: (coverCredits["story-" + id] && (coverCredits["story-" + id].file || coverCredits["story-" + id].url)) || ""
         };
       }).filter(Boolean);
-      rows = pinBirthdayStory(rows);
+      rows = excludeBirthdayStory(rows);
       if (!rows.length) throw new Error("No published stories in the feed");
       statusEl.hidden = true;
       frontEl.hidden = false;
@@ -572,18 +539,24 @@
           .select("id,title,dek,category,author_name,published_at,cover_url")
           .order("published_at", { ascending: false }).limit(12);
       }
-      if (r.error) {
+      if (r.error || !(r.data && r.data.length)) {
         r = await sb.from("stories")
           .select("id,title,dek,category,author_name,published_at,cover_url")
           .eq("status", "published").order("published_at", { ascending: false }).limit(12);
       }
-      if (r.error || !(r.data && r.data.length)) { await loadStaticStories(); return; }
-      var rows = r.data;
-      if (!rows.some(function (story) { return story.id === birthdayStoryId; })) {
-        var birthdayResult = await sb.from("stories")
-          .select("id,title,dek,category,author_name,published_at,cover_url,sponsored,sponsor_name")
-          .eq("id", birthdayStoryId).eq("status", "published").maybeSingle();
-        rows = pinBirthdayStory(rows, birthdayResult.data || birthdayStoryFallback);
+      if (r.error) { await loadStaticStories(); return; }
+      if (!(r.data && r.data.length)) {
+        statusEl.textContent = "No published stories were returned by the newsroom database. Please refresh shortly.";
+        statusEl.hidden = false;
+        frontEl.hidden = true;
+        return;
+      }
+      var rows = excludeBirthdayStory(r.data);
+      if (!rows.length) {
+        statusEl.textContent = "No other published stories are available right now. Please refresh shortly.";
+        statusEl.hidden = false;
+        frontEl.hidden = true;
+        return;
       }
       statusEl.hidden = true;
       frontEl.hidden = false;
@@ -716,6 +689,7 @@
 <script src="translation-config.js" defer></script>
 <script src="translation-client.js" defer></script>
 <script src="homepage-enhancements.js" defer></script>
+<script src="homepage-world-pulse.js" defer></script>
 <script src="consent.js" defer></script>
 <script src="analytics.js" defer></script>
 </body>

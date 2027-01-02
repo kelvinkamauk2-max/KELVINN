@@ -1,0 +1,18 @@
+.home-page .home-world-pulse{padding:clamp(1.6rem,3vw,2.7rem) 0;background:#061b19;color:#f3fffc;border-block:1px solid rgba(94,234,212,.2)}
+.home-page .home-world-pulse-inner{width:min(1488px,calc(100% - 2rem));margin:0 auto}
+.home-page .home-world-pulse-heading{max-width:54rem}
+.home-page .home-world-pulse-eyebrow{margin:0 0 .55rem;color:#7ee7d8;font-size:.68rem;font-weight:900;letter-spacing:.16em}
+.home-page .home-world-pulse-heading h2{margin:0;color:#f4fffc;font:700 clamp(1.7rem,3vw,2.6rem)/1.1 Georgia,"Source Serif 4",serif}
+.home-page .home-world-pulse-heading h2 em{color:#5eead4}
+.home-page .home-world-pulse-heading>p:last-child{max-width:48rem;color:#bfd8d2;line-height:1.6}
+.home-page .home-world-pulse-status{margin:.8rem 0;color:#9ebeb6;font-size:.82rem}
+.home-page .home-world-pulse-stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.home-page .home-world-pulse-card{min-width:0;padding:1rem;border:1px solid rgba(94,234,212,.2);border-radius:.65rem;background:linear-gradient(145deg,#0b302c,#071f1d)}
+.home-page .home-world-pulse-meta{margin:0 0 .55rem;color:#80e5d6;font-size:.7rem;font-weight:800;letter-spacing:.04em}
+.home-page .home-world-pulse-card h3{margin:0;color:#f5fffc;font:700 1.12rem/1.3 Georgia,"Source Serif 4",serif}
+.home-page .home-world-pulse-source{margin:.7rem 0;color:#a9c4bd;font-size:.75rem}
+.home-page .home-world-pulse-source-link,.home-page .home-world-pulse-link{color:#6ee7d6;font-size:.82rem;font-weight:800;text-decoration:none}
+.home-page .home-world-pulse-source-link:hover,.home-page .home-world-pulse-link:hover{text-decoration:underline}
+.home-page .home-world-pulse-link{display:inline-flex;margin-top:1.2rem}
+@media(max-width:760px){.home-page .home-world-pulse-stories{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.home-page .home-world-pulse *{scroll-behavior:auto}}

@@ -1,0 +1,29 @@
+name: Homepage and translation regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "story.html"
+      - "translation-client.js"
+      - "translation.css"
+      - "homepage-world-pulse.*"
+      - "tests/**"
+      - ".github/workflows/homepage-world-pulse.yml"
+  push:
+    branches: [feat/homepage-live-world-pulse-diagnostics]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check homepage-world-pulse.js
+          node --check translation-client.js
+          node --check tests/homepage-world-pulse.cjs
+      - name: Run homepage and resilience regression tests
+        run: node tests/homepage-world-pulse.cjs
