@@ -127,10 +127,10 @@ async function main() {
           const header = document.querySelector("header.masthead");
           const main = document.querySelector("main");
           return !!header && header.nextElementSibling === main &&
-            main?.firstElementChild === document.querySelector("#founder-birthday-top-story") &&
-            main?.firstElementChild?.nextElementSibling === document.querySelector("#latest");
+            main?.firstElementChild === document.querySelector("#latest");
         });
-        if (!headerOrder) failures.push("/: Founder’s Birthday feature must be first, immediately before the regular Top Story feed");
+        if (!headerOrder) failures.push("/: regular Top Story feed must lead the homepage immediately after the masthead");
+        if (await page.locator("#founder-birthday-top-story").count()) failures.push("/: expired Founder’s Birthday feature is still on the homepage");
         if (await page.locator(".it-category-strip, .it-home-actions").count()) failures.push("/: redundant category or quick-action row remains");
         if ((await themeToggle.textContent()).trim()) failures.push("/: dark-mode control must be icon-only");
         const globeLoaded = await page.locator(".home-kingfisher-globe").evaluate((img) => img.complete && img.naturalWidth > 0);
