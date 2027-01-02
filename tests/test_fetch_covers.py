@@ -1054,3 +1054,38 @@ class CommonsCoverFallbackTests(unittest.TestCase):
         self.assertEqual(entry["license"], "CC BY 4.0")
         self.assertEqual(entry["landing"], "https://commons.wikimedia.org/wiki/File:Example_medical_research.jpg")
         self.assertTrue(entry["url"].endswith("example-1600px.jpg"))
+
+
+    def test_openverse_fallback_requires_creator_license_and_dimensions(self):
+        path = Path(__file__).resolve().parents[1] / "scripts" / "localize-cover-assets.py"
+        spec = importlib.util.spec_from_file_location("localize_cover_assets_test", path)
+        module = importlib.util.module_from_spec(spec)
+        pillow_stub = types.ModuleType("PIL")
+        pillow_stub.Image = object()
+        pillow_stub.ImageOps = object()
+        pillow_stub.UnidentifiedImageError = type("UnidentifiedImageError", (Exception,), {})
+        payload = {"results": [{
+            "url": "https://images.example.org/original.jpg",
+            "thumbnail": "https://images.example.org/thumb.jpg",
+            "creator": "Example Photographer", "license": "by",
+            "license_version": "4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/",
+            "foreign_landing_url": "https://openverse.org/image/example",
+            "source": "Example Archive", "title": "Solar panels at a power station",
+            "width": 1600, "height": 900,
+        }]}
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+            def read(self):
+                return __import__("json").dumps(payload).encode("utf-8")
+        with patch.dict(sys.modules, {"PIL": pillow_stub}):
+            spec.loader.exec_module(module)
+        with patch.object(module.urllib.request, "urlopen", return_value=Response()):
+            entry = module.openverse_search_entry("solar energy power station", "Solar energy")
+        self.assertEqual(entry["creator"], "Example Photographer")
+        self.assertEqual(entry["license"], "BY 4.0")
+        self.assertEqual(entry["url"], "https://images.example.org/thumb.jpg")
+        self.assertEqual(entry["landing"], "https://openverse.org/image/example")
