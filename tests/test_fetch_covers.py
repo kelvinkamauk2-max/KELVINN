@@ -1008,6 +1008,7 @@ class CommonsCoverFallbackTests(unittest.TestCase):
             "story-9893b796-1aaf-4713-bf5f-e7eae1536142",
             "story-0e5d6bb6-d5a5-4a4f-8d3a-5674d2f408f3",
             "story-924cbfa4-dd4a-4f38-850a-6292df75014a",
+            "story-9df800ce-aa04-4178-9af1-074eac1ac989",
         }
         self.assertEqual(expected, set(module.STORY_COMMONS_QUERIES))
         self.assertEqual(expected, set(module.STORY_TITLES))
