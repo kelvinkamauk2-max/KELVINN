@@ -85,7 +85,7 @@ STORY_TITLES = {
 def commons_search_entry(query: str, title: str) -> dict:
     params = urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search",
-        "gsrsearch": "filetype:bitmap " + query, "gsrnamespace": 6,
+        "gsrsearch": query, "gsrnamespace": 6,
         "gsrlimit": 12, "prop": "imageinfo", "iiprop": "url|size|extmetadata",
         "iiurlwidth": 1600,
     })
@@ -103,6 +103,7 @@ def commons_search_entry(query: str, title: str) -> dict:
         license_url = (meta.get("LicenseUrl") or {}).get("value", "").strip()
         creator = (meta.get("Artist") or {}).get("value", "").strip()
         description = (meta.get("ImageDescription") or {}).get("value", "").strip()
+        description = re.sub(r"<[^>]+>", " ", html.unescape(description))
         if not license_name or not creator or not license_url:
             continue
         if int(info.get("width") or 0) < 640 or int(info.get("height") or 0) < 400:
