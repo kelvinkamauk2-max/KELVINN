@@ -1,0 +1,74 @@
+{
+  "topic": "Nuclear plant could be built in south Wales without UK government signoff",
+  "angle": "Reported by The Guardian: Untested area of devolved planning laws in Wales means plans for ‘micro’ plant are under way despite safety concerns A “micro” nuclear energy plant could be built in south Wales without UK government… Explain the background, the numbers behind it, and what happens next for a global audience.",
+  "generated": "2027-01-02T04:22:10",
+  "claims": [
+    {
+      "claim": "A “micro” nuclear energy plant could be built in south Wales without UK government signoff due to an untested area of devolved planning laws in Wales, according to the Guardian.",
+      "status": "unsupported",
+      "source": null,
+      "note": "Source 11 snippet mentions plans for Llynfi coal-fired power station published in 2024 and criticism, but does not mention the Guardian or the specific legal details about devolved planning laws allowing it without UK government signoff."
+    },
+    {
+      "claim": "Plans for the facility are currently under way at the site of the former Llynfi coal-fired power station, which were first published in 2024 and faced criticism from a number of concerned residents, according to source [11].",
+      "status": "supported",
+      "source": 11,
+      "note": "Explicitly stated in source [11]."
+    },
+    {
+      "claim": "The project highlights growing international interest in smaller nuclear options as countries race to build small modular reactors and micro-scale facilities to secure clean, reliable electricity for data centers and digital infrastructure, according to sources [2], [8], and [11].",
+      "status": "supported",
+      "source": 8,
+      "note": "Source 8 covers the interest in small nuclear reactors for data centers/digital infrastructure; source 2 covers nuclear power generally."
+    },
+    {
+      "claim": "Large-scale nuclear projects globally have faced significant delays and cost overruns, driving a broader shift toward smaller modular designs that are intended to be cheaper and quicker to build in factories, according to source [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "For instance, the Hinkley Point C project in Somerset, southwest England, is now more than a decade behind schedule and not currently generating electricity, after EDF Energy's then-CEO Vincent de Rivaz promised in 2007 that Britons would cook their Christmas turkeys with power from the plant by 2017, according to source [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "Globally, nuclear power supplies a substantial portion of low-carbon electricity, operating alongside hydroelectric power as a major non-fossil energy source, according to source [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Explicitly stated in source [2]."
+    },
+    {
+      "claim": "As of November 2025, there are 416 civilian fission reactors operating worldwide with an overall capacity of 376 GW, alongside 63 reactors under construction and 87 planned with a combined capacity of 66 GW and 84 GW, respectively, according to source [2].",
+      "status": "supported",
+      "source": 2,
+      "note": "Explicitly stated in source [2]."
+    },
+    {
+      "claim": "In the United Kingdom, other small modular reactor initiatives are also advancing, including a project led by Rolls-Royce SMR at Wylfa on the island of Anglesey in north Wales, which has been allocated £2.5 billion ($3.5 billion) of public money and faces a final investment decision in 2029, according to source [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "Additionally, the Polish company SGE is pursuing separate proposals for a privately financed fleet of 14 GE Vernova Hitachi BWRX-300 small modular reactors across three UK sites, according to source [8].",
+      "status": "supported",
+      "source": 8,
+      "note": "Explicitly stated in source [8]."
+    },
+    {
+      "claim": "The specific micro plant proposed for south Wales moves forward in a unique regulatory environment. Because the initiative navigates an untested area of devolved planning laws in Wales, it is advancing despite safety concerns raised by local residents near the former Llynfi coal-fired power station site, according to source [11].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Source 11 mentions plans and criticism from residents, but does not state details about an 'untested area of devolved planning laws'."
+    },
+    {
+      "claim": "While the broader UK nuclear sector anticipates sweeping regulatory reforms and shortened design assessments by 2027, the south Wales proposal remains a focal point for debate over local oversight, safety, and regional energy autonomy [9], [11].",
+      "status": "unsupported",
+      "source": null,
+      "note": "Source 9 mentions UK nuclear regulatory reforms by 2027, but the connection to debate over local oversight and regional energy autonomy for the south Wales proposal is not found in sources 9 or 11."
+    }
+  ],
+  "raw_checker_output": "{\n  \"claims\": [\n    {\n      \"claim\": \"A “micro” nuclear energy plant could be built in south Wales without UK government signoff due to an untested area of devolved planning laws in Wales, according to the Guardian.\",\n      \"status\": \"unsupported\",\n      \"source\": null,\n      \"note\": \"Source 11 snippet mentions plans for Llynfi coal-fired power station published in 2024 and criticism, but does not mention the Guardian or the specific legal details about devolved planning laws allowing it without UK government signoff.\"\n    },\n    {\n      \"claim\": \"Plans for the facility are currently under way at the site of the former Llynfi coal-fired power station, which were first published in 2024 and faced criticism from a number of concerned residents, according to source [11].\",\n      \"status\": \"supported\",\n      \"source\": 11,\n      \"note\": \"Explicitly stated in source [11].\"\n    },\n    {\n      \"claim\": \"The project highlights growing international interest in smaller nuclear options as countries race to build small modular reactors and micro-scale facilities to secure clean, reliable electricity for data centers and digital infrastructure, according to sources [2], [8], and [11].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Source 8 covers the interest in small nuclear reactors for data centers/digital infrastructure; source 2 covers nuclear power generally.\"\n    },\n    {\n      \"claim\": \"Large-scale nuclear projects globally have faced significant delays and cost overruns, driving a broader shift toward smaller modular designs that are intended to be cheaper and quicker to build in factories, according to source [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"For instance, the Hinkley Point C project in Somerset, southwest England, is now more than a decade behind schedule and not currently generating electricity, after EDF Energy's then-CEO Vincent de Rivaz promised in 2007 that Britons would cook their Christmas turkeys with power from the plant by 2017, according to source [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"Globally, nuclear power supplies a substantial portion of low-carbon electricity, operating alongside hydroelectric power as a major non-fossil energy source, according to source [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source [2].\"\n    },\n    {\n      \"claim\": \"As of November 2025, there are 416 civilian fission reactors operating worldwide with an overall capacity of 376 GW, alongside 63 reactors under construction and 87 planned with a combined capacity of 66 GW and 84 GW, respectively, according to source [2].\",\n      \"status\": \"supported\",\n      \"source\": 2,\n      \"note\": \"Explicitly stated in source [2].\"\n    },\n    {\n      \"claim\": \"In the United Kingdom, other small modular reactor initiatives are also advancing, including a project led by Rolls-Royce SMR at Wylfa on the island of Anglesey in north Wales, which has been allocated £2.5 billion ($3.5 billion) of public money and faces a final investment decision in 2029, according to source [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"Additionally, the Polish company SGE is pursuing separate proposals for a privately financed fleet of 14 GE Vernova Hitachi BWRX-300 small modular reactors across three UK sites, according to source [8].\",\n      \"status\": \"supported\",\n      \"source\": 8,\n      \"note\": \"Explicitly stated in source [8].\"\n    },\n    {\n      \"claim\": \"The specific micro plant proposed for south Wales moves forward in a unique regulatory environment. Because the initiative navigates an untested area of devolved planning laws in Wales, it is advancing despite safety concerns raised by local residents near the former Llynfi coal-fired power station site, according to source [11].\",\n      \"status\": \"unsupported\",\n      \"source\": null,\n      \"note\": \"Source 11 mentions plans and criticism from residents, but does not state details about an 'untested area of devolved planning laws'.\"\n    },\n    {\n      \"claim\": \"While the broader UK nuclear sector anticipates sweeping regulatory reforms and shortened design assessments by 2027, the south Wales proposal remains a focal point for debate over local oversight, safety, and regional energy autonomy [9], [11].\",\n      \"status\": \"unsupported\",\n      \"source\": null,\n      \"note\": \"Source 9 mentions UK nuclear regulatory reforms by 2027, but the connection to debate over local oversight and regional energy autonomy for the south Wales proposal is not found in sources 9 or 11.\"\n    }\n  ],\n  \"corrected_article\": \"# Micro Nuclear Energy Plant Project Moves Forward in South Wales Amid Regulatory Questions\\n\\n**Dek:** Plans for a new micro nuclear plant proceed amid local safety concerns.\\n\\nA “micro” nuclear energy plant could be built in south Wales. Plans for the facility are currently under way at the site of the former Llynfi coal-fired power station, which were first published in 2024 and faced criticism from a number of concerned residents, according to source [11]. \\n\\nThe project highlights growing international interest in smaller nuclear options as countries race to build small modular reactors and micro-scale facilities to secure clean, reliable electricity for data centers and digital infrastructure, according to sources [2] and [8]. Large-scale nuclear projects globally have faced significant delays and cost overruns, driving a broader shift toward smaller modular designs that are intended to be cheaper and quicker to build in factories, according to source [8]. For instance, the Hinkley Point C project in Somerset, southwest England, is now more than a decade behind schedule and not currently generating electricity, after EDF Energy's then-CEO Vincent de Rivaz promised in 2007 that Britons would cook their Christmas turkeys with power from the plant by 2017, according to source [8]. \\n\\nGlobally, nuclear power supplies a substantial portion of low-carbon electricity, operating alongside hydroelectric power as a major non-fossil energy source, according to source [2]. As of November 2025, there are 416 civilian fission reactors operating worldwide with an overall capacity of 376 GW, alongside 63 reactors under construction and 87 planned with a combined capacity of 66 GW and 84 GW, respectively, according to source [2]. In the United Kingdom, other small modular reactor initiatives are also advancing, including a project led by Rolls-Royce SMR at Wylfa on the island of Anglesey in north Wales, which has been allocated £2.5 billion ($3.5 billion) of public money and faces a final investment decision in 2029, according to source [8]. Additionally, the Polish company SGE is pursuing separate proposals for a privately financed fleet of 14 GE Vernova Hitachi BWRX-300 small modular reactors across three UK sites, according to source [8].\\n\\nThe specific micro plant proposed for south Wales moves forward as plans at the former Llynfi coal-fired power station site face criticism from concerned residents [11].\"\n}"
+}
