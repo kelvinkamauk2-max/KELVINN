@@ -745,3 +745,13 @@ nav.mainnav a:focus-visible {
 /* Consistent story-reader hero, including the branded fallback for unillustrated articles. */
 .story-hero-figure{margin:1.25rem 0 .35rem;max-width:100%;text-align:center}
 .story-hero-figure .hero{display:block;width:100%;height:auto;max-height:42rem;aspect-ratio:auto;object-fit:contain;margin:0 auto;background:transparent}
+
+
+/* Editorial cover framing: show the complete photograph, not a cropped quarter. */
+.item-cover,
+.thumb,
+.hero,
+.cover-preview img {
+  object-fit: contain !important;
+  background: var(--panel, #0d1117);
+}

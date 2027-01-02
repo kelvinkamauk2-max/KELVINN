@@ -28,6 +28,8 @@ STORY_HINTS = [
     ("cuba displays strike damage", [
         "Havana Cuba government buildings skyline file photograph",
         "Cuba Havana city skyline government buildings",
+        "Havana skyline Cuba city waterfront",
+        "Cuba Havana capitol building city view",
     ]),
     ("spiritual symbolism and the birds that represent loved ones", [
         "birds perched tree branches nature", "bird flying blue sky nature",
@@ -41,6 +43,8 @@ STORY_HINTS = [
         "Dominic Calvert Lewin Everton football portrait",
         "Dominic Calvert Lewin football match Everton",
         "Everton football players stadium action",
+        "English Premier League football match Everton player action",
+        "footballer in blue kit football stadium match action",
     ]),
     ("molecular flexibility and cholesterol reduction findings", [
         "cholesterol molecular medical research laboratory",
@@ -60,6 +64,8 @@ STORY_HINTS = [
         "United States Israel Iran diplomatic flags government",
         "United Nations diplomacy Iran United States meeting",
         "Iran government building flag diplomatic file photograph",
+        "Iranian flag government building Tehran",
+        "Middle East diplomatic meeting national flags file photograph",
     ]),
     ("global supply chains face severe pressure from tariffs", [
         "container port cargo ship global trade logistics",
@@ -70,6 +76,8 @@ STORY_HINTS = [
         "data center server racks computing infrastructure",
         "computer servers data centre technology",
         "artificial intelligence computer infrastructure server racks",
+        "data center server room network equipment",
+        "computer data centre server aisle technology infrastructure",
     ]),
     ("global energy vulnerabilities highlighted as geopolitical conflicts", [
         "electricity transmission power grid infrastructure",
@@ -80,11 +88,15 @@ STORY_HINTS = [
         "African healthcare clinic medical workers",
         "African hospital medicine healthcare supplies",
         "public health medical clinic Africa",
+        "hospital pharmacy medicines shelves Africa",
+        "African doctor nurse hospital patient care",
     ]),
     ("regional trade and infrastructure development shape africa", [
         "African cargo port shipping containers",
         "East African freight train logistics",
         "African border trade trucks infrastructure",
+        "African port shipping container terminal cargo",
+        "African highway freight trucks transport trade",
     ]),
     ("us and israel launch major strikes on iran", [
         "United Nations diplomacy Iran United States meeting",
