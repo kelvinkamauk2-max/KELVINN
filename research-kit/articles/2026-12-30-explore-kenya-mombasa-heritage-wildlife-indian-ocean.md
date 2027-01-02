@@ -2,9 +2,9 @@
 
 **Dek:** From Fort Jesus and the winding lanes of Old Town to Haller Park and protected coral reefs, Mombasa offers a layered coastal escape beyond the beach.
 
-*Byline: Kelvin Kamau — Founder & Publisher, IronTeal*
+*Byline: Kelvin Kamau — IronTeal*
 *Explore Kenya: Places Worth the Journey · 30 December 2026*
-*Editorial status: Research-backed draft for review. Not submitted to the CMS and not approved for publication.*
+*Editorial status: Research-based*
 
 ## A city best explored beyond the shoreline
 
@@ -79,4 +79,3 @@ The strongest visit is not a race to tick off attractions. It is an opportunity 
 5. Haller Park, *Wildlife & Attractions*: https://hallerpark.com/wildlife-attractions-at-haller-park-mombasa-nature-park/
 6. Kenya Wildlife Service, *Mombasa Marine National Park & Reserve*: https://kws.go.ke/park/mombasa-marine-national-park-reserve/
 
-*Before publication: reconfirm Haller Park hours and rates, Fort Jesus visitor arrangements, marine excursion operators and transport schedules. Confirm the final byline and select a separate story-matched lead cover with complete licence and photographer attribution. The four attraction-section photographs above are illustrative site photographs and retain their individual credits and licences.*
