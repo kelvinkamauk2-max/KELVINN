@@ -974,3 +974,68 @@ class FullFrameCoverRenderingTests(unittest.TestCase):
         css = (Path(__file__).resolve().parents[1] / "style.css").read_text(encoding="utf-8")
         self.assertIn(".item-cover,", css)
         self.assertIn("object-fit: contain !important;", css)
+
+
+class CommonsCoverFallbackTests(unittest.TestCase):
+    def test_all_unlocalized_audit_keys_have_curated_commons_queries(self):
+        path = Path(__file__).resolve().parents[1] / "scripts" / "localize-cover-assets.py"
+        spec = importlib.util.spec_from_file_location("localize_cover_assets_test", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        expected = {
+            "story-d07e6615-f433-4825-8a83-4985795245eb",
+            "story-23684dd8-5827-4301-879a-71931de18f72",
+            "story-89fea63c-531d-46b0-b22d-04afe6990fa3",
+            "story-0375e180-5e8f-4965-af7b-876dcbc40e38",
+            "story-1ed52e76-3556-451e-b56b-300d84752cbe",
+            "story-aa5c874c-2303-4008-9da6-56b6f5777c46",
+            "story-f124e28d-109a-4d1e-9f65-cc3f68190029",
+            "story-af219b63-1256-48db-8067-999e55cd7bae",
+            "story-7a38178c-68e9-43d2-b7f1-fe98fa5c9ffc",
+            "story-39090e52-2612-4afb-b045-26c597b93685",
+            "story-2cfdf3b8-155e-4c7f-99ca-ebbae5f05b2d",
+            "story-44acbdc5-3077-4eb5-b1e2-77b196cc277f",
+            "story-548e87e0-366c-4811-85ac-e4bb6512365e",
+            "story-cb6a81e6-50c4-49e5-8b57-647639e171f9",
+            "story-839140bc-504b-433d-930b-66a08b1e249c",
+            "story-9893b796-1aaf-4713-bf5f-e7eae1536142",
+            "story-0e5d6bb6-d5a5-4a4f-8d3a-5674d2f408f3",
+            "story-924cbfa4-dd4a-4f38-850a-6292df75014a",
+        }
+        self.assertEqual(expected, set(module.STORY_COMMONS_QUERIES))
+        self.assertEqual(expected, set(module.STORY_TITLES))
+
+    def test_commons_search_extracts_creator_license_and_source(self):
+        path = Path(__file__).resolve().parents[1] / "scripts" / "localize-cover-assets.py"
+        spec = importlib.util.spec_from_file_location("localize_cover_assets_test", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        payload = {
+            "query": {"pages": {"1": {
+                "index": 1, "title": "File:Example medical research.jpg",
+                "imageinfo": [{
+                    "url": "https://upload.wikimedia.org/example.jpg",
+                    "thumburl": "https://upload.wikimedia.org/example-1600px.jpg",
+                    "width": 1600, "height": 1000,
+                    "extmetadata": {
+                        "LicenseShortName": {"value": "CC BY 4.0"},
+                        "LicenseUrl": {"value": "https://creativecommons.org/licenses/by/4.0/"},
+                        "Artist": {"value": "Example Photographer"},
+                        "ImageDescription": {"value": "Medical research laboratory"},
+                    },
+                }],
+            }}},
+        }
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+            def read(self):
+                return __import__("json").dumps(payload).encode("utf-8")
+        with patch.object(module.urllib.request, "urlopen", return_value=Response()):
+            entry = module.commons_search_entry("medical research laboratory", "Medical research")
+        self.assertEqual(entry["creator"], "Example Photographer")
+        self.assertEqual(entry["license"], "CC BY 4.0")
+        self.assertEqual(entry["landing"], "https://commons.wikimedia.org/wiki/File:Example_medical_research.jpg")
+        self.assertTrue(entry["url"].endswith("example-1600px.jpg"))
